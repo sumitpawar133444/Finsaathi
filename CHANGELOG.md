@@ -1,5 +1,19 @@
 # Changelog
 
+## The FinSaathi logo and sign-in limits
+
+### Changed
+- **New logo:** the FinSaathi growth emblem replaces the cyan shield.
+  - **Website:** `DsLogo` takes `tone`: white on dark surfaces, navy on light. The landing header switches between
+    them as it scrolls. Favicons, Apple touch icon, a web manifest and `og.png` all use it.
+  - **Mobile:** the welcome screen.
+  - **Android launcher:** a navy emblem on white, with a monochrome layer for themed icons. The legacy icons, the
+    iOS app icons, `store/icon-512.png` and `store/feature-graphic.png` are drawn by `store/render_art.py`.
+- **Sign-in limits:** the code limits (3 per number per 10 minutes, and per address) and the 5-wrong-codes lockout
+  now apply in production only, unless `SIGN_IN_LIMITS_ENABLED` says otherwise, so local and demo sign-in never
+  waits. Tests keep them on.
+- **Login text:** "New to FinSaathi?" in English, Hindi and Marathi.
+
 ## Fix: a stale database broke chat and Insights
 
 ### Fixed

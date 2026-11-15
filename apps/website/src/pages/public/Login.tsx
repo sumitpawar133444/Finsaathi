@@ -223,7 +223,7 @@ export function Login() {
           className="pointer-events-none absolute -right-[300px] -bottom-[260px] -z-10 size-[700px] rounded-full bg-[radial-gradient(closest-side,rgb(0_184_240/0.18),rgb(0_184_240/0))]"
         />
         <Link to="/" className="self-start">
-          <DsLogo />{' '}
+          <DsLogo tone="onDark" />{' '}
           <span className="sr-only">({t('navHome')})</span>
         </Link>
         <h1 className="mt-auto mb-[22px] font-display text-[76px] leading-[0.95] font-bold max-menu:mb-0 max-menu:text-[44px]">

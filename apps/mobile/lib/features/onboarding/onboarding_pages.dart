@@ -200,13 +200,7 @@ class _Logo extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: 34,
-          height: 34,
-          decoration: BoxDecoration(color: SaathiColors.cyan, borderRadius: BorderRadius.circular(10)),
-          alignment: Alignment.center,
-          child: const SaathiIcon(SaathiIcons.shield, color: SaathiColors.night),
-        ),
+        Image.asset('assets/brand/emblem-white.png', width: 36, height: 36, fit: BoxFit.contain),
         const SizedBox(width: 10),
         Text(
           'FinSaathi',

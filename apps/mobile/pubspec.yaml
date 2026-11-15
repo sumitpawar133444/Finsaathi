@@ -47,6 +47,7 @@ flutter:
   uses-material-design: true
   generate: true
   assets:
+    - assets/brand/
     - assets/fonts/OFL-AnekLatin.txt
     - assets/fonts/OFL-AnekDevanagari.txt
     - assets/fonts/OFL-Inter.txt

@@ -15,16 +15,16 @@ export interface SiteLink {
 }
 
 /** The logo as a link home: an in-page anchor ("#top") or a route. */
-function HomeLink({ href, onClick }: { href: string; onClick?: () => void }) {
+function HomeLink({ href, onClick, tone }: { href: string; onClick?: () => void; tone: 'onDark' | 'onLight' }) {
   const { t } = useI18n();
   return href.startsWith('#') ? (
     <a href={href} onClick={onClick} className="shrink-0">
-      <DsLogo />{' '}
+      <DsLogo tone={tone} />{' '}
       <span className="sr-only">({t('navHome')})</span>
     </a>
   ) : (
     <Link to={href} onClick={onClick} className="shrink-0">
-      <DsLogo />{' '}
+      <DsLogo tone={tone} />{' '}
       <span className="sr-only">({t('navHome')})</span>
     </Link>
   );
@@ -91,7 +91,7 @@ export function SiteHeader({
         )}
       >
         <div className="site-container flex h-[72px] items-center gap-9 max-tight:gap-6">
-          <HomeLink href={homeHref} />
+          <HomeLink href={homeHref} tone={solid ? 'onLight' : 'onDark'} />
           
           <nav aria-label={t('navMain')} className="flex gap-7 text-nav font-[550] max-tight:gap-5 max-tight:text-[14.5px] max-menu:hidden">
             {links.map((link) => (
@@ -175,7 +175,7 @@ export function MobileMenu({
       className="fixed inset-0 z-[60] flex flex-col bg-night px-6 pt-[calc(env(safe-area-inset-top)+16px)] pb-[calc(env(safe-area-inset-bottom)+24px)] text-white"
     >
       <div className="flex h-14 items-center justify-between">
-        <HomeLink href={homeHref} onClick={onClose} />
+        <HomeLink href={homeHref} onClick={onClose} tone="onDark" />
         <button
           type="button"
           data-autofocus
@@ -347,7 +347,7 @@ export function SiteFooter({
       <div className="site-container">
         <div className="grid grid-cols-[1.4fr_repeat(4,1fr)] gap-8 max-menu:grid-cols-2">
           <div className="max-menu:col-span-full">
-            <HomeLink href={homeHref} />
+            <HomeLink href={homeHref} tone="onLight" />
             <p className="mt-4 max-w-[32ch] leading-[1.55] text-site-muted">{description}</p>
             <div className="mt-[18px]">
               <LanguageToggle value={locale} onChange={setLocale} />

@@ -1,7 +1,6 @@
 // Design system v2 primitives (docs/Design/SAATHI_DESIGN_SYSTEM.md §4, §10 "Buttons", "StatusPill", "Panel").
 
 import { clsx } from 'clsx';
-import { ShieldCheck } from 'lucide-react';
 import {
   forwardRef,
   useEffect,
@@ -12,6 +11,9 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
+
+import emblemNavy from '../assets/brand/emblem-navy.png';
+import emblemWhite from '../assets/brand/emblem-white.png';
 
 export const cx = clsx;
 
@@ -287,19 +289,42 @@ export function Avatar({
   );
 }
 
-/** Logo: cyan tile with a shield and "FinSaathi" in the display face. */
+/**
+ * Logo: the growth emblem and "FinSaathi" in the display face. Both emblem colours are rendered and cross-faded, so
+ * a surface that changes (the site header on scroll) can switch tone with the same 250ms transition.
+ */
 export function DsLogo({
   className,
   compact = false,
+  tone = 'onLight',
 }: {
   className?: string;
-  /** Just the tile (collapsed sidebar). */
+  /** Just the emblem (collapsed sidebar). */
   compact?: boolean;
+  /** White emblem on night surfaces, navy on light ones. */
+  tone?: 'onDark' | 'onLight';
 }) {
+  const emblem = (src: string, shown: boolean) => (
+    <img
+      src={src}
+      alt=""
+      aria-hidden
+      draggable={false}
+      className={cx(
+        'col-start-1 row-start-1 size-9 object-contain transition-opacity duration-[250ms]',
+        !shown && 'opacity-0',
+      )}
+    />
+  );
   return (
-    <span className={cx('inline-flex items-center gap-2.5', className)}>
-      <span className="grid size-[34px] place-items-center rounded-[10px] bg-cyan text-night" aria-hidden={!compact}>
-        <ShieldCheck {...ic} aria-label={compact ? 'FinSaathi' : undefined} aria-hidden={!compact} />
+    <span
+      className={cx('inline-flex items-center gap-2.5', className)}
+      role={compact ? 'img' : undefined}
+      aria-label={compact ? 'FinSaathi' : undefined}
+    >
+      <span className="grid shrink-0" aria-hidden>
+        {emblem(emblemWhite, tone === 'onDark')}
+        {emblem(emblemNavy, tone === 'onLight')}
       </span>
       {!compact && <b className="font-display text-[23px] leading-none font-bold wdth-86">FinSaathi</b>}
     </span>

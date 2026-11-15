@@ -3,8 +3,9 @@
     python apps/mobile/store/render_art.py
 
 Writes the legacy launcher icons (android/app/src/main/res/mipmap-*/ic_launcher.png; Android 8+ uses the adaptive
-icon in mipmap-anydpi-v26), store/icon-512.png and store/feature-graphic.png. Needs httpx and websockets (both in
-the API's dev requirements) and a browser: set CHROME_PATH if Edge isn't in its default place.
+icon in mipmap-anydpi-v26), store/icon-512.png and store/feature-graphic.png, all drawn from the growth emblem in
+assets/brand/. Needs httpx and websockets (both in the API's dev requirements) and a browser: set CHROME_PATH if
+Edge isn't in its default place.
 """
 
 import asyncio
@@ -22,16 +23,18 @@ import websockets
 HERE = Path(__file__).resolve().parent
 RES = HERE.parent / "android" / "app" / "src" / "main" / "res"
 FONTS = HERE.parents[1] / "website" / "src" / "assets" / "fonts"
+BRAND = HERE.parent / "assets" / "brand"
 BROWSER = os.environ.get("CHROME_PATH", r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
 PORT = 9341
 
-CYAN, NIGHT, RED = "#00B8F0", "#06132E", "#E5484D"
-SHIELD = (
-    '<svg viewBox="0 0 24 24" fill="none" stroke="{color}" stroke-width="2" stroke-linecap="round" '
-    'stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 '
-    '1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>'
-    "</svg>"
-)
+NIGHT, RED = "#06132E", "#E5484D"
+
+
+def emblem(size: int, *, white: bool = False) -> str:
+    src = (BRAND / f"emblem-{'white' if white else 'navy'}.png").as_uri()
+    return f'<img src="{src}" alt="" style="width:{size}px;height:{size}px;object-fit:contain;display:block">'
+
+
 MIC = (
     '<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" '
     'stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>'
@@ -47,18 +50,18 @@ html, body {{ margin: 0; background: transparent; }}
 
 def icon(size: int, *, rounded: bool) -> str:
     radius = f"{round(size * 0.22)}px" if rounded else "0"
-    mark = round(size * (0.58 if rounded else 0.5))
+    mark = round(size * (0.72 if rounded else 0.7))
     return (
-        f'<div style="width:{size}px;height:{size}px;background:{CYAN};border-radius:{radius};display:grid;'
-        f'place-items:center"><div style="width:{mark}px;height:{mark}px">{SHIELD.format(color=NIGHT)}</div></div>'
+        f'<div style="width:{size}px;height:{size}px;background:white;border-radius:{radius};display:grid;'
+        f'place-items:center">{emblem(mark)}</div>'
     )
 
 
-FEATURE = f"""<div style="width:1024px;height:500px;background:radial-gradient(circle at 78% 50%, #0b2a52 0, {NIGHT} 60%);
+FEATURE = f"""<div style="width:1024px;height:500px;
+  background:radial-gradient(circle at 78% 50%, #0b2a52 0, {NIGHT} 60%);
   color:white;position:relative;overflow:hidden;font-family:Inter">
   <div style="position:absolute;left:72px;top:64px;display:flex;align-items:center;gap:16px">
-    <div style="width:56px;height:56px;border-radius:16px;background:{CYAN};display:grid;place-items:center">
-      <div style="width:32px;height:32px">{SHIELD.format(color=NIGHT)}</div></div>
+    {emblem(60, white=True)}
     <span style="font-family:Anek;font-weight:700;font-stretch:86%;font-size:40px">FinSaathi</span>
   </div>
   <div style="position:absolute;left:72px;top:176px;width:560px">
@@ -107,11 +110,17 @@ async def render(ws_url: str) -> None:
             for out, width, height, body in JOBS:
                 page = Path(tmp, "art.html")
                 page.write_text(PAGE.format(fonts=FONTS.as_uri(), body=body), encoding="utf-8")
-                await send("Emulation.setDeviceMetricsOverride", width=width, height=height, deviceScaleFactor=1, mobile=False)
+                await send(
+                    "Emulation.setDeviceMetricsOverride", width=width, height=height, deviceScaleFactor=1, mobile=False
+                )
                 await send("Page.navigate", url=page.as_uri())
                 await asyncio.sleep(1.0)
                 await send("Runtime.evaluate", expression="document.fonts.ready", awaitPromise=True)
-                shot = await send("Page.captureScreenshot", format="png", clip={"x": 0, "y": 0, "width": width, "height": height, "scale": 1})
+                shot = await send(
+                    "Page.captureScreenshot",
+                    format="png",
+                    clip={"x": 0, "y": 0, "width": width, "height": height, "scale": 1},
+                )
                 out.parent.mkdir(parents=True, exist_ok=True)
                 out.write_bytes(base64.b64decode(shot["data"]))
                 print(f"wrote {out.relative_to(HERE.parents[1])} ({width}x{height})")
@@ -120,9 +129,18 @@ async def render(ws_url: str) -> None:
 def main() -> None:
     with tempfile.TemporaryDirectory() as profile:
         browser = subprocess.Popen(
-            [BROWSER, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
-             f"--user-data-dir={profile}", f"--remote-debugging-port={PORT}", "about:blank"],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            [
+                BROWSER,
+                "--headless=new",
+                "--disable-gpu",
+                "--hide-scrollbars",
+                "--no-first-run",
+                f"--user-data-dir={profile}",
+                f"--remote-debugging-port={PORT}",
+                "about:blank",
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
         )
         try:
             for _ in range(50):

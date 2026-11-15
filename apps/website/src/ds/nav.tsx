@@ -109,7 +109,7 @@ export function Sidebar({
       className={cx('flex h-full flex-col gap-1 bg-night py-6 text-[#c9d6ea]', collapsed ? 'w-[72px] px-3' : 'w-[248px] px-[18px]')}
     >
       <div className={cx('pb-[22px] text-white', collapsed ? 'flex justify-center' : 'px-2')}>
-        <DsLogo compact={collapsed} />
+        <DsLogo compact={collapsed} tone="onDark" />
       </div>
       <NavLink
         to={sos.to}
