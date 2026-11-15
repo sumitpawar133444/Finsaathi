@@ -1,0 +1,5 @@
+# Exact-gap credit affordability (spec §6.11): new EMI <= cap x average monthly inflow - existing EMIs.
+source: Saathi 2.0 spec §6.11. The 0.5 cap is internal lending-safety policy, not a regulatory number.
+last_verified: "2026-11-07"
+
+cap: "0.5"

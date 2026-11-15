@@ -1,0 +1,18 @@
+# Claim appeal assistant (spec §6.13, §7).
+playbook: claim_appeal
+version: 1
+title: Appeal a claim deduction
+triggers: [letter_upload, "intent:claim_appeal"]
+intent_keywords: [deducted, deduction, settlement letter, partially settled, claim appeal]
+acting_for: allowed
+family_scopes_required: [view_policy, raise_claim]
+context:
+  - insurer.get_policy
+  - provider.get_discharge_records
+  - grievance.get_grievance_status
+  - grievance.get_escalation_options
+rules: [appeal_grounds]
+options: [send_to_insurer, escalate]
+actions:
+  - grievance.submit_insurer_grievance
+exit: deduction paid OR ombudsman decision

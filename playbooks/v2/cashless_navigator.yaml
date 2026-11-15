@@ -1,0 +1,12 @@
+# Cashless navigator (spec §6.10): network hospitals near the user for a policy they can see (their own, or a
+# Family Circle owner's with view_policy). Read-only.
+playbook: cashless_navigator
+version: 1
+title: Find a cashless hospital
+triggers: ["intent:find_hospital", hospitals_button]
+intent_keywords: [network hospital, cashless hospital, "नेटवर्क अस्पताल"]
+acting_for: allowed
+family_scopes_required: [view_policy]
+context:
+  - provider.search_network_hospitals
+exit: hospital chosen

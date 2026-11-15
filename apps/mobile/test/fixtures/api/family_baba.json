@@ -1,0 +1,33 @@
+{
+  "my_circle": {
+    "id": "3c032e2d-2fa6-4d3b-aef2-3fcf73dba8bb",
+    "members": [
+      {
+        "id": "528cdeed-2157-4e2b-9048-5d97601084fb",
+        "user_id": "ab296a0b-ef15-4ff1-a7db-c14e8e32d033",
+        "name": "Rahul Deshmukh",
+        "relation": "son",
+        "owner_alias": "Baba",
+        "status": "active",
+        "scopes": [
+          {
+            "scope": "view_policy",
+            "granted_at": "2026-11-20T12:30:00Z",
+            "expires_at": null
+          },
+          {
+            "scope": "raise_claim",
+            "granted_at": "2026-11-20T12:30:00Z",
+            "expires_at": null
+          },
+          {
+            "scope": "track_case",
+            "granted_at": "2026-11-20T12:30:00Z",
+            "expires_at": null
+          }
+        ]
+      }
+    ]
+  },
+  "member_of": []
+}

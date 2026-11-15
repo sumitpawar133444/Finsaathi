@@ -1,0 +1,14 @@
+# City hospital cost benchmarks used by the coverage gap finder (§6.2) and readiness score (§6.1).
+source: >-
+  Indicative planning values for the hackathon demo, not taken from published hospital tariffs or claims data.
+  TODO(verify): replace with sourced figures (insurer claim statistics or hospital tariff surveys) before launch.
+last_verified: "2026-11-07"
+
+# typical_major_hospitalisation: cost of a serious inpatient episode (surgery plus a few days' stay).
+# median_room_rent_per_day: a single private room at a mid-range network hospital.
+cities:
+  pune: { typical_major_hospitalisation: "300000", median_room_rent_per_day: "5000" }
+  mumbai: { typical_major_hospitalisation: "450000", median_room_rent_per_day: "7500" }
+  bengaluru: { typical_major_hospitalisation: "350000", median_room_rent_per_day: "6000" }
+  delhi: { typical_major_hospitalisation: "400000", median_room_rent_per_day: "6500" }
+default: { typical_major_hospitalisation: "300000", median_room_rent_per_day: "4500" }

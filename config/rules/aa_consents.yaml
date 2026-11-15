@@ -1,0 +1,64 @@
+# Account Aggregator consent templates (spec §5.3). One template per purpose; playbooks request a template, never
+# ad-hoc consent fields. Durations are ISO 8601 (P90D = 90 days, PT72H = 72 hours).
+source: >-
+  Saathi 2.0 spec §5.3 (product policy). Purpose codes from the ReBIT purpose list as documented by Setu:
+  https://docs.setu.co/data/account-aggregator/consent-object (101-105).
+last_verified: "2026-11-07"
+
+templates:
+  cashflow_alerts:
+    title: Cash-flow alerts
+    purpose_text: >-
+      Watch your bank balance so Saathi can warn you before an EMI bounces, a bill shocks you or a payment looks
+      like fraud, and work out what you can pay now in a Money SOS.
+    purpose_code: "104"   # Explicit consent to monitor the accounts
+    fi_types: [DEPOSIT]
+    consent_types: [SUMMARY, TRANSACTIONS]
+    data_range_months: 12
+    fetch_type: PERIODIC
+    frequency: P1D
+    consent_validity: P90D
+    data_life: P90D
+    # Purpose limitation (spec §11): data fetched under this consent is used only by these (enforced by the
+    # gateway and by core.signals.context.load_finance).
+    used_by: [emi_bounce_predictor, readiness_score, bill_shock_alerts, fraud_shield, money_sos]
+
+  emergency_once:
+    title: Money SOS (one time)
+    purpose_text: Read your balance and policies once to plan this emergency. Deleted after 72 hours.
+    purpose_code: "105"   # Explicit one-time consent for accessing data from the accounts
+    fi_types: [DEPOSIT, INSURANCE_POLICIES]
+    consent_types: [SUMMARY, TRANSACTIONS]
+    data_range_months: 6
+    fetch_type: ONETIME
+    frequency: P1D
+    consent_validity: PT72H
+    data_life: PT72H
+    used_by: [money_sos]
+
+  family_policy:
+    title: Share your health policy with family
+    purpose_text: Let a trusted family member use your current health policy in an emergency. Deleted after 72 hours.
+    purpose_code: "105"
+    fi_types: [INSURANCE_POLICIES]
+    consent_types: [SUMMARY]
+    # Policies are point-in-time ("current"); one month satisfies the AA data-range requirement.
+    data_range_months: 1
+    fetch_type: ONETIME
+    frequency: P1D
+    consent_validity: PT72H
+    data_life: PT72H
+    used_by: [family_hospital_sos]
+
+  readiness_full:
+    title: Crisis readiness check
+    purpose_text: Read balances, insurance and mutual funds once to score how ready your family is.
+    purpose_code: "105"
+    fi_types: [DEPOSIT, INSURANCE_POLICIES, MUTUAL_FUNDS]
+    consent_types: [SUMMARY, TRANSACTIONS]
+    data_range_months: 12
+    fetch_type: ONETIME
+    frequency: P1D
+    consent_validity: P30D
+    data_life: P30D
+    used_by: [readiness_score]

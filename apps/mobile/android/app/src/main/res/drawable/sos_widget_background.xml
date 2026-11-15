@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Design token red #D93A3F (lib/theme/tokens.dart). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#FFD93A3F" />
+    <corners android:radius="16dp" />
+</shape>

@@ -8,7 +8,9 @@ data/*.sqlite3-wal
 
 # Built on Vercel
 node_modules
-frontend/dist
+.venv
+**/__pycache__
+apps/web/dist
 .vercel
 
 # Not part of the app

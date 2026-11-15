@@ -1,0 +1,85 @@
+@import 'tailwindcss';
+@import './ds/tokens.css';
+
+/* Pre-v2 names that current screens still use. The v2 tokens (colours, fonts, radii, …) live in ds/tokens.css;
+   remove these as screens move to the design system. */
+@theme {
+  --color-navy: #0a1f44;
+  --color-navy-soft: #16315f;
+  --color-cyan-dark: #0077c8;
+  --color-amber-soft: #fff4dc;
+  --color-green-soft: #e4f6eb;
+  --color-red-soft: #fde8e8;
+  --color-card: #f2f6fb;
+  --color-muted: #4a5a78;
+  --color-line: #d9e2ee;
+  --color-page: #f7f9fc;
+
+  --radius-card: 1rem;
+  --radius-chip: 0.75rem;
+
+  --shadow-card: 0 1px 2px rgb(10 31 68 / 0.06), 0 4px 16px rgb(10 31 68 / 0.06);
+  --shadow-lift: 0 8px 32px rgb(10 31 68 / 0.14);
+
+  --animate-fade-in: fade-in 180ms ease-out;
+  --animate-rise: rise 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}
+
+@layer base {
+  html {
+    color: var(--color-navy);
+    background: var(--color-page);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+    /* In-page anchors land below the fixed 72px site header. */
+    scroll-padding-top: calc(72px + env(safe-area-inset-top));
+  }
+  /* §3: Hindi and Marathi lines get +10% line height. Set on the root only, so it inherits rather than resetting
+     every element (the type-scale tokens get their own +10% in ds/tokens.css). */
+  html:lang(hi),
+  html:lang(mr) {
+    line-height: 1.65;
+  }
+  ::selection {
+    background: rgb(0 184 240 / 0.25);
+  }
+  :focus-visible {
+    /* §11: visible 3px cyan focus ring. */
+    outline: 3px solid var(--color-cyan);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  dialog::backdrop {
+    background: rgb(10 31 68 / 0.45);
+    backdrop-filter: blur(2px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}

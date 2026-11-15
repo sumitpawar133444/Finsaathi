@@ -1,0 +1,485 @@
+"""Saathi 2.0 data model (spec §4).
+
+Conventions:
+- Every table has `id`, `created_at`, `updated_at` (RecordMixin).
+- Rupee amounts are Numeric(14, 2) decimals.
+- Sensitive columns are encrypted in the application (EncryptedString/Date/JSON); lookups use HMAC blind indexes.
+- Rows derived from Account Aggregator data carry `consent_id` with ON DELETE CASCADE, so revoking a consent and
+  deleting its row removes everything fetched under it (AGENTS rule 4).
+- `audit_log` has no foreign keys on purpose: the ledger must outlive the rows it describes.
+- No table has commission, payout or margin columns; tests/unit/test_models.py fails if one appears (AGENTS rule 3).
+"""
+
+from __future__ import annotations
+
+import uuid
+from datetime import date, datetime
+from decimal import Decimal
+from typing import Any, Final
+
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    CheckConstraint,
+    Date,
+    ForeignKey,
+    Index,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    UniqueConstraint,
+    Uuid,
+)
+from sqlalchemy.orm import Mapped, mapped_column
+
+from core.family.scopes import GRANTABLE_SCOPES
+from db.base import Base, EvidenceMixin, RecordMixin, one_of
+from db.types import (
+    EmbeddingType,
+    EncryptedDate,
+    EncryptedJSON,
+    EncryptedString,
+    JSONType,
+    Money,
+    StringList,
+    UTCDateTime,
+)
+
+LANGUAGES: Final = ("en", "hi", "mr", "hinglish")
+MEMBER_STATUSES: Final = ("invited", "active", "revoked")
+# Consent artefact lifecycle, matching Setu's notification statuses (docs.setu.co, notifications page). Setu's
+# INITIATED (FIP-selector flow) is stored as PENDING: both mean the customer has not acted yet.
+CONSENT_STATUSES: Final = ("PENDING", "ACTIVE", "PAUSED", "REJECTED", "REVOKED", "EXPIRED")
+TXN_TYPES: Final = ("CREDIT", "DEBIT")
+ROOM_RENT_CAP_TYPES: Final = ("none", "percent_of_sum_insured", "fixed_per_day")
+URGENCIES: Final = ("low", "medium", "high")
+APPROVAL_METHODS: Final = ("tap", "otp", "biometric")
+ALERT_STATUSES: Final = ("new", "seen", "acted", "dismissed")
+MONEY_OWED_KINDS: Final = ("failed_upi_p2p", "failed_upi_merchant", "refund", "claim_payout")
+APPEAL_STAGES: Final = ("insurer", "bima_bharosa", "ombudsman")
+
+
+def _user_fk(ondelete: str = "CASCADE") -> ForeignKey:
+    return ForeignKey("users.id", ondelete=ondelete)
+
+
+# --- People and Family Circle ---------------------------------------------------------------------------------
+
+
+class User(RecordMixin, Base):
+    __tablename__ = "users"
+    __table_args__ = (one_of("language", LANGUAGES),)
+
+    phone: Mapped[str] = mapped_column(EncryptedString("users.phone"), nullable=False)
+    # HMAC of the E.164 phone number: OTP login looks users up by this, and it keeps phone numbers unique.
+    phone_lookup: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
+    name: Mapped[str] = mapped_column(EncryptedString("users.name"), nullable=False)
+    language: Mapped[str] = mapped_column(String(10), nullable=False, default="en")
+    dob: Mapped[date | None] = mapped_column(EncryptedDate("users.dob"))
+    city: Mapped[str | None] = mapped_column(String(80))
+    # The most the user wants to pay from their own money in an emergency (spec §6.9: pay now "capped by user
+    # preference"). None means no cap.
+    pay_now_cap: Mapped[Decimal | None] = mapped_column(Money())
+
+
+class OtpChallenge(RecordMixin, Base):
+    """A one-time code sent to `user_id`'s phone for one purpose and subject (for example a Family Circle invite).
+    Only an HMAC of the code is stored."""
+
+    __tablename__ = "otp_challenges"
+    __table_args__ = (Index("ix_otp_challenges_subject", "purpose", "subject_id"),)
+
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, _user_fk(), nullable=False, index=True)
+    purpose: Mapped[str] = mapped_column(String(40), nullable=False)
+    subject_id: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False)
+    code_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
+    attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    consumed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+class AuthSession(RecordMixin, Base):
+    """A signed-in device. Only an HMAC of its refresh token is stored; each refresh rotates to a new session."""
+
+    __tablename__ = "auth_sessions"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, _user_fk(), nullable=False, index=True)
+    refresh_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
+    revoked_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    device: Mapped[str | None] = mapped_column(String(80))
+
+
+class FamilyCircle(RecordMixin, Base):
+    __tablename__ = "family_circles"
+
+    owner_user_id: Mapped[uuid.UUID] = mapped_column(Uuid, _user_fk(), nullable=False, unique=True)
+
+
+class FamilyMember(RecordMixin, Base):
+    __tablename__ = "family_members"
+    __table_args__ = (
+        UniqueConstraint("circle_id", "member_user_id"),
+        one_of("status", MEMBER_STATUSES),
+    )
+
+    circle_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("family_circles.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    member_user_id: Mapped[uuid.UUID] = mapped_column(Uuid, _user_fk(), nullable=False, index=True)
+    relation: Mapped[str] = mapped_column(String(40), nullable=False)
+    status: Mapped[str] = mapped_column(String(10), nullable=False, default="invited")
+    # What the member calls the owner in the app ("Baba"); falls back to the owner's first name.
+    owner_alias: Mapped[str | None] = mapped_column(String(40))
+
+
+class FamilyScope(RecordMixin, Base):
+    __tablename__ = "family_scopes"
+    __table_args__ = (
+        UniqueConstraint("member_id", "scope"),
+        # move_owner_money is absent from GRANTABLE_SCOPES, so the database itself refuses it.
+        one_of("scope", GRANTABLE_SCOPES, name="scope_grantable"),
+    )
+
+    member_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("family_members.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    scope: Mapped[str] = mapped_column(String(40), nullable=False)
+    granted_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
+    expires_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+# --- Account Aggregator data ----------------------------------------------------------------------------------
+
+
+class AAConsent(RecordMixin, Base):
+    __tablename__ = "aa_consents"
+    __table_args__ = (
+        one_of("status", CONSENT_STATUSES),
+        CheckConstraint("data_range_from <= data_range_to", name="data_range_ordered"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, _user_fk(), nullable=False, index=True)
+    provider: Mapped[str] = mapped_column(String(40), nullable=False)
+    template: Mapped[str | None] = mapped_column(String(40))
+    consent_handle: Mapped[str] = mapped_column(String(120), nullable=False, unique=True)
+    # The provider's consent artefact id, known once the user approves.
+    consent_id: Mapped[str | None] = mapped_column(String(120), unique=True)
+    status: Mapped[str] = mapped_column(String(10), nullable=False, default="PENDING")
+    purpose_code: Mapped[str] = mapped_column(String(10), nullable=False)
+    fi_types: Mapped[list[str]] = mapped_column(StringList, nullable=False)
+    data_range_from: Mapped[date] = mapped_column(Date, nullable=False)
+    data_range_to: Mapped[date] = mapped_column(Date, nullable=False)
+    # ISO 8601 durations, for example "P90D" (data life) and "P1D" (fetch frequency).
+    data_life: Mapped[str] = mapped_column(String(20), nullable=False)
+    frequency: Mapped[str] = mapped_column(String(20), nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
+    playbook: Mapped[str | None] = mapped_column(String(80))
+
+
+class FISnapshot(RecordMixin, Base):
+    __tablename__ = "fi_snapshots"
+
+    consent_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("aa_consents.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    fip_id: Mapped[str] = mapped_column(String(80), nullable=False)
+    fi_type: Mapped[str] = mapped_column(String(40), nullable=False)
+    payload: Mapped[Any] = mapped_column(
+        "payload_encrypted", EncryptedJSON("fi_snapshots.payload_encrypted"), nullable=False
+    )
+    fetched_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
+    delete_after: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False, index=True)
+
+
+class Account(RecordMixin, EvidenceMixin, Base):
+    __tablename__ = "accounts"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, _user_fk(), nullable=False, index=True)
+    consent_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("aa_consents.id", ondelete="CASCADE"), index=True
+    )
+    fi_type: Mapped[str] = mapped_column(String(40), nullable=False)
+    masked_number: Mapped[str] = mapped_column(String(40), nullable=False)
+    fip_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    current_balance: Mapped[Decimal] = mapped_column(Money(), nullable=False)
+    as_of: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
+
+
+class Transaction(RecordMixin, EvidenceMixin, Base):
+    __tablename__ = "transactions"
+    __table_args__ = (
+        one_of("type", TXN_TYPES),
+        CheckConstraint("amount > 0", name="amount_positive"),
+        Index("ix_transactions_account_date", "account_id", "txn_date"),
+    )
+
+    account_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("accounts.id", ondelete="CASCADE"), nullable=False)
+    txn_date: Mapped[date] = mapped_column(Date, nullable=False)
+    amount: Mapped[Decimal] = mapped_column(Money(), nullable=False)
+    type: Mapped[str] = mapped_column(String(6), nullable=False)
+    mode: Mapped[str] = mapped_column(String(20), nullable=False)
+    narration: Mapped[str | None] = mapped_column(EncryptedString("transactions.narration"))
+    counterparty: Mapped[str | None] = mapped_column(EncryptedString("transactions.counterparty"))
+    category: Mapped[str | None] = mapped_column(String(40))
+    # "rules", "llm" or "fixture" (spec §5.5).
+    category_source: Mapped[str | None] = mapped_column(String(20))
+    is_recurring: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    recurring_group_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, index=True)
+
+
+# --- Insurance ------------------------------------------------------------------------------------------------
+
+
+class Policy(RecordMixin, EvidenceMixin, Base):
+    __tablename__ = "policies"
+    __table_args__ = (
+        one_of("room_rent_cap_type", ROOM_RENT_CAP_TYPES),
+        CheckConstraint("copay_pct >= 0 AND copay_pct <= 100", name="copay_pct_range"),
+    )
+
+    # The policyholder.
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, _user_fk(), nullable=False, index=True)
+    consent_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("aa_consents.id", ondelete="CASCADE"), index=True
+    )
+    insurer: Mapped[str] = mapped_column(String(120), nullable=False)
+    policy_number_masked: Mapped[str] = mapped_column(String(40), nullable=False)
+    type: Mapped[str] = mapped_column(String(40), nullable=False)
+    sum_insured: Mapped[Decimal] = mapped_column(Money(), nullable=False)
+    room_rent_cap_type: Mapped[str] = mapped_column(String(30), nullable=False, default="none")
+    # Percent of sum insured per day, or rupees per day, depending on room_rent_cap_type.
+    room_rent_cap_value: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
+    copay_pct: Mapped[Decimal] = mapped_column(Numeric(5, 2), nullable=False, default=Decimal("0"))
+    waiting_periods: Mapped[dict[str, Any]] = mapped_column(JSONType, nullable=False, default=dict)
+    renewal_date: Mapped[date | None] = mapped_column(Date)
+
+
+class PolicyClause(RecordMixin, Base):
+    __tablename__ = "policy_clauses"
+    __table_args__ = (UniqueConstraint("policy_id", "clause_ref"),)
+
+    policy_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("policies.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    clause_ref: Mapped[str] = mapped_column(String(40), nullable=False)
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    embedding: Mapped[list[float] | None] = mapped_column(EmbeddingType)
+
+
+# --- Cases, options, approvals and actions --------------------------------------------------------------------
+
+
+class Case(RecordMixin, Base):
+    __tablename__ = "cases"
+    __table_args__ = (one_of("urgency", URGENCIES),)
+
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, _user_fk(), nullable=False, index=True)
+    # Set when a Family Circle member acts on the owner's behalf; the owner is acting_for_user_id.
+    acting_for_user_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, _user_fk("SET NULL"), index=True)
+    playbook: Mapped[str] = mapped_column(String(80), nullable=False)
+    status: Mapped[str] = mapped_column(String(30), nullable=False, default="open")
+    urgency: Mapped[str] = mapped_column(String(10), nullable=False, default="medium")
+    sentiment: Mapped[str | None] = mapped_column(String(30))
+    summary: Mapped[str | None] = mapped_column(Text)
+
+
+def _case_fk() -> ForeignKey:
+    return ForeignKey("cases.id", ondelete="CASCADE")
+
+
+class CaseFact(RecordMixin, EvidenceMixin, Base):
+    __tablename__ = "case_facts"
+    __table_args__ = (CheckConstraint("confidence >= 0 AND confidence <= 1", name="confidence_range"),)
+
+    case_id: Mapped[uuid.UUID] = mapped_column(Uuid, _case_fk(), nullable=False, index=True)
+    key: Mapped[str] = mapped_column(String(80), nullable=False)
+    value: Mapped[Any] = mapped_column(JSONType, nullable=False)
+    confidence: Mapped[Decimal] = mapped_column(Numeric(4, 3), nullable=False, default=Decimal("1"))
+
+
+class CaseOption(RecordMixin, Base):
+    __tablename__ = "case_options"
+
+    case_id: Mapped[uuid.UUID] = mapped_column(Uuid, _case_fk(), nullable=False, index=True)
+    label: Mapped[str] = mapped_column(String(160), nullable=False)
+    score: Mapped[Decimal] = mapped_column(Numeric(6, 2), nullable=False)
+    components: Mapped[dict[str, Any]] = mapped_column(JSONType, nullable=False, default=dict)
+    flags: Mapped[list[str]] = mapped_column(StringList, nullable=False, default=list)
+    evidence_refs: Mapped[list[str]] = mapped_column(StringList, nullable=False, default=list)
+
+
+class Approval(RecordMixin, Base):
+    __tablename__ = "approvals"
+    __table_args__ = (one_of("method", APPROVAL_METHODS),)
+
+    case_id: Mapped[uuid.UUID] = mapped_column(Uuid, _case_fk(), nullable=False, index=True)
+    option_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("case_options.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    approved_by_user_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("users.id"), nullable=False)
+    method: Mapped[str] = mapped_column(String(10), nullable=False)
+    signature: Mapped[str] = mapped_column(String(512), nullable=False)
+    approved_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
+
+
+class Action(RecordMixin, Base):
+    __tablename__ = "actions"
+
+    case_id: Mapped[uuid.UUID] = mapped_column(Uuid, _case_fk(), nullable=False, index=True)
+    # The fresh approval this write runs under (AGENTS rule 6).
+    approval_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("approvals.id"), index=True)
+    tool: Mapped[str] = mapped_column(String(120), nullable=False)
+    args_redacted: Mapped[dict[str, Any]] = mapped_column(JSONType, nullable=False, default=dict)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="prepared")
+    idempotency_key: Mapped[str] = mapped_column(String(120), nullable=False, unique=True)
+    result_ref: Mapped[str | None] = mapped_column(String(200))
+
+
+class TimelineEvent(RecordMixin, Base):
+    __tablename__ = "timeline_events"
+    __table_args__ = (Index("ix_timeline_events_case_at", "case_id", "at"),)
+
+    case_id: Mapped[uuid.UUID] = mapped_column(Uuid, _case_fk(), nullable=False)
+    type: Mapped[str] = mapped_column(String(60), nullable=False)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    detail: Mapped[str | None] = mapped_column(Text)
+    at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
+
+
+# --- Signals and recovery -------------------------------------------------------------------------------------
+
+
+class Alert(RecordMixin, Base):
+    __tablename__ = "alerts"
+    __table_args__ = (
+        one_of("status", ALERT_STATUSES),
+        Index("ix_alerts_user_status", "user_id", "status"),
+        # One alert per condition: the signals job updates it instead of adding duplicates.
+        Index("uq_alerts_user_dedupe_key", "user_id", "dedupe_key", unique=True),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, _user_fk(), nullable=False)
+    type: Mapped[str] = mapped_column(String(60), nullable=False)
+    dedupe_key: Mapped[str | None] = mapped_column(String(200))
+    severity: Mapped[str] = mapped_column(String(10), nullable=False)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    body: Mapped[str] = mapped_column(Text, nullable=False)
+    data: Mapped[dict[str, Any]] = mapped_column(JSONType, nullable=False, default=dict)
+    status: Mapped[str] = mapped_column(String(10), nullable=False, default="new")
+    due_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+class ReadinessScore(RecordMixin, Base):
+    __tablename__ = "readiness_scores"
+    __table_args__ = (
+        CheckConstraint("score >= 0 AND score <= 100", name="score_range"),
+        Index("ix_readiness_scores_user_computed", "user_id", "computed_at"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, _user_fk(), nullable=False)
+    score: Mapped[int] = mapped_column(Integer, nullable=False)
+    components: Mapped[dict[str, Any]] = mapped_column(JSONType, nullable=False)
+    fixes: Mapped[list[dict[str, Any]]] = mapped_column(JSONType, nullable=False)
+    computed_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
+
+
+class MoneyOwed(RecordMixin, EvidenceMixin, Base):
+    __tablename__ = "money_owed"
+    __table_args__ = (
+        one_of("kind", MONEY_OWED_KINDS),
+        CheckConstraint("amount > 0", name="amount_positive"),
+        CheckConstraint("compensation_due >= 0", name="compensation_nonnegative"),
+        Index("uq_money_owed_user_txn_ref", "user_id", "txn_ref", unique=True),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, _user_fk(), nullable=False, index=True)
+    kind: Mapped[str] = mapped_column(String(30), nullable=False)
+    amount: Mapped[Decimal] = mapped_column(Money(), nullable=False)
+    txn_ref: Mapped[str] = mapped_column(String(80), nullable=False)
+    txn_date: Mapped[date] = mapped_column(Date, nullable=False)
+    tat_deadline: Mapped[date] = mapped_column(Date, nullable=False)
+    compensation_due: Mapped[Decimal] = mapped_column(Money(), nullable=False, default=Decimal("0"))
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="open")
+    payee: Mapped[str | None] = mapped_column(String(160))
+    # The dispute case, once the user raises one (checked by core.recover.money_owed, not a database FK).
+    case_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    resolved_on: Mapped[date | None] = mapped_column(Date)
+
+
+class VaultDocument(RecordMixin, Base):
+    __tablename__ = "vault_documents"
+
+    # Who uploaded it, and whose document it is (they differ when a Family Circle member uploads for the owner).
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, _user_fk(), nullable=False, index=True)
+    owner_user_id: Mapped[uuid.UUID] = mapped_column(Uuid, _user_fk(), nullable=False, index=True)
+    doc_type: Mapped[str] = mapped_column(String(40), nullable=False)
+    storage_key: Mapped[str] = mapped_column(String(300), nullable=False, unique=True)
+    encrypted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    tags: Mapped[list[str]] = mapped_column(StringList, nullable=False, default=list)
+    title: Mapped[str | None] = mapped_column(EncryptedString("vault_documents.title"))
+    content_type: Mapped[str | None] = mapped_column(String(60))
+    size_bytes: Mapped[int | None] = mapped_column(Integer)
+    # Of the plaintext: lets the app tell whether its offline copy is current.
+    sha256: Mapped[str | None] = mapped_column(String(64))
+
+
+class VaultShare(RecordMixin, Base):
+    """The owner shares one document with one Family Circle member (spec §6.4). Only counts while the member is
+    still active in the owner's circle."""
+
+    __tablename__ = "vault_shares"
+    __table_args__ = (UniqueConstraint("document_id", "member_user_id"),)
+
+    document_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("vault_documents.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    member_user_id: Mapped[uuid.UUID] = mapped_column(Uuid, _user_fk(), nullable=False, index=True)
+    shared_by_user_id: Mapped[uuid.UUID] = mapped_column(Uuid, _user_fk(), nullable=False)
+    revoked_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+class Appeal(RecordMixin, Base):
+    __tablename__ = "appeals"
+    __table_args__ = (
+        one_of("stage", APPEAL_STAGES),
+        CheckConstraint("deducted_amount >= 0", name="deducted_nonnegative"),
+    )
+
+    case_id: Mapped[uuid.UUID] = mapped_column(Uuid, _case_fk(), nullable=False, index=True)
+    letter_doc_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("vault_documents.id", ondelete="SET NULL"))
+    deducted_amount: Mapped[Decimal] = mapped_column(Money(), nullable=False)
+    reason_extracted: Mapped[str | None] = mapped_column(Text)
+    clause_refs: Mapped[list[str]] = mapped_column(StringList, nullable=False, default=list)
+    grounds: Mapped[list[dict[str, Any]]] = mapped_column(JSONType, nullable=False, default=list)
+    draft_text: Mapped[str | None] = mapped_column(EncryptedString("appeals.draft_text"))
+    # The insurer's letter as received (it names the patient and their treatment).
+    letter_text: Mapped[str | None] = mapped_column(EncryptedString("appeals.letter_text"))
+    # [F<n>] markers in draft_text -> case fact ids.
+    citations: Mapped[list[dict[str, Any]]] = mapped_column(JSONType, nullable=False, default=list)
+    drafted_by: Mapped[str | None] = mapped_column(String(20))
+    grievance_ref: Mapped[str | None] = mapped_column(String(80))
+    stage: Mapped[str] = mapped_column(String(20), nullable=False, default="insurer")
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="draft")
+    next_action_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+# --- Audit ledger ---------------------------------------------------------------------------------------------
+
+
+class AuditLog(RecordMixin, Base):
+    """Append-only, hash-chained: hash = sha256(prev_hash + canonical_json(entry)). See core/gateway/audit.py."""
+
+    __tablename__ = "audit_log"
+
+    seq: Mapped[int] = mapped_column(BigInteger().with_variant(Integer, "sqlite"), nullable=False, unique=True)
+    actor_user_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, index=True)
+    on_behalf_of_user_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, index=True)
+    action: Mapped[str] = mapped_column(String(120), nullable=False)
+    tool: Mapped[str | None] = mapped_column(String(120))
+    consent_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    case_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, index=True)
+    payload_hash: Mapped[str | None] = mapped_column(String(64))
+    prev_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    hash: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)

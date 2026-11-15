@@ -1,0 +1,103 @@
+import 'dart:io';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../api/case_stream.dart';
+import '../api/dio_api.dart';
+import '../api/models.dart';
+import '../api/saathi_api.dart';
+import '../core/biometrics.dart';
+import '../core/config.dart';
+import '../core/local_vault.dart';
+import '../core/location.dart';
+import '../core/media.dart';
+import '../core/offline.dart';
+import '../core/secure_store.dart';
+import '../core/sms_code.dart';
+import 'session.dart';
+
+// --- platform and services (tests override these) ---
+
+final configProvider = Provider<AppConfig>((ref) => AppConfig.fromEnvironment());
+
+final sharedPreferencesProvider = Provider<SharedPreferences>(
+  (ref) => throw UnimplementedError('Override with the instance loaded in main()'),
+);
+
+final secureStoreProvider = Provider<SecureStore>((ref) => const DeviceSecureStore());
+
+final tokenStoreProvider = Provider<TokenStore>((ref) => TokenStore(ref.watch(secureStoreProvider)));
+
+final apiProvider = Provider<SaathiApi>((ref) {
+  return DioSaathiApi.create(
+    ref.watch(configProvider),
+    ref.watch(tokenStoreProvider),
+    onSignedOut: () => ref.read(sessionProvider.notifier).sessionEnded(),
+  );
+});
+
+final caseStreamClientProvider = Provider<CaseStreamClient>(
+  (ref) => WebSocketCaseStream(ref.watch(configProvider), ref.watch(tokenStoreProvider)),
+);
+
+final biometricsProvider = Provider<Biometrics>((ref) => DeviceBiometrics());
+
+final smsCodeReaderProvider = Provider<SmsCodeReader>((ref) => PlatformSmsCodeReader());
+
+final voiceRecorderProvider = Provider<VoiceRecorder>((ref) => DeviceVoiceRecorder());
+
+final photoSourceProvider = Provider<PhotoSource>((ref) => DevicePhotoSource());
+
+final localVaultProvider = Provider<EncryptedStore>(
+  (ref) => LocalVault(
+    keys: ref.watch(secureStoreProvider),
+    directory: () async => Directory('${(await getApplicationSupportDirectory()).path}/vault'),
+  ),
+);
+
+final offlineVaultProvider = Provider<OfflineVault>((ref) => OfflineVault(ref.watch(localVaultProvider)));
+
+final caseCacheProvider = Provider<CaseCache>((ref) => CaseCache(ref.watch(localVaultProvider)));
+
+final locationSourceProvider = Provider<LocationSource>((ref) => const DeviceLocationSource());
+
+/// "Now" for scope expiry checks. Tests pin it.
+final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+// --- server data ---
+
+final readinessProvider = FutureProvider.autoDispose<Readiness>((ref) => ref.watch(apiProvider).readiness());
+
+final alertsProvider = FutureProvider.autoDispose<List<SaathiAlert>>((ref) => ref.watch(apiProvider).alerts());
+
+final consentTemplatesProvider = FutureProvider.autoDispose<List<ConsentTemplate>>(
+  (ref) => ref.watch(apiProvider).consentTemplates(),
+);
+
+final consentsProvider = FutureProvider.autoDispose<List<Consent>>((ref) => ref.watch(apiProvider).consents());
+
+final familyProvider = FutureProvider.autoDispose<FamilyOverview>((ref) => ref.watch(apiProvider).family());
+
+final appealsProvider = FutureProvider.autoDispose<List<Appeal>>((ref) => ref.watch(apiProvider).appeals());
+
+final appealProvider = FutureProvider.autoDispose.family<Appeal, String>(
+  (ref, id) => ref.watch(apiProvider).appeal(id),
+);
+
+final moneyOwedProvider = FutureProvider.autoDispose<List<MoneyOwed>>((ref) => ref.watch(apiProvider).moneyOwed());
+
+final suspiciousProvider = FutureProvider.autoDispose<FraudScanResult>(
+  (ref) => ref.watch(apiProvider).suspiciousActivity(),
+);
+
+final scamSosProvider = FutureProvider.autoDispose.family<ScamSosResult, String>(
+  (ref, caseId) => ref.watch(apiProvider).scamSos(caseId),
+);
+
+final policiesProvider = FutureProvider.autoDispose<List<PolicySummary>>((ref) => ref.watch(apiProvider).policies());
+
+final preauthProvider = FutureProvider.autoDispose.family<PreauthStatus, String>(
+  (ref, caseId) => ref.watch(apiProvider).preauthStatus(caseId),
+);

@@ -4,8 +4,22 @@
 !.env.example
 node_modules
 **/node_modules
-frontend/dist
+apps/web/dist
 data/*.sqlite3*
 PPT_IDEA
 *.pdf
 *.log
+.venv
+**/__pycache__
+.pytest_cache
+.mypy_cache
+.ruff_cache
+# No image ships the Flutter app (only its shared strings, which the website reads), local encrypted files or
+# test databases.
+apps/mobile/*
+!apps/mobile/lib
+apps/mobile/lib/*
+!apps/mobile/lib/l10n
+apps/website/dist
+data/objects
+**/*.sqlite3*

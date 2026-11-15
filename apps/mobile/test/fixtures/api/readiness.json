@@ -1,0 +1,104 @@
+{
+  "score": 62,
+  "components": {
+    "total": "62.47",
+    "emergency_fund": {
+      "points": "7.47",
+      "max": 30,
+      "measure": {
+        "liquid_balance": "71000.00",
+        "monthly_essential_spend": "47499.00",
+        "months": "1.49",
+        "window": "2026-09-04..2026-12-02",
+        "essential_categories": [
+          "emi",
+          "groceries",
+          "health",
+          "insurance",
+          "rent",
+          "transport",
+          "utilities"
+        ],
+        "evidence": [
+          {
+            "source": "aa:mock",
+            "source_ref": "fi_snapshot:2762dbd3-d838-4459-b716-1352993de201",
+            "observed_at": "2026-12-02T13:30:00+00:00"
+          },
+          {
+            "source": "aa:mock",
+            "source_ref": "fi_snapshot:77627998-04e6-4def-9e47-440397795982",
+            "observed_at": "2026-12-02T13:30:00+00:00"
+          }
+        ]
+      }
+    },
+    "health_cover": {
+      "points": "18.00",
+      "max": 30,
+      "measure": {
+        "effective_cover": "180000.00",
+        "benchmark": "300000",
+        "city": "Pune",
+        "ratio": "0.60",
+        "penalty": "0",
+        "flags": [
+          "room_rent_cap"
+        ],
+        "policies": [
+          {
+            "policy_id": "ca2de0bc-94f6-4e82-863d-1fcddf424e07",
+            "owner": "Baba",
+            "source": "vault_upload",
+            "source_ref": "vault:baba_policy_schedule",
+            "observed_at": "2026-11-20T12:35:00+00:00"
+          }
+        ]
+      }
+    },
+    "debt_load": {
+      "points": "20.00",
+      "max": 20,
+      "measure": {
+        "monthly_emis": "14200.00",
+        "monthly_income": "92000.00",
+        "ratio": "0.15"
+      }
+    },
+    "family_preparedness": {
+      "points": "7.00",
+      "max": 10,
+      "measure": {
+        "family_circle": true,
+        "nominee_details": false,
+        "vault_documents": true
+      }
+    },
+    "protection_hygiene": {
+      "points": "10.00",
+      "max": 10,
+      "measure": {
+        "active_alert_consent": true,
+        "renewal_dates_known": true,
+        "no_lapsed_policy": true
+      }
+    }
+  },
+  "fixes": [
+    {
+      "key": "health_top_up",
+      "text": "add a health top-up",
+      "estimated_gain": "12.00",
+      "suggested_top_up": "120000.00",
+      "suggested_top_up_text": "₹1,20,000"
+    },
+    {
+      "key": "emergency_fund",
+      "text": "build 1 more month of emergency fund",
+      "estimated_gain": "5.00",
+      "amount": "47499.00",
+      "amount_text": "₹47,499"
+    }
+  ],
+  "computed_at": "2026-12-02T14:00:00Z"
+}

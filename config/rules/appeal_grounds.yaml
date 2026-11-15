@@ -1,0 +1,23 @@
+# Grounds checker for claim appeals (spec §6.13). Rules first: a ground applies only when every pattern matches
+# its source. Patterns are case-insensitive regular expressions.
+source: >-
+  Saathi 2.0 spec §6.13 (example grounds). Wording follows the proportionate-deduction exception in the
+  synthetic policy's clause 4.2; check against each insurer's policy wording.
+last_verified: "2026-11-07"
+
+grounds:
+  - key: room_upgrade_not_by_choice
+    title: The higher room was not the patient's choice
+    when:
+      deduction_reason: '\broom\b'
+      hospital_record: 'unavailable|allotted by the hospital|placed .* by the hospital|not (by|of) (the )?patient'
+      cited_clause: 'not chosen by the insured'
+  - key: document_missing
+    title: A missing document can be supplied
+    when:
+      deduction_reason: 'document|not submitted|not received|missing'
+  - key: clause_not_applicable
+    title: The cited clause does not cover this item
+    when:
+      deduction_reason: '.'
+      cited_clause_missing: true

@@ -1,0 +1,10 @@
+# Sign-in with a one-time code (spec §9 Auth). Saathi's own policy, not regulatory numbers.
+source: "Saathi design system v2 §8 (web log in: lockout after 5 wrong codes for 10 minutes; resend countdown)"
+last_verified: "2026-11-08"
+
+sign_in:
+  # Wrong codes in a row before the number is locked. Asking for a new code does not reset the count.
+  max_wrong_codes: 5
+  lockout_minutes: 10
+  # How long the app waits before offering "Resend code".
+  resend_after_seconds: 30

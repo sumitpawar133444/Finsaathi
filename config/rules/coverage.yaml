@@ -1,0 +1,20 @@
+# Coverage gap finder (spec §6.2). Flags are checked in this order; the first one found names the alert.
+source: Saathi 2.0 spec §6.2 (room-rent cap, co-pay, disease sub-limits, active waiting periods, low sum insured)
+last_verified: "2026-11-07"
+
+flags:
+  room_rent_cap:
+    label: room-rent cap
+    clause_keywords: ["room rent", "room, boarding"]
+  copay:
+    label: co-pay
+    clause_keywords: ["co-pay", "copay", "co-payment"]
+  sub_limit:
+    label: disease sub-limit
+    clause_keywords: ["sub-limit", "sublimit", "sub limit"]
+  waiting_period:
+    label: waiting period
+    clause_keywords: ["waiting period"]
+  sum_insured_below_benchmark:
+    label: low sum insured
+    clause_keywords: ["sum insured"]

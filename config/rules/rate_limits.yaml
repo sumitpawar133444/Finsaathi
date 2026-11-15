@@ -1,0 +1,11 @@
+# Request limits (spec §3 API edge, §11). Saathi's own settings, not regulatory numbers.
+source: Saathi 2.0 spec §3 (rate limiting at the API edge) and §11 (abuse of sign-in and one-time codes).
+last_verified: "2026-11-07"
+
+limits:
+  # Sign-in codes: per phone number (stops SMS bombing one person) and per client address.
+  otp_request_per_phone: { requests: 3, window_seconds: 600 }
+  otp_request_per_ip: { requests: 20, window_seconds: 600 }
+  otp_verify_per_ip: { requests: 30, window_seconds: 600 }
+  # Everything else, per signed-in user.
+  api_per_user: { requests: 600, window_seconds: 60 }

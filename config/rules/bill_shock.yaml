@@ -1,0 +1,39 @@
+# Bill-shock alerts (spec §6.7).
+source: >-
+  Saathi 2.0 spec §6.7 (flag a bill or recurring debit above 1.5x its 3-month median; flag new subscriptions;
+  suggest split payment or an autopay plan). The minimum increase and the windows are Saathi's own settings, not
+  regulatory numbers.
+last_verified: "2026-11-07"
+
+ratio: "1.5"
+# The latest bill is compared with the median of this many earlier bills from the same payee.
+history_occurrences: 3
+# Ignore small jumps (a ₹600 bill becoming ₹950) even when the ratio is crossed.
+min_increase: "1000"
+# Only bills paid in the last this-many days raise an alert.
+recent_days: 30
+# Debits in these categories are bills (config/rules/categories.yaml assigns categories).
+bill_categories: [credit_card, utilities, subscription, insurance, rent]
+labels:
+  credit_card: Credit card bill
+  utilities: Bill
+  subscription: Subscription
+  insurance: Insurance premium
+  rent: Rent
+
+new_subscription:
+  categories: [subscription]
+  # A subscription first paid within this many days is new.
+  within_days: 45
+
+# {extra} is the amount above the usual bill; {usual} the usual bill. Texts only: Saathi does not move money here.
+suggestions:
+  credit_card:
+    - "Ask your card issuer to convert the extra {extra} into EMIs (split payment) instead of paying it at once"
+    - "Set up an autopay plan for the card so next month's bill is paid on time"
+  default:
+    - "Check the bill for errors or one-off charges before paying"
+    - "Ask the biller about paying the extra {extra} in parts"
+    - "Set up autopay so the bill is paid on time"
+  new_subscription:
+    - "Cancel it if you did not sign up for it"

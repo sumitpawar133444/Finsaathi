@@ -1,0 +1,8 @@
+# Money SOS (spec §6.9). pay_now = max(0, liquid balance - obligations in the next 14 days - safety buffer),
+# capped by the user's own preference. gap = max(0, estimate - approved cover - pay_now).
+source: Saathi 2.0 spec §6.9 (formulas); the buffer and window are internal product policy
+last_verified: "2026-11-07"
+
+obligations_window_days: 14
+# Kept back from what the user can pay now, for food, transport and the unexpected during the emergency.
+safety_buffer: "5000"

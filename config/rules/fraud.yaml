@@ -1,0 +1,44 @@
+# Fraud shield and Scam SOS (spec §6.6).
+source: >-
+  Signals: Saathi 2.0 spec §6.6 (new payee above the user's 95th percentile; 3 or more debits within 10 minutes;
+  collect requests from unknown handles; debits between 00:00 and 05:00 above a threshold). The night threshold
+  and windows are Saathi's own settings. Helpline 1930 and the National Cybercrime Reporting Portal: Indian
+  Cybercrime Coordination Centre (I4C), Ministry of Home Affairs, https://i4c.mha.gov.in/ncrp.aspx and the
+  CFCFRMS FAQ https://cyberpolice.nic.in/Download/CFCFRMS_FAQ.pdf (call 1930, then file on cybercrime.gov.in
+  within 24 hours using the acknowledgement number).
+last_verified: "2026-11-07"
+
+# Baseline: the user's own UPI debits from their linked bank data over this window.
+lookback_days: 90
+baseline_modes: [UPI]
+new_payee_percentile: 95
+rapid_debits:
+  count: 3
+  window_minutes: 10
+night:
+  start: "00:00"
+  end: "05:00"
+  min_amount: "2000"
+# Payments and collect requests from the last this-many hours are scanned.
+recent_hours: 72
+# Order statuses that mean money actually left the account.
+debit_statuses: [success]
+
+helpline:
+  number: "1930"
+  name: National Cyber Crime Helpline
+report_portal: "https://cybercrime.gov.in"
+file_complaint_within_hours: 24
+
+# Shown when no partner API can block a channel. Never worded as if Saathi blocked anything.
+# by_fip entries cover the synthetic fixture banks only. TODO(verify): real banks' official blocking steps.
+manual_block_steps:
+  default:
+    - "Call your bank's 24x7 helpline, using the number printed on the back of your debit card or in its official app."
+    - "Ask them to block UPI and your debit card on account {masked}, and to mark the payments above as fraud."
+    - "Write down the complaint number they give you."
+  by_fip:
+    MOCK-FIP-DEMOBANK:
+      - "Open the Demo Salary Bank (synthetic) app, go to Cards and UPI, and switch both off for account {masked}."
+      - "Or call the 24x7 number on the back of your Demo Salary Bank card and ask to block UPI and the card."
+      - "Write down the complaint number they give you."

@@ -1,0 +1,26 @@
+# Insurance claim appeal escalation ladder (spec §6.13).
+source: >-
+  IRDAI grievance process as summarised by PIB (https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=2299382):
+  insurers resolve within 14 days, then IRDAI Bima Bharosa. Council for Insurance Ombudsmen
+  (https://www.cioins.co.in/Procedure/): Ombudsman once 30 days pass without resolution, within 1 year of the
+  rejection or partial settlement.
+last_verified: "2026-11-07"
+
+# Remind the user to review and send a draft after this many days.
+draft_review_reminder_days: 2
+stages:
+  insurer:
+    title: Insurer's Grievance Redressal Officer
+    wait_days: 14
+  bima_bharosa:
+    title: IRDAI Bima Bharosa
+    # TODO(verify): IRDAI sets no separate turnaround; 16 days brings the total to the Ombudsman's 30-day mark.
+    wait_days: 16
+    portal: https://bimabharosa.irdai.gov.in/
+    helpline: "155255"
+  ombudsman:
+    title: Insurance Ombudsman
+    # TODO(verify): the Ombudsman's own decision timeline; used only to schedule a follow-up reminder.
+    wait_days: 90
+    portal: https://www.cioins.co.in/
+    file_within_days_of_settlement: 365

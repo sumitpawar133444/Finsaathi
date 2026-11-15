@@ -1,0 +1,229 @@
+/* Saathi design system v2 tokens (docs/Design/SAATHI_DESIGN_SYSTEM.md §2–§4, §7). Screens use these through
+   Tailwind utilities (bg-night, text-slate, rounded-panel, …); never hard-code colours, fonts or radii. */
+
+/* §3 fonts, self-hosted and cut to what the site uses (scripts/subset_fonts.py): Latin with the rupee sign, and
+   Devanagari in its own file so English pages never download it. */
+@font-face {
+  font-family: 'Anek Latin Variable';
+  src: url('../assets/fonts/anek-latin.woff2') format('woff2');
+  font-weight: 500 800;
+  font-stretch: 80% 92%;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+20B9, U+2122, U+2190-2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter Variable';
+  src: url('../assets/fonts/inter.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+20B9, U+2122, U+2190-2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Anek Devanagari Variable';
+  src: url('../assets/fonts/anek-devanagari.woff2') format('woff2');
+  font-weight: 400 800;
+  font-stretch: 80% 100%;
+  font-display: swap;
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+25CC, U+A8E0-A8FF;
+}
+
+@theme {
+  /* §2 colour */
+  --color-night: #06132e;
+  --color-night-2: #0e2552;
+  --color-ink: #0a1f44;
+  --color-cyan: #00b8f0;
+  --color-cyan-ink: #0070c0;
+  --color-cyan-wash: #e5f6fd;
+  --color-paper: #f5f7fa;
+  --color-surface: #ffffff;
+  --color-mist: #e3e9f1;
+  --color-slate: #5b6b82;
+  --color-slate-2: #8a97ab;
+  --color-amber: #f59e0b;
+  --color-amber-ink: #8a5300;
+  --color-amber-wash: #fef4e2;
+  --color-green: #12a150;
+  --color-green-ink: #0b6e37;
+  --color-green-wash: #e4f5ea;
+  --color-red: #e5484d;
+  --color-red-ink: #b4232a;
+  --color-red-wash: #fdecec;
+  /* Text on night */
+  --color-on-night: #eaf1fb;
+  --color-on-night-body: #b9cae3;
+  --color-on-night-muted: #9fb2d1;
+  /* Website surfaces that follow dark mode (§2); see .site-theme below. Night sections use night tokens. */
+  --color-site-bg: #f5f7fa;
+  --color-site-surface: #ffffff;
+  --color-site-text: #0a1f44;
+  --color-site-muted: #5b6b82;
+  --color-site-line: #e3e9f1;
+  --color-site-soft: #eef2f7;
+  --color-site-wash: #e5f6fd;
+  /* The real gap on site surfaces: amber ink on light, amber on dark. */
+  --color-site-gap: #8a5300;
+
+  /* §3 type. Display width (Anek "wdth" axis) is set with the wdth-* utilities below. */
+  --font-sans: 'Inter Variable', 'Anek Devanagari Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Anek Latin Variable', 'Anek Devanagari Variable', ui-sans-serif, system-ui, sans-serif;
+  /* Website scale */
+  --text-hero: clamp(3.375rem, 7vw, 6rem);
+  --text-hero--line-height: 0.92;
+  --text-section: clamp(2.375rem, 4.6vw, 4rem);
+  --text-section--line-height: 0.98;
+  --text-step: clamp(2rem, 3.4vw, 3rem);
+  --text-step--line-height: 1;
+  --text-intro: 1.1875rem;
+  --text-intro--line-height: 1.55;
+  --text-nav: 0.9375rem;
+  /* App scale (web) */
+  --text-page-title: 2.25rem;
+  --text-page-title--line-height: 1.1;
+  --text-panel-title: 1rem;
+  --text-panel-title--line-height: 1.35;
+  --text-app-body: 0.90625rem;
+  --text-app-body--line-height: 1.5;
+  --text-app-label: 0.84375rem;
+  --text-app-label--line-height: 1.45;
+  --text-ledger-total: 3rem;
+  --text-ledger-total--line-height: 1;
+  --text-amount-xl: 2.5rem;
+  --text-amount-xl--line-height: 1;
+  --text-transcript: 1.5625rem;
+  --text-transcript--line-height: 1.24;
+
+  /* §4 radii (a hierarchy, not one size) */
+  --radius-sheet: 28px;
+  --radius-sos: 26px;
+  --radius-showcase: 24px;
+  --radius-panel: 18px;
+  --radius-btn: 14px;
+  --radius-btn-app: 16px;
+  --radius-input: 14px;
+  --radius-tile: 12px;
+
+  /* §4 elevation: cards use a 1px border and no shadow; these are the only shadows. */
+  --shadow-float: 0 24px 50px -20px rgb(6 19 46 / 0.35);
+  --shadow-phone: 0 40px 90px -30px rgb(0 0 0 / 0.7);
+  --shadow-showcase: 0 30px 60px -36px rgb(6 19 46 / 0.35);
+
+  /* §4 breakpoints. The spec's "≤900px" is `max-menu:` (width < 901px); `menu:` is wider than 900px. */
+  --breakpoint-narrow: 35.0625rem; /* 561px. ≤560: single-column trust strip, footer adjustments */
+  --breakpoint-tabs: 48.0625rem; /* 769px. ≤768: app sidebar becomes a bottom tab bar */
+  --breakpoint-menu: 56.3125rem; /* 901px. ≤900: site hamburger menu, single-column hero, inline story screens */
+  --breakpoint-tight: 67.5625rem; /* 1081px. ≤1080: tighter nav and story columns */
+  --breakpoint-rail: 75.0625rem; /* 1201px. ≤1200: app sidebar collapses to icons */
+
+  /* §7 motion */
+  --ease-rise: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-sheet: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-breathe: breathe 2.4s ease-in-out infinite;
+  --animate-hero-rise: hero-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-drawer-in: drawer-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @keyframes drawer-in {
+    from {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+
+  @keyframes breathe {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 0.9;
+    }
+    50% {
+      transform: scale(1.06);
+      opacity: 0.45;
+    }
+  }
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+}
+
+/* §2 website dark mode: light sections only, and only inside the public site (the app's dark mode is out of
+   scope). Add class "site-theme" to the public layout's root. */
+@media (prefers-color-scheme: dark) {
+  .site-theme:not([data-theme='light']) {
+    color-scheme: dark;
+    --color-site-bg: #08122a;
+    --color-site-surface: #0e1d3d;
+    --color-site-text: #e8eef7;
+    --color-site-muted: #9aa8bf;
+    --color-site-line: #1e2d4d;
+    --color-site-soft: #13244a;
+    --color-site-wash: #0f2b4f;
+    --color-site-gap: #f59e0b;
+  }
+}
+.site-theme[data-theme='dark'] {
+  color-scheme: dark;
+  --color-site-bg: #08122a;
+  --color-site-surface: #0e1d3d;
+  --color-site-text: #e8eef7;
+  --color-site-muted: #9aa8bf;
+  --color-site-line: #1e2d4d;
+  --color-site-soft: #13244a;
+  --color-site-wash: #0f2b4f;
+  --color-site-gap: #f59e0b;
+}
+
+/* §3: Hindi and Marathi lines get +10% line height across the type scale. */
+html:lang(hi),
+html:lang(mr) {
+  --text-hero--line-height: 1.01;
+  --text-section--line-height: 1.08;
+  --text-step--line-height: 1.1;
+  --text-intro--line-height: 1.7;
+  --text-page-title--line-height: 1.21;
+  --text-panel-title--line-height: 1.49;
+  --text-app-body--line-height: 1.65;
+  --text-app-label--line-height: 1.6;
+  --text-ledger-total--line-height: 1.1;
+  --text-amount-xl--line-height: 1.1;
+  --text-transcript--line-height: 1.36;
+}
+
+/* Anek's width axis for font-display text: wdth-80 … wdth-92 (default 84). Display headings use 84–86, amounts 80,
+   transcripts 92. */
+@utility wdth-* {
+  --wdth: --value(integer);
+}
+
+@layer components {
+  /* Read --wdth on the element itself (a theme variable would resolve it once, at :root). */
+  .font-display {
+    font-variation-settings: 'wdth' var(--wdth, 84);
+    letter-spacing: -0.01em;
+  }
+}
+
+/* §4 website container and section rhythm */
+@utility site-container {
+  width: min(1200px, 100% - 48px);
+  margin-inline: auto;
+  @media (max-width: 560px) {
+    width: calc(100% - 40px);
+  }
+}
+@utility site-section {
+  padding-block: 120px;
+  @media (max-width: 900px) {
+    padding-block: 88px;
+  }
+}
+
+/* §4 touch target: at least 44px on the web */
+@utility touch {
+  min-width: 44px;
+  min-height: 44px;
+}

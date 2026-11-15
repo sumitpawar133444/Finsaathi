@@ -1,0 +1,18 @@
+[
+  {
+    "id": "ca2de0bc-94f6-4e82-863d-1fcddf424e07",
+    "owner_user_id": "28b83c8d-40cd-4a04-8468-ecbfe3e83e5b",
+    "owner_label": "Baba",
+    "mine": false,
+    "insurer": "Suraksha Health Insurance (synthetic)",
+    "policy_number_masked": "XXXX-XX-7781",
+    "type": "individual_health_senior",
+    "sum_insured": "300000.00",
+    "renewal_date": "2027-03-15",
+    "evidence": {
+      "source": "vault_upload",
+      "source_ref": "vault:baba_policy_schedule",
+      "observed_at": "2026-11-20T12:35:00+00:00"
+    }
+  }
+]

@@ -1,0 +1,17 @@
+# Recurring credit/debit detection (spec §5.5): same counterparty, amount within ±10%, day-of-month within ±3
+# days, at least 3 occurrences. The monthly gap bounds stop a merchant you pay every few days from looking like
+# a monthly bill.
+source: Saathi 2.0 spec §5.5 (product rule, not a regulatory number)
+last_verified: "2026-11-07"
+
+amount_tolerance_pct: 10
+day_of_month_tolerance: 3
+min_occurrences: 3
+min_gap_days: 20
+max_gap_days: 40
+# A counterparty paid more often than this (per month, over the stream's span) is a shop or cafe whose visits
+# happen to line up, not a monthly bill. Two a month still passes (rent plus maintenance to one landlord).
+max_counterparty_txns_per_month: 2.5
+# Recurring debits in these modes are EMI candidates unless their category says otherwise.
+emi_candidate_modes: [NACH, ACH, ECS]
+not_emi_categories: [investment, insurance, utilities, subscription, rent, transfer, credit_card]

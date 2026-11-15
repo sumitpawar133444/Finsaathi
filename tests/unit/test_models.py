@@ -1,0 +1,106 @@
+from __future__ import annotations
+
+import re
+
+from sqlalchemy import ForeignKeyConstraint, LargeBinary
+
+import db.models  # noqa: F401
+from db.base import Base
+from db.types import EncryptedDate, EncryptedJSON, EncryptedString
+
+TABLES = Base.metadata.tables
+
+SPEC_TABLES = {
+    "users",
+    "family_circles",
+    "family_members",
+    "family_scopes",
+    "aa_consents",
+    "fi_snapshots",
+    "accounts",
+    "transactions",
+    "policies",
+    "policy_clauses",
+    "cases",
+    "case_facts",
+    "case_options",
+    "approvals",
+    "actions",
+    "timeline_events",
+    "alerts",
+    "readiness_scores",
+    "money_owed",
+    "appeals",
+    "vault_documents",
+    "audit_log",
+}
+
+
+def test_every_spec_table_exists() -> None:
+    # Not in the §4 table list: otp_challenges (§6.3 owner OTP acceptance, sign-in), auth_sessions (§9 Auth) and
+    # vault_shares (§6.4 sharing with Family Circle members).
+    assert set(TABLES) == SPEC_TABLES | {"otp_challenges", "auth_sessions", "vault_shares"}
+
+
+def test_every_table_has_uuid_id_and_timestamps() -> None:
+    for name, table in TABLES.items():
+        assert {"id", "created_at", "updated_at"} <= set(table.columns.keys()), name
+        assert [column.name for column in table.primary_key.columns] == ["id"], name
+
+
+def test_no_commission_payout_or_margin_columns_anywhere() -> None:
+    # AGENTS rule 3: ranking never sees partner economics, so the schema never stores them next to options.
+    forbidden = re.compile(r"commission|payout|margin|incentive|brokerage", re.IGNORECASE)
+    offenders = [f"{t}.{c.name}" for t, table in TABLES.items() for c in table.columns if forbidden.search(c.name)]
+    assert offenders == []
+
+
+def test_sensitive_columns_are_encrypted_at_rest() -> None:
+    encrypted = {
+        f"{name}.{column.name}"
+        for name, table in TABLES.items()
+        for column in table.columns
+        if isinstance(column.type, (EncryptedString, EncryptedDate, EncryptedJSON))
+    }
+    assert encrypted == {
+        "users.phone",
+        "users.name",
+        "users.dob",
+        "fi_snapshots.payload_encrypted",
+        "transactions.narration",
+        "transactions.counterparty",
+        "appeals.draft_text",
+        "appeals.letter_text",
+        "vault_documents.title",
+    }
+    for column_ref in encrypted:
+        table, column = column_ref.split(".")
+        # The encryption context is the column itself, so a ciphertext cannot be moved to another column.
+        assert TABLES[table].columns[column].type.context == column_ref  # type: ignore[attr-defined]
+        assert isinstance(TABLES[table].columns[column].type.impl_instance, LargeBinary)  # type: ignore[attr-defined]
+
+
+def test_user_facing_fact_tables_carry_evidence() -> None:
+    for name in ("accounts", "transactions", "policies", "case_facts", "money_owed"):
+        columns = TABLES[name].columns
+        for evidence in ("source", "source_ref", "observed_at"):
+            assert not columns[evidence].nullable, f"{name}.{evidence}"
+
+
+def test_aa_derived_rows_are_deleted_with_their_consent() -> None:
+    for name in ("fi_snapshots", "accounts", "policies"):
+        fks = [fk for fk in TABLES[name].foreign_keys if fk.column.table.name == "aa_consents"]
+        assert [fk.ondelete for fk in fks] == ["CASCADE"], name
+    transactions_fk = next(fk for fk in TABLES["transactions"].foreign_keys if fk.column.table.name == "accounts")
+    assert transactions_fk.ondelete == "CASCADE"
+
+
+def test_audit_log_has_no_foreign_keys() -> None:
+    assert not [c for c in TABLES["audit_log"].constraints if isinstance(c, ForeignKeyConstraint)]
+
+
+def test_family_scope_constraint_never_allows_moving_owner_money() -> None:
+    check = next(c for c in TABLES["family_scopes"].constraints if c.name and "scope_grantable" in str(c.name))
+    sql = str(check.sqltext)  # type: ignore[attr-defined]
+    assert "view_policy" in sql
+    assert "move_owner_money" not in sql

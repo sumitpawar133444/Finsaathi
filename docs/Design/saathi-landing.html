@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paytm Saathi — Life happened? Tell Saathi.</title>
+<meta name="description" content="Saathi turns a money emergency into one clear, approved plan in under two minutes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,100..800&family=Anek+Devanagari:wdth,wght@75..125,100..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== Tokens (same as SAATHI_DESIGN_SYSTEM.md) ===== */
+:root {
+  --night: #06132E; --night-2: #0E2552; --ink: #0A1F44;
+  --cyan: #00B8F0; --cyan-ink: #0070C0; --cyan-wash: #E5F6FD;
+  --amber: #F59E0B; --amber-ink: #8A5300; --green: #12A150; --green-ink: #0B6E37; --red: #E5484D;
+  --on-night: #EAF1FB; --on-night-2: #9FB2D1;
+  --font-display: "Anek Latin", "Anek Devanagari", system-ui, sans-serif;
+  --font-ui: "Inter", "Anek Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* theme surfaces (light) */
+  color-scheme: light;
+  --bg: #F5F7FA; --surface: #FFFFFF; --text: #0A1F44; --muted: #5B6B82; --line: #E3E9F1; --soft: #EEF2F7; --wash: #E5F6FD;
+  --nav-h: 72px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { color-scheme: dark; --bg: #08122A; --surface: #0E1D3D; --text: #E8EEF7; --muted: #9AA8BF; --line: #1E2D4D; --soft: #13244A; --wash: #0F2B4F; }
+}
+:root[data-theme="dark"] { color-scheme: dark; --bg: #08122A; --surface: #0E1D3D; --text: #E8EEF7; --muted: #9AA8BF; --line: #1E2D4D; --soft: #13244A; --wash: #0F2B4F; }
+:root { box-sizing: border-box; padding-bottom: env(safe-area-inset-bottom, 0px); }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + env(safe-area-inset-top, 0px)); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+*, *::before, *::after { box-sizing: inherit; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-ui); -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+img, svg { max-width: 100%; }
+.num { font-variant-numeric: tabular-nums; }
+svg.i { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.wrap { width: min(1200px, 100% - 48px); margin: 0 auto; }
+.display { font-family: var(--font-display); font-variation-settings: "wdth" 84; font-weight: 700; letter-spacing: -0.01em; }
+:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; border-radius: 8px; }
+
+/* ===== Buttons ===== */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 52px; padding: 0 24px; border-radius: 14px; font: 600 16px/1 var(--font-ui); text-decoration: none; border: 0; cursor: pointer; white-space: nowrap; }
+.btn-cyan { background: var(--cyan); color: var(--night); }
+.btn-cyan:hover { background: #33C6F3; }
+.btn-ink { background: var(--ink); color: #fff; }
+.btn-ghost-night { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.28); }
+.btn-ghost-night:hover { box-shadow: inset 0 0 0 1px rgba(255,255,255,.6); }
+.btn-ghost { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
+.btn-sm { height: 42px; padding: 0 18px; font-size: 14.5px; border-radius: 12px; }
+
+/* ===== Header / nav ===== */
+.site-head { position: fixed; top: 0; left: 0; right: 0; z-index: 50; padding-top: env(safe-area-inset-top, 0px); color: #fff; transition: background .25s, color .25s, box-shadow .25s; }
+.site-head.scrolled { background: color-mix(in srgb, var(--surface) 88%, transparent); color: var(--text); backdrop-filter: blur(14px); box-shadow: 0 1px 0 var(--line); }
+.head-in { height: var(--nav-h); display: flex; align-items: center; gap: 36px; }
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.logo .mark { width: 34px; height: 34px; border-radius: 10px; background: var(--cyan); color: var(--night); display: grid; place-items: center; }
+.logo b { font-family: var(--font-display); font-variation-settings: "wdth" 86; font-size: 23px; font-weight: 700; line-height: 1; }
+.logo small { display: block; font-size: 11px; opacity: .7; font-weight: 500; }
+.nav { display: flex; gap: 28px; font-size: 15px; font-weight: 550; }
+.nav a { text-decoration: none; opacity: .86; }
+.nav a:hover { opacity: 1; }
+.head-cta { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+.head-cta .login { text-decoration: none; font-weight: 600; font-size: 15px; }
+.site-head .btn-cyan { height: 42px; }
+.menu-btn { display: none; margin-left: auto; width: 44px; height: 44px; border-radius: 12px; border: 0; background: transparent; color: inherit; place-items: center; cursor: pointer; }
+.mnav { position: fixed; inset: 0; z-index: 60; background: var(--night); color: #fff; padding: calc(env(safe-area-inset-top, 0px) + 16px) 24px calc(env(safe-area-inset-bottom, 0px) + 24px); display: none; flex-direction: column; }
+.mnav.open { display: flex; }
+.mnav .top { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+.mnav nav { display: flex; flex-direction: column; margin-top: 28px; }
+.mnav nav a { font-family: var(--font-display); font-variation-settings: "wdth" 86; font-weight: 650; font-size: 34px; padding: 12px 0; text-decoration: none; border-bottom: 1px solid #16294F; }
+.mnav .cta { margin-top: auto; display: grid; gap: 12px; }
+
+/* ===== Hero ===== */
+.hero { background: var(--night); color: #fff; position: relative; overflow: hidden; padding: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 56px) 0 0; }
+.hero::before { content: ""; position: absolute; width: 900px; height: 900px; right: -260px; top: -180px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,184,240,.16), rgba(0,184,240,0)); pointer-events: none; }
+.hero-grid { display: grid; grid-template-columns: 1.08fr .92fr; gap: 40px; align-items: center; position: relative; }
+.badge { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px 0 10px; border-radius: 999px; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); font-size: 13.5px; color: #CFE0F5; }
+.badge svg { color: var(--amber); width: 18px; height: 18px; }
+.hero h1 { font-size: clamp(54px, 7vw, 96px); line-height: .92; margin: 26px 0 26px; }
+.hero h1 span { display: block; }
+.hero .lead { font-size: clamp(18px, 1.6vw, 21px); line-height: 1.5; color: #B9CAE3; max-width: 34ch; margin: 0 0 34px; }
+.hero .lead strong { color: #fff; font-weight: 600; }
+.hero .ctas { display: flex; gap: 14px; flex-wrap: wrap; }
+.hero .meta { margin-top: 18px; font-size: 14px; color: #7F95BA; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero h1 span, .hero .lead, .hero .ctas, .hero .meta, .hero .badge { animation: rise .9s cubic-bezier(.2,.7,.2,1) both; }
+  .hero .badge { animation-delay: .05s; } .hero h1 span:nth-child(1) { animation-delay: .12s; } .hero h1 span:nth-child(2) { animation-delay: .22s; }
+  .hero .lead { animation-delay: .34s; } .hero .ctas { animation-delay: .44s; } .hero .meta { animation-delay: .5s; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+/* Hero phone demo */
+.stage { display: grid; place-items: center; padding-bottom: 8px; }
+.phone { width: 340px; height: 700px; border-radius: 50px; background: #0B1220; padding: 10px; box-shadow: 0 40px 90px -30px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.06) inset; position: relative; }
+.screen { position: relative; width: 100%; height: 100%; border-radius: 40px; overflow: hidden; background: #08183A; color: var(--on-night); }
+.island { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 104px; height: 30px; border-radius: 18px; background: #000; z-index: 3; }
+.sb { display: flex; justify-content: space-between; padding: 14px 28px 0 30px; font-size: 13.5px; font-weight: 600; }
+.demo-who { margin: 22px 20px 0; display: inline-flex; gap: 4px; background: var(--night-2); border-radius: 999px; padding: 4px; font-size: 13px; font-weight: 600; }
+.demo-who span { padding: 7px 12px; border-radius: 999px; color: var(--on-night-2); }
+.demo-who span.on { background: #fff; color: var(--ink); }
+.orb { width: 190px; height: 190px; margin: 46px auto 0; border-radius: 50%; display: grid; place-items: center; position: relative; transition: transform .6s, opacity .6s; }
+.orb::before, .orb::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(0,184,240,.4); }
+.orb::after { inset: -22px; border-color: rgba(0,184,240,.16); }
+.orb .core { width: 112px; height: 112px; border-radius: 50%; background: var(--red); display: grid; place-items: center; box-shadow: 0 0 56px rgba(229,72,77,.5); }
+.orb .core svg { width: 40px; height: 40px; stroke: #fff; }
+.screen.listening .orb::before, .screen.listening .orb::after { animation: breathe 2.2s ease-in-out infinite; }
+.screen.listening .orb::after { animation-delay: .5s; }
+@keyframes breathe { 0%,100% { transform: scale(1); opacity: .9; } 50% { transform: scale(1.07); opacity: .4; } }
+.tx { margin: 30px 22px 0; min-height: 96px; text-align: center; font-family: var(--font-display); font-variation-settings: "wdth" 92; font-size: 22px; line-height: 1.28; font-weight: 500; }
+.tx .caret { display: inline-block; width: 2px; height: 22px; background: var(--cyan); vertical-align: -3px; margin-left: 2px; }
+.checks { margin: 0 26px; display: grid; gap: 10px; font-size: 13.5px; color: var(--on-night-2); }
+.checks div { display: flex; gap: 10px; align-items: center; opacity: 0; transform: translateY(6px); transition: opacity .35s, transform .35s; }
+.checks div.on { opacity: 1; transform: none; }
+.checks svg { width: 18px; height: 18px; color: #4ADE80; stroke-width: 2.4; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; height: 72%; background: #fff; color: var(--ink); border-radius: 28px 28px 0 0; padding: 22px 20px; transform: translateY(102%); transition: transform .7s cubic-bezier(.2,.8,.2,1); }
+.screen.plan .sheet { transform: none; }
+.screen.plan .orb { transform: scale(.6) translateY(-90px); opacity: .25; }
+.sheet h4 { margin: 0 0 12px; font-family: var(--font-display); font-variation-settings: "wdth" 86; font-size: 22px; font-weight: 650; line-height: 1.1; }
+.lg { font-size: 14px; }
+.lg .ln { display: flex; justify-content: space-between; padding: 8px 0; opacity: 0; transform: translateY(6px); transition: opacity .35s, transform .35s; }
+.lg .ln.on { opacity: 1; transform: none; }
+.lg sup { color: var(--cyan-ink); font-weight: 700; font-size: 10px; margin-left: 2px; }
+.lg .v { font-weight: 650; }
+.lg .tot { border-top: 2px solid var(--ink); margin-top: 6px; padding-top: 12px; align-items: baseline; }
+.lg .tot .v { font-family: var(--font-display); font-variation-settings: "wdth" 80; font-size: 38px; font-weight: 700; color: var(--amber-ink); line-height: 1; }
+.rec { margin-top: 12px; border: 1.5px solid var(--green); background: #F6FCF8; border-radius: 14px; padding: 11px 13px; opacity: 0; transition: opacity .4s; }
+.rec.on { opacity: 1; }
+.rec b { font-size: 14px; }
+.rec p { margin: 3px 0 0; font-size: 12.5px; color: #5B6B82; }
+.approve { margin-top: 12px; height: 46px; border-radius: 14px; background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 14.5px; opacity: 0; transition: opacity .4s; }
+.approve.on { opacity: 1; }
+
+.trust { position: relative; margin-top: 64px; border-top: 1px solid #142A55; }
+.trust .wrap { display: grid; grid-template-columns: repeat(4, 1fr); }
+.trust .t { display: flex; gap: 12px; align-items: flex-start; padding: 26px 22px 30px 0; font-size: 14.5px; color: #B9CAE3; line-height: 1.45; }
+.trust .t svg { color: var(--cyan); margin-top: 1px; }
+
+/* ===== Generic sections ===== */
+section { position: relative; }
+.sec { padding: 120px 0; }
+.sec-head { max-width: 760px; }
+.sec h2 { font-size: clamp(38px, 4.6vw, 64px); line-height: .98; margin: 0 0 20px; }
+.sec .intro { font-size: 19px; line-height: 1.55; color: var(--muted); margin: 0; max-width: 58ch; }
+
+/* Chapters */
+.chapters { margin-top: 64px; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--text); }
+.chapter { padding: 28px 28px 0 0; }
+.chapter + .chapter { padding-left: 28px; border-left: 1px solid var(--line); }
+.chapter .n { font-family: var(--font-display); font-variation-settings: "wdth" 80; font-size: 20px; font-weight: 700; color: var(--muted); }
+.chapter h3 { font-family: var(--font-display); font-variation-settings: "wdth" 86; font-size: 30px; font-weight: 650; margin: 6px 0 10px; line-height: 1.05; }
+.chapter p { margin: 0 0 22px; color: var(--muted); line-height: 1.55; font-size: 16px; }
+.fact { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+.fact b { display: block; font-family: var(--font-display); font-variation-settings: "wdth" 80; font-size: 44px; font-weight: 700; line-height: 1; margin-bottom: 6px; }
+.fact span { font-size: 14.5px; line-height: 1.45; }
+.fact small { display: block; color: var(--muted); font-size: 12px; margin-top: 8px; }
+
+/* Story (sticky phone) */
+.story { display: grid; grid-template-columns: 1fr 400px; gap: 80px; margin-top: 40px; }
+.steps .step { min-height: 78vh; display: flex; flex-direction: column; justify-content: center; padding: 40px 0; opacity: .35; transition: opacity .4s; }
+.steps .step.active { opacity: 1; }
+.step .k { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; color: var(--cyan-ink); }
+.step .k i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-style: normal; background: var(--wash); font-size: 13.5px; }
+.step h3 { font-family: var(--font-display); font-variation-settings: "wdth" 84; font-weight: 700; font-size: clamp(32px, 3.4vw, 48px); line-height: 1; margin: 16px 0 16px; }
+.step p { font-size: 18px; line-height: 1.6; color: var(--muted); margin: 0 0 18px; max-width: 46ch; }
+.step ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.step li { display: flex; gap: 10px; font-size: 15.5px; }
+.step li svg { color: var(--green); width: 18px; height: 18px; margin-top: 2px; stroke-width: 2.4; }
+.step-visual { display: none; }
+.pin { position: sticky; top: calc(var(--nav-h) + 40px); height: calc(100vh - var(--nav-h) - 80px); max-height: 760px; display: grid; place-items: center; }
+.app { width: 340px; height: 700px; border-radius: 50px; background: #0B1220; padding: 10px; box-shadow: 0 40px 80px -30px rgba(6,19,46,.5); }
+.app .scr { position: relative; width: 100%; height: 100%; border-radius: 40px; overflow: hidden; background: #F5F7FA; color: #0A1F44; }
+.app .view { position: absolute; inset: 0; padding: 54px 18px 18px; opacity: 0; transition: opacity .45s; }
+.app .view.on { opacity: 1; }
+.app h5 { font-family: var(--font-display); font-variation-settings: "wdth" 86; font-size: 25px; font-weight: 650; margin: 8px 0 6px; line-height: 1.05; }
+.app .lbl { font-size: 12.5px; color: #5B6B82; }
+.app .card { background: #fff; border: 1px solid #E3E9F1; border-radius: 16px; padding: 13px; margin-top: 12px; }
+.app .row { display: flex; align-items: center; gap: 10px; }
+.app .pill { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
+.p-amber { background: #FEF4E2; color: #8A5300; } .p-green { background: #E4F5EA; color: #0B6E37; } .p-cyan { background: #E5F6FD; color: #0070C0; } .p-slate { background: #EEF2F7; color: #5B6B82; }
+.app .mini-btn { height: 44px; border-radius: 13px; background: #0A1F44; color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 14px; margin-top: 12px; }
+
+/* Ledger showcase */
+.proof { display: grid; grid-template-columns: .9fr 1.1fr; gap: 72px; align-items: center; }
+.big-ledger { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 30px 32px; }
+.big-ledger .ln { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 0; font-size: 18px; border-radius: 10px; transition: background .2s; }
+.big-ledger .ln .v { font-weight: 650; font-size: 20px; }
+.big-ledger .ln.hl { background: var(--wash); box-shadow: -12px 0 0 var(--wash), 12px 0 0 var(--wash); }
+.marker { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--wash); color: var(--cyan-ink); font-size: 12px; font-weight: 700; margin-left: 8px; vertical-align: 2px; cursor: pointer; border: 0; }
+.big-ledger .tot { border-top: 2px solid var(--text); margin-top: 8px; padding-top: 18px; }
+.big-ledger .tot .v { font-family: var(--font-display); font-variation-settings: "wdth" 80; font-size: 64px; font-weight: 700; color: var(--amber-ink); line-height: 1; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .big-ledger .tot .v { color: var(--amber); } }
+.sources { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+.src { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; font-size: 14px; line-height: 1.45; transition: border-color .2s, transform .2s; cursor: default; }
+.src.hl { border-color: var(--cyan-ink); transform: translateY(-2px); }
+.src b { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; }
+.src em { font-style: normal; color: var(--muted); font-size: 13px; }
+
+/* Family */
+.family { background: var(--wash); }
+.fam-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: center; }
+.fam-card { background: var(--surface); border-radius: 24px; padding: 26px; box-shadow: 0 30px 60px -36px rgba(6,19,46,.35); max-width: 460px; margin-left: auto; }
+.av { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 19px; background: #C9D9EE; color: #0A1F44; flex: none; }
+.fam-card .can { display: grid; gap: 12px; margin: 20px 0; font-size: 16px; }
+.fam-card .can div { display: flex; gap: 12px; align-items: center; }
+.fam-card .ok { color: var(--green); }
+.fam-card .no { color: var(--muted); }
+.fam-card .foot { font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
+.list { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 18px; }
+.list li { display: grid; grid-template-columns: 40px 1fr; gap: 14px; font-size: 16.5px; line-height: 1.5; }
+.list li .ic { width: 40px; height: 40px; border-radius: 12px; background: var(--surface); color: var(--cyan-ink); display: grid; place-items: center; }
+.list li b { display: block; font-size: 17px; margin-bottom: 2px; }
+.list li span { color: var(--muted); }
+
+/* Security */
+.sec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: center; }
+.consent { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 8px 22px; }
+.consent .r { display: flex; align-items: center; gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.consent .r:last-child { border-bottom: 0; }
+.consent .r svg { color: var(--cyan-ink); }
+.consent .r b { display: block; font-size: 16px; }
+.consent .r span { color: var(--muted); font-size: 14px; }
+.tg { width: 50px; height: 30px; border-radius: 15px; background: var(--green); position: relative; margin-left: auto; flex: none; border: 0; cursor: pointer; }
+.tg::after { content: ""; position: absolute; top: 3px; left: 23px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: left .2s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.tg[aria-checked="false"] { background: #CBD4E1; }
+.tg[aria-checked="false"]::after { left: 3px; }
+
+/* Business */
+.biz { background: var(--ink); color: #fff; }
+.biz .intro { color: #B9CAE3; }
+.biz-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 56px; border-top: 1px solid #22396A; }
+.biz-grid div { padding: 28px 24px 8px 0; }
+.biz-grid div + div { padding-left: 24px; border-left: 1px solid #22396A; }
+.biz-grid h3 { font-family: var(--font-display); font-variation-settings: "wdth" 86; font-weight: 650; font-size: 26px; margin: 14px 0 8px; }
+.biz-grid p { color: #B9CAE3; line-height: 1.55; margin: 0; font-size: 15.5px; }
+.biz-grid svg { color: var(--cyan); width: 26px; height: 26px; }
+
+/* FAQ */
+.faq { max-width: 860px; margin-top: 48px; }
+.faq details { border-top: 1px solid var(--line); }
+.faq details:last-child { border-bottom: 1px solid var(--line); }
+.faq summary { list-style: none; cursor: pointer; padding: 24px 44px 24px 0; font-size: 19px; font-weight: 600; position: relative; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: ""; position: absolute; right: 6px; top: 50%; width: 12px; height: 12px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-70%) rotate(45deg); transition: transform .25s; }
+.faq details[open] summary::after { transform: translateY(-30%) rotate(-135deg); }
+.faq details p { margin: 0 0 24px; color: var(--muted); line-height: 1.65; font-size: 16.5px; max-width: 70ch; }
+
+/* Final CTA + footer */
+.final { background: var(--night); color: #fff; text-align: center; padding: 130px 0; overflow: hidden; }
+.final h2 { font-size: clamp(42px, 6vw, 84px); line-height: .95; margin: 0 auto 26px; max-width: 14ch; }
+.final p { color: #B9CAE3; font-size: 19px; margin: 0 0 36px; }
+.final .ctas { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.foot { background: var(--surface); border-top: 1px solid var(--line); padding: 64px 0 40px; font-size: 14.5px; }
+.foot-grid { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: 32px; }
+.foot h4 { font-size: 14px; margin: 0 0 14px; }
+.foot ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.foot ul a { text-decoration: none; color: var(--muted); }
+.foot ul a:hover { color: var(--text); }
+.foot .legal { margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; color: var(--muted); font-size: 13.5px; }
+.lang { display: inline-flex; gap: 4px; background: var(--soft); border-radius: 999px; padding: 4px; margin-top: 18px; }
+.lang button { border: 0; background: transparent; color: var(--muted); font: 600 13px var(--font-ui); padding: 7px 12px; border-radius: 999px; cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+
+/* ===== Responsive ===== */
+@media (max-width: 1080px) {
+  .nav { gap: 20px; font-size: 14.5px; }
+  .story { grid-template-columns: 1fr 360px; gap: 48px; }
+}
+@media (max-width: 900px) {
+  .nav, .head-cta { display: none; }
+  .menu-btn { display: grid; }
+  .hero { padding-top: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 28px); }
+  .hero-grid { grid-template-columns: 1fr; gap: 48px; }
+  .hero .ctas .btn { flex: 1 1 200px; }
+  .phone { width: 300px; height: 620px; }
+  .trust .wrap { grid-template-columns: 1fr 1fr; }
+  .sec { padding: 88px 0; }
+  .chapters { grid-template-columns: 1fr; }
+  .chapter, .chapter + .chapter { padding: 26px 0 30px; border-left: 0; border-top: 1px solid var(--line); }
+  .chapter:first-child { border-top: 0; }
+  .story { grid-template-columns: 1fr; }
+  .pin { display: none; }
+  .steps .step { min-height: 0; opacity: 1; padding: 36px 0; }
+  .step-visual { display: grid; place-items: center; margin-top: 26px; }
+  .step-visual .app { width: 300px; height: 600px; }
+  .proof, .fam-grid, .sec-grid { grid-template-columns: 1fr; gap: 40px; }
+  .fam-card { margin: 0; }
+  .sources { grid-template-columns: 1fr; }
+  .biz-grid { grid-template-columns: 1fr 1fr; }
+  .biz-grid div:nth-child(3) { padding-left: 0; border-left: 0; }
+  .biz-grid div:nth-child(n+3) { border-top: 1px solid #22396A; }
+  .foot-grid { grid-template-columns: 1fr 1fr; }
+  .foot-grid > div:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .wrap { width: calc(100% - 40px); }
+  .trust .wrap { grid-template-columns: 1fr; }
+  .trust .t { padding: 18px 0; border-bottom: 1px solid #142A55; }
+  .big-ledger { padding: 22px; }
+  .big-ledger .ln { font-size: 16px; }
+  .big-ledger .tot .v { font-size: 48px; }
+  .biz-grid { grid-template-columns: 1fr; }
+  .biz-grid div, .biz-grid div + div { padding-left: 0; border-left: 0; border-top: 1px solid #22396A; }
+  .faq summary { font-size: 17px; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8M16 17H8M10 9H8"/></symbol>
+  <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7"/><path d="M12 2 20 7H4z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24"><path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8M12 17.5v-11"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1ZM2 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1ZM7 21h10M12 3v18M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></symbol>
+  <symbol id="i-stetho" viewBox="0 0 24 24"><path d="M11 2v2M5 2v2M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol>
+</svg>
+
+<!-- ================= HEADER ================= -->
+<header class="site-head" id="top">
+  <div class="wrap head-in">
+    <a class="logo" href="#top" aria-label="Paytm Saathi home"><span class="mark"><svg class="i"><use href="#i-shield"/></svg></span><span><b>Saathi</b><small>by Paytm</small></span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#family">Families</a>
+      <a href="#security">Security</a>
+      <a href="#business">For business</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="head-cta">
+      <a class="login" href="saathi-auth-and-onboarding.html#web-login">Log in</a>
+      <a class="btn btn-cyan btn-sm" href="#get">Get the app</a>
+    </div>
+    <button class="menu-btn" id="menuOpen" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><svg class="i" style="width:26px;height:26px"><use href="#i-menu"/></svg></button>
+  </div>
+</header>
+
+<div class="mnav" id="mnav" role="dialog" aria-modal="true" aria-label="Menu">
+  <div class="top">
+    <a class="logo" href="#top"><span class="mark"><svg class="i"><use href="#i-shield"/></svg></span><span><b>Saathi</b><small>by Paytm</small></span></a>
+    <button class="menu-btn" id="menuClose" style="display:grid;color:#fff" aria-label="Close menu"><svg class="i" style="width:26px;height:26px"><use href="#i-x"/></svg></button>
+  </div>
+  <nav aria-label="Mobile">
+    <a href="#how">How it works</a><a href="#family">Families</a><a href="#security">Security</a><a href="#business">For business</a><a href="#faq">FAQ</a>
+  </nav>
+  <div class="cta">
+    <a class="btn btn-cyan" href="#get">Get the app</a>
+    <a class="btn btn-ghost-night" href="saathi-auth-and-onboarding.html#web-login">Log in</a>
+  </div>
+</div>
+
+<main>
+<!-- ================= HERO ================= -->
+<section class="hero" aria-labelledby="hero-h">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="badge"><svg class="i"><use href="#i-trophy"/></svg>Winner, Paytm Build for India AI Hackathon, Mumbai</span>
+      <h1 class="display" id="hero-h"><span>Life happened?</span><span>Tell Saathi.</span></h1>
+      <p class="lead"><strong>We'll handle what's next.</strong> Saathi turns a hospital bill, a failed payment or an EMI you can't meet into one clear, approved plan in under two minutes.</p>
+      <div class="ctas">
+        <a class="btn btn-cyan" href="#get"><svg class="i"><use href="#i-phone"/></svg>Get the app</a>
+        <a class="btn btn-ghost-night" href="#how">See how it works</a>
+      </div>
+      <div class="meta">Free to start. Speaks English, Hindi and Marathi.</div>
+    </div>
+    <div class="stage" aria-label="Saathi turning a voice message into a plan">
+      <div class="phone"><div class="screen listening" id="demo">
+        <span class="island"></span>
+        <div class="sb"><span class="num">2:12</span><span>●●●</span></div>
+        <div class="demo-who"><span>Me</span><span class="on">For Baba</span></div>
+        <div class="orb"><div class="core"><svg class="i"><use href="#i-mic"/></svg></div></div>
+        <div class="tx" id="tx" aria-live="polite"></div>
+        <div class="checks" id="checks">
+          <div><svg class="i"><use href="#i-check"/></svg>Read the hospital estimate</div>
+          <div><svg class="i"><use href="#i-check"/></svg>Checked Baba's cover and limits</div>
+          <div><svg class="i"><use href="#i-check"/></svg>Checked what you can pay safely</div>
+        </div>
+        <div class="sheet">
+          <h4>Here's the plan for Aai's surgery</h4>
+          <div class="lg num" id="lg">
+            <div class="ln"><span>Surgery estimate<sup>1</sup></span><span class="v">₹1,60,000</span></div>
+            <div class="ln"><span>Cashless approved<sup>2</sup></span><span class="v" style="color:var(--green-ink)">− ₹1,10,000</span></div>
+            <div class="ln"><span>You can pay now<sup>3</sup></span><span class="v">− ₹20,000</span></div>
+            <div class="ln tot"><span style="font-weight:650">Real gap</span><span class="v" id="gap">₹30,000</span></div>
+          </div>
+          <div class="rec" id="rec"><b>Claim + ₹30,000 plan</b><p>₹1.3 lakh less than a full loan</p></div>
+          <div class="approve" id="approve">Approve plan</div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+  <div class="trust">
+    <div class="wrap">
+      <div class="t"><svg class="i"><use href="#i-key"/></svg>Built on India's Account Aggregator network, with your consent for every share</div>
+      <div class="t"><svg class="i"><use href="#i-hand"/></svg>Saathi never moves money without your approval</div>
+      <div class="t"><svg class="i"><use href="#i-receipt"/></svg>Every number shows the bill, clause or statement it came from</div>
+      <div class="t"><svg class="i"><use href="#i-scale"/></svg>Recommendations are never ranked by what we earn</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROBLEM ================= -->
+<section class="sec" aria-labelledby="p-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="display" id="p-h">Every money emergency has three chapters. Most apps show up for one.</h2>
+      <p class="intro">Payment apps help you pay. Banks help you borrow. Insurers help you claim. Nobody helps you decide — or follows through when something goes wrong.</p>
+    </div>
+    <div class="chapters">
+      <article class="chapter">
+        <div class="n">1. Before</div>
+        <h3>Nobody warns you</h3>
+        <p>Room-rent caps and sub-limits are discovered at the hospital. EMI bounces are discovered after the penalty.</p>
+        <div class="fact"><b class="num">~4%</b><span>insurance penetration in India</span><small>IRDAI Annual Report, FY2022–23</small></div>
+      </article>
+      <article class="chapter">
+        <div class="n">2. During</div>
+        <h3>Nobody guides you</h3>
+        <p>At 2 AM, people take the fastest option — often a loan for the whole bill when insurance covered most of it.</p>
+        <div class="fact"><b class="num">~39%</b><span>of health spending is still paid out of pocket</span><small>National Health Accounts, 2021–22</small></div>
+      </article>
+      <article class="chapter">
+        <div class="n">3. After</div>
+        <h3>Nobody fights for you</h3>
+        <p>Deductions, rejected claims and failed refunds arrive after discharge, when you're exhausted.</p>
+        <div class="fact"><b class="num">71%</b><span>of Insurance Ombudsman complaints went the policyholder's way</span><small>Council for Insurance Ombudsmen, FY2024–25</small></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HOW IT WORKS (sticky story) ================= -->
+<section class="sec" id="how" aria-labelledby="how-h" style="padding-top:40px">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="display" id="how-h">One companion, before, during and after.</h2>
+      <p class="intro">Saathi reads what you choose to share and keeps watch, so you hear about trouble early and know exactly what to do when it arrives.</p>
+    </div>
+    <div class="story">
+      <div class="steps">
+        <article class="step active" data-view="0">
+          <span class="k"><i>1</i>Prepare</span>
+          <h3>Know your gaps before you need the cover.</h3>
+          <p>One readiness score for your family, with the two or three fixes that matter most.</p>
+          <ul><li><svg class="i"><use href="#i-check"/></svg>Spots room-rent caps and waiting periods</li><li><svg class="i"><use href="#i-check"/></svg>Sets up help for your parents</li></ul>
+          <div class="step-visual"></div>
+        </article>
+        <article class="step" data-view="1">
+          <span class="k"><i>2</i>Detect</span>
+          <h3>Hear about trouble days before it lands.</h3>
+          <p>Saathi forecasts your balance and warns you before an EMI bounces or a scam drains your account.</p>
+          <ul><li><svg class="i"><use href="#i-check"/></svg>EMI warnings three days ahead</li><li><svg class="i"><use href="#i-check"/></svg>One-tap scam SOS</li></ul>
+          <div class="step-visual"></div>
+        </article>
+        <article class="step" data-view="2">
+          <span class="k"><i>3</i>Respond</span>
+          <h3>Say one sentence. Get one plan.</h3>
+          <p>Speak in your language. Saathi reads the policy and the bill, finds the real gap and compares every way to cover it.</p>
+          <ul><li><svg class="i"><use href="#i-check"/></svg>Borrow only what you actually need</li><li><svg class="i"><use href="#i-check"/></svg>Approve with your fingerprint</li></ul>
+          <div class="step-visual"></div>
+        </article>
+        <article class="step" data-view="3">
+          <span class="k"><i>4</i>Recover</span>
+          <h3>Get back every rupee you're owed.</h3>
+          <p>Saathi drafts appeals for unfair deductions and tracks refunds against the bank's deadline.</p>
+          <ul><li><svg class="i"><use href="#i-check"/></svg>Appeals that cite the exact clause</li><li><svg class="i"><use href="#i-check"/></svg>Compensation tracked when banks are late</li></ul>
+          <div class="step-visual"></div>
+        </article>
+      </div>
+      <div class="pin">
+        <div class="app"><div class="scr" id="appScr">
+          <!-- view 0: readiness -->
+          <div class="view on">
+            <div class="lbl">Good evening, Rahul</div>
+            <h5>Your family is 62% ready</h5>
+            <div class="card row" style="gap:14px">
+              <svg viewBox="0 0 88 88" width="78" height="78" style="transform:rotate(-90deg);flex:none"><circle cx="44" cy="44" r="36" stroke="#EEF2F7" stroke-width="9" fill="none"/><circle cx="44" cy="44" r="36" stroke="#F59E0B" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="140.2 226.2"/></svg>
+              <div style="font-size:13px;flex:1"><b style="font-size:14px">Two fixes get you to 82</b><div style="display:flex;justify-content:space-between;margin-top:6px">Top-up for Baba<b style="color:#0B6E37">+12</b></div><div style="display:flex;justify-content:space-between;margin-top:4px">One more month saved<b style="color:#0B6E37">+8</b></div></div>
+            </div>
+            <div class="card" style="background:#06132E;color:#fff;border:0;display:flex;gap:12px;align-items:center"><span style="width:52px;height:52px;border-radius:50%;background:#E5484D;display:grid;place-items:center;flex:none"><svg class="i" style="stroke:#fff"><use href="#i-mic"/></svg></span><div><b style="font-family:var(--font-display);font-size:19px">Money SOS</b><div style="font-size:12px;color:#A9BBD8">Hold and tell Saathi what happened</div></div></div>
+            <div class="card row"><span class="pill p-cyan">Cover gap</span><span style="font-size:13px">Baba's room rent capped at ₹3,000</span></div>
+          </div>
+          <!-- view 1: EMI warning -->
+          <div class="view">
+            <span class="pill p-amber">3 days ahead</span>
+            <h5>Your EMI may bounce on 5 Nov</h5>
+            <div class="lbl">₹9,800 expected for a ₹14,200 EMI</div>
+            <div class="card">
+              <svg viewBox="0 0 280 130" width="100%"><line x1="0" y1="62" x2="280" y2="62" stroke="#B26A00" stroke-dasharray="5 5"/><g><rect x="4" y="28" width="28" height="92" rx="5" fill="#0070C0"/><rect x="44" y="42" width="28" height="78" rx="5" fill="#0070C0"/><rect x="84" y="56" width="28" height="64" rx="5" fill="#0070C0"/><rect x="124" y="70" width="28" height="50" rx="5" fill="#0070C0"/><rect x="164" y="96" width="28" height="24" rx="5" fill="#E5484D"/><rect x="204" y="96" width="28" height="24" rx="5" fill="#8FC3E6"/><rect x="244" y="4" width="28" height="116" rx="5" fill="#12A150"/></g></svg>
+            </div>
+            <div class="card" style="border:1.5px solid #12A150;background:#F6FCF8"><b style="font-size:14px">Move ₹4,400 from Savings</b><div class="lbl">Balance after: ₹55,600</div></div>
+            <div class="mini-btn">Move ₹4,400</div>
+          </div>
+          <!-- view 2: plan -->
+          <div class="view" style="background:#06132E;color:#EAF1FB">
+            <span class="pill" style="background:#12305F;color:#9FE3FA">Ready in 1 min 48 s</span>
+            <h5>Here's the plan for Aai's surgery</h5>
+            <div class="card num" style="color:#0A1F44;font-size:13.5px">
+              <div style="display:flex;justify-content:space-between;padding:5px 0">Surgery estimate<b>₹1,60,000</b></div>
+              <div style="display:flex;justify-content:space-between;padding:5px 0">Cashless approved<b style="color:#0B6E37">− ₹1,10,000</b></div>
+              <div style="display:flex;justify-content:space-between;padding:5px 0">You can pay now<b>− ₹20,000</b></div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid #0A1F44;margin-top:6px;padding-top:10px"><b>Real gap</b><b style="font-family:var(--font-display);font-size:32px;color:#8A5300">₹30,000</b></div>
+            </div>
+            <div class="mini-btn" style="background:#fff;color:#0A1F44">Approve plan</div>
+          </div>
+          <!-- view 3: money back -->
+          <div class="view">
+            <h5>Money back</h5>
+            <div class="card" style="background:#0A1F44;color:#fff;border:0"><div style="font-size:12px;color:#9FB2D1">Being recovered for you</div><div class="num" style="font-family:var(--font-display);font-size:38px;font-weight:700">₹38,000</div></div>
+            <div class="card"><div class="row" style="justify-content:space-between"><b style="font-size:14px">Claim deduction</b><b class="num">₹18,000</b></div><div class="lbl" style="margin-top:4px">Appeal ready. Cites clause 4.2.</div><div class="row" style="margin-top:10px;gap:4px"><span class="pill p-cyan">Insurer</span><span class="pill p-slate">Bima Bharosa</span><span class="pill p-slate">Ombudsman</span></div></div>
+            <div class="card"><div class="row" style="justify-content:space-between"><b style="font-size:14px">Failed UPI</b><b class="num">₹20,000</b></div><div style="height:7px;border-radius:4px;background:#EEF2F7;margin:10px 0 6px"><div style="width:60%;height:100%;border-radius:4px;background:#F59E0B"></div></div><div class="lbl">Day 3 of 5, then ₹100 a day</div></div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROOF / LEDGER ================= -->
+<section class="sec" id="proof" aria-labelledby="pr-h" style="background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap proof">
+    <div>
+      <h2 class="display" id="pr-h">Every rupee shows where it came from.</h2>
+      <p class="intro">Saathi never asks you to trust a number. Tap any line to see the bill, the policy clause or the bank statement behind it. The maths is done by fixed rules — AI only reads and explains.</p>
+    </div>
+    <div>
+      <div class="big-ledger num" id="bigLedger">
+        <div class="ln" data-src="1"><span>Surgery estimate<button class="marker" data-src="1" aria-label="Source 1">1</button></span><span class="v">₹1,60,000</span></div>
+        <div class="ln" data-src="2"><span>Cashless approved<button class="marker" data-src="2" aria-label="Source 2">2</button></span><span class="v" style="color:var(--green-ink)">− ₹1,10,000</span></div>
+        <div class="ln" data-src="3"><span>You can pay now<button class="marker" data-src="3" aria-label="Source 3">3</button></span><span class="v">− ₹20,000</span></div>
+        <div class="ln tot"><span style="font-weight:650">Real gap</span><span class="v">₹30,000</span></div>
+      </div>
+      <div class="sources">
+        <div class="src" data-src="1"><b><svg class="i" style="color:var(--cyan-ink)"><use href="#i-file"/></svg>Hospital estimate</b><em>City Hospital, page 1, total line</em></div>
+        <div class="src" data-src="2"><b><svg class="i" style="color:var(--cyan-ink)"><use href="#i-heart"/></svg>Policy clause 4.2</b><em>Room rent up to 1% of sum insured per day</em></div>
+        <div class="src" data-src="3"><b><svg class="i" style="color:var(--cyan-ink)"><use href="#i-bank"/></svg>Your statement</b><em>Balance after EMI and a safety buffer</em></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAMILY ================= -->
+<section class="sec family" id="family" aria-labelledby="f-h">
+  <div class="wrap fam-grid">
+    <div>
+      <h2 class="display" id="f-h">Help your parents without asking for their passwords.</h2>
+      <p class="intro">In an emergency, the person at the billing desk is usually the son or daughter. Family Circle lets your parents choose exactly what you can do for them.</p>
+      <ul class="list">
+        <li><span class="ic"><svg class="i"><use href="#i-users"/></svg></span><div><b>Invite once</b><span>Your parent approves with an OTP on their own phone.</span></div></li>
+        <li><span class="ic"><svg class="i"><use href="#i-key"/></svg></span><div><b>They choose the limits</b><span>See the policy, raise a claim, track it. Nothing more unless they allow it.</span></div></li>
+        <li><span class="ic"><svg class="i"><use href="#i-lock"/></svg></span><div><b>Their money stays theirs</b><span>It moves only with their own approval. Always.</span></div></li>
+      </ul>
+    </div>
+    <div class="fam-card">
+      <div style="display:flex;gap:14px;align-items:center"><span class="av">B</span><div><b style="font-size:19px">Baba</b><div style="color:var(--muted);font-size:14px">72, Kothrud</div></div><span class="pill p-green" style="margin-left:auto;display:inline-flex;height:28px;align-items:center;padding:0 12px;border-radius:999px;font-weight:600;font-size:13px">Active</span></div>
+      <div class="can">
+        <div class="ok"><svg class="i"><use href="#i-check"/></svg><span style="color:var(--text)">See his health policy</span></div>
+        <div class="ok"><svg class="i"><use href="#i-check"/></svg><span style="color:var(--text)">Raise and track claims for him</span></div>
+        <div class="no"><svg class="i"><use href="#i-lock"/></svg><span>His money moves only with his OTP</span></div>
+      </div>
+      <div class="foot">Baba sees everything you do and can remove you at any time.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SECURITY ================= -->
+<section class="sec" id="security" aria-labelledby="s-h">
+  <div class="wrap sec-grid">
+    <div class="consent" aria-label="Example consent settings">
+      <div class="r"><svg class="i"><use href="#i-bank"/></svg><div><b class="num">Savings ••4821</b><span>EMI and fraud alerts, until 12 Feb</span></div><button class="tg" role="switch" aria-checked="true" aria-label="Savings sharing"></button></div>
+      <div class="r"><svg class="i"><use href="#i-heart"/></svg><div><b>Baba's health policy</b><span>Claim help, ends in 61 hours</span></div><button class="tg" role="switch" aria-checked="true" aria-label="Policy sharing"></button></div>
+      <div class="r"><svg class="i"><use href="#i-trend"/></svg><div><b>Mutual funds</b><span>Readiness score, 30 days</span></div><button class="tg" role="switch" aria-checked="false" aria-label="Mutual fund sharing"></button></div>
+    </div>
+    <div>
+      <h2 class="display" id="s-h">Your data, your switch.</h2>
+      <p class="intro">Saathi sees only what you share, only for the reason you chose, and only for as long as you allow.</p>
+      <ul class="list">
+        <li><span class="ic" style="background:var(--wash)"><svg class="i"><use href="#i-key"/></svg></span><div><b>Consent through Account Aggregator</b><span>Shared through RBI-licensed Account Aggregators. We never see your bank password.</span></div></li>
+        <li><span class="ic" style="background:var(--wash)"><svg class="i"><use href="#i-lock"/></svg></span><div><b>Encrypted and stored in India</b><span>Deleted automatically when your consent ends.</span></div></li>
+        <li><span class="ic" style="background:var(--wash)"><svg class="i"><use href="#i-scale"/></svg></span><div><b>No commission in the ranking</b><span>Options are ranked on cost, time and risk to you. Our earnings are never an input.</span></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BUSINESS ================= -->
+<section class="sec biz" id="business" aria-labelledby="b-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="display" id="b-h">Saathi for business</h2>
+      <p class="intro">The same engine, as an API and white-label app, for the companies your customers call in a crisis.</p>
+    </div>
+    <div class="biz-grid">
+      <div><svg class="i"><use href="#i-heart"/></svg><h3>Insurers</h3><p>Complete claim files the first time, and fewer escalations.</p></div>
+      <div><svg class="i"><use href="#i-bank"/></svg><h3>Lenders</h3><p>Early stress signals and right-sized loans that get repaid.</p></div>
+      <div><svg class="i"><use href="#i-building"/></svg><h3>Employers</h3><p>An emergency benefit your people will actually use.</p></div>
+      <div><svg class="i"><use href="#i-stetho"/></svg><h3>Hospitals</h3><p>A billing desk assistant that gets families to a plan fast.</p></div>
+    </div>
+    <a class="btn btn-cyan" href="#contact" style="margin-top:44px">Talk to our team</a>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="sec" id="faq" aria-labelledby="q-h">
+  <div class="wrap">
+    <h2 class="display" id="q-h">Questions people ask</h2>
+    <div class="faq">
+      <details open><summary>Is my financial data safe with Saathi?</summary><p>Yes. Data is shared only through RBI-licensed Account Aggregators with your explicit consent, encrypted, stored in India and deleted when the consent ends. You can stop any sharing in one tap.</p></details>
+      <details><summary>Does Saathi lend money or sell insurance?</summary><p>Saathi compares options and helps you act on the one you choose. Loans come from regulated lenders and insurance from licensed partners — and they always make the final decision.</p></details>
+      <details><summary>What does it cost?</summary><p>Money SOS, alerts and the consent dashboard are free. Saathi Family, for helping your parents with priority human support, is an optional paid plan.</p></details>
+      <details><summary>Which languages does Saathi speak?</summary><p>English, Hindi and Marathi today, by voice or text, including mixed Hinglish. More Indian languages are on the way.</p></details>
+      <details><summary>Can I help my parents if the policy is in their name?</summary><p>Yes, with Family Circle. Your parent approves once with an OTP and chooses what you can do. Their money only moves with their own approval.</p></details>
+      <details><summary>What if Saathi gets something wrong?</summary><p>Every number links to its source so you can check it, nothing happens without your approval, and you can talk to a person at any time.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINAL CTA ================= -->
+<section class="final" id="get" aria-labelledby="g-h">
+  <div class="wrap">
+    <h2 class="display" id="g-h">Next time life happens, you'll know what to do.</h2>
+    <p>Set up Saathi in three minutes. Hope you never need it.</p>
+    <div class="ctas">
+      <a class="btn btn-cyan" href="#android"><svg class="i"><use href="#i-phone"/></svg>Download for Android</a>
+      <a class="btn btn-ghost-night" href="#ios"><svg class="i"><use href="#i-phone"/></svg>Download for iPhone</a>
+      <a class="btn btn-ghost-night" href="saathi-auth-and-onboarding.html#web-login">Use Saathi on the web</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="foot" id="contact">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="#top"><span class="mark"><svg class="i"><use href="#i-shield"/></svg></span><span><b>Saathi</b><small>by Paytm</small></span></a>
+        <p style="color:var(--muted);max-width:32ch;line-height:1.55;margin:16px 0 0">A money companion for the moments that matter most.</p>
+        <div class="lang" role="group" aria-label="Language"><button aria-pressed="true">English</button><button aria-pressed="false" lang="hi">हिंदी</button><button aria-pressed="false" lang="mr">मराठी</button></div>
+      </div>
+      <div><h4>Product</h4><ul><li><a href="#how">How it works</a></li><li><a href="#family">Family Circle</a></li><li><a href="#security">Security</a></li><li><a href="#get">Download</a></li></ul></div>
+      <div><h4>Business</h4><ul><li><a href="#business">Insurers</a></li><li><a href="#business">Lenders</a></li><li><a href="#business">Employers</a></li><li><a href="#contact">Contact sales</a></li></ul></div>
+      <div><h4>Help</h4><ul><li><a href="#faq">FAQ</a></li><li><a href="#contact">Talk to a person</a></li><li><a href="#contact">Report fraud</a></li><li><a href="#contact">Grievance officer</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="#contact">Privacy policy</a></li><li><a href="#contact">Terms of use</a></li><li><a href="#contact">Consent policy</a></li><li><a href="#contact">Responsible disclosure</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© 2026 Swamit Labs. All rights reserved.</span><span>Loans and insurance are provided by regulated partners.</span></div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fmt = n => '₹' + Math.round(n).toLocaleString('en-IN');
+
+  /* Header: transparent over hero, solid after scroll */
+  const head = document.querySelector('.site-head');
+  const onScroll = () => head.classList.toggle('scrolled', window.scrollY > 24);
+  onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
+
+  /* Mobile menu */
+  const menu = document.getElementById('mnav'), openB = document.getElementById('menuOpen'), closeB = document.getElementById('menuClose');
+  const setMenu = (open) => { menu.classList.toggle('open', open); openB.setAttribute('aria-expanded', String(open)); document.body.style.overflow = open ? 'hidden' : ''; if (open) closeB.focus(); else openB.focus(); };
+  openB.addEventListener('click', () => setMenu(true));
+  closeB.addEventListener('click', () => setMenu(false));
+  menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open')) setMenu(false); });
+
+  /* Hero demo: listen -> analyse -> plan (loops) */
+  const demo = document.getElementById('demo'), tx = document.getElementById('tx');
+  const checks = [...document.querySelectorAll('#checks div')], lines = [...document.querySelectorAll('#lg .ln')];
+  const rec = document.getElementById('rec'), approve = document.getElementById('approve'), gap = document.getElementById('gap');
+  const phrase = 'Aai ki surgery hai. ₹1.6 lakh ka estimate diya hai. Kya karun?';
+  const showFinal = () => { demo.className = 'screen plan'; tx.textContent = phrase; checks.forEach(c => c.classList.add('on')); lines.forEach(l => l.classList.add('on')); rec.classList.add('on'); approve.classList.add('on'); gap.textContent = fmt(30000); };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  async function run() {
+    while (true) {
+      demo.className = 'screen listening'; tx.innerHTML = ''; [...checks, ...lines, rec, approve].forEach(el => el.classList.remove('on'));
+      for (let i = 1; i <= phrase.length; i++) { tx.innerHTML = phrase.slice(0, i) + '<span class="caret"></span>'; await wait(38); }
+      await wait(600); demo.className = 'screen';
+      for (const c of checks) { c.classList.add('on'); await wait(420); }
+      await wait(300); demo.className = 'screen plan'; await wait(500);
+      for (const l of lines.slice(0, 3)) { l.classList.add('on'); await wait(260); }
+      lines[3].classList.add('on');
+      const t0 = performance.now(), dur = 900;
+      await new Promise(res => { const step = t => { const k = Math.min(1, (t - t0) / dur); gap.textContent = fmt(160000 - (130000 * (1 - Math.pow(1 - k, 3)))); k < 1 ? requestAnimationFrame(step) : res(); }; requestAnimationFrame(step); });
+      rec.classList.add('on'); await wait(300); approve.classList.add('on');
+      await wait(5200);
+    }
+  }
+  reduce ? showFinal() : run();
+
+  /* Sticky story: switch phone screen as steps scroll into view */
+  const views = [...document.querySelectorAll('#appScr .view')], steps = [...document.querySelectorAll('.step')];
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => { if (en.isIntersecting) { const i = +en.target.dataset.view; steps.forEach(s => s.classList.toggle('active', s === en.target)); views.forEach((v, j) => v.classList.toggle('on', j === i)); } });
+  }, { rootMargin: '-45% 0px -45% 0px' });
+  steps.forEach(s => io.observe(s));
+  /* On small screens, each step shows its own copy of the matching screen */
+  const mq = window.matchMedia('(max-width: 900px)');
+  const fillVisuals = () => { steps.forEach((s, i) => { const box = s.querySelector('.step-visual'); if (mq.matches && !box.children.length) { const app = document.createElement('div'); app.className = 'app'; const scr = document.createElement('div'); scr.className = 'scr'; const v = views[i].cloneNode(true); v.classList.add('on'); scr.appendChild(v); app.appendChild(scr); box.appendChild(app); } }); };
+  fillVisuals(); mq.addEventListener('change', fillVisuals);
+
+  /* Ledger: highlight a line and its source together */
+  const hl = (id, on) => document.querySelectorAll(`#proof [data-src="${id}"]`).forEach(el => { if (!el.classList.contains('marker')) el.classList.toggle('hl', on); });
+  document.querySelectorAll('#proof [data-src]').forEach(el => {
+    const id = el.dataset.src;
+    el.addEventListener('mouseenter', () => hl(id, true)); el.addEventListener('mouseleave', () => hl(id, false));
+    el.addEventListener('focus', () => hl(id, true)); el.addEventListener('blur', () => hl(id, false));
+  });
+
+  /* Consent toggles + language buttons (demo interactions) */
+  document.querySelectorAll('.tg').forEach(t => t.addEventListener('click', () => t.setAttribute('aria-checked', t.getAttribute('aria-checked') === 'true' ? 'false' : 'true')));
+  document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => document.querySelectorAll('.lang button').forEach(x => x.setAttribute('aria-pressed', String(x === b)))));
+})();
+</script>
+</body>
+</html>

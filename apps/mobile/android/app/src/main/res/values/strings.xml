@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FinSaathi</string>
+    <string name="sos_widget_title">Money SOS</string>
+    <string name="sos_widget_subtitle">Tap and speak</string>
+    <string name="sos_widget_description">Money SOS: opens FinSaathi listening, so you can say what happened</string>
+</resources>

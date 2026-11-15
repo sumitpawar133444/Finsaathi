@@ -1,0 +1,169 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../api/models.dart';
+import '../../core/format.dart';
+import '../../core/secure_screen.dart';
+import '../../state/providers.dart';
+import '../../theme/tokens.dart';
+import '../../widgets/common.dart';
+
+Color severityColor(String severity) => switch (severity) {
+  'high' => SaathiColors.red,
+  'medium' => SaathiColors.amber,
+  _ => SaathiColors.cyanDark,
+};
+
+class AlertTile extends StatelessWidget {
+  const AlertTile({super.key, required this.alert});
+
+  final SaathiAlert alert;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: SaathiSpace.s),
+    child: SaathiCard(
+      onTap: () => context.go('/alerts/${alert.id}'),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 6,
+            height: 44,
+            decoration: BoxDecoration(color: severityColor(alert.severity), borderRadius: BorderRadius.circular(3)),
+          ),
+          const SizedBox(width: SaathiSpace.m),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(alert.title, style: const TextStyle(fontWeight: FontWeight.w600)),
+                if (alert.dueAt != null)
+                  Text(
+                    context.l10n.dueBy(formatDate(alert.dueAt!, context.localeName)),
+                    style: const TextStyle(color: SaathiColors.muted),
+                  ),
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_right),
+        ],
+      ),
+    ),
+  );
+}
+
+class AlertsPage extends ConsumerWidget {
+  const AlertsPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.alertsTitle)),
+      body: RefreshIndicator(
+        onRefresh: () => ref.refresh(alertsProvider.future),
+        child: ListView(
+          padding: const EdgeInsets.all(SaathiSpace.l),
+          children: [
+            AsyncView<List<SaathiAlert>>(
+              value: ref.watch(alertsProvider),
+              onRetry: () => ref.invalidate(alertsProvider),
+              builder: (alerts) => alerts.isEmpty
+                  ? Text(l10n.noAlerts)
+                  : Column(children: [for (final alert in alerts) AlertTile(alert: alert)]),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class AlertDetailPage extends ConsumerStatefulWidget {
+  const AlertDetailPage({super.key, required this.alertId});
+
+  final String alertId;
+
+  @override
+  ConsumerState<AlertDetailPage> createState() => _AlertDetailPageState();
+}
+
+class _AlertDetailPageState extends ConsumerState<AlertDetailPage> {
+  bool _busy = false;
+
+  Future<void> _update(Future<SaathiAlert> Function() call) async {
+    setState(() => _busy = true);
+    try {
+      await call();
+      ref.invalidate(alertsProvider);
+      if (mounted) context.pop();
+    } on ApiException catch (error) {
+      if (mounted) showMessage(context, messageFor(context, error));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final api = ref.read(apiProvider);
+    return SecureScreen(
+      child: Scaffold(
+        appBar: AppBar(title: Text(l10n.alertsTitle)),
+        body: AsyncView<List<SaathiAlert>>(
+          value: ref.watch(alertsProvider),
+          onRetry: () => ref.invalidate(alertsProvider),
+          builder: (alerts) {
+            final alert = alerts.where((item) => item.id == widget.alertId).firstOrNull;
+            if (alert == null) return ErrorPanel(message: l10n.errorGeneric);
+            return ListView(
+              padding: const EdgeInsets.all(SaathiSpace.l),
+              children: [
+                Text(
+                  alert.title,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(color: severityColor(alert.severity)),
+                ),
+                const SizedBox(height: SaathiSpace.m),
+                Text(alert.body),
+                if (alert.suggestions.isNotEmpty) ...[
+                  SectionTitle(l10n.whatYouCanDo),
+                  for (final suggestion in alert.suggestions)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.check_circle_outline, color: SaathiColors.cyanDark),
+                      title: Text(suggestion.text),
+                    ),
+                ],
+                if (alert.facts.isNotEmpty) ...[
+                  SectionTitle(l10n.evidence),
+                  EvidenceList(rows: alert.facts.map(EvidenceRow.fromAlertFact).toList()),
+                ],
+                const SizedBox(height: SaathiSpace.xl),
+                if (alert.offersScamSos) ...[
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(backgroundColor: SaathiColors.red),
+                    onPressed: () => context.push('/scam-sos'),
+                    icon: const Icon(Icons.shield),
+                    label: Text(l10n.scamSos),
+                  ),
+                  const SizedBox(height: SaathiSpace.s),
+                ],
+                FilledButton(
+                  onPressed: _busy ? null : () => _update(() => api.actOnAlert(alert.id)),
+                  child: Text(l10n.markDone),
+                ),
+                TextButton(
+                  onPressed: _busy ? null : () => _update(() => api.dismissAlert(alert.id)),
+                  child: Text(l10n.dismiss),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}

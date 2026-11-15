@@ -1,0 +1,45 @@
+# Crisis readiness score (spec §6.1). Weights are from the spec; thresholds and point splits are product policy.
+source: >-
+  Saathi 2.0 spec §6.1 (component weights 30/30/20/10/10 and the debt-load and emergency-fund thresholds).
+  Point splits inside family preparedness and protection hygiene, and the essential-spend categories, are internal
+  product policy.
+last_verified: "2026-11-07"
+
+weights:
+  emergency_fund: 30
+  health_cover: 30
+  debt_load: 20
+  family_preparedness: 10
+  protection_hygiene: 10
+
+emergency_fund:
+  full_at_months: 6
+  # Average monthly essential spend is measured over this many days ending on the latest balance date.
+  window_days: 90
+  # What a household must keep paying in an emergency. EMIs are included: they do not stop.
+  essential_categories: [rent, utilities, groceries, health, transport, insurance, emi]
+
+health_cover:
+  # Effective cover = sum insured x room factor x (1 - co-pay). The room factor models proportionate deduction:
+  # with a room-rent cap below the typical room, insurers pay claims in the ratio cap / room rent.
+  # Benchmarks come from config/benchmarks/city_hospital_costs.yaml.
+  penalty_points:
+    sub_limit: 3
+    waiting_period_active: 3
+
+debt_load:
+  full_at_or_below: 0.30
+  zero_at_or_above: 0.60
+
+family_preparedness:
+  family_circle: 4
+  nominee_details: 3
+  vault_documents: 3
+
+protection_hygiene:
+  active_alert_consent: 4
+  renewal_dates_known: 3
+  no_lapsed_policy: 3
+
+# The score is rounded down: readiness should never be overstated.
+max_fixes: 2

@@ -1,0 +1,291 @@
+{
+  "fixture_id": "rahul-scenario-v1",
+  "synthetic": true,
+  "notice": "Synthetic demo data for Saathi 2.0 (spec §13). Every person, phone number, account, policy, hospital and company here is invented. Phone numbers use the invalid +91 0 prefix so they can never reach a real subscriber.",
+  "timezone": "+05:30",
+  "anchor": "2026-12-02T19:00:00+05:30",
+  "anchor_note": "Balances are closing balances of 2 Dec 2026. The EMI predictor (M3) projects from 3 Dec.",
+  "timeline": {
+    "emi_alert": "2026-12-02T19:00:00+05:30",
+    "family_sos": "2026-12-09T02:10:00+05:30",
+    "appeal": "2026-12-23T10:00:00+05:30"
+  },
+  "users": {
+    "rahul": {
+      "name": "Rahul Deshmukh",
+      "phone": "+910000000101",
+      "dob": "1994-06-14",
+      "city": "Pune (Hinjewadi)",
+      "language": "hinglish",
+      "preferences": { "pay_now_cap": "20000.00" }
+    },
+    "baba": {
+      "name": "Vasant Deshmukh",
+      "phone": "+910000000102",
+      "dob": "1954-03-02",
+      "city": "Pune",
+      "language": "mr"
+    }
+  },
+  "family_circle": {
+    "owner": "baba",
+    "members": [
+      {
+        "user": "rahul",
+        "relation": "son",
+        "owner_alias": "Baba",
+        "status": "active",
+        "scopes": ["view_policy", "raise_claim", "track_case"],
+        "granted_at": "2026-11-20T18:00:00+05:30"
+      }
+    ]
+  },
+  "aa_consents": [
+    {
+      "key": "rahul_cashflow",
+      "user": "rahul",
+      "provider": "mock",
+      "template": "cashflow_alerts",
+      "consent_handle": "MOCK-CH-RAHUL-0001",
+      "consent_id": "MOCK-CONSENT-RAHUL-0001",
+      "status": "ACTIVE",
+      "purpose_code": "104",
+      "purpose_code_note": "104 = explicit consent to monitor the accounts (ReBIT purpose list, per https://docs.setu.co/data/account-aggregator/consent-object).",
+      "fi_types": ["DEPOSIT"],
+      "data_range_from": "2025-12-03",
+      "data_range_to": "2026-12-02",
+      "data_life": "P90D",
+      "frequency": "P1D",
+      "approved_at": "2026-11-15T10:00:00+05:30",
+      "expires_in_days": 90,
+      "fetched_at": "2026-12-02T19:00:00+05:30",
+      "playbook": "emi_stress"
+    }
+  ],
+  "accounts": [
+    {
+      "key": "salary",
+      "user": "rahul",
+      "consent": "rahul_cashflow",
+      "fip_id": "MOCK-FIP-DEMOBANK",
+      "fip_name": "Demo Salary Bank (synthetic)",
+      "fi_type": "DEPOSIT",
+      "masked_number": "XXXXXXXX4521",
+      "closing_balance": "11000.00"
+    },
+    {
+      "key": "savings",
+      "user": "rahul",
+      "consent": "rahul_cashflow",
+      "fip_id": "MOCK-FIP-SAVEBANK",
+      "fip_name": "Demo Savings Bank (synthetic)",
+      "fi_type": "DEPOSIT",
+      "masked_number": "XXXXXXXX7710",
+      "closing_balance": "60000.00"
+    }
+  ],
+  "transactions": {
+    "history_start": "2025-12-03",
+    "history_end": "2026-12-02",
+    "recurring": [
+      {
+        "key": "salary", "account": "salary", "type": "CREDIT", "mode": "NEFT", "category": "salary",
+        "counterparty": "ACME SOFTWARE PVT LTD (synthetic)", "narration": "NEFT CR SALARY ACME SOFTWARE",
+        "amount": "92000.00", "day": 7,
+        "day_overrides": { "2026-02": 9, "2026-05": 6, "2026-08": 8, "2026-10": 9 }
+      },
+      {
+        "key": "home_loan_emi", "account": "salary", "type": "DEBIT", "mode": "NACH", "category": "emi",
+        "counterparty": "DEMO HOME FINANCE LTD (synthetic)", "narration": "NACH DR DEMOHFL LOAN EMI",
+        "amount": "14200.00", "day": 5
+      },
+      {
+        "key": "rent", "account": "salary", "type": "DEBIT", "mode": "UPI", "category": "rent",
+        "counterparty": "Landlord (synthetic)", "narration": "UPI DR RENT LANDLORD",
+        "amount": "21000.00", "day": 1
+      },
+      {
+        "key": "electricity", "account": "salary", "type": "DEBIT", "mode": "UPI", "category": "utilities",
+        "counterparty": "Demo Power Distribution (synthetic)", "narration": "UPI DR ELECTRICITY BILL",
+        "amount": "1850.00", "day": 12
+      },
+      {
+        "key": "broadband", "account": "salary", "type": "DEBIT", "mode": "UPI", "category": "utilities",
+        "counterparty": "Demo Fibernet (synthetic)", "narration": "UPI AUTOPAY BROADBAND",
+        "amount": "999.00", "day": 15
+      },
+      {
+        "key": "sip", "account": "salary", "type": "DEBIT", "mode": "NACH", "category": "investment",
+        "counterparty": "Demo Mutual Fund (synthetic)", "narration": "NACH DR SIP DEMO MF",
+        "amount": "5000.00", "day": 10
+      },
+      {
+        "key": "to_savings", "account": "salary", "type": "DEBIT", "mode": "IMPS", "category": "transfer",
+        "counterparty": "Self - Demo Savings Bank", "narration": "IMPS DR SELF TRANSFER",
+        "amount": "3000.00", "day": 8,
+        "mirror": { "account": "savings", "type": "CREDIT", "counterparty": "Self - Demo Salary Bank", "narration": "IMPS CR SELF TRANSFER" }
+      },
+      {
+        "key": "to_baba", "account": "salary", "type": "DEBIT", "mode": "UPI", "category": "family",
+        "counterparty": "Vasant Deshmukh", "narration": "UPI DR FAMILY SUPPORT",
+        "amount": "8000.00", "day": 9
+      },
+      {
+        "key": "streaming", "account": "salary", "type": "DEBIT", "mode": "UPI", "category": "subscription",
+        "counterparty": "Demo Streaming (synthetic)", "narration": "UPI AUTOPAY STREAMING",
+        "amount": "649.00", "day": 20
+      },
+      {
+        "key": "card_bill", "account": "salary", "type": "DEBIT", "mode": "NEFT", "category": "credit_card",
+        "counterparty": "Demo Card Services (synthetic)", "narration": "NEFT DR CREDIT CARD BILL",
+        "day": 18,
+        "amounts_by_month_note": "Card spending runs slightly ahead of income all year; the Diwali bill paid in November (1.58x the usual Rs 24,000) causes the December crunch and the bill-shock alert (spec §6.7).",
+        "amounts_by_month": {
+          "2025-12": "24000.00", "2026-01": "24000.00", "2026-02": "24000.00", "2026-03": "24000.00",
+          "2026-04": "24000.00", "2026-05": "24000.00", "2026-06": "24000.00", "2026-07": "24000.00",
+          "2026-08": "24000.00", "2026-09": "24000.00", "2026-10": "26000.00", "2026-11": "38000.00"
+        }
+      }
+    ],
+    "one_off": [
+      { "account": "savings", "date": "2026-03-31", "type": "CREDIT", "mode": "INT", "category": "interest", "counterparty": "Demo Savings Bank", "narration": "INTEREST CREDIT Q4", "amount": "210.00" },
+      { "account": "savings", "date": "2026-06-30", "type": "CREDIT", "mode": "INT", "category": "interest", "counterparty": "Demo Savings Bank", "narration": "INTEREST CREDIT Q1", "amount": "240.00" },
+      { "account": "savings", "date": "2026-09-30", "type": "CREDIT", "mode": "INT", "category": "interest", "counterparty": "Demo Savings Bank", "narration": "INTEREST CREDIT Q2", "amount": "270.00" }
+    ],
+    "discretionary": {
+      "account": "salary",
+      "mode": "UPI",
+      "category": "discretionary",
+      "note": "One non-recurring UPI debit a day. Four days in every seven are exactly 400, so the median daily non-recurring spend over any 90-day window is 400.",
+      "daily_amounts_cycle": ["400.00", "400.00", "250.00", "400.00", "650.00", "400.00", "900.00"],
+      "merchants": [
+        "Demo Grocery Mart", "Demo Cafe", "Demo Pharmacy", "Demo Fuel Station", "Demo Kirana Store",
+        "Demo Auto Rides", "Demo Bakery", "Demo Food Delivery", "Demo Stationers", "Demo Fruit Stall",
+        "Demo Snacks Corner"
+      ]
+    }
+  },
+  "policies": [
+    {
+      "key": "baba_health",
+      "user": "baba",
+      "insurer": "Suraksha Health Insurance (synthetic)",
+      "policy_number_masked": "XXXX-XX-7781",
+      "type": "individual_health_senior",
+      "sum_insured": "300000.00",
+      "room_rent_cap_type": "percent_of_sum_insured",
+      "room_rent_cap_value": "1.00",
+      "copay_pct": "0.00",
+      "waiting_periods": { "pre_existing_diseases": { "months": 24, "completed": true } },
+      "renewal_date": "2027-03-15",
+      "source": "vault_upload",
+      "source_ref": "vault:baba_policy_schedule",
+      "observed_at": "2026-11-20T18:05:00+05:30",
+      "clauses": [
+        { "clause_ref": "1.1", "text": "Sum insured: Rs 3,00,000 per policy year for the insured person." },
+        { "clause_ref": "3.1", "text": "In-patient hospitalisation: reasonable and customary medical expenses for hospitalisation of at least 24 hours are payable up to the sum insured, subject to the limits in section 4." },
+        { "clause_ref": "4.2", "text": "Room rent: room, boarding and nursing charges are payable up to 1% of the sum insured per day. If the insured person occupies a room category above this limit, all associated medical expenses are payable in the proportion that the eligible room rent bears to the actual room rent, except where the higher category was not chosen by the insured person." },
+        { "clause_ref": "7.1", "text": "Grievances: write to the insurer's grievance officer first. If unresolved, the insured person may approach the IRDAI Bima Bharosa portal or the Insurance Ombudsman." }
+      ]
+    }
+  ],
+  "vault_documents": [
+    {
+      "key": "baba_policy_schedule",
+      "uploaded_by": "rahul",
+      "owner": "baba",
+      "doc_type": "health_policy",
+      "storage_key": "fixtures/rahul/vault/baba_policy_schedule.pdf",
+      "tags": ["health_policy", "baba"],
+      "title": "Policy schedule: Suraksha Health (synthetic)"
+    }
+  ],
+  "later": {
+    "note": "Events after the anchor. Seeded by the milestones that own them (mock MCP servers, M4 and M5), not by /dev/seed/rahul.",
+    "hospital_case": {
+      "at": "2026-12-09T02:10:00+05:30",
+      "patient": "baba",
+      "raised_by": "rahul",
+      "hospital": "Demo Multispeciality Hospital, Pune (synthetic)",
+      "procedure": "Emergency hip fracture surgery",
+      "estimate": "160000.00",
+      "cashless_approved": "110000.00",
+      "pay_now": "20000.00",
+      "gap": "30000.00",
+      "full_loan_alternative": "160000.00"
+    },
+    "discharge": {
+      "at": "2026-12-16T12:00:00+05:30",
+      "final_bill": "172000.00",
+      "claim_number": "SYN-CLM-2026-0001",
+      "deducted_amount": "18000.00",
+      "deduction_reason": "Room category above eligible limit (policy clause 4.2)",
+      "hospital_record_note": "Requested room category unavailable on admission; patient placed in single AC room by the hospital.",
+      "settlement_letter_date": "2026-12-21",
+      "settled_amount": "154000.00"
+    },
+    "preauth": {
+      "note": "What the TPA reports for the cashless pre-authorisation at each point in the story (spec §6.10).",
+      "ref": "SYN-PREAUTH-2026-0001",
+      "patient": "baba",
+      "stages": [
+        { "from": "2026-12-09T02:10:00+05:30", "status": "approved", "label": "Initial approval", "approved_amount": "110000.00" },
+        { "from": "2026-12-16T12:00:00+05:30", "status": "final_bill_submitted", "label": "Final bill sent to the insurer", "approved_amount": "110000.00", "final_bill": "172000.00" },
+        { "from": "2026-12-21T10:00:00+05:30", "status": "settled", "label": "Claim settled", "approved_amount": "154000.00", "final_bill": "172000.00", "deducted_amount": "18000.00" }
+      ]
+    },
+    "scam": {
+      "note": "A synthetic UPI scam for the fraud shield (spec §6.6): three payments to a never-seen handle within six minutes after 1 AM, then a collect request posing as a KYC fee. Handles use the fake @synupi suffix.",
+      "account": "salary",
+      "payments": [
+        { "txn_ref": "SYNUPI2026122600101", "txn_at": "2026-12-26T01:12:00+05:30", "amount": "9999.00", "payee": "lucky-prize-desk@synupi", "payee_type": "person", "status": "success" },
+        { "txn_ref": "SYNUPI2026122600102", "txn_at": "2026-12-26T01:15:00+05:30", "amount": "9999.00", "payee": "lucky-prize-desk@synupi", "payee_type": "person", "status": "success" },
+        { "txn_ref": "SYNUPI2026122600103", "txn_at": "2026-12-26T01:18:00+05:30", "amount": "4999.00", "payee": "lucky-prize-desk@synupi", "payee_type": "person", "status": "success" }
+      ],
+      "collect_requests": [
+        { "request_ref": "SYNCOL2026122600007", "at": "2026-12-26T01:25:00+05:30", "amount": "15000.00", "from_handle": "kyc-update-desk@synupi", "note": "KYC update fee", "status": "pending" }
+      ]
+    },
+    "bank_controls": {
+      "note": "Which synthetic banks offer a blocking API to the mock bank_controls partner. Demo Savings Bank confirms blocks; Demo Salary Bank has no API, so Saathi shows steps instead of claiming a block.",
+      "MOCK-FIP-SAVEBANK": ["upi", "card"]
+    },
+    "failed_payment": {
+      "kind": "failed_upi_merchant",
+      "account": "salary",
+      "amount": "20000.00",
+      "payee": "Demo Multispeciality Hospital, Pune (synthetic)",
+      "txn_ref": "SYNUPI2026120900123",
+      "txn_date": "2026-12-09",
+      "status": "debited_not_confirmed"
+    }
+  },
+  "expected": {
+    "note": "Targets the owning milestones must reproduce from the data above.",
+    "emi_alert": {
+      "raised_on": "2026-12-02",
+      "emi_due": "2026-12-05",
+      "emi_amount": "14200.00",
+      "salary_usual_day": 7,
+      "median_daily_discretionary": "400.00",
+      "projected_balance_on_due_date": "9800.00",
+      "buffer": "0.00",
+      "shortfall": "4400.00",
+      "suggested_move_from": "savings"
+    },
+    "money_sos": {
+      "cashless": "110000.00",
+      "pay_now": "20000.00",
+      "gap": "30000.00",
+      "recommended": "Claim + Rs 30K plan",
+      "less_borrowed_than_full_loan": "130000.00"
+    },
+    "readiness": {
+      "score": 62,
+      "fixes": ["add a health top-up", "build 1 more month of emergency fund"],
+      "components_note": "With config/rules/readiness.yaml and the Pune benchmark: emergency fund 7.47 (Rs 71,000 / Rs 47,499 essentials a month = 1.49 months), health cover 18 (Rs 3,00,000 x 3,000/5,000 room factor = Rs 1,80,000 effective vs Rs 3,00,000), debt load 20 (15%), family preparedness 7 (circle + vault, no nominee), protection hygiene 10. Total 62.47, rounded down."
+    },
+    "appeal": { "deducted_amount": "18000.00", "clause": "4.2", "stage": "insurer" },
+    "money_owed": { "kind": "failed_upi_merchant", "tat_days": 5, "deadline": "2026-12-14", "compensation_starts": "2026-12-15" }
+  }
+}

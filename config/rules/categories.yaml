@@ -1,0 +1,29 @@
+# Narration categories (spec §5.5). Rules run in order; the first match wins. Patterns are case-insensitive
+# Python regular expressions over the bank narration. `type` limits a rule to CREDIT or DEBIT.
+# Unmatched narrations get `fallback_category`; an LLM fallback can be plugged in later (category_source "llm").
+source: >-
+  Saathi internal rules, written against the synthetic Rahul fixture and the narration formats in Setu's
+  sandbox samples (https://docs.setu.co/data/account-aggregator/api-integration/data-apis). Bank formats vary;
+  extend with real sandbox narrations before launch.
+last_verified: "2026-11-07"
+
+fallback_category: other
+
+rules:
+  - { category: salary, type: CREDIT, pattern: '\bSAL(ARY)?\b|PAYROLL' }
+  - { category: interest, type: CREDIT, pattern: '\bINTEREST\b|\bINT\.?\s?(CR|CREDIT|PD)\b' }
+  - { category: refund, type: CREDIT, pattern: '\bREFUND\b|\bREVERSAL\b|\bREV\b' }
+  - { category: emi, type: DEBIT, pattern: '\bEMI\b|\bLOAN\b' }
+  - { category: investment, pattern: '\bSIP\b|MUTUAL\s?FUND|\bMF\b|\bNPS\b|\bPPF\b' }
+  - { category: insurance, type: DEBIT, pattern: '\bPREMIUM\b|\bINSURANCE\b' }
+  - { category: rent, type: DEBIT, pattern: '\bRENT\b' }
+  - { category: credit_card, type: DEBIT, pattern: 'CREDIT\s?CARD|CARD\s?BILL|\bCC\s?BILL\b' }
+  - { category: utilities, type: DEBIT, pattern: 'ELECTRICITY|BROADBAND|FIBERNET|FIBRE|WATER\s?BILL|GAS\s?BILL|POSTPAID|RECHARGE' }
+  - { category: subscription, type: DEBIT, pattern: 'STREAMING|NETFLIX|SPOTIFY|HOTSTAR|SUBSCRIPTION' }
+  - { category: transfer, pattern: 'SELF\s?TRANSFER|\bSELF\b|OWN\s?ACCOUNT' }
+  - { category: family, type: DEBIT, pattern: '\bFAMILY\b' }
+  - { category: health, type: DEBIT, pattern: 'PHARMACY|CHEMIST|HOSPITAL|CLINIC|\bMEDICAL\b|DIAGNOSTIC' }
+  - { category: groceries, type: DEBIT, pattern: 'GROCERY|KIRANA|SUPERMARKET|\bMART\b|FRUIT|BAKERY|VEGETABLE' }
+  - { category: food, type: DEBIT, pattern: '\bCAFE\b|RESTAURANT|FOOD|SNACKS|SWIGGY|ZOMATO' }
+  - { category: transport, type: DEBIT, pattern: '\bFUEL\b|PETROL|DIESEL|\bAUTO\b|\bCAB\b|RIDES|METRO|\bUBER\b|\bOLA\b' }
+  - { category: shopping, type: DEBIT, pattern: 'STATIONER|AMAZON|FLIPKART|MYNTRA|STORE' }

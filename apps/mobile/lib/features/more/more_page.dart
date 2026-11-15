@@ -1,0 +1,241 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../api/models.dart';
+import '../../state/providers.dart';
+import '../../state/session.dart';
+import '../../state/settings.dart';
+import '../../theme/tokens.dart';
+import '../../widgets/common.dart';
+
+/// Points in the Rahul demo (spec §13) the fixture clock can jump to.
+const demoMoments = {
+  '2 Dec, 7:30 PM': '2026-12-02T19:30',
+  '9 Dec, 2:10 AM': '2026-12-09T02:10',
+  '15 Dec': '2026-12-15T10:00',
+  '23 Dec': '2026-12-23T10:00',
+  '26 Dec, 1:30 AM': '2026-12-26T01:30',
+};
+
+class MorePage extends ConsumerWidget {
+  const MorePage({super.key});
+
+  Future<void> _chooseLanguage(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final names = {'en': l10n.languageEnglish, 'hi': l10n.languageHindi, 'mr': l10n.languageMarathi};
+    final current = ref.read(settingsProvider).locale;
+    final picked = await showDialog<String>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(l10n.settingsLanguage),
+        children: [
+          for (final code in supportedLanguages)
+            ListTile(
+              title: Text(names[code]!),
+              trailing: code == current ? const Icon(Icons.check) : null,
+              onTap: () => Navigator.of(context).pop(code),
+            ),
+        ],
+      ),
+    );
+    if (picked != null) await ref.read(settingsProvider.notifier).setLocale(picked);
+  }
+
+  Future<void> _demo(BuildContext context, WidgetRef ref, Future<void> Function() action) async {
+    try {
+      await action();
+      ref
+        ..invalidate(readinessProvider)
+        ..invalidate(alertsProvider)
+        ..invalidate(familyProvider)
+        ..invalidate(consentsProvider)
+        ..invalidate(appealsProvider)
+        ..invalidate(moneyOwedProvider);
+      if (context.mounted) showMessage(context, context.l10n.demoDone);
+    } on ApiException catch (error) {
+      if (context.mounted) showMessage(context, messageFor(context, error));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final settings = ref.watch(settingsProvider);
+    final config = ref.watch(configProvider);
+    final api = ref.read(apiProvider);
+    final languageNames = {'en': l10n.languageEnglish, 'hi': l10n.languageHindi, 'mr': l10n.languageMarathi};
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.moreTitle)),
+      body: ListView(
+        children: [
+          ListTile(
+            leading: const Icon(Icons.toggle_on_outlined),
+            title: Text(l10n.consentsTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.go('/more/consents'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.folder_special_outlined),
+            title: Text(l10n.vaultTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.go('/more/vault'),
+          ),
+          const Divider(),
+          ListTile(
+            leading: const Icon(Icons.translate),
+            title: Text(l10n.settingsLanguage),
+            subtitle: Text(languageNames[settings.locale]!),
+            onTap: () => _chooseLanguage(context, ref),
+          ),
+          SwitchListTile(
+            secondary: const Icon(Icons.fingerprint),
+            title: Text(l10n.biometricLock),
+            subtitle: Text(l10n.biometricLockHint),
+            value: settings.biometricLock,
+            onChanged: (on) => ref.read(settingsProvider.notifier).setBiometricLock(on),
+          ),
+          ListTile(
+            leading: const Icon(Icons.support_agent),
+            title: Text(l10n.humanSaathi),
+            subtitle: Text(config.helpline.isEmpty ? l10n.humanSaathiNotSet : config.helpline),
+            trailing: config.helpline.isEmpty
+                ? null
+                : FilledButton(
+                    onPressed: () => launchUrl(Uri(scheme: 'tel', path: config.helpline)),
+                    child: Text(l10n.callNow),
+                  ),
+          ),
+          const Divider(),
+          if (config.demoTools) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(SaathiSpace.l, SaathiSpace.l, SaathiSpace.l, 0),
+              child: Text(
+                l10n.demoTools,
+                style: const TextStyle(color: SaathiColors.muted, fontWeight: FontWeight.w600),
+              ),
+            ),
+            for (final moment in demoMoments.entries)
+              ListTile(
+                leading: const Icon(Icons.schedule),
+                title: Text(l10n.jumpTo(moment.key)),
+                onTap: () => _demo(context, ref, () async {
+                  await api.timeTravel(moment.value);
+                  await api.runSignals();
+                }),
+              ),
+            ListTile(
+              leading: const Icon(Icons.play_circle_outline),
+              title: Text(l10n.runSignals),
+              onTap: () => _demo(context, ref, api.runSignals),
+            ),
+            const Divider(),
+          ],
+          ListTile(
+            leading: const Icon(Icons.delete_forever_outlined, color: SaathiColors.red),
+            title: Text(l10n.deleteAccount, style: const TextStyle(color: SaathiColors.red)),
+            onTap: () => showDialog<void>(context: context, builder: (_) => const _DeleteAccountDialog()),
+          ),
+          ListTile(
+            leading: const Icon(Icons.logout, color: SaathiColors.red),
+            title: Text(l10n.signOut, style: const TextStyle(color: SaathiColors.red)),
+            onTap: () => ref.read(sessionProvider.notifier).signOut(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Account deletion (Google Play requires it in the app): explains what goes, sends a code, deletes with it.
+class _DeleteAccountDialog extends ConsumerStatefulWidget {
+  const _DeleteAccountDialog();
+
+  @override
+  ConsumerState<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog> {
+  final _code = TextEditingController();
+  String? _sentTo;
+  String? _error;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _code.dispose();
+    super.dispose();
+  }
+
+  Future<void> _run(Future<void> Function() action) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await action();
+    } on ApiException catch (error) {
+      if (mounted) setState(() => _error = messageFor(context, error));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _sendCode() => _run(() async {
+    final sentTo = await ref.read(apiProvider).requestDeleteCode();
+    if (mounted) setState(() => _sentTo = sentTo);
+  });
+
+  Future<void> _delete() => _run(() async {
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final done = context.l10n.accountDeleted;
+    await ref.read(sessionProvider.notifier).deleteAccount(_code.text);
+    if (mounted) navigator.pop();
+    messenger.showSnackBar(SnackBar(content: Text(done)));
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final sentTo = _sentTo;
+    return AlertDialog(
+      title: Text(l10n.deleteAccount),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.deleteAccountBody),
+            if (sentTo != null) ...[
+              const SizedBox(height: SaathiSpace.l),
+              TextField(
+                controller: _code,
+                keyboardType: TextInputType.number,
+                maxLength: 6,
+                autofillHints: const [AutofillHints.oneTimeCode],
+                decoration: InputDecoration(labelText: l10n.otpSentTo(sentTo), errorText: _error),
+                onChanged: (_) => setState(() {}),
+              ),
+            ] else if (_error != null) ...[
+              const SizedBox(height: SaathiSpace.m),
+              Text(_error!, style: const TextStyle(color: SaathiColors.red)),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: _busy ? null : () => Navigator.of(context).pop(), child: Text(l10n.cancel)),
+        if (sentTo == null)
+          FilledButton(onPressed: _busy ? null : _sendCode, child: Text(l10n.sendCode))
+        else
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: SaathiColors.red),
+            onPressed: _busy || _code.text.length != 6 ? null : _delete,
+            child: Text(l10n.deleteForever),
+          ),
+      ],
+    );
+  }
+}

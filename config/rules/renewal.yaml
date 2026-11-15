@@ -1,0 +1,11 @@
+# Renewal guard (spec §6.8).
+source: >-
+  Saathi 2.0 spec §6.8 (reminders 30, 7 and 1 day before renewal; grace-period warning after expiry).
+  Grace period: TODO(verify) against IRDAI health insurance regulations and each insurer's policy wording.
+last_verified: "2026-11-07"
+
+reminder_days: [30, 7, 1]
+# TODO(verify): default grace period for annual health policies; confirm per insurer before launch.
+grace_period_days: 30
+# Per-insurer overrides, keyed by the insurer name as stored on the policy.
+insurer_grace_period_days: {}

@@ -1,0 +1,246 @@
+[
+  {
+    "id": "23397c2f-9619-4567-8f51-b1a146977b20",
+    "type": "emi_bounce",
+    "severity": "high",
+    "title": "EMI on 5th may bounce — move ₹4,400 from savings?",
+    "body": "Your ₹14,200 EMI to DEMO HOME FINANCE LTD (synthetic) is due on the 5th. We expect ₹9,800 in your salary account that day. Your salary usually arrives on the 7th.",
+    "status": "new",
+    "due_at": "2026-12-05T03:30:00Z",
+    "created_at": "2026-12-02T14:00:00Z",
+    "updated_at": "2026-12-02T14:00:00Z",
+    "data": {
+      "due_date": "2026-12-05",
+      "lead_days": 3,
+      "emi_amount": "14200.00",
+      "projected_balance": "9800.00",
+      "shortfall": "4400.00",
+      "account_id": "7f808fca-8215-4d5b-b471-f31820b52cfc",
+      "suggestions": [
+        {
+          "kind": "move_funds",
+          "text": "Move ₹4,400 from savings",
+          "amount": "4400.00",
+          "from": "savings"
+        },
+        {
+          "kind": "request_due_date_change",
+          "text": "Ask the lender to move the due date after your salary (usually the 7th)",
+          "amount": null,
+          "from": null
+        },
+        {
+          "kind": "pay_partial_in_advance",
+          "text": "Pay part of the EMI in advance",
+          "amount": null,
+          "from": null
+        }
+      ],
+      "facts": [
+        {
+          "key": "starting_balance",
+          "label": "Balance",
+          "value": "11000.00",
+          "source": "aa:mock",
+          "source_ref": "fi_snapshot:2762dbd3-d838-4459-b716-1352993de201",
+          "observed_at": "2026-12-02T13:30:00+00:00"
+        },
+        {
+          "key": "emi_amount",
+          "label": "EMI",
+          "value": "14200.00",
+          "source": "aa:mock",
+          "source_ref": "fi_snapshot:2762dbd3-d838-4459-b716-1352993de201#SYN-HOME_LOAN_EMI-20261105",
+          "observed_at": "2026-12-02T13:30:00+00:00"
+        },
+        {
+          "key": "emi_due_date",
+          "label": "EMI due",
+          "value": "2026-12-05",
+          "source": "core.signals.cashflow_forecast",
+          "source_ref": "recurring stream 50866a4e-bf63-5187-b81b-f0d6534f9297: usually the 5th",
+          "observed_at": "2026-12-02T13:30:00+00:00"
+        },
+        {
+          "key": "daily_spend",
+          "label": "Usual daily spend",
+          "value": "400.00",
+          "source": "core.signals.cashflow_forecast",
+          "source_ref": "median daily non-recurring debits 2026-09-04..2026-12-02",
+          "observed_at": "2026-12-02T13:30:00+00:00"
+        },
+        {
+          "key": "projected_balance",
+          "label": "Expected balance on the due date",
+          "value": "9800.00",
+          "source": "core.signals.cashflow_forecast",
+          "source_ref": "balance - daily spend x days + expected credits - expected debits",
+          "observed_at": "2026-12-02T13:30:00+00:00"
+        },
+        {
+          "key": "buffer",
+          "label": "Buffer",
+          "value": "0",
+          "source": "config/rules/emi_predictor.yaml",
+          "source_ref": "buffer",
+          "observed_at": "2026-12-02T13:30:00+00:00"
+        },
+        {
+          "key": "shortfall",
+          "label": "Shortfall",
+          "value": "4400.00",
+          "source": "core.signals.cashflow_forecast",
+          "source_ref": "EMI + buffer - expected balance",
+          "observed_at": "2026-12-02T13:30:00+00:00"
+        },
+        {
+          "key": "salary_usual_day",
+          "label": "Salary usually on",
+          "value": 7,
+          "source": "aa:mock",
+          "source_ref": "fi_snapshot:2762dbd3-d838-4459-b716-1352993de201#SYN-SALARY-20261107",
+          "observed_at": "2026-12-02T13:30:00+00:00"
+        },
+        {
+          "key": "move_from_balance",
+          "label": "Balance available to move",
+          "value": "60000.00",
+          "source": "aa:mock",
+          "source_ref": "fi_snapshot:77627998-04e6-4def-9e47-440397795982",
+          "observed_at": "2026-12-02T13:30:00+00:00"
+        }
+      ]
+    }
+  },
+  {
+    "id": "6624a87f-5cda-40da-878a-2d8202c2c5cd",
+    "type": "coverage_gap",
+    "severity": "medium",
+    "title": "Baba's policy: room-rent cap — consider a top-up",
+    "body": "Room rent is capped at ₹3,000 a day; a typical room in Pune costs ₹5,000, so a claim can be cut in the same ratio.",
+    "status": "new",
+    "due_at": null,
+    "created_at": "2026-12-02T14:00:00Z",
+    "updated_at": "2026-12-02T14:00:00Z",
+    "data": {
+      "policy_id": "ca2de0bc-94f6-4e82-863d-1fcddf424e07",
+      "owner": "Baba",
+      "city": "Pune",
+      "flags": [
+        {
+          "code": "room_rent_cap",
+          "label": "room-rent cap",
+          "detail": "Room rent is capped at ₹3,000 a day; a typical room in Pune costs ₹5,000, so a claim can be cut in the same ratio.",
+          "clause_ref": "4.2",
+          "clause_text": "Room rent: room, boarding and nursing charges are payable up to 1% of the sum insured per day. If the insured person occupies a room category above this limit, all associated medical expenses are payable in the proportion that the eligible room rent bears to the actual room rent, except where the higher category was not chosen by the insured person.",
+          "values": {
+            "cap_per_day": "3000.00",
+            "median_room_rent_per_day": "5000"
+          }
+        }
+      ],
+      "facts": [
+        {
+          "key": "sum_insured",
+          "label": "Sum insured",
+          "value": "300000.00",
+          "text": "₹3,00,000",
+          "source": "vault_upload",
+          "source_ref": "vault:baba_policy_schedule",
+          "observed_at": "2026-11-20T12:35:00+00:00"
+        },
+        {
+          "key": "renewal_date",
+          "label": "Renews on",
+          "value": "2027-03-15",
+          "source": "vault_upload",
+          "source_ref": "vault:baba_policy_schedule",
+          "observed_at": "2026-11-20T12:35:00+00:00"
+        }
+      ]
+    }
+  },
+  {
+    "id": "9f1cc64a-f12e-4de7-b951-be227c3a7014",
+    "type": "bill_shock",
+    "severity": "medium",
+    "title": "Credit card bill of ₹38,000 is 1.6× your usual ₹24,000",
+    "body": "You paid ₹38,000 to Demo Card Services (synthetic) on 18 Nov 2026, ₹14,000 more than the usual ₹24,000 (the median of your last 3 bills).",
+    "status": "new",
+    "due_at": null,
+    "created_at": "2026-12-02T14:00:00Z",
+    "updated_at": "2026-12-02T14:00:00Z",
+    "data": {
+      "payee": "Demo Card Services (synthetic)",
+      "category": "credit_card",
+      "latest": "38000.00",
+      "usual": "24000.00",
+      "extra": "14000.00",
+      "ratio": "1.58",
+      "suggestions": [
+        {
+          "kind": "suggestion",
+          "text": "Ask your card issuer to convert the extra ₹14,000 into EMIs (split payment) instead of paying it at once"
+        },
+        {
+          "kind": "suggestion",
+          "text": "Set up an autopay plan for the card so next month's bill is paid on time"
+        }
+      ],
+      "facts": [
+        {
+          "key": "latest_bill",
+          "label": "Paid on 18 Nov 2026",
+          "value": "38000.00",
+          "date": "2026-11-18",
+          "source": "aa:mock",
+          "source_ref": "fi_snapshot:2762dbd3-d838-4459-b716-1352993de201#SYN-CARD_BILL-20261118",
+          "observed_at": "2026-12-02T13:30:00+00:00"
+        },
+        {
+          "key": "earlier_bill_1",
+          "label": "Paid on 18 Aug 2026",
+          "value": "24000.00",
+          "date": "2026-08-18",
+          "source": "aa:mock",
+          "source_ref": "fi_snapshot:2762dbd3-d838-4459-b716-1352993de201#SYN-CARD_BILL-20260818",
+          "observed_at": "2026-12-02T13:30:00+00:00"
+        },
+        {
+          "key": "earlier_bill_2",
+          "label": "Paid on 18 Sep 2026",
+          "value": "24000.00",
+          "date": "2026-09-18",
+          "source": "aa:mock",
+          "source_ref": "fi_snapshot:2762dbd3-d838-4459-b716-1352993de201#SYN-CARD_BILL-20260918",
+          "observed_at": "2026-12-02T13:30:00+00:00"
+        },
+        {
+          "key": "earlier_bill_3",
+          "label": "Paid on 18 Oct 2026",
+          "value": "26000.00",
+          "date": "2026-10-18",
+          "source": "aa:mock",
+          "source_ref": "fi_snapshot:2762dbd3-d838-4459-b716-1352993de201#SYN-CARD_BILL-20261018",
+          "observed_at": "2026-12-02T13:30:00+00:00"
+        },
+        {
+          "key": "usual",
+          "label": "Usual bill",
+          "value": "24000.00",
+          "source_ref": "median of earlier bills",
+          "source": "core.signals.bill_shock",
+          "observed_at": "2026-12-02T13:30:00+00:00"
+        },
+        {
+          "key": "extra",
+          "label": "Above usual",
+          "value": "14000.00",
+          "source_ref": "latest - usual",
+          "source": "core.signals.bill_shock",
+          "observed_at": "2026-12-02T13:30:00+00:00"
+        }
+      ]
+    }
+  }
+]

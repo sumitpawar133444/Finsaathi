@@ -1,0 +1,26 @@
+# Saathi 2.0 playbook (spec §7). 2.0 playbooks live in playbooks/v2/ so the v1 loader (top-level only) never sees
+# them. Loaded and validated by core/orchestrator/playbooks.py; the gateway allows only the tools listed here.
+playbook: family_hospital_sos
+version: 1
+title: Hospital emergency (self or Family Circle)
+triggers: [sos_voice, sos_text, "intent:medical"]
+intent_keywords: [hospital, surgery, admitted, icu, operation, deposit, accident, fracture, "अस्पताल", "हॉस्पिटल", "दवाखाना"]
+acting_for: allowed                 # Family Circle
+family_scopes_required: [view_policy, raise_claim]
+aa_consent_template: family_policy
+# Pay-now reads the acting user's balances: allowed under a consent given for Money SOS (spec §11 purpose limitation).
+consent_purposes: [money_sos, family_hospital_sos]
+context:
+  - insurer.get_policy
+  - insurer.get_coverage
+  - provider.get_estimate
+  - aa.fetch_fi_data               # acting user's own accounts for pay_now
+  - lender.get_offers              # terms for the gap plan and the full-loan alternative
+  - provider.get_preauth_status    # cashless navigator: where the pre-authorisation stands (§6.10)
+rules: [coverage_v2, room_rent_cap, affordability]
+options: [claim_only, claim_plus_plan, full_loan, redeem_investments, pay_later]
+actions:                            # write tools: need approval
+  - insurer.submit_cashless_request
+  - lender.create_plan
+  - paytm.create_link
+exit: preauth_approved AND (gap_funded OR gap_zero)

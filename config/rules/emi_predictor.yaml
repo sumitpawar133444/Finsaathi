@@ -1,0 +1,14 @@
+# EMI bounce predictor (spec §6.5).
+source: Saathi 2.0 spec §6.5 (14-day projection, latest likely salary date, 3-day lead time, buffer configurable)
+last_verified: "2026-11-07"
+
+horizon_days: 14
+# New alerts are raised only with at least this much notice; an alert already raised stays until the due date.
+min_lead_days: 3
+# Credits are assumed to land this many days after their usual day (the latest likely date, for safety).
+credit_delay_days: 3
+# Baseline daily spend = median daily non-recurring debits over this window.
+discretionary_window_days: 90
+# Extra headroom required above the EMI amount. 0 for the demo fixture.
+buffer: "0"
+high_severity_lead_days: 3

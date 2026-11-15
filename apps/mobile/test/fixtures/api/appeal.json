@@ -1,0 +1,148 @@
+{
+  "id": "3115762f-535f-4c6e-8f71-7e93db633958",
+  "case_id": "1348b920-7058-4887-9f4b-580128c8d4b2",
+  "status": "draft",
+  "stage": "insurer",
+  "stage_title": "Insurer's Grievance Redressal Officer",
+  "deducted_amount": "18000.00",
+  "reason": "The room category occupied was higher than the eligible room rent limit, so associated expenses were reduced proportionately as per Clause 4.2 of the policy.",
+  "clause_refs": [
+    "4.2"
+  ],
+  "grounds": [
+    {
+      "key": "room_upgrade_not_by_choice",
+      "title": "The higher room was not the patient's choice",
+      "supported_by": [
+        "reason",
+        "hospital_record",
+        "clause:4.2"
+      ]
+    }
+  ],
+  "draft": "To the Grievance Redressal Officer, Suraksha Health Insurance (synthetic)\n\nSubject: Appeal against the deduction in claim SYN-CLM-2026-0001 [F1]\n\nDear Sir or Madam,\n\nMy claim SYN-CLM-2026-0001 was settled by your letter dated 21 Dec 2026, with ₹18,000 deducted [F1][F2][F3]. The letter gives the reason as: \"The room category occupied was higher than the eligible room rent limit, so associated expenses were reduced proportionately as per Clause 4.2 of the policy.\" [F4].\nThe hospital's record states: \"Requested room category unavailable on admission; patient placed in single AC room by the hospital.\" [F7]. Clause 4.2 of the policy does not allow a proportionate deduction where the higher room category was not chosen by the insured person [F6]. The room was allotted by the hospital, so the deduction should not apply.\nI request you to pay the deducted ₹18,000 [F3].\n\nYours sincerely,\nVasant Deshmukh",
+  "draft_rendered": "To the Grievance Redressal Officer, Suraksha Health Insurance (synthetic)\n\nSubject: Appeal against the deduction in claim SYN-CLM-2026-0001\n\nDear Sir or Madam,\n\nMy claim SYN-CLM-2026-0001 was settled by your letter dated 21 Dec 2026, with ₹18,000 deducted. The letter gives the reason as: \"The room category occupied was higher than the eligible room rent limit, so associated expenses were reduced proportionately as per Clause 4.2 of the policy.\".\nThe hospital's record states: \"Requested room category unavailable on admission; patient placed in single AC room by the hospital.\". Clause 4.2 of the policy does not allow a proportionate deduction where the higher room category was not chosen by the insured person. The room was allotted by the hospital, so the deduction should not apply.\nI request you to pay the deducted ₹18,000.\n\nYours sincerely,\nVasant Deshmukh",
+  "citations": [
+    {
+      "n": 1,
+      "fact_id": "6a735124-7618-42cc-a5ca-34641016e0b2",
+      "key": "claim_number"
+    },
+    {
+      "n": 2,
+      "fact_id": "139d1210-1079-4719-b14d-f0513e7cc303",
+      "key": "letter_date"
+    },
+    {
+      "n": 3,
+      "fact_id": "26bf65b9-b6c3-4781-9a2d-685a3f9589d0",
+      "key": "deducted_amount"
+    },
+    {
+      "n": 4,
+      "fact_id": "6c39a351-86f4-45a7-8b70-ba1bf3d60fc6",
+      "key": "reason_text"
+    },
+    {
+      "n": 6,
+      "fact_id": "e7a1387a-b52f-4640-b8bf-0307fea3bac6",
+      "key": "clause_4_2"
+    },
+    {
+      "n": 7,
+      "fact_id": "d69c83a7-16de-4ada-958d-a9098ac5730b",
+      "key": "hospital_record"
+    }
+  ],
+  "drafted_by": "mock",
+  "grievance_ref": null,
+  "next_action_at": "2026-12-25T04:30:00Z",
+  "acting_for_user_id": "28b83c8d-40cd-4a04-8468-ecbfe3e83e5b",
+  "facts": [
+    {
+      "id": "6a735124-7618-42cc-a5ca-34641016e0b2",
+      "key": "claim_number",
+      "value": {
+        "text": "SYN-CLM-2026-0001"
+      },
+      "source": "document:settlement_letter",
+      "source_ref": "case:1348b920-7058-4887-9f4b-580128c8d4b2/letter#168-185",
+      "observed_at": "2026-12-23T04:30:00Z"
+    },
+    {
+      "id": "139d1210-1079-4719-b14d-f0513e7cc303",
+      "key": "letter_date",
+      "value": {
+        "text": "21 Dec 2026",
+        "iso": "2026-12-21"
+      },
+      "source": "document:settlement_letter",
+      "source_ref": "case:1348b920-7058-4887-9f4b-580128c8d4b2/letter#146-157",
+      "observed_at": "2026-12-23T04:30:00Z"
+    },
+    {
+      "id": "26bf65b9-b6c3-4781-9a2d-685a3f9589d0",
+      "key": "deducted_amount",
+      "value": {
+        "amount": "18000.00",
+        "text": "₹18,000"
+      },
+      "source": "document:settlement_letter",
+      "source_ref": "case:1348b920-7058-4887-9f4b-580128c8d4b2/letter#381-387",
+      "observed_at": "2026-12-23T04:30:00Z"
+    },
+    {
+      "id": "6c39a351-86f4-45a7-8b70-ba1bf3d60fc6",
+      "key": "reason_text",
+      "value": {
+        "text": "The room category occupied was higher than the eligible room rent limit, so associated expenses were reduced proportionately as per Clause 4.2 of the policy."
+      },
+      "source": "document:settlement_letter",
+      "source_ref": "case:1348b920-7058-4887-9f4b-580128c8d4b2/letter#396-553",
+      "observed_at": "2026-12-23T04:30:00Z"
+    },
+    {
+      "id": "2ecdbde7-c2fe-4447-9200-f8dd4dc4ffbe",
+      "key": "insurer",
+      "value": {
+        "text": "Suraksha Health Insurance (synthetic)"
+      },
+      "source": "mcp:insurer",
+      "source_ref": "insurer.get_policy#POLICY-XXXX-XX-7781",
+      "observed_at": "2026-12-23T04:30:00Z"
+    },
+    {
+      "id": "e7a1387a-b52f-4640-b8bf-0307fea3bac6",
+      "key": "clause_4_2",
+      "value": {
+        "ref": "4.2",
+        "text": "Room rent: room, boarding and nursing charges are payable up to 1% of the sum insured per day. If the insured person occupies a room category above this limit, all associated medical expenses are payable in the proportion that the eligible room rent bears to the actual room rent, except where the higher category was not chosen by the insured person."
+      },
+      "source": "mcp:insurer",
+      "source_ref": "insurer.get_policy#POLICY-XXXX-XX-7781#clause:4.2",
+      "observed_at": "2026-12-23T04:30:00Z"
+    },
+    {
+      "id": "d69c83a7-16de-4ada-958d-a9098ac5730b",
+      "key": "hospital_record",
+      "value": {
+        "text": "Requested room category unavailable on admission; patient placed in single AC room by the hospital.",
+        "ref": "SYN-HOSP-REC-0001#room"
+      },
+      "source": "mcp:provider_tpa",
+      "source_ref": "provider.get_discharge_records#SYN-HOSP-REC-0001#SYN-HOSP-REC-0001#room",
+      "observed_at": "2026-12-23T04:30:00Z"
+    },
+    {
+      "id": "4076d678-1bfe-415d-bbba-53298d5162ed",
+      "key": "final_bill",
+      "value": {
+        "amount": "172000.00",
+        "text": "₹1,72,000"
+      },
+      "source": "mcp:provider_tpa",
+      "source_ref": "provider.get_discharge_records#SYN-HOSP-REC-0001",
+      "observed_at": "2026-12-23T04:30:00Z"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 // Builds the Vercel deployment with the Build Output API (https://vercel.com/docs/build-output-api/v3):
 //   .vercel/output/static            the React app (Vite build), served from Vercel's CDN
-//   .vercel/output/functions/api.func  the Express API bundled into one Node.js function, with data/ beside it
+//   .vercel/output/functions/api.func  the Express API bundled into one Node.js function, with data/fixtures and playbooks/ beside it
 //   .vercel/output/config.json       routes: /api/* and /mcp/* go to the function, everything else is static
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -15,12 +15,12 @@ const fn = path.join(output, 'functions', 'api.func');
 fs.rmSync(output, { recursive: true, force: true });
 
 console.log('[vercel-build] Building the frontend');
-execSync('npm run build -w frontend', { cwd: root, stdio: 'inherit' });
-fs.cpSync(path.join(root, 'frontend', 'dist'), path.join(output, 'static'), { recursive: true });
+execSync('npm run build -w apps/web', { cwd: root, stdio: 'inherit' });
+fs.cpSync(path.join(root, 'apps', 'web', 'dist'), path.join(output, 'static'), { recursive: true });
 
 console.log('[vercel-build] Bundling the API function');
 await build({
-  entryPoints: [path.join(root, 'server', 'src', 'vercel.ts')],
+  entryPoints: [path.join(root, 'services', 'api', 'src', 'vercel.ts')],
   outfile: path.join(fn, 'index.mjs'),
   bundle: true,
   platform: 'node',
@@ -32,11 +32,9 @@ await build({
   banner: { js: "import { createRequire as __saathiRequire } from 'node:module'; const require = __saathiRequire(import.meta.url);" },
 });
 
-// Sample data the API reads at runtime. Saved state lives in /tmp on Vercel, never in the bundle.
-fs.cpSync(path.join(root, 'data'), path.join(fn, 'data'), {
-  recursive: true,
-  filter: (source) => !/\.sqlite3(-shm|-wal)?$/.test(source),
-});
+// Sample data and playbooks the API reads at runtime. Saved state lives in /tmp on Vercel, never in the bundle.
+fs.cpSync(path.join(root, 'data', 'fixtures'), path.join(fn, 'data', 'fixtures'), { recursive: true });
+fs.cpSync(path.join(root, 'playbooks'), path.join(fn, 'playbooks'), { recursive: true });
 
 fs.writeFileSync(
   path.join(fn, '.vc-config.json'),
