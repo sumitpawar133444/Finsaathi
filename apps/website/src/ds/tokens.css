@@ -163,6 +163,7 @@
     --color-site-soft: #13244a;
     --color-site-wash: #0f2b4f;
     --color-site-gap: #f59e0b;
+    --site-dark: 1;
   }
 }
 .site-theme[data-theme='dark'] {
@@ -175,6 +176,7 @@
   --color-site-soft: #13244a;
   --color-site-wash: #0f2b4f;
   --color-site-gap: #f59e0b;
+  --site-dark: 1;
 }
 
 /* §3: Hindi and Marathi lines get +10% line height across the type scale. */

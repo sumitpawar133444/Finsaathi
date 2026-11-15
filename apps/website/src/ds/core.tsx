@@ -301,10 +301,13 @@ export function DsLogo({
   className?: string;
   /** Just the emblem (collapsed sidebar). */
   compact?: boolean;
-  /** White emblem on night surfaces, navy on light ones. */
-  tone?: 'onDark' | 'onLight';
+  /**
+   * White emblem on night surfaces, navy on light ones. `onSite` sits on the public site's surface, which follows
+   * the site theme (`--site-dark` in tokens.css), so it is navy in light mode and white in dark mode.
+   */
+  tone?: 'onDark' | 'onLight' | 'onSite';
 }) {
-  const emblem = (src: string, shown: boolean) => (
+  const emblem = (src: string, visibility: string | false) => (
     <img
       src={src}
       alt=""
@@ -312,10 +315,12 @@ export function DsLogo({
       draggable={false}
       className={cx(
         'col-start-1 row-start-1 size-9 object-contain transition-opacity duration-[250ms]',
-        !shown && 'opacity-0',
+        visibility,
       )}
     />
   );
+  const white = tone === 'onDark' ? false : tone === 'onSite' ? 'opacity-[var(--site-dark,0)]' : 'opacity-0';
+  const navy = tone === 'onLight' ? false : tone === 'onSite' ? 'opacity-[calc(1_-_var(--site-dark,0))]' : 'opacity-0';
   return (
     <span
       className={cx('inline-flex items-center gap-2.5', className)}
@@ -323,8 +328,8 @@ export function DsLogo({
       aria-label={compact ? 'FinSaathi' : undefined}
     >
       <span className="grid shrink-0" aria-hidden>
-        {emblem(emblemWhite, tone === 'onDark')}
-        {emblem(emblemNavy, tone === 'onLight')}
+        {emblem(emblemWhite, white)}
+        {emblem(emblemNavy, navy)}
       </span>
       {!compact && <b className="font-display text-[23px] leading-none font-bold wdth-86">FinSaathi</b>}
     </span>

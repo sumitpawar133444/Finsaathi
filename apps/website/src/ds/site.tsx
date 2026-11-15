@@ -15,7 +15,15 @@ export interface SiteLink {
 }
 
 /** The logo as a link home: an in-page anchor ("#top") or a route. */
-function HomeLink({ href, onClick, tone }: { href: string; onClick?: () => void; tone: 'onDark' | 'onLight' }) {
+function HomeLink({
+  href,
+  onClick,
+  tone,
+}: {
+  href: string;
+  onClick?: () => void;
+  tone: 'onDark' | 'onLight' | 'onSite';
+}) {
   const { t } = useI18n();
   return href.startsWith('#') ? (
     <a href={href} onClick={onClick} className="shrink-0">
@@ -91,7 +99,7 @@ export function SiteHeader({
         )}
       >
         <div className="site-container flex h-[72px] items-center gap-9 max-tight:gap-6">
-          <HomeLink href={homeHref} tone={solid ? 'onLight' : 'onDark'} />
+          <HomeLink href={homeHref} tone={solid ? 'onSite' : 'onDark'} />
           
           <nav aria-label={t('navMain')} className="flex gap-7 text-nav font-[550] max-tight:gap-5 max-tight:text-[14.5px] max-menu:hidden">
             {links.map((link) => (
@@ -347,7 +355,7 @@ export function SiteFooter({
       <div className="site-container">
         <div className="grid grid-cols-[1.4fr_repeat(4,1fr)] gap-8 max-menu:grid-cols-2">
           <div className="max-menu:col-span-full">
-            <HomeLink href={homeHref} tone="onLight" />
+            <HomeLink href={homeHref} tone="onSite" />
             <p className="mt-4 max-w-[32ch] leading-[1.55] text-site-muted">{description}</p>
             <div className="mt-[18px]">
               <LanguageToggle value={locale} onChange={setLocale} />
