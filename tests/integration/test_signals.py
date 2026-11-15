@@ -168,7 +168,8 @@ def test_too_late_to_raise_a_new_alert(client: TestClient, people: dict[str, dic
 
 def test_revoked_consent_means_no_cash_flow_alerts(client: TestClient, people: dict[str, dict[str, str]]) -> None:
     run(client)
-    consent = client.get("/aa/consents", headers=people["rahul"]).json()[0]
+    consents = client.get("/aa/consents", headers=people["rahul"]).json()
+    consent = next(item for item in consents if item["template"] == "cashflow_alerts")
     client.post(f"/aa/consents/{consent['id']}/revoke", headers=people["rahul"])
     run(client)
     assert by_type(alerts(client, people["rahul"]), "emi_bounce") == []

@@ -33,6 +33,8 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
+from core.assistant.intents import INTENT_NAMES
+from core.decision.goals import GOAL_PRIORITIES, GOAL_STATUSES, GOAL_TYPES
 from core.family.scopes import GRANTABLE_SCOPES
 from db.base import Base, EvidenceMixin, RecordMixin, one_of
 from db.types import (
@@ -58,6 +60,11 @@ APPROVAL_METHODS: Final = ("tap", "otp", "biometric")
 ALERT_STATUSES: Final = ("new", "seen", "acted", "dismissed")
 MONEY_OWED_KINDS: Final = ("failed_upi_p2p", "failed_upi_merchant", "refund", "claim_payout")
 APPEAL_STAGES: Final = ("insurer", "bima_bharosa", "ombudsman")
+MESSAGE_ROLES: Final = ("user", "saathi")
+# What a holding fetched through the Account Aggregator is (M12 net worth). Bank balances are Account rows.
+HOLDING_CLASSES: Final = ("fixed_deposit", "mutual_fund", "equity", "gold", "retirement")
+# Consents the user gives Saathi directly, outside the Account Aggregator (M12).
+USER_CONSENT_PURPOSES: Final = ("credit_report",)
 
 
 def _user_fk(ondelete: str = "CASCADE") -> ForeignKey:
@@ -227,6 +234,33 @@ class Transaction(RecordMixin, EvidenceMixin, Base):
     category_source: Mapped[str | None] = mapped_column(String(20))
     is_recurring: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     recurring_group_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, index=True)
+
+
+class Holding(RecordMixin, EvidenceMixin, Base):
+    """A fixed deposit, mutual fund, share or other investment fetched through the Account Aggregator (M12)."""
+
+    __tablename__ = "holdings"
+    __table_args__ = (
+        one_of("asset_class", HOLDING_CLASSES),
+        CheckConstraint("current_value >= 0", name="value_nonnegative"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, _user_fk(), nullable=False, index=True)
+    consent_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("aa_consents.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    fi_type: Mapped[str] = mapped_column(String(40), nullable=False)
+    asset_class: Mapped[str] = mapped_column(String(20), nullable=False)
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    institution: Mapped[str] = mapped_column(String(120), nullable=False)
+    # Folio, account or demat reference, masked as the FIP sends it.
+    masked_ref: Mapped[str] = mapped_column(String(40), nullable=False)
+    units: Mapped[Decimal | None] = mapped_column(Numeric(18, 4))
+    current_value: Mapped[Decimal] = mapped_column(Money(), nullable=False)
+    cost_value: Mapped[Decimal | None] = mapped_column(Money())
+    valued_on: Mapped[date] = mapped_column(Date, nullable=False)
+    # Maturity date and rate of a deposit, the SIP of a fund... as the FIP sends them.
+    details: Mapped[dict[str, Any]] = mapped_column(JSONType, nullable=False, default=dict)
 
 
 # --- Insurance ------------------------------------------------------------------------------------------------
@@ -463,6 +497,120 @@ class Appeal(RecordMixin, Base):
     stage: Mapped[str] = mapped_column(String(20), nullable=False, default="insurer")
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="draft")
     next_action_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+# --- Assistant (M9) -------------------------------------------------------------------------------------------
+
+
+class Conversation(RecordMixin, Base):
+    __tablename__ = "conversations"
+    __table_args__ = (
+        one_of("intent", INTENT_NAMES),
+        Index("ix_conversations_user_updated", "user_id", "updated_at"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, _user_fk(), nullable=False)
+    # The first message, trimmed: it is the user's own words.
+    title: Mapped[str] = mapped_column(EncryptedString("conversations.title"), nullable=False)
+    # The latest message's intent.
+    intent: Mapped[str] = mapped_column(String(20), nullable=False, default="general")
+    # What an afford or goal question has collected so far (amount, item, target month, with where each came from).
+    slots: Mapped[dict[str, Any]] = mapped_column(JSONType, nullable=False, default=dict)
+
+
+class ConversationMessage(RecordMixin, Base):
+    __tablename__ = "conversation_messages"
+    __table_args__ = (
+        one_of("role", MESSAGE_ROLES),
+        one_of("intent", INTENT_NAMES),
+        UniqueConstraint("conversation_id", "seq"),
+    )
+
+    conversation_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("conversations.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    # Order within the conversation (timestamps tie under a frozen fixture clock).
+    seq: Mapped[int] = mapped_column(Integer, nullable=False)
+    role: Mapped[str] = mapped_column(String(10), nullable=False)
+    text: Mapped[str] = mapped_column(EncryptedString("conversation_messages.text"), nullable=False)
+    intent: Mapped[str | None] = mapped_column(String(20))
+    # Facts (with evidence), actions and the card shown with a reply. Can echo the user's words (an SOS action
+    # carries the message text), so it is sealed like the text.
+    payload: Mapped[dict[str, Any]] = mapped_column(
+        EncryptedJSON("conversation_messages.payload"), nullable=False, default=dict
+    )
+
+
+# --- Goals (M10) ----------------------------------------------------------------------------------------------
+
+
+class Goal(RecordMixin, Base):
+    """A savings goal the user set. The amounts are their own inputs; progress and the monthly need are computed on
+    read by core.decision.goals, never stored."""
+
+    __tablename__ = "goals"
+    __table_args__ = (
+        one_of("type", GOAL_TYPES),
+        one_of("priority", GOAL_PRIORITIES),
+        one_of("status", GOAL_STATUSES),
+        CheckConstraint("target_amount > 0", name="target_positive"),
+        CheckConstraint("current_savings >= 0", name="savings_nonnegative"),
+        CheckConstraint("monthly_contribution >= 0", name="contribution_nonnegative"),
+        Index("ix_goals_user_status", "user_id", "status"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, _user_fk(), nullable=False)
+    # The user's own words ("Riya's college"), so sealed like other free text.
+    name: Mapped[str] = mapped_column(EncryptedString("goals.name"), nullable=False)
+    type: Mapped[str] = mapped_column(String(20), nullable=False)
+    target_amount: Mapped[Decimal] = mapped_column(Money(), nullable=False)
+    target_date: Mapped[date | None] = mapped_column(Date)
+    current_savings: Mapped[Decimal] = mapped_column(Money(), nullable=False, default=Decimal("0"))
+    monthly_contribution: Mapped[Decimal | None] = mapped_column(Money())
+    priority: Mapped[str] = mapped_column(String(10), nullable=False, default="medium")
+    status: Mapped[str] = mapped_column(String(10), nullable=False, default="active")
+
+
+# --- Consents outside the Account Aggregator, and credit reports (M12) ----------------------------------------
+
+
+class UserConsent(RecordMixin, Base):
+    """A consent the user gives Saathi directly (fetching their credit report), with the words they agreed to.
+    Revoking keeps the record (with `revoked_at`) and deletes what was fetched under it."""
+
+    __tablename__ = "user_consents"
+    __table_args__ = (
+        one_of("purpose", USER_CONSENT_PURPOSES),
+        Index("ix_user_consents_user_purpose", "user_id", "purpose"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, _user_fk(), nullable=False)
+    purpose: Mapped[str] = mapped_column(String(40), nullable=False)
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    # What the data may be used for (as an AA template's used_by), fixed when the consent was given.
+    used_by: Mapped[list[str]] = mapped_column(StringList, nullable=False)
+    # The rule file's last_verified when the user agreed, so a later wording change is visible.
+    text_version: Mapped[str] = mapped_column(String(20), nullable=False)
+    granted_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
+    revoked_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+class CreditReport(RecordMixin, EvidenceMixin, Base):
+    """A credit report fetched under a `credit_report` consent. Deleted with the consent."""
+
+    __tablename__ = "credit_reports"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, _user_fk(), nullable=False, index=True)
+    consent_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("user_consents.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    provider: Mapped[str] = mapped_column(String(40), nullable=False)
+    report_ref: Mapped[str] = mapped_column(String(80), nullable=False)
+    as_of: Mapped[date] = mapped_column(Date, nullable=False)
+    payload: Mapped[Any] = mapped_column(
+        "payload_encrypted", EncryptedJSON("credit_reports.payload_encrypted"), nullable=False
+    )
+    fetched_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
 
 
 # --- Audit ledger ---------------------------------------------------------------------------------------------

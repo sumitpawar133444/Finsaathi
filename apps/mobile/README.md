@@ -39,14 +39,20 @@ certificate; required for production), `SAATHI_HELPLINE` (Human Saathi number; e
 | Home | `features/home` | Readiness score with top fixes, Money SOS (tap to type, hold to speak), Scam SOS and cashless hospitals, "For you" alerts |
 | Scam SOS | `features/fraud` | Suspicious payments with the reasons, one-tap block and report; the result says "blocked" only with the bank's reference, otherwise NOT blocked with steps; call 1930, cybercrime.gov.in, copyable report and bank complaint |
 | Cashless hospitals | `features/hospitals` | Network hospitals for your or a family member's policy, cashless first, nearest first; approximate location only, or the city centre |
-| SOS | `features/sos` | Voice, text or photo, who it is for, live analysis, plan (cover / pay now / gap with evidence), options, biometric approval |
+| SOS | `features/sos` | Voice, text or photo, who it is for, live analysis, plan (cover / pay now / gap with evidence, and Listen to hear it), options, biometric approval |
 | Alerts | `features/alerts` | List and detail with suggestions and evidence |
 | Consents | `features/consents` | "Your data, your switch": one switch per purpose, turn off or turn everything off; approval in a WebView |
 | Family Circle | `features/family` | Members and scope switches, accept with the owner's code, ask to join; moving money is never offered |
 | Recover | `features/recover` | Appeals (draft, sources, escalation ladder, approve and send) and money owed (deadline, compensation, dispute) |
 | Vault | `features/vault` | Your documents and those shared with you; each is copied to the phone encrypted and opens offline; owners share, unshare and delete |
 | Case timeline | `features/timeline` | Live over `WS /ws/cases/{id}`, reconnects, falls back to the encrypted saved copy; pre-authorisation status for hospital cases |
-| More | `features/more` | Language, biometric lock, Human Saathi, demo tools, sign out |
+| More | `features/more` | Language, biometric lock, voice with Sarvam AI (on or off), Human Saathi, demo tools, sign out |
+
+Voice (M15): recordings stop at 30 seconds and go to `POST /speech/transcribe` with the app's language as a hint;
+**Listen** (`widgets/voice.dart`) on Saathi's chat replies and the SOS plan plays `POST /speech/speak` audio from
+memory with `audioplayers`. Before the first voice use a dialog explains that the recording or text goes to Sarvam
+AI for processing and that Saathi doesn't store the audio; the answer is kept on the phone and sent with every voice
+request.
 
 Strings are in `lib/l10n/app_{en,hi,mr}.arb`; design tokens in `lib/theme/tokens.dart`. Amounts arrive as decimal
 strings and are only formatted (`formatInr`, Indian grouping), never calculated in the app.

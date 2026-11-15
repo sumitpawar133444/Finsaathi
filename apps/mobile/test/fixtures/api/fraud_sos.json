@@ -1,11 +1,11 @@
 {
   "case": {
-    "id": "da846256-8221-497a-9e30-2bdaa0ba3486",
+    "id": "c0608c97-deaf-4601-a6ec-d988659e603b",
     "playbook": "fraud_sos",
     "status": "steps_pending",
     "summary": "Scam SOS",
     "raised_by": {
-      "user_id": "ab296a0b-ef15-4ff1-a7db-c14e8e32d033",
+      "user_id": "82d6a1e5-d260-465a-a1ac-37e52ebdf7d5",
       "name": "Rahul Deshmukh"
     },
     "acting_for": null,
@@ -15,12 +15,12 @@
       "pay_now": null,
       "gap": null,
       "recommended": "Block and report",
-      "recommended_option_id": "a35f220c-46c8-4ba3-a6de-0db39fa991c2",
+      "recommended_option_id": "0d87102a-56dc-41b2-a664-ab2552877b9d",
       "less_borrowed": null
     },
     "facts": [
       {
-        "id": "f8d79872-034f-4de3-9b57-c9d7764426e6",
+        "id": "e7244e4d-2bf3-4cc4-a942-4f1c2a1d7f0b",
         "key": "payment_1",
         "value": {
           "amount": "9999.00",
@@ -37,7 +37,7 @@
         "observed_at": "2026-12-25T20:00:00Z"
       },
       {
-        "id": "247af20d-abee-4341-a8c5-45a56fd423c8",
+        "id": "d8572144-ebdd-41ad-9b3f-30cf18405087",
         "key": "payment_2",
         "value": {
           "amount": "9999.00",
@@ -54,7 +54,7 @@
         "observed_at": "2026-12-25T20:00:00Z"
       },
       {
-        "id": "a89fa20b-d6ca-491b-8f6a-0cfab2611ded",
+        "id": "46f2eca3-5cf8-4fb9-92f3-3915c093ed27",
         "key": "payment_3",
         "value": {
           "amount": "4999.00",
@@ -71,7 +71,7 @@
         "observed_at": "2026-12-25T20:00:00Z"
       },
       {
-        "id": "70384504-7c1d-4e9a-ade0-c18a0df2c0a9",
+        "id": "26e57122-2c7c-4cca-9abf-e9e7d2456e4a",
         "key": "total_reported",
         "value": {
           "amount": "24997.00",
@@ -83,7 +83,7 @@
         "observed_at": "2026-12-25T20:00:00Z"
       },
       {
-        "id": "f2db9660-d057-4d01-a9a3-53796d1a7ba9",
+        "id": "893fcb51-a372-442d-8638-d9886f521231",
         "key": "collect_1",
         "value": {
           "amount": "15000.00",
@@ -97,7 +97,7 @@
         "observed_at": "2026-12-25T20:00:00Z"
       },
       {
-        "id": "b489b5ef-c53a-4152-a0f0-b7f65c476718",
+        "id": "efafb4aa-0861-4f93-86e2-07e27f99670d",
         "key": "helpline",
         "value": {
           "number": "1930",
@@ -109,7 +109,7 @@
         "observed_at": "2026-12-25T20:00:00Z"
       },
       {
-        "id": "076b44d9-5347-41c8-8ae3-1a4f50656b31",
+        "id": "f04fe691-95a6-4edf-8ee2-0052407e8d2a",
         "key": "block_XXXXXXXX4521",
         "value": {
           "fip_name": "Demo Salary Bank (synthetic)",
@@ -145,7 +145,7 @@
         "observed_at": "2026-12-25T20:00:00Z"
       },
       {
-        "id": "0b447310-89ea-4d85-856f-035008748722",
+        "id": "c1ac523c-2dd4-4aae-bfb8-06cf26e9d037",
         "key": "block_XXXXXXXX7710",
         "value": {
           "fip_name": "Demo Savings Bank (synthetic)",
@@ -155,27 +155,27 @@
             {
               "channel": "upi",
               "state": "blocked",
-              "text": "UPI blocked on XXXXXXXX7710: confirmed by Demo Savings Bank (synthetic), reference SYN-BLK-2A20E5EA",
-              "reference": "SYN-BLK-2A20E5EA",
+              "text": "UPI blocked on XXXXXXXX7710: confirmed by Demo Savings Bank (synthetic), reference SYN-BLK-7C83C12A",
+              "reference": "SYN-BLK-7C83C12A",
               "steps": []
             },
             {
               "channel": "card",
               "state": "blocked",
-              "text": "Debit card blocked on XXXXXXXX7710: confirmed by Demo Savings Bank (synthetic), reference SYN-BLK-D82386BB",
-              "reference": "SYN-BLK-D82386BB",
+              "text": "Debit card blocked on XXXXXXXX7710: confirmed by Demo Savings Bank (synthetic), reference SYN-BLK-7549A814",
+              "reference": "SYN-BLK-7549A814",
               "steps": []
             }
           ]
         },
         "source": "mcp:bank_controls",
-        "source_ref": "bank.block_channels#SYN-BLK-2A20E5EA,SYN-BLK-D82386BB",
+        "source_ref": "bank.block_channels#SYN-BLK-7C83C12A,SYN-BLK-7549A814",
         "observed_at": "2026-12-25T20:00:00Z"
       }
     ],
     "options": [
       {
-        "id": "a35f220c-46c8-4ba3-a6de-0db39fa991c2",
+        "id": "0d87102a-56dc-41b2-a664-ab2552877b9d",
         "label": "Block and report",
         "score": "100.00",
         "key": "block_and_report",
@@ -209,7 +209,7 @@
       {
         "type": "blocked",
         "title": "UPI and debit card blocked on XXXXXXXX7710",
-        "detail": "Confirmed by Demo Savings Bank (synthetic) · ref SYN-BLK-2A20E5EA, SYN-BLK-D82386BB",
+        "detail": "Confirmed by Demo Savings Bank (synthetic) · ref SYN-BLK-7C83C12A, SYN-BLK-7549A814",
         "at": "2026-12-25T20:00:00Z"
       },
       {
@@ -267,21 +267,21 @@
         {
           "channel": "upi",
           "state": "blocked",
-          "text": "UPI blocked on XXXXXXXX7710: confirmed by Demo Savings Bank (synthetic), reference SYN-BLK-2A20E5EA",
-          "reference": "SYN-BLK-2A20E5EA",
+          "text": "UPI blocked on XXXXXXXX7710: confirmed by Demo Savings Bank (synthetic), reference SYN-BLK-7C83C12A",
+          "reference": "SYN-BLK-7C83C12A",
           "steps": []
         },
         {
           "channel": "card",
           "state": "blocked",
-          "text": "Debit card blocked on XXXXXXXX7710: confirmed by Demo Savings Bank (synthetic), reference SYN-BLK-D82386BB",
-          "reference": "SYN-BLK-D82386BB",
+          "text": "Debit card blocked on XXXXXXXX7710: confirmed by Demo Savings Bank (synthetic), reference SYN-BLK-7549A814",
+          "reference": "SYN-BLK-7549A814",
           "steps": []
         }
       ],
       "evidence": {
         "source": "mcp:bank_controls",
-        "source_ref": "bank.block_channels#SYN-BLK-2A20E5EA,SYN-BLK-D82386BB",
+        "source_ref": "bank.block_channels#SYN-BLK-7C83C12A,SYN-BLK-7549A814",
         "observed_at": "2026-12-25T20:00:00Z"
       }
     }
@@ -300,27 +300,27 @@
     "citations": [
       {
         "n": 1,
-        "fact_id": "f8d79872-034f-4de3-9b57-c9d7764426e6",
+        "fact_id": "e7244e4d-2bf3-4cc4-a942-4f1c2a1d7f0b",
         "key": "payment_1"
       },
       {
         "n": 2,
-        "fact_id": "247af20d-abee-4341-a8c5-45a56fd423c8",
+        "fact_id": "d8572144-ebdd-41ad-9b3f-30cf18405087",
         "key": "payment_2"
       },
       {
         "n": 3,
-        "fact_id": "a89fa20b-d6ca-491b-8f6a-0cfab2611ded",
+        "fact_id": "46f2eca3-5cf8-4fb9-92f3-3915c093ed27",
         "key": "payment_3"
       },
       {
         "n": 4,
-        "fact_id": "b489b5ef-c53a-4152-a0f0-b7f65c476718",
+        "fact_id": "efafb4aa-0861-4f93-86e2-07e27f99670d",
         "key": "helpline"
       },
       {
         "n": 5,
-        "fact_id": "70384504-7c1d-4e9a-ade0-c18a0df2c0a9",
+        "fact_id": "26e57122-2c7c-4cca-9abf-e9e7d2456e4a",
         "key": "total_reported"
       }
     ],

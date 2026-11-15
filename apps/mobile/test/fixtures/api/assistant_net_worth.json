@@ -1,0 +1,278 @@
+{
+  "conversation": {
+    "id": "33dc8226-aa37-4a6f-88c7-d8a8b900e0a3",
+    "title": "What is my net worth?",
+    "intent": "net_worth",
+    "created_at": "2026-12-02T14:00:00Z",
+    "updated_at": "2026-12-02T14:00:00Z",
+    "last_message": "You own ₹5,02,750 and owe ₹4,28,300, so your net worth is ₹74,450. Of what you own, ₹1,76,400 is in bank accounts and fixed deposits."
+  },
+  "user": {
+    "id": "b9efe2ac-e17e-47a8-8c30-17cbc4457389",
+    "role": "user",
+    "text": "What is my net worth?",
+    "intent": "net_worth",
+    "created_at": "2026-12-02T14:00:00Z",
+    "facts": [],
+    "actions": [],
+    "card": null
+  },
+  "reply": {
+    "id": "8bdcaf7f-feed-4896-95e1-5b2d688f8c74",
+    "role": "saathi",
+    "text": "You own ₹5,02,750 and owe ₹4,28,300, so your net worth is ₹74,450. Of what you own, ₹1,76,400 is in bank accounts and fixed deposits.",
+    "intent": "net_worth",
+    "created_at": "2026-12-02T14:00:00Z",
+    "facts": [
+      {
+        "key": "asset_1",
+        "label": "Savings XXXXXXXX7710 (Demo Savings Bank (synthetic))",
+        "value": "60000.00",
+        "source": "aa:mock",
+        "source_ref": "fi_snapshot:0bc5e583-20da-40dc-b5ce-39e764ed7bfd",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "asset_2",
+        "label": "Savings XXXXXXXX4521 (Demo Salary Bank (synthetic))",
+        "value": "11000.00",
+        "source": "aa:mock",
+        "source_ref": "fi_snapshot:ec522358-8313-4a7e-97cb-c9d4a62ab6bd",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "asset_3",
+        "label": "Fixed deposit (synthetic) (Demo Savings Bank (synthetic))",
+        "value": "105400.00",
+        "source": "aa:mock",
+        "source_ref": "fi_snapshot:d47a564d-9bc8-4db9-b14f-b3927f4acbcd",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "asset_4",
+        "label": "Demo Flexi Cap Fund - Direct Growth (synthetic) (Demo Registrar and Transfer Agent (synthetic))",
+        "value": "248600.00",
+        "source": "aa:mock",
+        "source_ref": "fi_snapshot:5e0448b8-af16-4335-8988-1fbf11dfa928",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "asset_5",
+        "label": "Demo Infra Ltd (synthetic) (Demo Depository (synthetic))",
+        "value": "22800.00",
+        "source": "aa:mock",
+        "source_ref": "fi_snapshot:ae7ca207-1727-472f-94a4-01c604784dce",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "asset_6",
+        "label": "Demo Foods Ltd (synthetic) (Demo Depository (synthetic))",
+        "value": "13750.00",
+        "source": "aa:mock",
+        "source_ref": "fi_snapshot:b25bdb9d-c3dd-489f-b7eb-234df3e68bf2",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "asset_7",
+        "label": "Demo Gold Fund of Fund - Direct Growth (synthetic) (Demo Registrar and Transfer Agent (synthetic))",
+        "value": "41200.00",
+        "source": "aa:mock",
+        "source_ref": "fi_snapshot:2d4345e8-8dd9-4f2d-9868-15dbe8d3cd38",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "class_mutual_funds",
+        "label": "Mutual funds: total",
+        "value": "248600.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.signals.net_worth:compute_net_worth",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "class_fixed_deposits",
+        "label": "Fixed deposits: total",
+        "value": "105400.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.signals.net_worth:compute_net_worth",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "class_savings",
+        "label": "Bank accounts: total",
+        "value": "71000.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.signals.net_worth:compute_net_worth",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "class_gold",
+        "label": "Gold: total",
+        "value": "41200.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.signals.net_worth:compute_net_worth",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "class_stocks",
+        "label": "Shares: total",
+        "value": "36550.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.signals.net_worth:compute_net_worth",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "total_assets",
+        "label": "What you own",
+        "value": "502750.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.signals.net_worth:compute_net_worth",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "liquid",
+        "label": "Liquid money (bank accounts and fixed deposits)",
+        "value": "176400.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.signals.net_worth:compute_net_worth",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "liability_XXXXXX5521",
+        "label": "Demo Home Finance Ltd (synthetic): outstanding",
+        "value": "395800.00",
+        "source": "bureau:mock",
+        "source_ref": "credit_reports/37a116b3-7de0-4e96-8430-185a06b1957d#accounts/XXXXXX5521",
+        "observed_at": "2026-12-01T14:40:00+00:00"
+      },
+      {
+        "key": "liability_XXXXXX0418",
+        "label": "Demo Card Services (synthetic): outstanding",
+        "value": "31000.00",
+        "source": "bureau:mock",
+        "source_ref": "credit_reports/37a116b3-7de0-4e96-8430-185a06b1957d#accounts/XXXXXX0418",
+        "observed_at": "2026-12-01T14:40:00+00:00"
+      },
+      {
+        "key": "liability_XXXXXX7702",
+        "label": "Demo Bank Platinum Card (synthetic): outstanding",
+        "value": "1500.00",
+        "source": "bureau:mock",
+        "source_ref": "credit_reports/37a116b3-7de0-4e96-8430-185a06b1957d#accounts/XXXXXX7702",
+        "observed_at": "2026-12-01T14:40:00+00:00"
+      },
+      {
+        "key": "total_liabilities",
+        "label": "What you owe",
+        "value": "428300.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.signals.net_worth:compute_net_worth",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "net_worth",
+        "label": "Net worth (what you own - what you owe)",
+        "value": "74450.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.signals.net_worth:compute_net_worth",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      }
+    ],
+    "actions": [
+      {
+        "kind": "open",
+        "label": "See my net worth",
+        "route": "net_worth",
+        "params": null,
+        "reply": null
+      }
+    ],
+    "card": {
+      "type": "net_worth",
+      "data": {
+        "as_of": "2026-12-02",
+        "total_assets": "502750.00",
+        "total_liabilities": "428300.00",
+        "net_worth": "74450.00",
+        "liquid": "176400.00",
+        "allocation": [
+          {
+            "asset_class": "mutual_funds",
+            "label": "Mutual funds",
+            "value": "248600.00",
+            "invested": "210000.00",
+            "count": 1,
+            "share": "0.4945"
+          },
+          {
+            "asset_class": "fixed_deposits",
+            "label": "Fixed deposits",
+            "value": "105400.00",
+            "invested": "100000.00",
+            "count": 1,
+            "share": "0.2096"
+          },
+          {
+            "asset_class": "savings",
+            "label": "Bank accounts",
+            "value": "71000.00",
+            "invested": "71000.00",
+            "count": 2,
+            "share": "0.1412"
+          },
+          {
+            "asset_class": "gold",
+            "label": "Gold",
+            "value": "41200.00",
+            "invested": "36000.00",
+            "count": 1,
+            "share": "0.0819"
+          },
+          {
+            "asset_class": "stocks",
+            "label": "Shares",
+            "value": "36550.00",
+            "invested": "34600.00",
+            "count": 2,
+            "share": "0.0727"
+          }
+        ],
+        "needs": [],
+        "liabilities": [
+          {
+            "kind": "home_loan",
+            "lender": "Demo Home Finance Ltd (synthetic)",
+            "account_id": "XXXXXX5521",
+            "outstanding": "395800.00",
+            "emi": "14200.00"
+          },
+          {
+            "kind": "credit_card",
+            "lender": "Demo Card Services (synthetic)",
+            "account_id": "XXXXXX0418",
+            "outstanding": "31000.00",
+            "emi": null
+          },
+          {
+            "kind": "credit_card",
+            "lender": "Demo Bank Platinum Card (synthetic)",
+            "account_id": "XXXXXX7702",
+            "outstanding": "1500.00",
+            "emi": null
+          }
+        ],
+        "not_covered": [
+          {
+            "asset_class": "retirement",
+            "label": "PPF and EPF",
+            "reason": "PPF and EPF aren't among the account types your net-worth consent shares through the Account Aggregator."
+          },
+          {
+            "asset_class": "property",
+            "label": "Property and vehicles",
+            "reason": "Not shared through the Account Aggregator."
+          }
+        ]
+      }
+    }
+  }
+}

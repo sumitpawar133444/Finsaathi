@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from core.clock import get_clock, parse_travel_target, utcnow
 from core.consent.service import expire_and_purge
 from core.gateway.audit import verify_audit_chain
-from db.models import AAConsent, Account, AuditLog, FISnapshot, Policy, Transaction
+from db.models import AAConsent, Account, AuditLog, FISnapshot, Holding, Policy, Transaction
 from integrations.aa.mock import MockAAProvider
 from integrations.aa.provider import AAError
 from tests.helpers import deliver_webhooks
@@ -44,9 +44,36 @@ def count(session: Session, model: Any, **filters: Any) -> int:
     return int(session.execute(statement).scalar_one())
 
 
+def held_under(session: Session, consent_id: Any) -> dict[str, int]:
+    """Rows fetched under one consent: its snapshots, accounts and their transactions."""
+    return {
+        "snapshots": count(session, FISnapshot, consent_id=consent_id),
+        "accounts": count(session, Account, consent_id=consent_id),
+        "transactions": int(
+            session.execute(
+                select(func.count()).select_from(Transaction).join(Account).where(Account.consent_id == consent_id)
+            ).scalar_one()
+        ),
+    }
+
+
+def seeded(client: TestClient, who: dict[str, str], template: str) -> dict[str, Any]:
+    found: dict[str, Any] = next(c for c in client.get("/aa/consents", headers=who).json() if c["template"] == template)
+    return found
+
+
 def test_templates_endpoint(client: TestClient) -> None:
     names = {template["name"] for template in client.get("/aa/templates").json()}
-    assert names == {"cashflow_alerts", "emergency_once", "family_policy", "readiness_full"}
+    assert names == {
+        "cashflow_alerts",
+        "emergency_once",
+        "family_policy",
+        "readiness_full",
+        "affordability",
+        "insights",
+        "what_if",
+        "net_worth",
+    }
 
 
 def test_full_consent_flow(
@@ -82,8 +109,15 @@ def test_full_consent_flow(
         select(func.min(Transaction.txn_date)).join(Account).where(Account.consent_id == created["uuid"])
     ).scalar_one()
     assert txn_dates.isoformat() >= "2026-06-09"
-    # The seeded 12-month consent is listed alongside it.
-    assert {item["template"] for item in listed.values()} == {"emergency_once", "cashflow_alerts"}
+    # The seeded consents (cash-flow alerts, affordability and the M12 ones) are listed alongside it.
+    assert {item["template"] for item in listed.values()} == {
+        "emergency_once",
+        "cashflow_alerts",
+        "affordability",
+        "insights",
+        "what_if",
+        "net_worth",
+    }
 
     actions = set(session.execute(select(AuditLog.action).where(AuditLog.consent_id == created["uuid"])).scalars())
     assert {"aa.consent_requested", "aa.consent_status", "aa.data_requested", "aa.data_fetched"} <= actions
@@ -93,25 +127,59 @@ def test_full_consent_flow(
 def test_revoke_deletes_everything_fetched_under_the_consent(
     client: TestClient, mock_aa: MockAAProvider, people: dict[str, dict[str, str]], session: Session
 ) -> None:
-    consents = client.get("/aa/consents", headers=people["rahul"]).json()
-    seeded = next(item for item in consents if item["template"] == "cashflow_alerts")
-    assert seeded["data_held"] == {"snapshots": 2, "accounts": 2, "transactions": 500, "policies": 0}
+    cashflow = seeded(client, people["rahul"], "cashflow_alerts")
+    held = {"snapshots": 2, "accounts": 2, "transactions": 500, "policies": 0, "holdings": 0}
+    assert cashflow["data_held"] == held
+    affordability = seeded(client, people["rahul"], "affordability")
+    kept = held_under(session, uuid.UUID(affordability["id"]))
 
-    response = client.post(f"/aa/consents/{seeded['id']}/revoke", headers=people["rahul"])
+    response = client.post(f"/aa/consents/{cashflow['id']}/revoke", headers=people["rahul"])
     body = response.json()
     assert (body["consent"]["status"], body["provider_notified"]) == ("REVOKED", True)
-    assert body["deleted"] == {"snapshots": 2, "accounts": 2, "transactions": 500, "policies": 0}
-    assert body["consent"]["data_held"] == {"snapshots": 0, "accounts": 0, "transactions": 0, "policies": 0}
-    for model in (FISnapshot, Account, Transaction):
-        assert count(session, model) == 0, model.__name__
+    assert body["deleted"] == held
+    assert body["consent"]["data_held"] == dict.fromkeys(held, 0)
+    assert held_under(session, uuid.UUID(cashflow["id"])) == {"snapshots": 0, "accounts": 0, "transactions": 0}
+    assert held_under(session, uuid.UUID(affordability["id"])) == kept, "the other consent's copy stays"
     # Baba's policy came from the vault, not this consent, so it stays.
     assert count(session, Policy) == 1
     assert mock_aa.get_consent_status("MOCK-CH-RAHUL-0001").status == "REVOKED"
     entry = session.execute(select(AuditLog).where(AuditLog.action == "aa.consent_revoked")).scalar_one()
-    assert str(entry.consent_id) == seeded["id"]
+    assert str(entry.consent_id) == cashflow["id"]
 
     # The AA's own REVOKED notification arrives afterwards and changes nothing.
     assert [outcome["action"] for outcome in deliver_webhooks(client, mock_aa)] == ["consent_revoked"]
+
+
+def test_revoking_the_affordability_consent_deletes_its_data(
+    client: TestClient, mock_aa: MockAAProvider, people: dict[str, dict[str, str]], session: Session
+) -> None:
+    affordability = seeded(client, people["rahul"], "affordability")
+    cashflow = seeded(client, people["rahul"], "cashflow_alerts")
+    assert affordability["used_by"] == ["affordability_check"]
+    assert affordability["data_held"]["accounts"] == 2 and affordability["data_held"]["transactions"] > 0
+    kept = held_under(session, uuid.UUID(cashflow["id"]))
+
+    body = client.post(f"/aa/consents/{affordability['id']}/revoke", headers=people["rahul"]).json()
+    assert (body["consent"]["status"], body["provider_notified"]) == ("REVOKED", True)
+    assert body["deleted"] == {**affordability["data_held"]}
+    assert held_under(session, uuid.UUID(affordability["id"])) == {"snapshots": 0, "accounts": 0, "transactions": 0}
+    assert held_under(session, uuid.UUID(cashflow["id"])) == kept
+    assert mock_aa.get_consent_status("MOCK-CH-RAHUL-0002").status == "REVOKED"
+    entry = session.execute(select(AuditLog).where(AuditLog.action == "aa.consent_revoked")).scalar_one()
+    assert str(entry.consent_id) == affordability["id"]
+
+
+def test_a_new_affordability_consent_fetches_six_months(
+    client: TestClient, mock_aa: MockAAProvider, people: dict[str, dict[str, str]], session: Session
+) -> None:
+    created = create(client, people["baba"], "affordability")
+    consent = created["consent"]
+    assert (consent["fi_types"], consent["used_by"]) == (["DEPOSIT"], ["affordability_check"])
+    assert (consent["data_range_from"], consent["data_range_to"]) == ("2026-06-09", "2026-12-09")
+    mock_aa.approve(created["redirect_url"].rsplit("/", 1)[1])
+    deliver_webhooks(client, mock_aa)
+    assert count(session, Account, consent_id=created["uuid"]) == 0, "Baba has no bank account in the fixture"
+    assert session.get(AAConsent, created["uuid"]).status == "ACTIVE"  # type: ignore[union-attr]
 
 
 def test_revoke_still_deletes_when_the_provider_fails(
@@ -125,11 +193,11 @@ def test_revoke_still_deletes_when_the_provider_fails(
         raise AAError("upstream down", code="UpstreamServerDown", retryable=True)
 
     monkeypatch.setattr(mock_aa, "revoke_consent", down)
-    seeded = next(item for item in client.get("/aa/consents", headers=people["rahul"]).json())
-    body = client.post(f"/aa/consents/{seeded['id']}/revoke", headers=people["rahul"]).json()
+    cashflow = seeded(client, people["rahul"], "cashflow_alerts")
+    body = client.post(f"/aa/consents/{cashflow['id']}/revoke", headers=people["rahul"]).json()
     assert (body["consent"]["status"], body["provider_notified"]) == ("REVOKED", False)
     assert "UpstreamServerDown" in body["provider_error"]
-    assert count(session, Transaction) == 0
+    assert held_under(session, uuid.UUID(cashflow["id"]))["transactions"] == 0
 
 
 def test_revoke_all(
@@ -137,7 +205,9 @@ def test_revoke_all(
 ) -> None:
     create(client, people["rahul"])  # still pending
     revoked = client.post("/aa/consents/revoke-all", headers=people["rahul"]).json()
-    assert sorted(item["consent"]["status"] for item in revoked) == ["REVOKED", "REVOKED"]
+    # The pending one, plus Rahul's five seeded consents (cash flow, affordability, insights, what-if, net worth).
+    assert [item["consent"]["status"] for item in revoked] == ["REVOKED"] * 6
+    assert count(session, Holding) == 0
     pending = next(item for item in revoked if item["consent"]["template"] == "emergency_once")
     assert pending["provider_notified"] is None  # nothing to tell the AA about an unapproved request
     assert count(session, Account) == 0
@@ -250,13 +320,15 @@ def test_expiry_and_data_life_delete_data(
     assert consent is not None and consent.status == "EXPIRED"
     assert str(consent.id) in {str(item) for item in touched}
     assert count(session, Account, consent_id=consent.id) == 0
-    assert count(session, Transaction) == 500
+    cashflow = seeded(client, people["rahul"], "cashflow_alerts")
+    assert held_under(session, uuid.UUID(cashflow["id"]))["transactions"] == 500
     assert verify_audit_chain(session).ok
 
 
 def test_seeded_transactions_are_normalised(
     client: TestClient, people: dict[str, dict[str, str]], session: Session
 ) -> None:
+    cashflow = uuid.UUID(seeded(client, people["rahul"], "cashflow_alerts")["id"])
     rows = session.execute(
         select(
             Transaction.category,
@@ -266,6 +338,8 @@ def test_seeded_transactions_are_normalised(
             Transaction.amount,
             Transaction.type,
         )
+        .join(Account)
+        .where(Account.consent_id == cashflow)
     ).all()
     assert {source for _, source, *_ in rows} == {"rules"}
     recurring = [row for row in rows if row.is_recurring]

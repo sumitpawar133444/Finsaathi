@@ -1,6 +1,6 @@
 [
   {
-    "id": "23397c2f-9619-4567-8f51-b1a146977b20",
+    "id": "2ce0c260-4596-44fd-9a66-e4d3f455e2e6",
     "type": "emi_bounce",
     "severity": "high",
     "title": "EMI on 5th may bounce — move ₹4,400 from savings?",
@@ -15,7 +15,7 @@
       "emi_amount": "14200.00",
       "projected_balance": "9800.00",
       "shortfall": "4400.00",
-      "account_id": "7f808fca-8215-4d5b-b471-f31820b52cfc",
+      "account_id": "c82a759b-08af-4d62-86b7-cbbc11609e50",
       "suggestions": [
         {
           "kind": "move_funds",
@@ -42,7 +42,7 @@
           "label": "Balance",
           "value": "11000.00",
           "source": "aa:mock",
-          "source_ref": "fi_snapshot:2762dbd3-d838-4459-b716-1352993de201",
+          "source_ref": "fi_snapshot:97496a41-90b7-4279-a704-b24ee076e9d9",
           "observed_at": "2026-12-02T13:30:00+00:00"
         },
         {
@@ -50,7 +50,7 @@
           "label": "EMI",
           "value": "14200.00",
           "source": "aa:mock",
-          "source_ref": "fi_snapshot:2762dbd3-d838-4459-b716-1352993de201#SYN-HOME_LOAN_EMI-20261105",
+          "source_ref": "fi_snapshot:97496a41-90b7-4279-a704-b24ee076e9d9#SYN-HOME_LOAN_EMI-20261105",
           "observed_at": "2026-12-02T13:30:00+00:00"
         },
         {
@@ -58,7 +58,7 @@
           "label": "EMI due",
           "value": "2026-12-05",
           "source": "core.signals.cashflow_forecast",
-          "source_ref": "recurring stream 50866a4e-bf63-5187-b81b-f0d6534f9297: usually the 5th",
+          "source_ref": "recurring stream 44f52260-8c64-5a2b-8e37-f7c1c0b346fe: usually the 5th",
           "observed_at": "2026-12-02T13:30:00+00:00"
         },
         {
@@ -98,7 +98,7 @@
           "label": "Salary usually on",
           "value": 7,
           "source": "aa:mock",
-          "source_ref": "fi_snapshot:2762dbd3-d838-4459-b716-1352993de201#SYN-SALARY-20261107",
+          "source_ref": "fi_snapshot:97496a41-90b7-4279-a704-b24ee076e9d9#SYN-SALARY-20261107",
           "observed_at": "2026-12-02T13:30:00+00:00"
         },
         {
@@ -106,14 +106,14 @@
           "label": "Balance available to move",
           "value": "60000.00",
           "source": "aa:mock",
-          "source_ref": "fi_snapshot:77627998-04e6-4def-9e47-440397795982",
+          "source_ref": "fi_snapshot:39cb1afe-c5f4-4033-97f3-acea657735e6",
           "observed_at": "2026-12-02T13:30:00+00:00"
         }
       ]
     }
   },
   {
-    "id": "6624a87f-5cda-40da-878a-2d8202c2c5cd",
+    "id": "57d452e5-1d3b-4f9f-b2d2-8b9cd558b3e9",
     "type": "coverage_gap",
     "severity": "medium",
     "title": "Baba's policy: room-rent cap — consider a top-up",
@@ -123,7 +123,7 @@
     "created_at": "2026-12-02T14:00:00Z",
     "updated_at": "2026-12-02T14:00:00Z",
     "data": {
-      "policy_id": "ca2de0bc-94f6-4e82-863d-1fcddf424e07",
+      "policy_id": "7b935264-ed09-4d2e-b509-c0f26c30167f",
       "owner": "Baba",
       "city": "Pune",
       "flags": [
@@ -161,7 +161,7 @@
     }
   },
   {
-    "id": "9f1cc64a-f12e-4de7-b951-be227c3a7014",
+    "id": "1c465fb9-c1b8-48f6-9022-6fc6b0475646",
     "type": "bill_shock",
     "severity": "medium",
     "title": "Credit card bill of ₹38,000 is 1.6× your usual ₹24,000",
@@ -194,7 +194,7 @@
           "value": "38000.00",
           "date": "2026-11-18",
           "source": "aa:mock",
-          "source_ref": "fi_snapshot:2762dbd3-d838-4459-b716-1352993de201#SYN-CARD_BILL-20261118",
+          "source_ref": "fi_snapshot:97496a41-90b7-4279-a704-b24ee076e9d9#SYN-CARD_BILL-20261118",
           "observed_at": "2026-12-02T13:30:00+00:00"
         },
         {
@@ -203,7 +203,7 @@
           "value": "24000.00",
           "date": "2026-08-18",
           "source": "aa:mock",
-          "source_ref": "fi_snapshot:2762dbd3-d838-4459-b716-1352993de201#SYN-CARD_BILL-20260818",
+          "source_ref": "fi_snapshot:97496a41-90b7-4279-a704-b24ee076e9d9#SYN-CARD_BILL-20260818",
           "observed_at": "2026-12-02T13:30:00+00:00"
         },
         {
@@ -212,7 +212,7 @@
           "value": "24000.00",
           "date": "2026-09-18",
           "source": "aa:mock",
-          "source_ref": "fi_snapshot:2762dbd3-d838-4459-b716-1352993de201#SYN-CARD_BILL-20260918",
+          "source_ref": "fi_snapshot:97496a41-90b7-4279-a704-b24ee076e9d9#SYN-CARD_BILL-20260918",
           "observed_at": "2026-12-02T13:30:00+00:00"
         },
         {
@@ -221,7 +221,7 @@
           "value": "26000.00",
           "date": "2026-10-18",
           "source": "aa:mock",
-          "source_ref": "fi_snapshot:2762dbd3-d838-4459-b716-1352993de201#SYN-CARD_BILL-20261018",
+          "source_ref": "fi_snapshot:97496a41-90b7-4279-a704-b24ee076e9d9#SYN-CARD_BILL-20261018",
           "observed_at": "2026-12-02T13:30:00+00:00"
         },
         {

@@ -1,0 +1,101 @@
+{
+  "id": "1062d001-b5db-47cc-ab6f-56c0d151c7f9",
+  "name": "Emergency fund",
+  "type": "emergency_fund",
+  "target_amount": "150000.00",
+  "target_date": "2027-12-31",
+  "current_savings": "60000.00",
+  "monthly_contribution": "8000.00",
+  "priority": "high",
+  "status": "active",
+  "created_at": "2026-09-05T14:30:00Z",
+  "updated_at": "2026-09-05T14:30:00Z",
+  "remaining": "90000.00",
+  "progress_pct": 40,
+  "months_left": 12,
+  "required_monthly": "7500.00",
+  "expected_completion": "2027-12-02",
+  "on_track": true,
+  "facts": [
+    {
+      "key": "target_amount",
+      "label": "Target",
+      "value": "150000.00",
+      "source": "user_input",
+      "source_ref": "goals/1062d001-b5db-47cc-ab6f-56c0d151c7f9#target_amount",
+      "observed_at": "2026-09-05T14:30:00+00:00"
+    },
+    {
+      "key": "target_date",
+      "label": "Target date",
+      "value": "2027-12-31",
+      "source": "user_input",
+      "source_ref": "goals/1062d001-b5db-47cc-ab6f-56c0d151c7f9#target_date",
+      "observed_at": "2026-09-05T14:30:00+00:00"
+    },
+    {
+      "key": "current_savings",
+      "label": "Saved so far",
+      "value": "60000.00",
+      "source": "user_input",
+      "source_ref": "goals/1062d001-b5db-47cc-ab6f-56c0d151c7f9#current_savings",
+      "observed_at": "2026-09-05T14:30:00+00:00"
+    },
+    {
+      "key": "monthly_contribution",
+      "label": "You put aside each month",
+      "value": "8000.00",
+      "source": "user_input",
+      "source_ref": "goals/1062d001-b5db-47cc-ab6f-56c0d151c7f9#monthly_contribution",
+      "observed_at": "2026-09-05T14:30:00+00:00"
+    },
+    {
+      "key": "remaining",
+      "label": "Still to save",
+      "value": "90000.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:remaining",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "progress_pct",
+      "label": "Progress (%)",
+      "value": 40,
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:progress_pct",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "months_left",
+      "label": "Whole months left",
+      "value": 12,
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:months_left",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "required_monthly",
+      "label": "Needed each month (rounded up to the next ₹100)",
+      "value": "7500.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:required_monthly",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "expected_completion",
+      "label": "Expected to finish",
+      "value": "2027-12-02",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:expected_completion",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "on_track",
+      "label": "On track",
+      "value": true,
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:on_track",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    }
+  ]
+}

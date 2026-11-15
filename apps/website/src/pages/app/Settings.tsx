@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Clock, Database, Download, LogOut, Phone, PlayCircle, Trash2 } from 'lucide-react';
+import { Clock, Database, Download, LogOut, Mic, Phone, PlayCircle, Trash2 } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 
@@ -8,6 +8,7 @@ import { SectionTitle } from '../../components/domain';
 import { Dialog, useToast } from '../../components/feedback';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher';
 import { Button, Card, Field, Input, PageHeader, errorMessage, useTitle } from '../../components/ui';
+import { useVoiceConsent } from '../../components/voiceConsent';
 import { useI18n } from '../../i18n/I18nProvider';
 import { config } from '../../lib/config';
 import { formatDateTime } from '../../lib/format';
@@ -77,6 +78,39 @@ function Profile() {
           </Button>
         </div>
       </form>
+    </Card>
+  );
+}
+
+function Voice() {
+  const { t } = useI18n();
+  const consent = useVoiceConsent();
+  const notify = useToast();
+  return (
+    <Card id="voice" className="scroll-mt-24">
+      <SectionTitle>{t('webVoiceSettingsTitle')}</SectionTitle>
+      <p className="text-muted">{t('webVoiceConsentBody')}</p>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <p role="status" className="flex items-center gap-2 font-semibold">
+          <Mic className="size-4" aria-hidden />
+          {consent.allowed ? t('webVoiceSettingsOn') : t('webVoiceSettingsOff')}
+        </p>
+        {consent.allowed ? (
+          <Button
+            variant="secondary"
+            onClick={() => {
+              consent.revoke();
+              notify(t('webVoiceSettingsRevoked'));
+            }}
+          >
+            {t('webVoiceSettingsRevoke')}
+          </Button>
+        ) : (
+          <Button variant="secondary" onClick={() => void consent.ask()}>
+            {t('webVoiceSettingsAllow')}
+          </Button>
+        )}
+      </div>
     </Card>
   );
 }
@@ -289,6 +323,7 @@ export function Settings() {
           <p className="text-muted">{t('humanSaathiNotSet')}</p>
         )}
       </Card>
+      <Voice />
       <YourData />
       {config.demoTools && <DemoTools />}
       <Button variant="secondary" className="w-full" icon={<LogOut className="size-4" aria-hidden />} onClick={() => void signOut()}>

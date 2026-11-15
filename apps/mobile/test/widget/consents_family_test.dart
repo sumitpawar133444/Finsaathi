@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:saathi/theme/tokens.dart';
 
 import '../support/fakes.dart';
 import '../support/harness.dart';
@@ -22,8 +23,39 @@ void main() {
     expect(find.textContaining('Saathi will delete the data it holds under it'), findsOneWidget);
     await tester.tap(find.text('Turn off'));
     await tester.pumpAndSettle();
-    expect(harness.api.calls['revokeConsent'], fixtureList('consents').single['id']);
+    final cashflowId = fixtureList('consents').firstWhere((row) => row['template'] == 'cashflow_alerts')['id'];
+    expect(harness.api.calls['revokeConsent'], cashflowId);
     expect(tester.widget<SwitchListTile>(find.widgetWithText(SwitchListTile, 'Cash-flow alerts')).value, isFalse);
+
+    final afford = find.widgetWithText(SwitchListTile, 'Check what you can afford');
+    await scrollTo(tester, afford);
+    expect(tester.widget<SwitchListTile>(afford).value, isTrue, reason: 'its own consent, untouched');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('consents: ?template= scrolls to that purpose and marks it', (tester) async {
+    useSmallPhone(tester, textScale: 1.3);
+    final harness = Harness()..api.consentRows = [];
+    await harness.pump(tester, session: signedInAs('me'));
+    await harness.go(tester, '/more/consents?template=affordability');
+
+    final title = find.text('Check what you can afford');
+    expect(title, findsOneWidget);
+    final box = tester.getRect(title);
+    expect(box.top, greaterThanOrEqualTo(0));
+    expect(box.bottom, lessThanOrEqualTo(tester.view.physicalSize.height / tester.view.devicePixelRatio));
+    final cards = tester.widgetList<Card>(find.byType(Card)).toList();
+    final marked = cards.where((card) => card.color == SaathiColors.cyanWash).toList();
+    expect(marked, hasLength(1), reason: 'only the affordability template is marked');
+    expect(
+      find.descendant(of: find.byWidget(marked.single), matching: find.text('Check what you can afford')),
+      findsOneWidget,
+    );
+    expect(
+      tester.widget<SwitchListTile>(find.widgetWithText(SwitchListTile, 'Check what you can afford')).value,
+      isFalse,
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('family, as the owner: scopes are switches and moving money is never offered', (tester) async {

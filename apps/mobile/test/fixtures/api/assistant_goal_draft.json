@@ -1,0 +1,102 @@
+{
+  "conversation": {
+    "id": "2a83fe65-ea2d-482a-ae67-33f6736019a5",
+    "title": "I want to save 10 lakh for a car by December 2028",
+    "intent": "goal",
+    "created_at": "2026-12-02T14:00:00Z",
+    "updated_at": "2026-12-02T14:00:00Z",
+    "last_message": "Goal noted: ₹10,00,000 for the car by December 2028. To get there, set aside about ₹41,700 a month until December 2028. Tap Create this goal to save it and track your progress."
+  },
+  "user": {
+    "id": "8bffb5bc-f6b4-432d-9d7d-7d0655f2f303",
+    "role": "user",
+    "text": "I want to save 10 lakh for a car by December 2028",
+    "intent": "goal",
+    "created_at": "2026-12-02T14:00:00Z",
+    "facts": [],
+    "actions": [],
+    "card": null
+  },
+  "reply": {
+    "id": "5452bc98-f9fe-42b2-8ae1-51db52e31bb5",
+    "role": "saathi",
+    "text": "Goal noted: ₹10,00,000 for the car by December 2028. To get there, set aside about ₹41,700 a month until December 2028. Tap Create this goal to save it and track your progress.",
+    "intent": "goal",
+    "created_at": "2026-12-02T14:00:00Z",
+    "facts": [
+      {
+        "key": "goal_amount",
+        "label": "Amount to save",
+        "value": "1000000.00",
+        "source": "user_message",
+        "source_ref": "conversation_messages/8bffb5bc-f6b4-432d-9d7d-7d0655f2f303#chars=15-22",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "target_month",
+        "label": "Target month",
+        "value": "2028-12",
+        "source": "user_message",
+        "source_ref": "conversation_messages/8bffb5bc-f6b4-432d-9d7d-7d0655f2f303: 'December 2028'",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "target_date",
+        "label": "Target date (the end of the target month)",
+        "value": "2028-12-31",
+        "source": "saathi_calculation",
+        "source_ref": "core.assistant.service:goal_draft, last day of 2028-12",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "current_savings",
+        "label": "Saved so far (none mentioned yet)",
+        "value": "0.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.assistant.service:goal_draft",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "months_left",
+        "label": "Whole months left",
+        "value": 24,
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.goals:months_left",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "required_monthly",
+        "label": "Needed each month (rounded up to the next ₹100)",
+        "value": "41700.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.goals:required_monthly",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      }
+    ],
+    "actions": [
+      {
+        "kind": "open",
+        "label": "Create this goal",
+        "route": "goals",
+        "params": {
+          "name": "Car",
+          "type": "vehicle",
+          "target_amount": "1000000.00",
+          "target_date": "2028-12-31"
+        },
+        "reply": null
+      }
+    ],
+    "card": {
+      "type": "goal_draft",
+      "data": {
+        "name": "Car",
+        "type": "vehicle",
+        "target_amount": "1000000.00",
+        "target_date": "2028-12-31",
+        "current_savings": "0.00",
+        "required_monthly": "41700.00"
+      }
+    }
+  }
+}

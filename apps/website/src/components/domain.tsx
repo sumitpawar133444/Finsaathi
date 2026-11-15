@@ -29,9 +29,12 @@ const SOURCE_KEYS: Array<[RegExp, string]> = [
   [/^mcp:payments$/, 'source_payments'],
   [/^mcp:bank_controls$/, 'source_bank'],
   [/^mcp:grievance$/, 'source_grievance'],
-  [/^core\./, 'source_saathi'],
-  [/^config\//, 'source_rules'],
+  [/^core\.|^saathi_calculation$/, 'source_saathi'],
+  [/^saathi_default$/, 'webAffordSourceDefault'],
+  [/^user_input$/, 'webGoalsSourceYou'],
+  [/^config\/|^saathi_config$/, 'source_rules'],
   [/^user_preference$/, 'source_you'],
+  [/^user_message$/, 'webChatSourceYou'],
   [/^vault/, 'source_vault'],
   [/^document:/, 'source_document'],
 ];
@@ -54,7 +57,16 @@ export function EvidenceNote({ evidence, className }: { evidence: Evidence; clas
   return (
     <p className={cn('text-xs text-muted', className)}>
       {t('evidenceSource', { source: sourceName(evidence.source) })}
-      {evidence.observed_at && <> · {t('evidenceSeen', { when: formatDateTime(evidence.observed_at, locale) })}</>}
+      {evidence.observed_at && (
+        <>
+          {' · '}
+          {t('evidenceSeen', {
+            when: /^\d{4}-\d{2}-\d{2}$/.test(evidence.observed_at)
+              ? formatDate(evidence.observed_at, locale)
+              : formatDateTime(evidence.observed_at, locale),
+          })}
+        </>
+      )}
       <span className="block truncate font-mono text-[0.7rem] opacity-80" title={evidence.source_ref}>
         {evidence.source_ref}
       </span>
@@ -78,14 +90,29 @@ function display(value: unknown, locale: Locale): string {
   return '';
 }
 
-export function FactValue({ fact }: { fact: CaseFact | AlertFact }) {
-  const { locale } = useI18n();
-  const text = 'text' in fact && typeof fact.text === 'string' && fact.text ? fact.text : display(fact.value, locale);
+/** A view's own way to show some facts (e.g. rates in percent); undefined falls back to the default. */
+export type FactFormat = (fact: CaseFact | AlertFact) => string | undefined;
+
+export function FactValue({ fact, format }: { fact: CaseFact | AlertFact; format?: FactFormat }) {
+  const { t, locale } = useI18n();
+  const text =
+    'text' in fact && typeof fact.text === 'string' && fact.text
+      ? fact.text
+      : (format?.(fact) ??
+        (typeof fact.value === 'boolean' ? t(fact.value ? 'webGoalsFactYes' : 'webGoalsFactNo') : display(fact.value, locale)));
   return <span className="tabular font-semibold">{text}</span>;
 }
 
 /** Every figure with its source, as AGENTS rule 2 promises the user. */
-export function FactList({ facts, numbered }: { facts: Array<CaseFact | AlertFact>; numbered?: Map<string, number> }) {
+export function FactList({
+  facts,
+  numbered,
+  format,
+}: {
+  facts: Array<CaseFact | AlertFact>;
+  numbered?: Map<string, number>;
+  format?: FactFormat;
+}) {
   const label = useLabel();
   if (facts.length === 0) return null;
   return (
@@ -104,7 +131,7 @@ export function FactList({ facts, numbered }: { facts: Array<CaseFact | AlertFac
                 {('label' in fact && fact.label) || label('fact_', fact.key)}
               </div>
               <div className="mt-0.5 break-words">
-                <FactValue fact={fact} />
+                <FactValue fact={fact} format={format} />
               </div>
             </div>
             <EvidenceNote evidence={fact} className="@lg:w-64 @lg:shrink-0" />

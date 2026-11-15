@@ -84,6 +84,7 @@ interface ConfirmOptions {
   title: string;
   body?: ReactNode;
   confirmLabel: string;
+  cancelLabel?: string;
   danger?: boolean;
 }
 
@@ -115,7 +116,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
         footer={
           <>
             <Button variant="secondary" onClick={() => finish(false)}>
-              {t('cancel')}
+              {pending?.cancelLabel ?? t('cancel')}
             </Button>
             <Button variant={pending?.danger ? 'sos' : 'primary'} onClick={() => finish(true)} autoFocus>
               {pending?.confirmLabel}

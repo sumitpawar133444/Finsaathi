@@ -1,5 +1,67 @@
-# Exact-gap credit affordability (spec §6.11): new EMI <= cap x average monthly inflow - existing EMIs.
-source: Saathi 2.0 spec §6.11. The 0.5 cap is internal lending-safety policy, not a regulatory number.
-last_verified: "2026-11-07"
+# Affordability rules.
+# - `cap`: the exact-gap credit check in Money SOS (spec §6.11): new EMI <= cap x average monthly inflow - existing
+#   EMIs. Read by core/decision/money_sos.py.
+# - Everything else: "Can I afford it?" (M11), read by core/decision/afford.py, ported from v1's afford.ts and
+#   checkAffordability (services/api/src/afford.ts, decision.ts; v1 thresholds in data/fixtures/lending_offers.json).
+source: >-
+  Saathi 2.0 spec §6.11 and FinSaathi lending-safety policy carried over from v1 (afford.ts, lending_offers.json
+  affordability_rules). These thresholds are internal policy, not regulatory numbers, except `home_ltv_bands`, which
+  are the RBI's maximum loan-to-value ratios for individual housing loans: RBI Master Circular - Housing Finance,
+  RBI/2025-26/16 DOR.CRE.REC.No.12/08.12.001/2025-26, 1 Apr 2025, para 3(a),
+  https://www.rbi.org.in/Scripts/BS_ViewMasCirculardetails.aspx?id=12824 (read 15 Nov 2026).
+last_verified: "2026-11-15"
 
 cap: "0.5"
+
+# All EMIs, old and new, at most this share of monthly income.
+max_total_emi_to_income: "0.4"
+# A new EMI at most this share of free cash (income - spending - existing EMIs).
+max_new_emi_share_of_free_cash: "0.5"
+# At or under this total EMI-to-income, a loan that passes both checks is "comfortable"; above it, "manageable".
+comfortable_emi_to_income: "0.3"
+# Saving up: this share of free cash goes towards the purchase each month.
+savings_share_for_wait: "0.5"
+# A wait of up to this many months still counts as "yes, with a plan".
+wait_max_months: 3
+# Waits up to this are "manageable". Longer waits are "not possible" (reason wait_too_long), never recommended, and
+# their month count is not shown, only this limit (v1 stopped counting at 3 years).
+wait_long_months: 36
+# Savings kept untouched for emergencies: this many months of monthly spending.
+safety_buffer_months: 3
+
+# Down payments tried for vehicle loans (shares of the price), when the user doesn't give one.
+down_payment_shares:
+  car: ["0.20", "0.10", "0"]
+  two_wheeler: ["0.20", "0.10", "0"]
+
+# Home loans: the largest loan allowed is a share of the price that depends on the loan amount (RBI LTV bands).
+# Bands in order; the last is open-ended. The minimum down payment is the price minus the largest allowed loan.
+# TODO(verify): RBI is consolidating bank rules into the 2025 "Directions"; confirm the bands carried over unchanged.
+# HFCs and NBFCs are regulated separately and may lend less.
+home_ltv_bands:
+  - { up_to_inr: 3000000, max_ltv: "0.90" }
+  - { up_to_inr: 7500000, max_ltv: "0.80" }
+  - { max_ltv: "0.75" }
+
+# Account Aggregator data (only under a consent for `affordability_check`): averages over the last whole calendar
+# months. Credits in `income_excluded_categories` are not income; debits in `spend_excluded_categories` are not
+# spending (EMIs are counted separately as existing EMIs).
+aa_window_months: 3
+income_excluded_categories: [transfer, refund, interest]
+spend_excluded_categories: [emi, investment, transfer]
+
+# Which loan a purchase needs, from the words used for the item. Latin words match whole words, case-insensitive;
+# Devanagari words match as substrings. Anything else (a phone, a laptop, a trip) is a personal loan.
+category_words:
+  car:
+    en: [car, cars, suv, sedan, hatchback, jeep, kar, gaadi, gadi, four wheeler, four-wheeler]
+    hi: [कार, गाड़ी, गाडी, चार पहिया]
+    mr: [चारचाकी]
+  two_wheeler:
+    en: [bike, motorbike, motorcycle, scooter, scooty, moped, two wheeler, two-wheeler, ev scooter, superbike]
+    hi: [बाइक, स्कूटर, स्कूटी, मोटरसाइकिल, दोपहिया]
+    mr: [दुचाकी, मोटारसायकल]
+  home:
+    en: [house, home, flat, apartment, villa, property, plot, housing, ghar, makaan, makan]
+    hi: [घर, मकान, फ्लैट, प्लॉट]
+    mr: [गृह, सदनिका]

@@ -79,13 +79,33 @@ Demo tools (load the Rahul data, jump the fixture clock, run today's checks) sho
   family scope on every call made for them.
 - **Idle sign-out:** after 15 minutes with no activity in any tab, the app signs out and says why. Change the timeout
   with `VITE_SAATHI_IDLE_MINUTES`.
+- **Saathi chat** (`/app/assistant`, `/app/assistant/:id`): every Money SOS button (sidebar, tab bar, Home, search)
+  opens it. Saathi answers any money worry (`/assistant/*`, docs/V1_TO_V2_PARITY.md §7) and hands over to the screen
+  that handles it: a hospital emergency opens the hospital Money SOS (`/app/sos?text=…`, prefilled). Each reply's
+  figures come with their sources. A goal opens the add-goal form filled in (`/app/goals?new=1&name=…`); "See all
+  options" and "Compare loans" open the pages below filled in, and the `afford` and `loan_compare` cards show the
+  verdict and the top three lenders. Routes map to pages in `src/pages/app/assistantRoutes.ts`. Past
+  conversations are in a side panel (a drawer at 900px and below).
+- **Goals** (`/app/goals`, `/goals/*`): add, edit, pause, complete and delete savings goals. Progress, what's left,
+  the monthly need, the expected finish and on-track all come from the API, each with its source; the page adds
+  nothing up. The API's 422 errors show next to the field they're about.
+- **Compare loans** (`/app/loans?category=&amount=&tenure_months=`, `GET /loans/compare`, `GET /lenders`): every
+  lender's product for a category in the API's order (worst-case total cost; never re-sorted, never by commission),
+  as a table, or cards at 767px and below. Each row has its rate, EMI, total-cost and fee ranges, the highest APR,
+  the date it was checked, its sources and a "Visit lender" link (new tab, `rel="noopener noreferrer"`). Lenders that
+  can't lend the amount or length are folded away with the reason.
+- **Can I afford it?** (`/app/afford?item=&price=&category=`, `POST /afford`): the verdict, the recommended plan,
+  every scenario (cash, saving up, loans at the highest published rate), the goal it delays, the top lenders and
+  every figure's source. Account data is used only under the `affordability` consent; without it the user types
+  income and spending, and "Use my bank data instead" opens `/app/consents?template=affordability`, which
+  highlights that consent.
 - **Help** (`/app/help`) has the support contacts and the tools that aren't in the sidebar: Scam SOS, cashless
   hospitals and the emergency vault. They're also in search.
 - **Home:**
   - **First run:** shown until accounts are linked and family is added, or until the user hides setup. It has the
     setup checklist, the readiness empty state and "Money SOS works right away".
   - **Returning (the v1 dashboard):** readiness, the live case, money back, what needs attention, cash flow for the
-    next 14 days (from `GET /cashflow`, with its sources), family, data sharing and recent activity. Every amount is
+    next 14 days (from `GET /cashflow`, with its sources), your top two goals, family, data sharing and recent activity. Every amount is
     the API's own; the page adds nothing up.
 - **Case page** (`web/case`): the timeline, the plan and "Where these numbers come from" side by side above 1200px,
   with "Approve this plan" in the header. The ledger's superscripts point to the numbered sources on the right. On
@@ -149,7 +169,7 @@ docker run -p 8300:8080 -e SAATHI_API_UPSTREAM=http://saathi-api:8200 saathi-web
 ```
 
 The image runs nginx as a non-root user. It serves the build with a strict Content-Security-Policy (no inline
-scripts, no third-party origins), `X-Frame-Options: DENY`, no-referrer, and caches hashed assets for a year. It
+scripts, no third-party origins; `media-src 'self' blob:` for read-aloud audio), `X-Frame-Options: DENY`, no-referrer, and caches hashed assets for a year. It
 proxies `/api` to the API.
 
 Build arguments:

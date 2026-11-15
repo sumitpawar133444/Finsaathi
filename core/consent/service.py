@@ -25,7 +25,7 @@ from core.consent.templates import get_template
 from core.durations import parse_duration
 from core.gateway.audit import append_audit
 from core.signals.normalise import CategoryFallback, IngestResult, normalise_fi_data
-from db.models import AAConsent, Account, FISnapshot, Policy, Transaction, User
+from db.models import AAConsent, Account, FISnapshot, Holding, Policy, Transaction, User
 from integrations.aa.provider import AAError, AAProvider, FIData, SessionRef, WebhookEvent
 
 # States in which data may be held. Anything else means it must be gone.
@@ -232,6 +232,7 @@ def ingest_fi_data(
         total.transactions += part.transactions
         total.recurring_groups += part.recurring_groups
         total.policies += part.policies
+        total.holdings += part.holdings
         total.skipped.extend(part.skipped)
     return total
 
@@ -247,6 +248,7 @@ def data_held(session: Session, consent_id: uuid.UUID) -> dict[str, int]:
             select(func.count()).select_from(Transaction).join(Account).where(Account.consent_id == consent_id)
         ),
         "policies": count(select(func.count()).select_from(Policy).where(Policy.consent_id == consent_id)),
+        "holdings": count(select(func.count()).select_from(Holding).where(Holding.consent_id == consent_id)),
     }
 
 
@@ -256,6 +258,7 @@ def purge_consent_data(session: Session, consent: AAConsent) -> dict[str, int]:
     session.execute(delete(FISnapshot).where(FISnapshot.consent_id == consent.id))
     session.execute(delete(Account).where(Account.consent_id == consent.id))
     session.execute(delete(Policy).where(Policy.consent_id == consent.id))
+    session.execute(delete(Holding).where(Holding.consent_id == consent.id))
     session.flush()
     session.expire_all()
     return held

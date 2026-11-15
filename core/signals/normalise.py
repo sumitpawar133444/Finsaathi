@@ -21,7 +21,7 @@ from typing import Any, Literal
 from sqlalchemy.orm import Session
 
 from core.rules import load_rule_file
-from db.models import Account, FISnapshot, Policy, PolicyClause, Transaction
+from db.models import Account, FISnapshot, Holding, Policy, PolicyClause, Transaction
 from integrations.aa.provider import FIData, FITransaction
 
 CategorySource = Literal["rules", "llm", "fallback"]
@@ -220,17 +220,21 @@ class IngestResult:
     transactions: int = 0
     recurring_groups: int = 0
     policies: int = 0
+    holdings: int = 0
     skipped: list[str] = field(default_factory=list)
 
     def as_counts(self) -> dict[str, Any]:
-        return {
+        counts: dict[str, Any] = {
             "snapshots": self.snapshots,
             "accounts": self.accounts,
             "transactions": self.transactions,
             "recurring_groups": self.recurring_groups,
             "policies": self.policies,
-            "skipped": list(self.skipped),
         }
+        if self.holdings:
+            counts["holdings"] = self.holdings
+        counts["skipped"] = list(self.skipped)
+        return counts
 
 
 def normalise_fi_data(
@@ -305,7 +309,29 @@ def normalise_fi_data(
         session.flush()
         session.add_all(PolicyClause(policy_id=policy.id, clause_ref=ref, text=text) for ref, text in fi.policy.clauses)
         result.policies += 1
-    if fi.account is None and fi.policy is None:
+    if fi.holding is not None:
+        session.add(
+            Holding(
+                id=uuid.uuid4(),
+                user_id=user_id,
+                consent_id=consent_id,
+                fi_type=fi.fi_type,
+                asset_class=fi.holding.asset_class,
+                name=fi.holding.name,
+                institution=fi.holding.institution,
+                masked_ref=fi.holding.masked_ref,
+                units=fi.holding.units,
+                current_value=fi.holding.current_value,
+                cost_value=fi.holding.cost_value,
+                valued_on=fi.holding.valued_on,
+                details=dict(fi.holding.details),
+                source=source,
+                source_ref=f"fi_snapshot:{snapshot.id}",
+                observed_at=observed_at,
+            )
+        )
+        result.holdings += 1
+    if fi.account is None and fi.policy is None and fi.holding is None:
         result.skipped.append(f"{fi.fip_id}:{fi.fi_type}")
     session.flush()
     return result

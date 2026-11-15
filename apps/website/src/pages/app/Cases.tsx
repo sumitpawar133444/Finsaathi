@@ -34,7 +34,7 @@ export function Cases() {
           )
         }
         actions={
-          <LinkButton to="/app/sos" variant="sos" icon={<Siren className="size-4" aria-hidden />}>
+          <LinkButton to="/app/assistant" variant="sos" icon={<Siren className="size-4" aria-hidden />}>
             {t('startSos')}
           </LinkButton>
         }

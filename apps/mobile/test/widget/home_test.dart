@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:saathi/core/biometrics.dart';
+import 'package:saathi/features/assistant/assistant_page.dart';
 import 'package:saathi/features/sos/sos_page.dart';
 
 import '../support/fakes.dart';
@@ -29,17 +30,19 @@ void main() {
     await scrollTo(tester, find.text('Credit card bill of ₹38,000 is 1.6\u00d7 your usual ₹24,000'));
   });
 
-  testWidgets('tapping Money SOS opens the SOS screen', (tester) async {
+  testWidgets('tapping Money SOS opens Saathi chat, ready for any money worry', (tester) async {
     useSmallPhone(tester);
     final harness = Harness();
     await harness.pump(tester, session: signedInAs('me'));
     await tester.tap(find.text('Money SOS'));
     await tester.pumpAndSettle();
-    expect(find.byType(SosPage), findsOneWidget);
-    expect(find.text('What happened?'), findsOneWidget);
+    expect(find.byType(AssistantPage), findsOneWidget);
+    expect(find.byType(SosPage), findsNothing);
+    expect(find.text("Hi, I'm Saathi"), findsOneWidget);
+    expect(find.widgetWithText(ActionChip, 'Hospital emergency'), findsOneWidget);
   });
 
-  testWidgets('holding Money SOS records, and letting go transcribes on the SOS screen', (tester) async {
+  testWidgets('holding Money SOS records, and letting go transcribes into the chat box', (tester) async {
     useSmallPhone(tester);
     final harness = Harness();
     await harness.pump(tester, session: signedInAs('me'));
@@ -50,7 +53,13 @@ void main() {
     await gesture.up();
     await tester.pumpAndSettle();
     expect(harness.api.calls['transcribe'], 4);
-    expect(find.text('Baba ko hospital le gaye, surgery hai. Deposit maang rahe hain.'), findsOneWidget);
+    expect(find.byType(AssistantPage), findsOneWidget);
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      'Baba ko hospital le gaye, surgery hai. Deposit maang rahe hain.',
+    );
+    expect(find.text('Check this is what you said, then send.'), findsOneWidget);
+    expect(harness.api.sentMessages, isEmpty, reason: 'the user checks the transcript before sending');
   });
 
   testWidgets('an alert opens with its evidence and can be marked done', (tester) async {
@@ -58,6 +67,8 @@ void main() {
     final harness = Harness();
     await harness.pump(tester, session: signedInAs('me'));
     await scrollTo(tester, find.text('EMI on 5th may bounce — move ₹4,400 from savings?'));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('EMI on 5th may bounce — move ₹4,400 from savings?'));
     await tester.pumpAndSettle();
     expect(find.text('Move ₹4,400 from savings'), findsOneWidget);

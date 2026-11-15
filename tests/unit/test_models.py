@@ -37,9 +37,20 @@ SPEC_TABLES = {
 
 
 def test_every_spec_table_exists() -> None:
-    # Not in the §4 table list: otp_challenges (§6.3 owner OTP acceptance, sign-in), auth_sessions (§9 Auth) and
-    # vault_shares (§6.4 sharing with Family Circle members).
-    assert set(TABLES) == SPEC_TABLES | {"otp_challenges", "auth_sessions", "vault_shares"}
+    # Not in the §4 table list: otp_challenges (§6.3 owner OTP acceptance, sign-in), auth_sessions (§9 Auth),
+    # vault_shares (§6.4 sharing with Family Circle members), the M9 assistant's conversations, M10 goals, and M12's
+    # holdings, consents outside the AA and credit reports.
+    assert set(TABLES) == SPEC_TABLES | {
+        "otp_challenges",
+        "auth_sessions",
+        "vault_shares",
+        "conversations",
+        "conversation_messages",
+        "goals",
+        "holdings",
+        "user_consents",
+        "credit_reports",
+    }
 
 
 def test_every_table_has_uuid_id_and_timestamps() -> None:
@@ -72,6 +83,11 @@ def test_sensitive_columns_are_encrypted_at_rest() -> None:
         "appeals.draft_text",
         "appeals.letter_text",
         "vault_documents.title",
+        "conversations.title",
+        "conversation_messages.text",
+        "conversation_messages.payload",
+        "goals.name",
+        "credit_reports.payload_encrypted",
     }
     for column_ref in encrypted:
         table, column = column_ref.split(".")
@@ -81,16 +97,18 @@ def test_sensitive_columns_are_encrypted_at_rest() -> None:
 
 
 def test_user_facing_fact_tables_carry_evidence() -> None:
-    for name in ("accounts", "transactions", "policies", "case_facts", "money_owed"):
+    for name in ("accounts", "transactions", "policies", "case_facts", "money_owed", "holdings", "credit_reports"):
         columns = TABLES[name].columns
         for evidence in ("source", "source_ref", "observed_at"):
             assert not columns[evidence].nullable, f"{name}.{evidence}"
 
 
 def test_aa_derived_rows_are_deleted_with_their_consent() -> None:
-    for name in ("fi_snapshots", "accounts", "policies"):
+    for name in ("fi_snapshots", "accounts", "policies", "holdings"):
         fks = [fk for fk in TABLES[name].foreign_keys if fk.column.table.name == "aa_consents"]
         assert [fk.ondelete for fk in fks] == ["CASCADE"], name
+    report_fk = next(fk for fk in TABLES["credit_reports"].foreign_keys if fk.column.table.name == "user_consents")
+    assert report_fk.ondelete == "CASCADE"
     transactions_fk = next(fk for fk in TABLES["transactions"].foreign_keys if fk.column.table.name == "accounts")
     assert transactions_fk.ondelete == "CASCADE"
 

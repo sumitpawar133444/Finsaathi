@@ -1,0 +1,59 @@
+{
+  "conversation": {
+    "id": "eb8f845e-1920-4458-b0a7-87536443afd2",
+    "title": "नमस्कार, तुम्ही काय करू शकता?",
+    "intent": "greeting",
+    "created_at": "2026-12-02T14:00:00Z",
+    "updated_at": "2026-12-02T14:00:00Z",
+    "last_message": "नमस्कार, मी Saathi, FinSaathi मधला तुमचा पैशांचा साथी. पैशांची कोणतीही काळजी सांगा, जसे रुग्णालयाचे बिल, फसवणूक, अयशस्वी पेमेंट, पगाराआधी EMI किंवा मोठी खरेदी. किंवा यापैकी एक निवडा:"
+  },
+  "user": {
+    "id": "c0bcfe0d-9d01-4866-848c-a2800840756b",
+    "role": "user",
+    "text": "नमस्कार, तुम्ही काय करू शकता?",
+    "intent": "greeting",
+    "created_at": "2026-12-02T14:00:00Z",
+    "facts": [],
+    "actions": [],
+    "card": null
+  },
+  "reply": {
+    "id": "173ed528-e25d-4629-b545-83fb1dcc3cfd",
+    "role": "saathi",
+    "text": "नमस्कार, मी Saathi, FinSaathi मधला तुमचा पैशांचा साथी. पैशांची कोणतीही काळजी सांगा, जसे रुग्णालयाचे बिल, फसवणूक, अयशस्वी पेमेंट, पगाराआधी EMI किंवा मोठी खरेदी. किंवा यापैकी एक निवडा:",
+    "intent": "greeting",
+    "created_at": "2026-12-02T14:00:00Z",
+    "facts": [],
+    "actions": [
+      {
+        "kind": "reply",
+        "label": "मला कार खरेदी करायची आहे",
+        "route": null,
+        "params": null,
+        "reply": "मला कार खरेदी करायची आहे"
+      },
+      {
+        "kind": "reply",
+        "label": "माझा पगार उशिरा आहे",
+        "route": null,
+        "params": null,
+        "reply": "माझा पगार उशिरा आहे"
+      },
+      {
+        "kind": "reply",
+        "label": "रुग्णालयात आणीबाणी आहे",
+        "route": null,
+        "params": null,
+        "reply": "रुग्णालयात आणीबाणी आहे"
+      },
+      {
+        "kind": "reply",
+        "label": "माझी फसवणूक झाली",
+        "route": null,
+        "params": null,
+        "reply": "माझी फसवणूक झाली"
+      }
+    ],
+    "card": null
+  }
+}

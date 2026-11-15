@@ -40,6 +40,7 @@ from integrations.aa.provider import (
     ConsentStatus,
     FIAccountData,
     FIData,
+    FIHoldingData,
     FIPolicyData,
     FITransaction,
     SessionRef,
@@ -48,6 +49,8 @@ from integrations.aa.provider import (
 )
 
 logger = logging.getLogger(__name__)
+
+ALL_CONSENT_TYPES: tuple[str, ...] = ("SUMMARY", "TRANSACTIONS")
 
 SIGNATURE_HEADER = "x-mock-aa-signature"
 _WEBHOOK_KINDS: dict[str, Literal["consent_status", "session_status", "ignored"]] = {
@@ -156,7 +159,9 @@ class MockAAProvider:
             if consent.status != "ACTIVE":
                 raise AAError(f"Consent {session.consent_id!r} is {consent.status}", code="ConsentRevoked")
             date_from, date_to = self._ranges[session.session_id]
-        return self.fi_data_for(consent.user_ref, consent.request.fi_types, date_from, date_to)
+        return self.fi_data_for(
+            consent.user_ref, consent.request.fi_types, date_from, date_to, consent.request.consent_types
+        )
 
     def verify_webhook(self, headers: Mapping[str, str], body: bytes) -> WebhookEvent:
         lowered = {key.lower(): value for key, value in headers.items()}
@@ -222,8 +227,15 @@ class MockAAProvider:
 
     # --- Fixture data ------------------------------------------------------------------------------------------
 
-    def fi_data_for(self, user_ref: str, fi_types: tuple[str, ...], date_from: date, date_to: date) -> list[FIData]:
-        return fixture_fi_data(self._scenario, user_ref, fi_types, date_from, date_to)
+    def fi_data_for(
+        self,
+        user_ref: str,
+        fi_types: tuple[str, ...],
+        date_from: date,
+        date_to: date,
+        consent_types: tuple[str, ...] = ALL_CONSENT_TYPES,
+    ) -> list[FIData]:
+        return fixture_fi_data(self._scenario, user_ref, fi_types, date_from, date_to, consent_types)
 
     # --- internals ---------------------------------------------------------------------------------------------
 
@@ -233,7 +245,7 @@ class MockAAProvider:
                 purpose_code=spec.purpose_code,
                 purpose_text=spec.template,
                 fi_types=tuple(spec.fi_types),
-                consent_types=("SUMMARY", "TRANSACTIONS"),
+                consent_types=tuple(spec.consent_types),
                 data_from=spec.data_range_from,
                 data_to=spec.data_range_to,
                 fetch_type="PERIODIC",
@@ -298,13 +310,20 @@ class MockAAProvider:
 
 
 def fixture_fi_data(
-    scenario: RahulScenario, user_ref: str, fi_types: tuple[str, ...], date_from: date, date_to: date
+    scenario: RahulScenario,
+    user_ref: str,
+    fi_types: tuple[str, ...],
+    date_from: date,
+    date_to: date,
+    consent_types: tuple[str, ...] = ALL_CONSENT_TYPES,
 ) -> list[FIData]:
-    """The fixture data an AA would return for this user (by phone), FI types and date range."""
+    """The fixture data an AA would return for this user (by phone), FI types, date range and consent types (no
+    transactions for a SUMMARY-only consent)."""
     user_key = next((key for key, user in scenario.users.items() if user.phone == user_ref), None)
     if user_key is None:
         return []
     results: list[FIData] = []
+    with_transactions = "TRANSACTIONS" in consent_types
     if "DEPOSIT" in fi_types:
         rows = expand_transactions(scenario)
         for account in (a for a in scenario.accounts if a.user == user_key):
@@ -323,7 +342,7 @@ def fixture_fi_data(
                     counterparty=row.counterparty,
                 )
                 for row in rows
-                if row.account == account.key and date_from <= row.txn_date <= date_to
+                if with_transactions and row.account == account.key and date_from <= row.txn_date <= date_to
             )
             results.append(
                 FIData(
@@ -365,6 +384,30 @@ def fixture_fi_data(
                     raw={"synthetic": True, "policy": data.model_dump(mode="json")},
                 )
             )
+    for spec in scenario.holdings:
+        if spec.user != user_key or spec.fi_type not in fi_types:
+            continue
+        holding = FIHoldingData(
+            asset_class=spec.asset_class,
+            name=spec.name,
+            institution=spec.fip_name,
+            masked_ref=spec.masked_ref,
+            units=spec.units,
+            current_value=spec.current_value,
+            cost_value=spec.cost_value,
+            valued_on=min(spec.valued_on, date_to),
+            details=dict(spec.details),
+        )
+        results.append(
+            FIData(
+                fip_id=spec.fip_id,
+                fip_name=spec.fip_name,
+                fi_type=spec.fi_type,
+                link_ref=f"MOCK-LINK-{spec.key.upper()}",
+                holding=holding,
+                raw={"synthetic": True, "fiType": spec.fi_type, "holding": holding.model_dump(mode="json")},
+            )
+        )
     return results
 
 

@@ -30,6 +30,8 @@ os.environ.update(
         "AA_PROVIDER": "mock",
         "MOCK_AA_DELIVER_WEBHOOKS": "false",
         "SIGNALS_SCHEDULER_ENABLED": "false",
+        "SPEECH_PROVIDER": "mock",
+        "SARVAM_API_KEY": "",
     }
 )
 sys.path[:0] = [str(REPO), str(REPO / "services")]
@@ -97,6 +99,69 @@ def main() -> None:
                     params={"policy_id": policies[0]["id"], "lat": 18.5913, "lng": 73.7389},
                 )
             ),
+        )
+
+        # Saathi chat (M9): one reply per journey the app renders, then the list of conversations.
+        def chat(text: str, conversation_id: str | None = None) -> Any:
+            body = {"text": text, "conversation_id": conversation_id} if conversation_id else {"text": text}
+            return ok(client.post("/assistant/messages", headers=rahul, json=body))
+
+        save("assistant_greeting", chat("Hello"))
+        save("assistant_greeting_hi", chat("नमस्ते"))
+        save("assistant_greeting_mr", chat("नमस्कार, तुम्ही काय करू शकता?"))
+        car = chat("I want to buy a car")
+        car_id = car["conversation"]["id"]
+        save("assistant_car_1", car)
+        save("assistant_car_2", chat("8 lakh", car_id))
+        save("assistant_car_conversation", ok(client.get(f"/assistant/conversations/{car_id}", headers=rahul)))
+        save("assistant_emi", chat("Mera EMI Friday ko hai lekin salary Monday ko aayegi"))
+        save("assistant_readiness", chat("How prepared am I for an emergency?"))
+        save("assistant_hospital", chat(SOS_TEXT))
+        save("assistant_conversations", ok(client.get("/assistant/conversations", headers=rahul)))
+
+        # Goals (M10): Rahul's seeded goals, one goal on its own, and a goal drafted in chat.
+        goals = ok(client.get("/goals", headers=rahul))
+        save("goals", goals)
+        save("goal", ok(client.get(f"/goals/{goals[0]['id']}", headers=rahul)))
+        save("assistant_goal_draft", chat("I want to save 10 lakh for a car by December 2028"))
+
+        # Loans and affordability (M11): the lender catalogue, a car-loan comparison, Rahul's verdict from his
+        # consented accounts, Baba's request with no consent and no typed numbers, and both chat journeys.
+        save("lenders", ok(client.get("/lenders", headers=rahul)))
+        save(
+            "loans_compare_car",
+            ok(
+                client.get(
+                    "/loans/compare", headers=rahul, params={"category": "car", "amount": 640000, "tenure_months": 60}
+                )
+            ),
+        )
+        save("afford_car", ok(client.post("/afford", headers=rahul, json={"item": "car", "price": 800000})))
+        save("afford_needs_input", ok(client.post("/afford", headers=baba, json={"item": "car", "price": 800000})))
+        save("assistant_afford", chat("Can I afford a car for 8 lakh?"))
+        save("assistant_loan", chat("I need a car loan of 6.4 lakh"))
+
+        # Insights and the money picture (M12): Rahul's spending insights, net worth, credit estimate and one
+        # simulation, a salary-late what-if, Baba's insights without the consent (403), and one chat reply per new
+        # card, plus Baba's chat reply without the insights consent.
+        save("insights", ok(client.get("/insights", headers=rahul)))
+        refused = client.get("/insights", headers=baba)
+        assert refused.status_code == 403, refused.text
+        save("insights_needs_consent", refused.json())
+        save("net_worth", ok(client.get("/net-worth", headers=rahul)))
+        save("credit", ok(client.get("/credit", headers=rahul)))
+        save("credit_simulate", ok(client.post("/credit/simulate", headers=rahul, json={"scenario": "pay_card_to_10"})))
+        save(
+            "what_if_salary_delay",
+            ok(client.get("/cashflow/what-if", headers=rahul, params={"salary_delay_days": 10})),
+        )
+        save("assistant_insights", chat("How much did I spend last month?"))
+        save("assistant_net_worth", chat("What is my net worth?"))
+        save("assistant_credit", chat("What is my credit score?"))
+        save("assistant_what_if", chat("What if my salary is late by 10 days?"))
+        save(
+            "assistant_insights_no_consent",
+            ok(client.post("/assistant/messages", headers=baba, json={"text": "How much did I spend last month?"})),
         )
 
         travel("2026-12-09T02:10")

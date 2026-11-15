@@ -1,22 +1,40 @@
-import { request, requestBlob, setAccessToken } from './client';
+import { ApiError, request, requestBlob, setAccessToken } from './client';
 import type {
+  AffordInput,
+  AffordResult,
   Appeal,
   AuthResult,
   CaseDocument,
   CaseView,
   Cashflow,
+  ChatTurn,
   Consent,
   ConsentCreated,
   ConsentRevoked,
   ConsentTemplate,
+  Conversation,
+  ConversationSummary,
+  CreditRevoked,
+  CreditScenario,
+  CreditSimulation,
+  CreditView,
   DevClock,
   FamilyMember,
   FamilyOverview,
   FraudScan,
+  Goal,
+  GoalInput,
+  GoalPatch,
   HospitalSearch,
+  Insights,
   InviteResult,
+  LenderCatalogue,
+  LoanCompareQuery,
+  LoanComparison,
   Me,
   MoneyOwed,
+  NeedsConsent,
+  NetWorth,
   PolicySummary,
   PreauthStatus,
   Readiness,
@@ -24,10 +42,26 @@ import type {
   ScamSosResult,
   Transcript,
   VaultDoc,
+  WhatIf,
+  WhatIfQuery,
 } from './types';
 
 /** The web asks for an approval by explicit confirmation ("tap"); it never claims a biometric it did not check. */
 export const WEB_APPROVAL = 'tap';
+
+export function isNeedsConsent(value: unknown): value is NeedsConsent {
+  return typeof value === 'object' && value !== null && typeof (value as { needs_consent?: unknown }).needs_consent === 'string';
+}
+
+/** The answer, or the 403 body naming the consent it needs (AGENTS rule 4: nothing was read without it). */
+async function orNeedsConsent<T>(call: Promise<T>): Promise<T | NeedsConsent> {
+  try {
+    return await call;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 403 && isNeedsConsent(error.body)) return error.body;
+    throw error;
+  }
+}
 
 export const api = {
   // --- sign-in and profile ---
@@ -83,13 +117,58 @@ export const api = {
     request<FamilyMember>('PATCH', `/family/members/${memberId}/scopes`, { body: { scopes } }),
   removeMember: (memberId: string) => request<FamilyMember>('DELETE', `/family/members/${memberId}`),
 
-  // --- Money SOS and cases ---
-  transcribe(audio: Blob, languageHint?: string) {
+  // --- Saathi chat ---
+  sendMessage: (body: { text: string; conversation_id?: string }) =>
+    request<ChatTurn>('POST', '/assistant/messages', { body }),
+  conversations: () => request<ConversationSummary[]>('GET', '/assistant/conversations'),
+  conversation: (id: string) => request<Conversation>('GET', `/assistant/conversations/${id}`),
+  renameConversation: (id: string, title: string) =>
+    request<ConversationSummary>('PATCH', `/assistant/conversations/${id}`, { body: { title } }),
+  deleteConversation: (id: string) => request<void>('DELETE', `/assistant/conversations/${id}`),
+
+  // --- savings goals ---
+  listGoals: () => request<Goal[]>('GET', '/goals'),
+  getGoal: (id: string) => request<Goal>('GET', `/goals/${id}`),
+  createGoal: (body: GoalInput) => request<Goal>('POST', '/goals', { body }),
+  updateGoal: (id: string, patch: GoalPatch) => request<Goal>('PATCH', `/goals/${id}`, { body: patch }),
+  deleteGoal: (id: string) => request<void>('DELETE', `/goals/${id}`),
+
+  // --- loans and "Can I afford it?" ---
+  lenders: () => request<LenderCatalogue>('GET', '/lenders'),
+  compareLoans: (query: LoanCompareQuery) =>
+    request<LoanComparison>('GET', '/loans/compare', {
+      query: { category: query.category, amount: query.amount, tenure_months: query.tenure_months },
+    }),
+  afford: (body: AffordInput) => request<AffordResult>('POST', '/afford', { body }),
+
+  // --- insights and the money picture (M12); each answers 403 needs_consent without its own consent ---
+  insights: (month?: string | null) => orNeedsConsent(request<Insights>('GET', '/insights', { query: { month } })),
+  netWorth: () => orNeedsConsent(request<NetWorth>('GET', '/net-worth')),
+  credit: () => orNeedsConsent(request<CreditView>('GET', '/credit')),
+  grantCreditConsent: () => request<CreditView>('POST', '/credit/consent', { body: { agree: true } }),
+  revokeCreditConsent: () => request<CreditRevoked>('DELETE', '/credit/consent'),
+  simulateCredit: (scenario: CreditScenario) =>
+    orNeedsConsent(request<CreditSimulation>('POST', '/credit/simulate', { body: { scenario } })),
+  whatIf: (query: WhatIfQuery) =>
+    orNeedsConsent(
+      request<WhatIf>('GET', '/cashflow/what-if', {
+        query: { salary_delay_days: query.salary_delay_days, skip: query.skip?.length ? query.skip.join(',') : undefined },
+      }),
+    ),
+
+  // --- voice (M15). `consent`: the user agreed that the audio or text goes to the speech service (Sarvam AI) ---
+  transcribe(audio: Blob, languageHint?: string, consent = false) {
     const form = new FormData();
     form.append('audio', audio, audio.type.includes('mp4') ? 'sos.m4a' : 'sos.webm');
     if (languageHint) form.append('language_hint', languageHint);
+    form.append('consent_to_process_voice', String(consent));
     return request<Transcript>('POST', '/speech/transcribe', { form });
   },
+  /** Saathi's text (at most 1500 characters) read aloud; the audio comes back as a Blob (audio/wav or audio/mpeg). */
+  speak: (text: string, language: string, consent = false) =>
+    requestBlob('/speech/speak', 'POST', { body: { text, language, consent_to_process_voice: consent } }),
+
+  // --- Money SOS and cases ---
   openCase: (text: string, actingForUserId?: string | null) =>
     request<CaseView>('POST', '/cases', { body: { text, acting_for_user_id: actingForUserId ?? undefined } }),
   cases: () => request<CaseView[]>('GET', '/cases'),

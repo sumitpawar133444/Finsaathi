@@ -193,6 +193,141 @@ void main() {
     expect(await tokens.accessToken(), 'test-access-token');
   });
 
+  test('chat: a message continues its conversation; rename and delete go by id', () async {
+    await tokens.save(access: fresh, refresh: 'r1');
+    final adapter = FakeAdapter(
+      (options) => switch ((options.method, options.path)) {
+        ('POST', '/assistant/messages') => json(fixture('assistant_car_2'), 201),
+        ('GET', '/assistant/conversations') => json(fixture('assistant_conversations')),
+        ('PATCH', _) => json(fixtureList('assistant_conversations').first),
+        ('DELETE', _) => ResponseBody.fromString('', 204),
+        _ => json(fixture('assistant_car_conversation')),
+      },
+    );
+    final client = api(adapter);
+    final turn = await client.sendMessage('8 lakh', conversationId: 'c1');
+    expect(adapter.requests.last.data, {'text': '8 lakh', 'conversation_id': 'c1'});
+    expect(turn.reply.actions.map((action) => action.route), ['afford', 'loans']);
+    await client.sendMessage('hello');
+    expect(adapter.requests.last.data, {'text': 'hello'});
+    expect(await client.conversations(), hasLength(7));
+    expect((await client.conversation('c1')).messages, hasLength(4));
+    expect(adapter.requests.last.path, '/assistant/conversations/c1');
+    await client.renameConversation('c1', 'Car plans');
+    expect(adapter.requests.last.method, 'PATCH');
+    expect(adapter.requests.last.data, {'title': 'Car plans'});
+    await client.deleteConversation('c1');
+    expect((adapter.requests.last.method, adapter.requests.last.path), ('DELETE', '/assistant/conversations/c1'));
+  });
+
+  test('goals: list, read, create, change (nulls kept, so a field can be cleared) and delete', () async {
+    await tokens.save(access: fresh, refresh: 'r1');
+    final adapter = FakeAdapter(
+      (options) => switch ((options.method, options.path)) {
+        ('GET', '/goals') => json(fixture('goals')),
+        ('POST', '/goals') => json(fixture('goal'), 201),
+        ('DELETE', _) => ResponseBody.fromString('', 204),
+        _ => json(fixture('goal')),
+      },
+    );
+    final client = api(adapter);
+    expect((await client.listGoals()).map((goal) => goal.name), ['Emergency fund', 'Car']);
+    expect((await client.getGoal('g1')).requiredMonthly, '7500.00');
+    expect(adapter.requests.last.path, '/goals/g1');
+    final fields = {'name': 'Car', 'type': 'vehicle', 'target_amount': '1000000', 'priority': 'medium'};
+    await client.createGoal(fields);
+    expect(adapter.requests.last.method, 'POST');
+    expect(adapter.requests.last.data, fields);
+    await client.updateGoal('g1', {'target_date': null, 'status': 'paused'});
+    expect((adapter.requests.last.method, adapter.requests.last.path), ('PATCH', '/goals/g1'));
+    expect(jsonEncode(adapter.requests.last.data), '{"target_date":null,"status":"paused"}');
+    await client.deleteGoal('g1');
+    expect((adapter.requests.last.method, adapter.requests.last.path), ('DELETE', '/goals/g1'));
+  });
+
+  test(
+    'loans: the catalogue, a comparison (tenure only when chosen) and an afford check with what was typed',
+    () async {
+      await tokens.save(access: fresh, refresh: 'r1');
+      final adapter = FakeAdapter(
+        (options) => switch ((options.method, options.path)) {
+          ('GET', '/lenders') => json(fixture('lenders')),
+          ('GET', '/loans/compare') => json(fixture('loans_compare_car')),
+          _ => json(fixture('afford_car')),
+        },
+      );
+      final client = api(adapter);
+      expect((await client.lenders()).lenders, hasLength(10));
+      final comparison = await client.compareLoans('car', '640000', tenureMonths: 60);
+      expect(adapter.requests.last.queryParameters, {'category': 'car', 'amount': '640000', 'tenure_months': 60});
+      expect(comparison.quotes.first.lenderName, 'State Bank of India');
+      await client.compareLoans('home', '5000000');
+      expect(adapter.requests.last.queryParameters, {'category': 'home', 'amount': '5000000'});
+      final result = await client.afford(const AffordRequest(item: 'car', price: '800000', monthlyIncome: '92000'));
+      expect((adapter.requests.last.method, adapter.requests.last.path), ('POST', '/afford'));
+      expect(adapter.requests.last.data, {'item': 'car', 'price': '800000', 'monthly_income': '92000'});
+      expect(result.verdict, 'not_now');
+    },
+  );
+
+  test("a goal the server refuses (422) carries the server's message", () async {
+    await tokens.save(access: fresh, refresh: 'r1');
+    final adapter = FakeAdapter((_) => json({'detail': 'Choose a target date after today.'}, 422));
+    await expectLater(
+      api(adapter).createGoal({'name': 'Car'}),
+      throwsA(
+        isA<ApiException>()
+            .having((error) => error.status, 'status', 422)
+            .having((error) => error.message, 'message', 'Choose a target date after today.'),
+      ),
+    );
+  });
+
+  test('voice requests carry the consent flag; read-aloud returns the audio bytes and type', () async {
+    await tokens.save(access: fresh, refresh: 'r1');
+    final adapter = FakeAdapter(
+      (options) => options.path == '/speech/speak'
+          ? ResponseBody.fromBytes(
+              [0x52, 0x49, 0x46, 0x46],
+              200,
+              headers: {
+                Headers.contentTypeHeader: ['audio/wav'],
+              },
+            )
+          : json({'text': 'hello', 'language': 'hi', 'provider': 'sarvam', 'language_code': 'hi-IN'}),
+    );
+    final transcript = await api(adapter).transcribe([1, 2, 3], languageHint: 'hi', consent: true);
+    expect((transcript.text, transcript.languageCode), ('hello', 'hi-IN'));
+    final form = adapter.requests.first.data as FormData;
+    expect(Map.fromEntries(form.fields), {'language_hint': 'hi', 'consent_to_process_voice': 'true'});
+
+    final clip = await api(adapter).speak('Your plan is ready.', language: 'hi', consent: true);
+    expect(clip.bytes, [0x52, 0x49, 0x46, 0x46]);
+    expect(clip.mimeType, 'audio/wav');
+    expect(adapter.requests.last.data, {
+      'text': 'Your plan is ready.',
+      'language': 'hi',
+      'consent_to_process_voice': true,
+    });
+  });
+
+  test("a refused read-aloud carries the server's code and message", () async {
+    await tokens.save(access: fresh, refresh: 'r1');
+    final adapter = FakeAdapter(
+      (_) => json({
+        'detail': {'code': 'voice_consent_required', 'message': 'Allow Saathi first.'},
+      }, 403),
+    );
+    await expectLater(
+      api(adapter).speak('hello', language: 'en'),
+      throwsA(
+        isA<ApiException>()
+            .having((error) => error.code, 'code', 'voice_consent_required')
+            .having((error) => error.message, 'message', 'Allow Saathi first.'),
+      ),
+    );
+  });
+
   test('reads the expiry from a JWT without verifying it', () {
     final now = DateTime.now();
     expect(secondsUntilExpiry(jwt(now.add(const Duration(seconds: 90))), now), inInclusiveRange(89, 90));

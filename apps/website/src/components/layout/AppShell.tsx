@@ -6,6 +6,7 @@
 import { useQuery } from '@tanstack/react-query';
 import {
   Bell,
+  Calculator,
   Clock,
   FolderClock,
   FolderLock,
@@ -15,11 +16,15 @@ import {
   Hospital,
   House,
   KeyRound,
+  Landmark,
+  LineChart,
   Link2,
   LogOut,
+  MessageCircle,
   Settings,
   ShieldAlert,
   Siren,
+  Target,
   UserPlus,
   Users,
 } from 'lucide-react';
@@ -65,8 +70,11 @@ function useNav() {
   const alerts: NavItem = { to: '/app/alerts', label: t('navAlerts'), icon: Bell, count: fresh.length };
   const family: NavItem = { to: '/app/family', label: t('navFamily'), icon: Users };
   const back: NavItem = { to: '/app/recover', label: t('shMoneyBack'), icon: HandCoins };
+  const goals: NavItem = { to: '/app/goals', label: t('webGoalsTitle'), icon: Target };
+  const loans: NavItem = { to: '/app/loans', label: t('webLoansNav'), icon: Landmark };
+  const insights: NavItem = { to: '/app/insights', label: t('webInsightsTitle'), icon: LineChart };
   return {
-    items: [home, { to: '/app/cases', label: t('navCases'), icon: FolderClock }, alerts, family, back],
+    items: [home, { to: '/app/cases', label: t('navCases'), icon: FolderClock }, alerts, family, back, goals, loans, insights],
     account: [
       { to: '/app/consents', label: t('shConsents'), icon: KeyRound },
       { to: '/app/settings', label: t('navSettings'), icon: Settings },
@@ -76,21 +84,40 @@ function useNav() {
   };
 }
 
+/** The Saathi chat moves focus itself (it stays in the composer), so moving between its addresses keeps it there. */
+function inAssistant(pathname: string): boolean {
+  return /^\/app\/assistant(\/|$)/.test(pathname);
+}
+
 function useCrumbs(): Array<{ label: string; to?: string }> {
   const { t } = useI18n();
   const { pathname } = useLocation();
   const caseId = /^\/app\/cases\/([^/]+)/.exec(pathname)?.[1];
+  const chatId = /^\/app\/assistant\/([^/]+)/.exec(pathname)?.[1];
   const view = useQuery({ queryKey: ['case', caseId], queryFn: () => api.getCase(caseId!), enabled: !!caseId });
+  const chat = useQuery({
+    queryKey: ['assistant-conversation', chatId],
+    queryFn: () => api.conversation(chatId!),
+    enabled: !!chatId,
+  });
+  const assistant = { label: t('webChatTitle'), to: '/app/assistant' };
+  if (chatId) return [assistant, { label: chat.data?.title ?? t('webChatTitle') }];
+  if (inAssistant(pathname)) return [{ label: assistant.label }];
+  // The hospital Money SOS is reached from the chat.
+  if (/^\/app\/sos/.test(pathname)) return [assistant, { label: t('moneySos') }];
   const section: Array<[RegExp, string]> = [
     [/^\/app\/?$/, t('navHome')],
     [/^\/app\/alerts/, t('navAlerts')],
     [/^\/app\/cases/, t('navCases')],
     [/^\/app\/family/, t('navFamily')],
     [/^\/app\/recover/, t('shMoneyBack')],
+    [/^\/app\/goals/, t('webGoalsTitle')],
+    [/^\/app\/loans/, t('webLoansNav')],
+    [/^\/app\/afford/, t('webAffordTitle')],
+    [/^\/app\/insights/, t('webInsightsTitle')],
     [/^\/app\/consents/, t('shConsents')],
     [/^\/app\/settings/, t('navSettings')],
     [/^\/app\/help/, t('shHelpSupport')],
-    [/^\/app\/sos/, t('moneySos')],
     [/^\/app\/scam/, t('scamSos')],
     [/^\/app\/vault/, t('vaultTitle')],
     [/^\/app\/hospitals/, t('cashlessHospitals')],
@@ -181,10 +208,14 @@ function Shell() {
 
   // On first load the browser's own focus order (skip link first) is left alone.
   const firstPath = useRef(location.pathname);
+  const lastPath = useRef(location.pathname);
   useEffect(() => {
     setDrawer(false);
+    const from = lastPath.current;
+    lastPath.current = location.pathname;
     if (firstPath.current === location.pathname) return;
     firstPath.current = '';
+    if (inAssistant(from) && inAssistant(location.pathname)) return;
     document.getElementById('main')?.focus({ preventScroll: true });
     window.scrollTo({ top: 0 });
   }, [location.pathname]);
@@ -204,10 +235,15 @@ function Shell() {
     const go = (to: string) => () => navigate(to);
     const pages: Array<[string, string, CommandItem['icon']]> = [
       ['/app', t('navHome'), House],
+      ['/app/assistant', t('webChatTitle'), MessageCircle],
       ['/app/cases', t('navCases'), FolderClock],
       ['/app/alerts', t('navAlerts'), Bell],
       ['/app/family', t('navFamily'), Users],
       ['/app/recover', t('shMoneyBack'), HandCoins],
+      ['/app/goals', t('webGoalsTitle'), Target],
+      ['/app/loans', t('webLoansNav'), Landmark],
+      ['/app/afford', t('webAffordTitle'), Calculator],
+      ['/app/insights', t('webInsightsTitle'), LineChart],
       ['/app/consents', t('shConsents'), KeyRound],
       ['/app/vault', t('vaultTitle'), FolderLock],
       ['/app/hospitals', t('cashlessHospitals'), Hospital],
@@ -224,7 +260,7 @@ function Shell() {
         icon: FolderClock,
         onSelect: go(`/app/cases/${item.id}`),
       })),
-      { id: 'act:sos', group: 'actions', label: t('startSos'), icon: Siren, onSelect: go('/app/sos') },
+      { id: 'act:sos', group: 'actions', label: t('startSos'), icon: Siren, onSelect: go('/app/assistant') },
       { id: 'act:scam', group: 'actions', label: t('shReportScam'), icon: ShieldAlert, onSelect: go('/app/scam') },
       { id: 'act:link', group: 'actions', label: t('shLinkAccounts'), icon: Link2, onSelect: go('/app/consents') },
       { id: 'act:family', group: 'actions', label: t('shAddFamily'), icon: UserPlus, onSelect: go('/app/family') },
@@ -233,7 +269,8 @@ function Shell() {
   }, [t, cases.data, navigate, logOut]);
 
   const user = { name: me.name || t('newUser'), detail: me.city ?? me.phone };
-  const sos = { to: '/app/sos', label: t('moneySos') };
+  // Money SOS starts in the Saathi chat, which hands hospital emergencies over to /app/sos.
+  const sos = { to: '/app/assistant', label: t('moneySos') };
   const actingName = acting.person ? personLabel(acting.person) : t('shYou');
 
   return (

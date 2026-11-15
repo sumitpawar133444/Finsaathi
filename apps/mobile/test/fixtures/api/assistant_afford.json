@@ -1,0 +1,520 @@
+{
+  "conversation": {
+    "id": "40df773f-a16e-4d47-a222-07f266374fa4",
+    "title": "Can I afford a car for 8 lakh?",
+    "intent": "afford",
+    "created_at": "2026-12-02T14:00:00Z",
+    "updated_at": "2026-12-02T14:00:00Z",
+    "last_message": "Not now: paying ₹8,00,000 for the car would eat into your emergency savings, and no loan passes the safety checks at the lenders' highest published rates. Let's first free up some cash each month."
+  },
+  "user": {
+    "id": "b1c60714-1cd8-49ec-b13f-fac9606c27bb",
+    "role": "user",
+    "text": "Can I afford a car for 8 lakh?",
+    "intent": "afford",
+    "created_at": "2026-12-02T14:00:00Z",
+    "facts": [],
+    "actions": [],
+    "card": null
+  },
+  "reply": {
+    "id": "3f852046-481d-401a-a950-9eb10e20f752",
+    "role": "saathi",
+    "text": "Not now: paying ₹8,00,000 for the car would eat into your emergency savings, and no loan passes the safety checks at the lenders' highest published rates. Let's first free up some cash each month.",
+    "intent": "afford",
+    "created_at": "2026-12-02T14:00:00Z",
+    "facts": [
+      {
+        "key": "price",
+        "label": "Price",
+        "value": "800000.00",
+        "source": "user_message",
+        "source_ref": "conversation_messages/b1c60714-1cd8-49ec-b13f-fac9606c27bb#chars=23-29",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "monthly_income",
+        "label": "Monthly income",
+        "value": "92000",
+        "source": "aa:mock",
+        "source_ref": "core.decision.afford:monthly_income, average monthly credits (not transfers or refunds): 3 transactions over 2026-09-01..2026-11-30 / 3 months, accounts XXXXXXXX4521, XXXXXXXX7710",
+        "observed_at": "2026-12-02T13:00:00+00:00"
+      },
+      {
+        "key": "monthly_expenses",
+        "label": "Monthly spending (EMIs, investments and transfers to yourself left out)",
+        "value": "76565",
+        "source": "aa:mock",
+        "source_ref": "core.decision.afford:monthly_expenses, average monthly debits (not EMIs, investments, transfers): 109 transactions over 2026-09-01..2026-11-30 / 3 months, accounts XXXXXXXX4521, XXXXXXXX7710",
+        "observed_at": "2026-12-02T13:00:00+00:00"
+      },
+      {
+        "key": "existing_emis",
+        "label": "EMIs you already pay each month",
+        "value": "14200.00",
+        "source": "aa:mock",
+        "source_ref": "core.decision.afford:existing_emis, 1 recurring EMI debits seen since 2026-09-01",
+        "observed_at": "2026-12-02T13:00:00+00:00"
+      },
+      {
+        "key": "savings",
+        "label": "Savings you can use (bank balances)",
+        "value": "71000.00",
+        "source": "aa:mock",
+        "source_ref": "core.decision.afford:savings, latest balances of accounts XXXXXXXX4521, XXXXXXXX7710",
+        "observed_at": "2026-12-02T13:00:00+00:00"
+      },
+      {
+        "key": "free_cash",
+        "label": "Free cash each month (income - spending - EMIs)",
+        "value": "1235.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.afford:context_of (config/rules/affordability.yaml)",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "safety_buffer",
+        "label": "Savings kept for emergencies (months of spending)",
+        "value": "229695",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.afford:context_of (config/rules/affordability.yaml)",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "spare_savings",
+        "label": "Savings above the safety buffer",
+        "value": "0",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.afford:context_of (config/rules/affordability.yaml)",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "max_new_emi",
+        "label": "Largest new EMI that passes the check",
+        "value": "617",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.afford:context_of (config/rules/affordability.yaml)",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "cash_upfront",
+        "label": "cash: paid from savings",
+        "value": "800000.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.afford:cash_scenario",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "cash_savings_after",
+        "label": "cash: savings left afterwards",
+        "value": "-729000.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.afford:cash_scenario",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "loan_20_down_upfront",
+        "label": "loan_20_down: paid from savings",
+        "value": "160000",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.afford:loan_scenario",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "loan_20_down_savings_after",
+        "label": "loan_20_down: savings left afterwards",
+        "value": "-89000.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.afford:loan_scenario",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "loan_20_down_down_payment",
+        "label": "loan_20_down: down payment",
+        "value": "160000",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.afford:loan_scenario",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "loan_20_down_principal",
+        "label": "loan_20_down: loan amount",
+        "value": "640000.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.afford:loan_scenario",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "loan_20_down_tenure_months",
+        "label": "loan_20_down: loan length in months",
+        "value": 60,
+        "source": "saathi_calculation",
+        "source_ref": "config/rules/lenders.yaml#default_tenure_months",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "loan_20_down_emi_min",
+        "label": "loan_20_down: EMI at the lowest published rate",
+        "value": "13146",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.loans:emi",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "loan_20_down_emi_max",
+        "label": "loan_20_down: EMI at the highest published rate",
+        "value": "13441",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.loans:emi",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "loan_20_down_total_cost_min",
+        "label": "loan_20_down: interest and fees at best",
+        "value": "149940.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.loans:total_cost",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "loan_20_down_total_cost_max",
+        "label": "loan_20_down: interest and fees at worst",
+        "value": "167935.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.loans:total_cost",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "loan_20_down_emi_to_income",
+        "label": "loan_20_down: all EMIs as a share of income (worst case)",
+        "value": "0.300",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.afford:emi_to_income",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "loan_20_down_rate_min",
+        "label": "State Bank of India: lowest published rate (% a year)",
+        "value": "8.55",
+        "source": "https://sbi.bank.in/web/interest-rates/interest-rates/loan-schemes-interest-rates/auto-loans",
+        "source_ref": "config/rules/lenders.yaml#sbi/car/SBI Car Loan (new car)",
+        "observed_at": "2026-11-15"
+      },
+      {
+        "key": "loan_20_down_rate_max",
+        "label": "State Bank of India: highest published rate (% a year)",
+        "value": "9.50",
+        "source": "https://sbi.bank.in/web/interest-rates/interest-rates/loan-schemes-interest-rates/auto-loans",
+        "source_ref": "config/rules/lenders.yaml#sbi/car/SBI Car Loan (new car)",
+        "observed_at": "2026-11-15"
+      },
+      {
+        "key": "loan_10_down_upfront",
+        "label": "loan_10_down: paid from savings",
+        "value": "80000",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.afford:loan_scenario",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "loan_10_down_savings_after",
+        "label": "loan_10_down: savings left afterwards",
+        "value": "-9000.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.afford:loan_scenario",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "loan_10_down_down_payment",
+        "label": "loan_10_down: down payment",
+        "value": "80000",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.afford:loan_scenario",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "loan_10_down_principal",
+        "label": "loan_10_down: loan amount",
+        "value": "720000.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.afford:loan_scenario",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "loan_10_down_tenure_months",
+        "label": "loan_10_down: loan length in months",
+        "value": 60,
+        "source": "saathi_calculation",
+        "source_ref": "config/rules/lenders.yaml#default_tenure_months",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "loan_10_down_emi_min",
+        "label": "loan_10_down: EMI at the lowest published rate",
+        "value": "14789",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.loans:emi",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "loan_10_down_emi_max",
+        "label": "loan_10_down: EMI at the highest published rate",
+        "value": "15121",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.loans:emi",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "loan_10_down_total_cost_min",
+        "label": "loan_10_down: interest and fees at best",
+        "value": "168520.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.loans:total_cost",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "loan_10_down_total_cost_max",
+        "label": "loan_10_down: interest and fees at worst",
+        "value": "188735.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.loans:total_cost",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "loan_10_down_emi_to_income",
+        "label": "loan_10_down: all EMIs as a share of income (worst case)",
+        "value": "0.319",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.afford:emi_to_income",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "loan_10_down_rate_min",
+        "label": "State Bank of India: lowest published rate (% a year)",
+        "value": "8.55",
+        "source": "https://sbi.bank.in/web/interest-rates/interest-rates/loan-schemes-interest-rates/auto-loans",
+        "source_ref": "config/rules/lenders.yaml#sbi/car/SBI Car Loan (new car)",
+        "observed_at": "2026-11-15"
+      },
+      {
+        "key": "loan_10_down_rate_max",
+        "label": "State Bank of India: highest published rate (% a year)",
+        "value": "9.50",
+        "source": "https://sbi.bank.in/web/interest-rates/interest-rates/loan-schemes-interest-rates/auto-loans",
+        "source_ref": "config/rules/lenders.yaml#sbi/car/SBI Car Loan (new car)",
+        "observed_at": "2026-11-15"
+      },
+      {
+        "key": "loan_0_down_upfront",
+        "label": "loan_0_down: paid from savings",
+        "value": "0",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.afford:loan_scenario",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "loan_0_down_savings_after",
+        "label": "loan_0_down: savings left afterwards",
+        "value": "71000.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.afford:loan_scenario",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "loan_0_down_down_payment",
+        "label": "loan_0_down: down payment",
+        "value": "0",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.afford:loan_scenario",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "loan_0_down_principal",
+        "label": "loan_0_down: loan amount",
+        "value": "800000.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.afford:loan_scenario",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "loan_0_down_tenure_months",
+        "label": "loan_0_down: loan length in months",
+        "value": 60,
+        "source": "saathi_calculation",
+        "source_ref": "config/rules/lenders.yaml#default_tenure_months",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "loan_0_down_emi_min",
+        "label": "loan_0_down: EMI at the lowest published rate",
+        "value": "16433",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.loans:emi",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "loan_0_down_emi_max",
+        "label": "loan_0_down: EMI at the highest published rate",
+        "value": "16801",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.loans:emi",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "loan_0_down_total_cost_min",
+        "label": "loan_0_down: interest and fees at best",
+        "value": "187160.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.loans:total_cost",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "loan_0_down_total_cost_max",
+        "label": "loan_0_down: interest and fees at worst",
+        "value": "209535.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.loans:total_cost",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "loan_0_down_emi_to_income",
+        "label": "loan_0_down: all EMIs as a share of income (worst case)",
+        "value": "0.337",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.afford:emi_to_income",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "loan_0_down_rate_min",
+        "label": "State Bank of India: lowest published rate (% a year)",
+        "value": "8.55",
+        "source": "https://sbi.bank.in/web/interest-rates/interest-rates/loan-schemes-interest-rates/auto-loans",
+        "source_ref": "config/rules/lenders.yaml#sbi/car/SBI Car Loan (new car)",
+        "observed_at": "2026-11-15"
+      },
+      {
+        "key": "loan_0_down_rate_max",
+        "label": "State Bank of India: highest published rate (% a year)",
+        "value": "9.50",
+        "source": "https://sbi.bank.in/web/interest-rates/interest-rates/loan-schemes-interest-rates/auto-loans",
+        "source_ref": "config/rules/lenders.yaml#sbi/car/SBI Car Loan (new car)",
+        "observed_at": "2026-11-15"
+      },
+      {
+        "key": "wait_upfront",
+        "label": "wait: paid from savings",
+        "value": "0",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.afford:wait_scenario",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "wait_savings_after",
+        "label": "wait: savings left afterwards",
+        "value": "71000.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.afford:wait_scenario",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "wait_monthly_saving",
+        "label": "wait: saved each month",
+        "value": "618",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.afford:context_of",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "wait_long_months",
+        "label": "Longest wait Saathi plans for (months)",
+        "value": 36,
+        "source": "saathi_config",
+        "source_ref": "config/rules/affordability.yaml:wait_long_months",
+        "observed_at": "2026-11-15"
+      }
+    ],
+    "actions": [
+      {
+        "kind": "open",
+        "label": "See all options",
+        "route": "afford",
+        "params": {
+          "item": "car",
+          "price": "800000.00",
+          "category": "car"
+        },
+        "reply": null
+      },
+      {
+        "kind": "open",
+        "label": "Compare loans",
+        "route": "loans",
+        "params": {
+          "category": "car",
+          "amount": "800000.00"
+        },
+        "reply": null
+      }
+    ],
+    "card": {
+      "type": "afford",
+      "data": {
+        "item": "car",
+        "category": "car",
+        "price": "800000.00",
+        "verdict": "not_now",
+        "data_source": "accounts",
+        "recommended": null,
+        "goal_impact": null,
+        "quotes": [
+          {
+            "rank": 1,
+            "lender_id": "sbi",
+            "lender_name": "State Bank of India",
+            "product": "SBI Car Loan (new car)",
+            "rate_min": "8.55",
+            "rate_max": "9.50",
+            "emi_min": "13146",
+            "emi_max": "13441",
+            "fee_max": "1475",
+            "total_cost_min": "149940.00",
+            "total_cost_max": "167935.00",
+            "url": "https://sbi.bank.in/web/interest-rates/interest-rates/loan-schemes-interest-rates/auto-loans",
+            "last_verified": "2026-11-15"
+          },
+          {
+            "rank": 2,
+            "lender_id": "pnb",
+            "lender_name": "Punjab National Bank",
+            "product": "PNB Car Loan (new car)",
+            "rate_min": "7.80",
+            "rate_max": "9.95",
+            "emi_min": "12916",
+            "emi_max": "13582",
+            "fee_max": "1770",
+            "total_cost_min": "136730.00",
+            "total_cost_max": "176690.00",
+            "url": "https://pnb.bank.in/Retail-Advances-interst-rate-on-advances-linked-to-mclr.html",
+            "last_verified": "2026-11-15"
+          },
+          {
+            "rank": 3,
+            "lender_id": "bank_of_baroda",
+            "lender_name": "Bank of Baroda",
+            "product": "Baroda Car Loan (new car)",
+            "rate_min": "7.85",
+            "rate_max": "11.55",
+            "emi_min": "12931",
+            "emi_max": "14091",
+            "fee_max": "1770",
+            "total_cost_min": "137630.00",
+            "total_cost_max": "207230.00",
+            "url": "https://bankofbaroda.bank.in/interest-rate-and-service-charges/retail-loans-interest-rates",
+            "last_verified": "2026-11-15"
+          }
+        ],
+        "disclaimer": "Indicative rates published by each lender; your rate depends on the lender's assessment. FinSaathi earns nothing from these lenders and does not rank by commission."
+      }
+    }
+  }
+}

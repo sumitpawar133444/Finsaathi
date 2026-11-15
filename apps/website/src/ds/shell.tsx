@@ -1,4 +1,5 @@
-// The signed-in shell (design system §9, §10: TopBar, CommandPalette, ProfileMenu, SetupChecklist, ProgressDashes).
+// The signed-in shell (design system §9, §10: TopBar, CommandPalette, ProfileMenu, ActionMenu, SetupChecklist,
+// ProgressDashes).
 
 import { Bell, Check, ChevronDown, LogOut, Search, X, type LucideIcon } from 'lucide-react';
 import {
@@ -205,10 +206,10 @@ export function TopBar({
         type="button"
         onClick={onSearch}
         aria-keyshortcuts={isMac() ? 'Meta+K' : 'Control+K'}
-        className="ml-6 flex h-10 w-[360px] min-w-0 shrink items-center gap-2.5 rounded-tile border border-mist bg-paper px-3 text-sm text-slate-2 max-tight:w-60 max-tabs:hidden"
+        className="ml-6 flex h-10 w-[360px] min-w-0 shrink items-center gap-2.5 rounded-tile border border-mist bg-paper px-3 text-sm whitespace-nowrap text-slate-2 max-tight:w-60 max-tabs:hidden"
       >
-        <Search {...icSm} />
-        {t('dsSearchJump')}
+        <Search {...icSm} className="shrink-0" />
+        <span className="min-w-0 truncate">{t('dsSearchJump')}</span>
         <kbd className="ml-auto rounded-md border border-mist bg-white px-1.5 py-0.5 text-[11.5px] font-semibold text-slate">
           {isMac() ? '⌘ K' : 'Ctrl K'}
         </kbd>
@@ -536,6 +537,83 @@ export function ProfileMenu({
           </div>
           {items.map((entry) => item(entry.label, entry.icon, entry.onSelect))}
           <div className="mt-1.5 border-t border-mist pt-1.5">{item(t('dsLogOut'), LogOut, onLogout, true)}</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// --- ActionMenu -------------------------------------------------------------------------------------------------
+
+export interface ActionItem {
+  label: string;
+  icon: LucideIcon;
+  onSelect: () => void;
+  danger?: boolean;
+}
+
+/** A "more" button that opens a small menu of actions for one item (a goal card). */
+export function ActionMenu({ label, icon: Icon, items }: { label: string; icon: LucideIcon; items: ActionItem[] }) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const menuId = useId();
+  const close = () => {
+    setOpen(false);
+    trigger.current?.focus();
+  };
+  useOutsideClose(root, open, () => setOpen(false));
+  useEffect(() => {
+    if (open) root.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+  }, [open]);
+
+  return (
+    <div ref={root} className="relative">
+      <button
+        ref={trigger}
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? menuId : undefined}
+        aria-label={label}
+        title={label}
+        onClick={() => setOpen((value) => !value)}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            setOpen(true);
+          }
+        }}
+        className="grid size-11 place-items-center rounded-tile text-slate hover:bg-paper hover:text-ink"
+      >
+        <Icon {...ic} />
+      </button>
+      {open && (
+        <div
+          id={menuId}
+          role="menu"
+          aria-label={label}
+          onKeyDown={(event) => menuKeys(event, root.current, close)}
+          className="absolute right-0 z-40 mt-1 w-56 rounded-2xl border border-mist bg-white p-2 text-ink shadow-float"
+        >
+          {items.map((entry) => (
+            <button
+              key={entry.label}
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                entry.onSelect();
+              }}
+              className={cx(
+                'flex h-[42px] w-full items-center gap-3 rounded-[10px] px-3 text-left text-[14.5px] hover:bg-paper focus:bg-paper focus:outline-none',
+                entry.danger && 'text-red-ink',
+              )}
+            >
+              <entry.icon {...ic} />
+              {entry.label}
+            </button>
+          ))}
         </div>
       )}
     </div>

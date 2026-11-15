@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { firstName, formatDate, formatDateTime, formatInr, linkify } from './format';
+import { firstName, formatDate, formatDateTime, formatInr, formatPct, formatShare, linkify } from './format';
 
 describe('formatInr', () => {
   it('groups the Indian way without touching the value', () => {
@@ -17,6 +17,25 @@ describe('formatInr', () => {
     expect(formatInr('₹1.3 lakh')).toBe('₹1.3 lakh');
     expect(formatInr(null)).toBe('');
     expect(formatInr(undefined)).toBe('');
+  });
+});
+
+describe('percentages', () => {
+  it('adds a sign to rates already in percent', () => {
+    expect(formatPct('8.55')).toBe('8.55%');
+    expect(formatPct(null)).toBe('');
+  });
+
+  it('shows a fraction in percent by moving the decimal point in the text', () => {
+    expect(formatShare('0.337')).toBe('33.7%');
+    expect(formatShare('0.300')).toBe('30%');
+    expect(formatShare('0.05')).toBe('5%');
+    expect(formatShare('0.001')).toBe('0.1%');
+    expect(formatShare('1')).toBe('100%');
+    expect(formatShare('1.25')).toBe('125%');
+    expect(formatShare('-0.0799')).toBe('-7.99%');
+    expect(formatShare('-0.00')).toBe('0%');
+    expect(formatShare('n/a')).toBe('n/a');
   });
 });
 

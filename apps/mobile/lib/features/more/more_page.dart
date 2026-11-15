@@ -9,6 +9,7 @@ import '../../state/session.dart';
 import '../../state/settings.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common.dart';
+import '../../widgets/voice.dart';
 
 /// Points in the Rahul demo (spec §13) the fixture clock can jump to.
 const demoMoments = {
@@ -52,7 +53,8 @@ class MorePage extends ConsumerWidget {
         ..invalidate(familyProvider)
         ..invalidate(consentsProvider)
         ..invalidate(appealsProvider)
-        ..invalidate(moneyOwedProvider);
+        ..invalidate(moneyOwedProvider)
+        ..invalidate(goalsProvider);
       if (context.mounted) showMessage(context, context.l10n.demoDone);
     } on ApiException catch (error) {
       if (context.mounted) showMessage(context, messageFor(context, error));
@@ -70,6 +72,33 @@ class MorePage extends ConsumerWidget {
       appBar: AppBar(title: Text(l10n.moreTitle)),
       body: ListView(
         children: [
+          ListTile(
+            leading: const Icon(Icons.savings_outlined),
+            title: Text(l10n.goalsTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.go('/goals'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.insights_outlined),
+            title: Text(l10n.insightsTitle),
+            subtitle: Text(l10n.insightsMoreSubtitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/insights'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.fact_check_outlined),
+            title: Text(l10n.affordTitle),
+            subtitle: Text(l10n.affordMoreSubtitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/afford'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.account_balance_outlined),
+            title: Text(l10n.loansTitle),
+            subtitle: Text(l10n.loansMoreSubtitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/loans'),
+          ),
           ListTile(
             leading: const Icon(Icons.toggle_on_outlined),
             title: Text(l10n.consentsTitle),
@@ -95,6 +124,14 @@ class MorePage extends ConsumerWidget {
             subtitle: Text(l10n.biometricLockHint),
             value: settings.biometricLock,
             onChanged: (on) => ref.read(settingsProvider.notifier).setBiometricLock(on),
+          ),
+          SwitchListTile(
+            secondary: const Icon(Icons.record_voice_over_outlined),
+            title: Text(l10n.voiceSettingTitle),
+            subtitle: Text(l10n.voiceSettingBody),
+            value: settings.voiceConsent,
+            onChanged: (on) =>
+                on ? ensureVoiceConsent(context, ref) : ref.read(settingsProvider.notifier).setVoiceConsent(false),
           ),
           ListTile(
             leading: const Icon(Icons.support_agent),

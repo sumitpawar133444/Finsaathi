@@ -1,14 +1,14 @@
 {
-  "id": "d297c3fa-6a89-4d50-9f05-25f03c6b8e50",
+  "id": "d90e3b86-e6b1-49f6-8d1a-d363f71f16ba",
   "playbook": "family_hospital_sos",
   "status": "actions_submitted",
   "summary": "Hospital emergency for Baba",
   "raised_by": {
-    "user_id": "ab296a0b-ef15-4ff1-a7db-c14e8e32d033",
+    "user_id": "82d6a1e5-d260-465a-a1ac-37e52ebdf7d5",
     "name": "Rahul Deshmukh"
   },
   "acting_for": {
-    "user_id": "28b83c8d-40cd-4a04-8468-ecbfe3e83e5b",
+    "user_id": "31e611d2-fc0e-4294-b9b9-22fd34b9c95d",
     "label": "Baba"
   },
   "plan": {
@@ -17,12 +17,12 @@
     "pay_now": "20000.00",
     "gap": "30000.00",
     "recommended": "Claim + ₹30K plan",
-    "recommended_option_id": "5b34329e-371e-4a5d-9301-0c48000c8513",
+    "recommended_option_id": "4f5c37e7-8fdb-4ad7-b8f4-e14d101aedb7",
     "less_borrowed": "₹1.3 lakh less borrowed than a full loan"
   },
   "facts": [
     {
-      "id": "a6e4a74b-5a90-490d-9056-c33358e1e651",
+      "id": "0abce7af-7bf8-46f0-b0d3-a65a485ce817",
       "key": "estimate",
       "value": {
         "amount": "160000.00",
@@ -35,7 +35,7 @@
       "observed_at": "2026-12-08T20:40:00Z"
     },
     {
-      "id": "fdb32058-9751-43b8-985d-59bb2a2e2363",
+      "id": "671afa95-866b-4f21-ad29-f9946ad34fce",
       "key": "cashless_approved",
       "value": {
         "amount": "110000.00",
@@ -47,98 +47,7 @@
       "observed_at": "2026-12-08T20:40:00Z"
     },
     {
-      "id": "5a0b6e8f-cfe3-4108-a5ff-ac1a9e020d43",
-      "key": "liquid_balance",
-      "value": {
-        "amount": "71000.00",
-        "text": "₹71,000",
-        "accounts": [
-          {
-            "masked_number": "XXXXXXXX4521",
-            "balance": "11000.00",
-            "as_of": "2026-12-02",
-            "source": "aa:mock",
-            "source_ref": "fi_snapshot:2762dbd3-d838-4459-b716-1352993de201",
-            "observed_at": "2026-12-02T13:30:00+00:00"
-          },
-          {
-            "masked_number": "XXXXXXXX7710",
-            "balance": "60000.00",
-            "as_of": "2026-12-02",
-            "source": "aa:mock",
-            "source_ref": "fi_snapshot:77627998-04e6-4def-9e47-440397795982",
-            "observed_at": "2026-12-02T13:30:00+00:00"
-          }
-        ]
-      },
-      "source": "mcp:aa",
-      "source_ref": "aa.fetch_fi_data#cash-position:ab296a0b-ef15-4ff1-a7db-c14e8e32d033:2026-12-09",
-      "observed_at": "2026-12-08T20:40:00Z"
-    },
-    {
-      "id": "18f3249a-1d58-485a-b454-cb663bda79fb",
-      "key": "obligations_next_14_days",
-      "value": {
-        "amount": "40498.00",
-        "text": "₹40,498",
-        "window": "2026-12-09..2026-12-22",
-        "items": [
-          {
-            "category": "family",
-            "amount": "8000.00",
-            "date": "2026-12-09",
-            "source": "aa:mock",
-            "source_ref": "fi_snapshot:2762dbd3-d838-4459-b716-1352993de201#SYN-TO_BABA-20261109",
-            "observed_at": "2026-12-02T13:30:00+00:00"
-          },
-          {
-            "category": "investment",
-            "amount": "5000.00",
-            "date": "2026-12-10",
-            "source": "aa:mock",
-            "source_ref": "fi_snapshot:2762dbd3-d838-4459-b716-1352993de201#SYN-SIP-20261110",
-            "observed_at": "2026-12-02T13:30:00+00:00"
-          },
-          {
-            "category": "utilities",
-            "amount": "1850.00",
-            "date": "2026-12-12",
-            "source": "aa:mock",
-            "source_ref": "fi_snapshot:2762dbd3-d838-4459-b716-1352993de201#SYN-ELECTRICITY-20261112",
-            "observed_at": "2026-12-02T13:30:00+00:00"
-          },
-          {
-            "category": "utilities",
-            "amount": "999.00",
-            "date": "2026-12-15",
-            "source": "aa:mock",
-            "source_ref": "fi_snapshot:2762dbd3-d838-4459-b716-1352993de201#SYN-BROADBAND-20261115",
-            "observed_at": "2026-12-02T13:30:00+00:00"
-          },
-          {
-            "category": "credit_card",
-            "amount": "24000.00",
-            "date": "2026-12-18",
-            "source": "aa:mock",
-            "source_ref": "fi_snapshot:2762dbd3-d838-4459-b716-1352993de201#SYN-CARD_BILL-20261018",
-            "observed_at": "2026-12-02T13:30:00+00:00"
-          },
-          {
-            "category": "subscription",
-            "amount": "649.00",
-            "date": "2026-12-20",
-            "source": "aa:mock",
-            "source_ref": "fi_snapshot:2762dbd3-d838-4459-b716-1352993de201#SYN-STREAMING-20261120",
-            "observed_at": "2026-12-02T13:30:00+00:00"
-          }
-        ]
-      },
-      "source": "mcp:aa",
-      "source_ref": "aa.fetch_fi_data#cash-position:ab296a0b-ef15-4ff1-a7db-c14e8e32d033:2026-12-09",
-      "observed_at": "2026-12-08T20:40:00Z"
-    },
-    {
-      "id": "795cf072-9b20-4576-bb39-7975acd1e090",
+      "id": "32f5aad1-d01b-4583-9544-d547356cebda",
       "key": "safety_buffer",
       "value": {
         "amount": "5000.00",
@@ -149,7 +58,7 @@
       "observed_at": "2026-12-08T20:40:00Z"
     },
     {
-      "id": "241e170b-3e37-410b-ab4e-315e59b88e88",
+      "id": "bea4b992-75d8-4810-837c-6e6e541f97ec",
       "key": "pay_now",
       "value": {
         "amount": "20000.00",
@@ -162,7 +71,7 @@
       "observed_at": "2026-12-08T20:40:00Z"
     },
     {
-      "id": "986e2233-dea2-454f-889c-60f2d53be43b",
+      "id": "29364874-334e-4bab-b350-a35e81f7fddf",
       "key": "gap",
       "value": {
         "amount": "30000.00",
@@ -173,18 +82,109 @@
       "observed_at": "2026-12-08T20:40:00Z"
     },
     {
-      "id": "ef76d917-112b-41ca-af32-58b81cc93a5e",
+      "id": "6d472c16-1818-4aad-baef-e08da9d2f75b",
+      "key": "liquid_balance",
+      "value": {
+        "amount": "71000.00",
+        "text": "₹71,000",
+        "accounts": [
+          {
+            "masked_number": "XXXXXXXX4521",
+            "balance": "11000.00",
+            "as_of": "2026-12-02",
+            "source": "aa:mock",
+            "source_ref": "fi_snapshot:97496a41-90b7-4279-a704-b24ee076e9d9",
+            "observed_at": "2026-12-02T13:30:00+00:00"
+          },
+          {
+            "masked_number": "XXXXXXXX7710",
+            "balance": "60000.00",
+            "as_of": "2026-12-02",
+            "source": "aa:mock",
+            "source_ref": "fi_snapshot:39cb1afe-c5f4-4033-97f3-acea657735e6",
+            "observed_at": "2026-12-02T13:30:00+00:00"
+          }
+        ]
+      },
+      "source": "mcp:aa",
+      "source_ref": "aa.fetch_fi_data#cash-position:82d6a1e5-d260-465a-a1ac-37e52ebdf7d5:2026-12-09",
+      "observed_at": "2026-12-08T20:40:00Z"
+    },
+    {
+      "id": "4050f0d7-31b9-4ba2-ac4d-2998a6850921",
+      "key": "obligations_next_14_days",
+      "value": {
+        "amount": "40498.00",
+        "text": "₹40,498",
+        "window": "2026-12-09..2026-12-22",
+        "items": [
+          {
+            "category": "family",
+            "amount": "8000.00",
+            "date": "2026-12-09",
+            "source": "aa:mock",
+            "source_ref": "fi_snapshot:97496a41-90b7-4279-a704-b24ee076e9d9#SYN-TO_BABA-20261109",
+            "observed_at": "2026-12-02T13:30:00+00:00"
+          },
+          {
+            "category": "investment",
+            "amount": "5000.00",
+            "date": "2026-12-10",
+            "source": "aa:mock",
+            "source_ref": "fi_snapshot:97496a41-90b7-4279-a704-b24ee076e9d9#SYN-SIP-20261110",
+            "observed_at": "2026-12-02T13:30:00+00:00"
+          },
+          {
+            "category": "utilities",
+            "amount": "1850.00",
+            "date": "2026-12-12",
+            "source": "aa:mock",
+            "source_ref": "fi_snapshot:97496a41-90b7-4279-a704-b24ee076e9d9#SYN-ELECTRICITY-20261112",
+            "observed_at": "2026-12-02T13:30:00+00:00"
+          },
+          {
+            "category": "utilities",
+            "amount": "999.00",
+            "date": "2026-12-15",
+            "source": "aa:mock",
+            "source_ref": "fi_snapshot:97496a41-90b7-4279-a704-b24ee076e9d9#SYN-BROADBAND-20261115",
+            "observed_at": "2026-12-02T13:30:00+00:00"
+          },
+          {
+            "category": "credit_card",
+            "amount": "24000.00",
+            "date": "2026-12-18",
+            "source": "aa:mock",
+            "source_ref": "fi_snapshot:97496a41-90b7-4279-a704-b24ee076e9d9#SYN-CARD_BILL-20261018",
+            "observed_at": "2026-12-02T13:30:00+00:00"
+          },
+          {
+            "category": "subscription",
+            "amount": "649.00",
+            "date": "2026-12-20",
+            "source": "aa:mock",
+            "source_ref": "fi_snapshot:97496a41-90b7-4279-a704-b24ee076e9d9#SYN-STREAMING-20261120",
+            "observed_at": "2026-12-02T13:30:00+00:00"
+          }
+        ]
+      },
+      "source": "mcp:aa",
+      "source_ref": "aa.fetch_fi_data#cash-position:82d6a1e5-d260-465a-a1ac-37e52ebdf7d5:2026-12-09",
+      "observed_at": "2026-12-08T20:40:00Z"
+    },
+    {
+      "id": "27f0b0c0-324a-4a0f-a46e-ce366ac47739",
       "key": "pay_now_cap",
       "value": {
         "amount": "20000.00",
         "text": "₹20,000"
       },
       "source": "user_preference",
-      "source_ref": "users.pay_now_cap:ab296a0b-ef15-4ff1-a7db-c14e8e32d033",
+      "source_ref": "users.pay_now_cap:82d6a1e5-d260-465a-a1ac-37e52ebdf7d5",
       "observed_at": "2026-12-08T20:40:00Z"
     },
     {
-      "id": "5ea6eb1b-706e-442c-a8d0-c3dbc396c900",
+      "id": "77a8ae7f-26a9-46f4-946a-8ca839b081c6",
       "key": "sum_insured",
       "value": {
         "amount": "300000.00",
@@ -196,7 +196,7 @@
       "observed_at": "2026-12-08T20:40:00Z"
     },
     {
-      "id": "2f2bdef0-83b1-4c7f-8228-35d61331abd6",
+      "id": "4d4b6969-2eae-4851-97cc-351a70178f45",
       "key": "less_borrowed",
       "value": {
         "amount": "130000.00",
@@ -209,7 +209,7 @@
   ],
   "options": [
     {
-      "id": "5b34329e-371e-4a5d-9301-0c48000c8513",
+      "id": "4f5c37e7-8fdb-4ad7-b8f4-e14d101aedb7",
       "label": "Claim + ₹30K plan",
       "score": "91.20",
       "key": "claim_plus_plan",
@@ -266,15 +266,15 @@
       },
       "flags": [],
       "evidence_refs": [
-        "a6e4a74b-5a90-490d-9056-c33358e1e651",
-        "fdb32058-9751-43b8-985d-59bb2a2e2363",
-        "241e170b-3e37-410b-ab4e-315e59b88e88",
-        "986e2233-dea2-454f-889c-60f2d53be43b",
-        "2f2bdef0-83b1-4c7f-8228-35d61331abd6"
+        "0abce7af-7bf8-46f0-b0d3-a65a485ce817",
+        "671afa95-866b-4f21-ad29-f9946ad34fce",
+        "bea4b992-75d8-4810-837c-6e6e541f97ec",
+        "29364874-334e-4bab-b350-a35e81f7fddf",
+        "4d4b6969-2eae-4851-97cc-351a70178f45"
       ]
     },
     {
-      "id": "5a6d0785-81ee-4104-93f9-024785ffcae8",
+      "id": "fa1c2f45-d309-4ac6-839f-6d31f0061326",
       "label": "Loan for the full ₹1.6 lakh",
       "score": "46.50",
       "key": "full_loan",
@@ -327,11 +327,11 @@
       },
       "flags": [],
       "evidence_refs": [
-        "a6e4a74b-5a90-490d-9056-c33358e1e651"
+        "0abce7af-7bf8-46f0-b0d3-a65a485ce817"
       ]
     },
     {
-      "id": "69e0b940-9d25-4a92-a2b0-9ab6127d4139",
+      "id": "ece41066-d36a-4ade-a312-2df20412f681",
       "label": "Redeem investments",
       "score": "75.20",
       "key": "redeem_investments",
@@ -372,7 +372,7 @@
       "evidence_refs": []
     },
     {
-      "id": "670cdcb0-f532-466b-b1ad-05d39d363806",
+      "id": "41e46b23-3112-48c9-af3b-d8cee2bfac2e",
       "label": "Pay the hospital later",
       "score": "73.80",
       "key": "pay_later",
@@ -412,7 +412,7 @@
       "evidence_refs": []
     },
     {
-      "id": "c5c73b06-984d-406b-8333-ee8a76e106e0",
+      "id": "57dff8ac-3856-42d9-9c0e-84ad465066c7",
       "label": "Claim only",
       "score": "71.50",
       "key": "claim_only",
@@ -453,8 +453,8 @@
         "gap_funded"
       ],
       "evidence_refs": [
-        "fdb32058-9751-43b8-985d-59bb2a2e2363",
-        "986e2233-dea2-454f-889c-60f2d53be43b"
+        "671afa95-866b-4f21-ad29-f9946ad34fce",
+        "29364874-334e-4bab-b350-a35e81f7fddf"
       ]
     }
   ],
@@ -480,19 +480,19 @@
     {
       "type": "action:insurer.submit_cashless_request",
       "title": "Cashless request sent to the insurer",
-      "detail": "Rahul (son) for Baba · ₹1,60,000 · ref SYN-CASHLESS-D6A21240",
+      "detail": "Rahul (son) for Baba · ₹1,60,000 · ref SYN-CASHLESS-24AB2E45",
       "at": "2026-12-08T20:40:00Z"
     },
     {
       "type": "action:paytm.create_link",
       "title": "Payment link ready",
-      "detail": "Rahul (son) for Baba · ₹20,000 to the hospital · ref SYN-PLINK-5616A6A0",
+      "detail": "Rahul (son) for Baba · ₹20,000 to the hospital · ref SYN-PLINK-7A04EF55",
       "at": "2026-12-08T20:40:00Z"
     },
     {
       "type": "action:lender.create_plan",
       "title": "Loan plan requested",
-      "detail": "Rahul (son) for Baba · ₹30,000 · ref SYN-LOAN-D1D56AB6",
+      "detail": "Rahul (son) for Baba · ₹30,000 · ref SYN-LOAN-1F07FC9B",
       "at": "2026-12-08T20:40:00Z"
     }
   ]

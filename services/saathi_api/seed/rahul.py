@@ -21,6 +21,7 @@ from sqlalchemy import CursorResult, delete, select
 from sqlalchemy.orm import Session
 
 from core.consent.service import ingest_fi_data
+from core.credit import service as credit
 from core.fixtures.rahul_scenario import RahulScenario, load_scenario
 from core.fixtures.synthetic_pdf import text_pdf
 from core.gateway.audit import append_audit
@@ -33,6 +34,7 @@ from db.models import (
     FamilyCircle,
     FamilyMember,
     FamilyScope,
+    Goal,
     Policy,
     PolicyClause,
     User,
@@ -40,6 +42,7 @@ from db.models import (
     VaultShare,
 )
 from integrations.aa.mock import fixture_fi_data
+from integrations.bureau.mock import MockBureauProvider
 
 AA_SOURCE = "aa:mock"
 
@@ -87,9 +90,11 @@ def seed_rahul(
     session.flush()
 
     circle_id = _seed_family(session, scenario, users) if include_family_circle else None
-    consents, accounts, snapshots, transactions = _seed_aa_data(session, scenario, users)
+    consents, accounts, snapshots, transactions, holdings = _seed_aa_data(session, scenario, users)
     policies = _seed_policies(session, scenario, users)
     vault = _seed_vault(session, scenario, users)
+    goals = _seed_goals(session, scenario, users)
+    credit_consents = _seed_credit(session, scenario, users)
 
     counts = {
         "users": len(users),
@@ -98,8 +103,11 @@ def seed_rahul(
         "fi_snapshots": snapshots,
         "accounts": len(accounts),
         "transactions": transactions,
+        "holdings": holdings,
         "policies": len(policies),
         "vault_documents": len(vault),
+        "goals": len(goals),
+        "credit_consents": len(credit_consents),
     }
     entry = append_audit(
         session,
@@ -155,10 +163,10 @@ def _seed_family(session: Session, scenario: RahulScenario, users: dict[str, uui
 
 def _seed_aa_data(
     session: Session, scenario: RahulScenario, users: dict[str, uuid.UUID]
-) -> tuple[dict[str, uuid.UUID], dict[str, uuid.UUID], int, int]:
+) -> tuple[dict[str, uuid.UUID], dict[str, uuid.UUID], int, int, int]:
     consents: dict[str, uuid.UUID] = {}
     accounts: dict[str, uuid.UUID] = {}
-    snapshots = transactions = 0
+    snapshots = transactions = holdings = 0
     for spec in scenario.aa_consents:
         consent = AAConsent(
             id=uuid.uuid4(),
@@ -183,11 +191,17 @@ def _seed_aa_data(
         session.flush()
         consents[spec.key] = consent.id
         fi = fixture_fi_data(
-            scenario, scenario.users[spec.user].phone, tuple(spec.fi_types), spec.data_range_from, spec.data_range_to
+            scenario,
+            scenario.users[spec.user].phone,
+            tuple(spec.fi_types),
+            spec.data_range_from,
+            spec.data_range_to,
+            tuple(spec.consent_types),
         )
         result = ingest_fi_data(session, consent, fi, fetched_at=spec.fetched_at, source=AA_SOURCE)
         snapshots += result.snapshots
         transactions += result.transactions
+        holdings += result.holdings
         append_audit(
             session,
             action="aa.data_fetched",
@@ -204,7 +218,22 @@ def _seed_aa_data(
         }
         for account in (a for a in scenario.accounts if a.consent == spec.key):
             accounts[account.key] = by_masked[account.masked_number]
-    return consents, accounts, snapshots, transactions
+    return consents, accounts, snapshots, transactions, holdings
+
+
+def _seed_credit(session: Session, scenario: RahulScenario, users: dict[str, uuid.UUID]) -> dict[str, uuid.UUID]:
+    """Credit-report consents (Saathi's own record, not the AA) and the synthetic report from the mock bureau."""
+    consents: dict[str, uuid.UUID] = {}
+    bureau = MockBureauProvider()
+    for spec in scenario.credit_consents:
+        user = session.get(User, users[spec.user])
+        assert user is not None
+        consent, _ = credit.grant_consent(session, user, spec.granted_at)
+        consent.created_at = consent.updated_at = spec.granted_at
+        credit.fetch_report(session, user, consent, bureau, spec.granted_at)
+        consents[spec.key] = consent.id
+    session.flush()
+    return consents
 
 
 def _seed_policies(session: Session, scenario: RahulScenario, users: dict[str, uuid.UUID]) -> dict[str, uuid.UUID]:
@@ -271,6 +300,30 @@ def _seed_vault(session: Session, scenario: RahulScenario, users: dict[str, uuid
         documents[spec.key] = document.id
     session.flush()
     return documents
+
+
+def _seed_goals(session: Session, scenario: RahulScenario, users: dict[str, uuid.UUID]) -> dict[str, uuid.UUID]:
+    """Savings goals the users set up in the app before the anchor (synthetic)."""
+    goals: dict[str, uuid.UUID] = {}
+    for spec in scenario.goals:
+        goal = Goal(
+            id=uuid.uuid4(),
+            user_id=users[spec.user],
+            name=spec.name,
+            type=spec.type,
+            target_amount=spec.target_amount,
+            target_date=spec.target_date,
+            current_savings=spec.current_savings,
+            monthly_contribution=spec.monthly_contribution,
+            priority=spec.priority,
+            status=spec.status,
+            created_at=spec.created_at,
+            updated_at=spec.created_at,
+        )
+        session.add(goal)
+        goals[spec.key] = goal.id
+    session.flush()
+    return goals
 
 
 def _document_lines(scenario: RahulScenario, key: str) -> list[str]:

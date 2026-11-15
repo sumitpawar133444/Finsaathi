@@ -9,7 +9,9 @@ const CLIENT_HEADERS = { 'X-Saathi-Client': 'web' };
 
 /**
  * The API failed with a message that is safe to show. `code` is the reason, e.g. "family_scope" or "otp_locked";
- * `retryAfter` is in seconds (from Retry-After); `attemptsLeft` comes with a wrong sign-in code.
+ * `retryAfter` is in seconds (from Retry-After); `attemptsLeft` comes with a wrong sign-in code. `detail` is the
+ * body's `detail` as sent, e.g. every field error of a 422; `body` is the whole JSON body (e.g. a 403's
+ * `needs_consent`).
  */
 export class ApiError extends Error {
   readonly status?: number;
@@ -17,10 +19,20 @@ export class ApiError extends Error {
   readonly offline: boolean;
   readonly retryAfter?: number;
   readonly attemptsLeft?: number;
+  readonly detail?: unknown;
+  readonly body?: unknown;
 
   constructor(
     message: string,
-    options: { status?: number; code?: string; offline?: boolean; retryAfter?: number; attemptsLeft?: number } = {},
+    options: {
+      status?: number;
+      code?: string;
+      offline?: boolean;
+      retryAfter?: number;
+      attemptsLeft?: number;
+      detail?: unknown;
+      body?: unknown;
+    } = {},
   ) {
     super(message);
     this.name = 'ApiError';
@@ -29,6 +41,8 @@ export class ApiError extends Error {
     this.offline = options.offline ?? false;
     this.retryAfter = options.retryAfter;
     this.attemptsLeft = options.attemptsLeft;
+    this.detail = options.detail;
+    this.body = options.body;
   }
 }
 
@@ -71,9 +85,11 @@ export async function errorFrom(response: Response): Promise<ApiError> {
   let code: string | undefined;
   let retryAfter = seconds(response.headers.get('Retry-After'));
   let attemptsLeft: number | undefined;
+  let detail: unknown;
+  let body: unknown;
   try {
-    const body = (await response.json()) as { detail?: unknown };
-    const detail = body.detail;
+    body = await response.json();
+    detail = (body as { detail?: unknown } | null)?.detail;
     if (typeof detail === 'string') message = detail;
     else if (Array.isArray(detail) && detail[0] && typeof detail[0] === 'object') {
       message = String((detail[0] as { msg?: unknown }).msg ?? message);
@@ -88,7 +104,7 @@ export async function errorFrom(response: Response): Promise<ApiError> {
     // Not JSON: keep the generic message.
   }
   if (response.status === 429) message = message || 'Too many tries. Wait a little and try again.';
-  return new ApiError(message, { status: response.status, code, retryAfter, attemptsLeft });
+  return new ApiError(message, { status: response.status, code, retryAfter, attemptsLeft, detail, body });
 }
 
 async function send(path: string, init: RequestInit): Promise<Response> {
@@ -177,8 +193,8 @@ export async function request<T>(method: string, path: string, options: RequestO
   return (type.includes('json') ? await response.json() : await response.text()) as T;
 }
 
-export async function requestBlob(path: string): Promise<Blob> {
-  const response = await authorised('GET', path, {});
+export async function requestBlob(path: string, method = 'GET', options: RequestOptions = {}): Promise<Blob> {
+  const response = await authorised(method, path, options);
   if (!response.ok) throw await errorFrom(response);
   return response.blob();
 }

@@ -1,0 +1,287 @@
+{
+  "conversation": {
+    "id": "ca0851fd-fd70-4667-b0c1-c8fad0f30a55",
+    "title": "What is my credit score?",
+    "intent": "credit",
+    "created_at": "2026-12-02T14:00:00Z",
+    "updated_at": "2026-12-02T14:00:00Z",
+    "last_message": "Saathi's estimate of your credit score is 835 (Excellent) on the 300 to 900 scale. It isn't your bureau score: lenders use the bureau's own, which can differ. The area to work on first: new credit."
+  },
+  "user": {
+    "id": "facc8b36-b329-46b4-b175-0328d2ebac7d",
+    "role": "user",
+    "text": "What is my credit score?",
+    "intent": "credit",
+    "created_at": "2026-12-02T14:00:00Z",
+    "facts": [],
+    "actions": [],
+    "card": null
+  },
+  "reply": {
+    "id": "1e34fddc-33cc-488d-bccd-5a885c3aa988",
+    "role": "saathi",
+    "text": "Saathi's estimate of your credit score is 835 (Excellent) on the 300 to 900 scale. It isn't your bureau score: lenders use the bureau's own, which can differ. The area to work on first: new credit.",
+    "intent": "credit",
+    "created_at": "2026-12-02T14:00:00Z",
+    "facts": [
+      {
+        "key": "score",
+        "label": "Saathi's credit score estimate (saathi-credit-v1), not a bureau score",
+        "value": 835,
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.credit:score_report (saathi-credit-v1, config/rules/credit.yaml)",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "factor_payment_history",
+        "label": "Payment history: points of 210",
+        "value": "180.0",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.credit:score_report#payment_history",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "factor_utilisation",
+        "label": "Credit card use: points of 180",
+        "value": "160",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.credit:score_report#utilisation",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "factor_credit_age",
+        "label": "Credit age: points of 90",
+        "value": "90.0",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.credit:score_report#credit_age",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "factor_credit_mix",
+        "label": "Credit mix: points of 60",
+        "value": "60",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.credit:score_report#credit_mix",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "factor_new_credit",
+        "label": "New credit: points of 60",
+        "value": "45",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.credit:score_report#new_credit",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "account_XXXXXX5521_outstanding",
+        "label": "Demo Home Finance Ltd (synthetic) (home loan): outstanding",
+        "value": "395800.00",
+        "source": "bureau:mock",
+        "source_ref": "credit_reports/37a116b3-7de0-4e96-8430-185a06b1957d#accounts/XXXXXX5521",
+        "observed_at": "2026-12-01T14:40:00+00:00"
+      },
+      {
+        "key": "account_XXXXXX0418_outstanding",
+        "label": "Demo Card Services (synthetic) (credit card): outstanding",
+        "value": "31000.00",
+        "source": "bureau:mock",
+        "source_ref": "credit_reports/37a116b3-7de0-4e96-8430-185a06b1957d#accounts/XXXXXX0418",
+        "observed_at": "2026-12-01T14:40:00+00:00"
+      },
+      {
+        "key": "account_XXXXXX0418_limit",
+        "label": "Demo Card Services (synthetic): card limit",
+        "value": "150000.00",
+        "source": "bureau:mock",
+        "source_ref": "credit_reports/37a116b3-7de0-4e96-8430-185a06b1957d#accounts/XXXXXX0418",
+        "observed_at": "2026-12-01T14:40:00+00:00"
+      },
+      {
+        "key": "account_XXXXXX7702_outstanding",
+        "label": "Demo Bank Platinum Card (synthetic) (credit card): outstanding",
+        "value": "1500.00",
+        "source": "bureau:mock",
+        "source_ref": "credit_reports/37a116b3-7de0-4e96-8430-185a06b1957d#accounts/XXXXXX7702",
+        "observed_at": "2026-12-01T14:40:00+00:00"
+      },
+      {
+        "key": "account_XXXXXX7702_limit",
+        "label": "Demo Bank Platinum Card (synthetic): card limit",
+        "value": "40000.00",
+        "source": "bureau:mock",
+        "source_ref": "credit_reports/37a116b3-7de0-4e96-8430-185a06b1957d#accounts/XXXXXX7702",
+        "observed_at": "2026-12-01T14:40:00+00:00"
+      },
+      {
+        "key": "account_XXXXXX3310_outstanding",
+        "label": "Demo Finance Ltd (synthetic) (personal loan): outstanding",
+        "value": "0.00",
+        "source": "bureau:mock",
+        "source_ref": "credit_reports/37a116b3-7de0-4e96-8430-185a06b1957d#accounts/XXXXXX3310",
+        "observed_at": "2026-12-01T14:40:00+00:00"
+      },
+      {
+        "key": "late_payments",
+        "label": "Late payments on the report",
+        "value": 1,
+        "source": "bureau:mock",
+        "source_ref": "credit_reports/37a116b3-7de0-4e96-8430-185a06b1957d#payment_history",
+        "observed_at": "2026-12-01T14:40:00+00:00"
+      },
+      {
+        "key": "enquiries_6m",
+        "label": "Credit enquiries in the last 6 months",
+        "value": 1,
+        "source": "bureau:mock",
+        "source_ref": "credit_reports/37a116b3-7de0-4e96-8430-185a06b1957d#enquiries_6m",
+        "observed_at": "2026-12-01T14:40:00+00:00"
+      },
+      {
+        "key": "weight_payment_history",
+        "label": "Most points for payment history",
+        "value": 210,
+        "source": "saathi_config",
+        "source_ref": "config/rules/credit.yaml:factors.payment_history.max_points",
+        "observed_at": "2026-11-15"
+      },
+      {
+        "key": "weight_utilisation",
+        "label": "Most points for utilisation",
+        "value": 180,
+        "source": "saathi_config",
+        "source_ref": "config/rules/credit.yaml:factors.utilisation.max_points",
+        "observed_at": "2026-11-15"
+      },
+      {
+        "key": "weight_credit_age",
+        "label": "Most points for credit age",
+        "value": 90,
+        "source": "saathi_config",
+        "source_ref": "config/rules/credit.yaml:factors.credit_age.max_points",
+        "observed_at": "2026-11-15"
+      },
+      {
+        "key": "weight_credit_mix",
+        "label": "Most points for credit mix",
+        "value": 60,
+        "source": "saathi_config",
+        "source_ref": "config/rules/credit.yaml:factors.credit_mix.max_points",
+        "observed_at": "2026-11-15"
+      },
+      {
+        "key": "weight_new_credit",
+        "label": "Most points for new credit",
+        "value": 60,
+        "source": "saathi_config",
+        "source_ref": "config/rules/credit.yaml:factors.new_credit.max_points",
+        "observed_at": "2026-11-15"
+      },
+      {
+        "key": "scale_min",
+        "label": "Lowest on the scale",
+        "value": 300,
+        "source": "saathi_config",
+        "source_ref": "config/rules/credit.yaml:scale.min",
+        "observed_at": "2026-11-15"
+      },
+      {
+        "key": "scale_max",
+        "label": "Highest on the scale",
+        "value": 900,
+        "source": "saathi_config",
+        "source_ref": "config/rules/credit.yaml:scale.max",
+        "observed_at": "2026-11-15"
+      }
+    ],
+    "actions": [
+      {
+        "kind": "open",
+        "label": "See my credit health",
+        "route": "credit",
+        "params": null,
+        "reply": null
+      }
+    ],
+    "card": {
+      "type": "credit",
+      "data": {
+        "score": 835,
+        "band": "excellent",
+        "band_label": "Excellent",
+        "label": "Saathi's estimate, not your bureau score",
+        "model": "saathi-credit-v1",
+        "disclaimer": "This is Saathi's estimate from the accounts in your credit report, not a score from CIBIL, Experian, Equifax or CRIF. Lenders use the bureau's own score, which can differ.",
+        "scale": {
+          "min": 300,
+          "max": 900
+        },
+        "simulations": [
+          {
+            "scenario": "pay_card_to_10",
+            "label": "Pay card balances down to 10% of the limit"
+          },
+          {
+            "scenario": "take_small_loan",
+            "label": "Take a new ₹15,000 personal loan"
+          },
+          {
+            "scenario": "miss_one_emi",
+            "label": "Miss one EMI by 30 days"
+          },
+          {
+            "scenario": "close_oldest_card",
+            "label": "Close my oldest credit card"
+          }
+        ],
+        "factors": [
+          {
+            "id": "payment_history",
+            "label": "Payment history",
+            "value": "1 late payment",
+            "points": "180.0",
+            "max_points": 210,
+            "status": "good"
+          },
+          {
+            "id": "utilisation",
+            "label": "Credit card use",
+            "value": "17% of limit",
+            "points": "160",
+            "max_points": 180,
+            "status": "good"
+          },
+          {
+            "id": "credit_age",
+            "label": "Credit age",
+            "value": "10 yr 4 mo",
+            "points": "90.0",
+            "max_points": 90,
+            "status": "good"
+          },
+          {
+            "id": "credit_mix",
+            "label": "Credit mix",
+            "value": "Loan + card",
+            "points": "60",
+            "max_points": 60,
+            "status": "good"
+          },
+          {
+            "id": "new_credit",
+            "label": "New credit",
+            "value": "1 enquiry in 6 months",
+            "points": "45",
+            "max_points": 60,
+            "status": "fair"
+          }
+        ],
+        "report": {
+          "report_id": "SYN-CR-RAHUL-0001",
+          "bureau": "Mock credit bureau (synthetic)",
+          "as_of": "2026-12-01",
+          "synthetic": true
+        }
+      }
+    }
+  }
+}

@@ -212,17 +212,42 @@ class DioSaathiApi implements SaathiApi {
   Future<FamilyMember> removeMember(String memberId) =>
       _send('DELETE', '/family/members/$memberId', (data) => FamilyMember.fromJson(_json(data)));
 
-  // --- Money SOS and cases ---
+  // --- voice ---
 
   @override
-  Future<Transcript> transcribe(List<int> audio, {String mimeType = 'audio/m4a', String? languageHint}) => _post(
+  Future<Transcript> transcribe(
+    List<int> audio, {
+    String mimeType = 'audio/m4a',
+    String? languageHint,
+    bool consent = false,
+  }) => _post(
     '/speech/transcribe',
     (data) => Transcript.fromJson(_json(data)),
     body: FormData.fromMap({
       'audio': MultipartFile.fromBytes(audio, filename: 'sos.m4a', contentType: DioMediaType.parse(mimeType)),
       'language_hint': ?languageHint,
+      'consent_to_process_voice': '$consent',
     }),
   );
+
+  @override
+  Future<SpeechClip> speak(String text, {required String language, bool consent = false}) async {
+    try {
+      final response = await _dio.post<List<int>>(
+        '/speech/speak',
+        data: {'text': text, 'language': language, 'consent_to_process_voice': consent},
+        options: Options(responseType: ResponseType.bytes),
+      );
+      return SpeechClip(
+        bytes: response.data ?? const [],
+        mimeType: response.headers.value('content-type')?.split(';').first ?? 'audio/wav',
+      );
+    } on DioException catch (error) {
+      throw translateError(_decodedError(error));
+    }
+  }
+
+  // --- Money SOS and cases ---
 
   @override
   Future<CaseView> openCase(String text, {String? actingForUserId}) => _post(
@@ -377,6 +402,100 @@ class DioSaathiApi implements SaathiApi {
   Future<VaultDoc> unshareVaultDocument(String documentId, String memberUserId) =>
       _send('DELETE', '/vault/documents/$documentId/share/$memberUserId', (data) => VaultDoc.fromJson(_json(data)));
 
+  // --- savings goals ---
+
+  @override
+  Future<List<Goal>> listGoals() => _get('/goals', (data) => _list(data, Goal.fromJson));
+
+  @override
+  Future<Goal> getGoal(String id) => _get('/goals/$id', (data) => Goal.fromJson(_json(data)));
+
+  @override
+  Future<Goal> createGoal(Json fields) => _post('/goals', (data) => Goal.fromJson(_json(data)), body: fields);
+
+  @override
+  Future<Goal> updateGoal(String id, Json changes) =>
+      _send('PATCH', '/goals/$id', (data) => Goal.fromJson(_json(data)), body: changes);
+
+  @override
+  Future<void> deleteGoal(String id) => _send('DELETE', '/goals/$id', (_) {});
+
+  // --- loans and affordability ---
+
+  @override
+  Future<LenderCatalogue> lenders() => _get('/lenders', (data) => LenderCatalogue.fromJson(_json(data)));
+
+  @override
+  Future<LoanComparison> compareLoans(String category, String amount, {int? tenureMonths}) => _send(
+    'GET',
+    '/loans/compare',
+    (data) => LoanComparison.fromJson(_json(data)),
+    query: {'category': category, 'amount': amount, 'tenure_months': ?tenureMonths},
+  );
+
+  @override
+  Future<AffordResult> afford(AffordRequest request) =>
+      _post('/afford', (data) => AffordResult.fromJson(_json(data)), body: request.toJson());
+
+  // --- money picture ---
+
+  @override
+  Future<InsightsReport> insights({String? month}) =>
+      _send('GET', '/insights', (data) => InsightsReport.fromJson(_json(data)), query: {'month': ?month});
+
+  @override
+  Future<NetWorth> netWorth() => _get('/net-worth', (data) => NetWorth.fromJson(_json(data)));
+
+  @override
+  Future<CreditHealth> credit() => _get('/credit', (data) => CreditHealth.fromJson(_json(data)));
+
+  @override
+  Future<CreditHealth> grantCreditConsent() =>
+      _post('/credit/consent', (data) => CreditHealth.fromJson(_json(data)), body: {'agree': true});
+
+  @override
+  Future<void> revokeCreditConsent() => _send('DELETE', '/credit/consent', (_) {});
+
+  @override
+  Future<CreditSimulation> simulateCredit(String scenario) =>
+      _post('/credit/simulate', (data) => CreditSimulation.fromJson(_json(data)), body: {'scenario': scenario});
+
+  @override
+  Future<WhatIfResult> whatIf({int salaryDelayDays = 0, List<String> skip = const []}) => _send(
+    'GET',
+    '/cashflow/what-if',
+    (data) => WhatIfResult.fromJson(_json(data)),
+    query: {'salary_delay_days': salaryDelayDays, if (skip.isNotEmpty) 'skip': skip},
+  );
+
+  // --- Saathi chat ---
+
+  @override
+  Future<SendResult> sendMessage(String text, {String? conversationId}) => _post(
+    '/assistant/messages',
+    (data) => SendResult.fromJson(_json(data)),
+    body: {'text': text, 'conversation_id': ?conversationId},
+  );
+
+  @override
+  Future<List<ConversationSummary>> conversations() =>
+      _get('/assistant/conversations', (data) => _list(data, ConversationSummary.fromJson));
+
+  @override
+  Future<ConversationDetail> conversation(String id) =>
+      _get('/assistant/conversations/$id', (data) => ConversationDetail.fromJson(_json(data)));
+
+  @override
+  Future<ConversationSummary> renameConversation(String id, String title) => _send(
+    'PATCH',
+    '/assistant/conversations/$id',
+    (data) => ConversationSummary.fromJson(_json(data)),
+    body: {'title': title},
+  );
+
+  @override
+  Future<void> deleteConversation(String id) => _send('DELETE', '/assistant/conversations/$id', (_) {});
+
   // --- demo tools ---
 
   @override
@@ -404,8 +523,10 @@ ApiException translateError(DioException error) {
   String? code;
   var retryAfter = int.tryParse(response.headers.value('retry-after') ?? '');
   int? attemptsLeft;
+  String? needsConsent;
   final data = response.data;
   if (data is Map) {
+    needsConsent = data['needs_consent'] as String?;
     final detail = data['detail'];
     if (detail is String) {
       message = detail;
@@ -424,7 +545,21 @@ ApiException translateError(DioException error) {
     code: code,
     retryAfter: retryAfter,
     attemptsLeft: attemptsLeft,
+    needsConsent: needsConsent,
   );
+}
+
+/// Error bodies of byte requests arrive as bytes: decode the JSON so [translateError] can read the server's message.
+DioException _decodedError(DioException error) {
+  final response = error.response;
+  final data = response?.data;
+  if (response == null || data is! List<int>) return error;
+  try {
+    response.data = jsonDecode(utf8.decode(data));
+  } on FormatException {
+    // Not JSON: the generic message stands.
+  }
+  return error;
 }
 
 /// Seconds until a JWT expires, read from its payload without verifying it (the server verifies).

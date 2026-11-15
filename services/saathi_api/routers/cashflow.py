@@ -12,11 +12,14 @@ from datetime import date
 from decimal import Decimal
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from core.clock import utcnow
+from core.insights import service as insights
+from core.insights.views import InsightsInputError, NoAccountData
 from core.signals.cashflow_forecast import ENGINE, emi_rules, project_balances
 from core.signals.context import Stream, load_finance
 from db.models import User
@@ -63,6 +66,29 @@ def _flow(stream: Stream) -> FlowOut:
     return FlowOut(
         label=stream.counterparty or stream.category or stream.mode, category=stream.category, amount=stream.amount
     )
+
+
+@router.get("/what-if")
+def what_if(
+    session: SessionDep,
+    user: UserDep,
+    salary_delay_days: Annotated[int, Query(ge=0, le=20, description="How many days late the salary is")] = 0,
+    skip: Annotated[list[str] | None, Query(max_length=30, description="Recurring payment ids to leave out")] = None,
+) -> Any:
+    """The next 30 days if the salary is late or bills are skipped (M12), from data under the `what_if` consent
+    only: day by day, the first shortfall, fixes ranked by cost, the cheapest plan and the cheapest without a new
+    loan. `skip` takes the `recurring[].id` values of a previous response, repeated or comma-separated. Without the
+    consent: 403 with `{needs_consent: "what_if"}`."""
+    ids = [part.strip() for value in (skip or []) for part in value.split(",") if part.strip()]
+    try:
+        result = insights.what_if_for(session, user, salary_delay_days, ids)
+    except InsightsInputError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from None
+    except NoAccountData as error:
+        raise HTTPException(status_code=404, detail=str(error)) from None
+    if isinstance(result, insights.NeedsConsent):
+        return JSONResponse(result.body(), status_code=403)
+    return result
 
 
 @router.get("")

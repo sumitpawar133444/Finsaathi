@@ -27,6 +27,29 @@ export function formatInr(amount: string | number | null | undefined): string {
   return `${sign}₹${grouped}${paise}`;
 }
 
+/** A rate already in percent, as sent: "8.55" -> "8.55%". */
+export function formatPct(value: string | number | null | undefined): string {
+  if (value === null || value === undefined || value === '') return '';
+  return `${String(value).trim()}%`;
+}
+
+/**
+ * A share sent as a fraction, shown in percent by moving the decimal point two places in the text (no floating
+ * point): "0.337" -> "33.7%", "0.300" -> "30%", "1" -> "100%", "-0.0799" -> "-7.99%". Anything that is not a
+ * decimal string comes back as is.
+ */
+export function formatShare(value: string | null | undefined): string {
+  if (value === null || value === undefined || value === '') return '';
+  const match = /^(-)?(\d+)(?:\.(\d*))?$/.exec(value.trim());
+  if (!match) return value;
+  const [, sign = '', whole, fraction = ''] = match;
+  const padded = fraction.padEnd(2, '0');
+  const integer = `${whole}${padded.slice(0, 2)}`.replace(/^0+(?=\d)/, '');
+  const rest = padded.slice(2).replace(/0+$/, '');
+  const shown = `${integer}${rest ? `.${rest}` : ''}`;
+  return `${/^[0.]+$/.test(shown) ? '' : sign}${shown}%`;
+}
+
 function intl(locale: Locale): string {
   return INTL_LOCALE[locale] ?? INTL_LOCALE.en;
 }
@@ -44,6 +67,15 @@ export function formatDate(value: string | null | undefined, locale: Locale = 'e
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return new Intl.DateTimeFormat(intl(locale), { day: 'numeric', month: 'short', year: 'numeric', timeZone: IST }).format(date);
+}
+
+/** "2028-12-31" or "2028-12" -> "Dec 2028". */
+export function formatMonth(value: string | null | undefined, locale: Locale = 'en'): string {
+  const match = /^(\d{4})-(\d{2})/.exec(value ?? '');
+  if (!match) return value ?? '';
+  return new Intl.DateTimeFormat(intl(locale), { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
+    new Date(`${match[1]}-${match[2]}-01T00:00:00Z`),
+  );
 }
 
 /** An ISO instant -> "9 Dec 2026, 2:10 am" in India time. */

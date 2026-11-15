@@ -1,60 +1,15 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Camera, Check, Loader2, Mic, Square, X } from 'lucide-react';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 
 import { ApiError } from '../../api/client';
 import { api } from '../../api/endpoints';
 import { Button, Card, Field, PageHeader, Textarea, cn, errorMessage, useTitle } from '../../components/ui';
+import { useVoice } from '../../components/useVoice';
 import { useI18n } from '../../i18n/I18nProvider';
 import { canActFor, ownerLabel } from '../../lib/family';
 import { useActingFor } from '../../state/actingFor';
-
-type Recorder = { recorder: MediaRecorder; chunks: Blob[]; stream: MediaStream };
-
-function useVoice(onText: (text: string) => void) {
-  const { t, locale } = useI18n();
-  const [state, setState] = useState<'idle' | 'listening' | 'transcribing'>('idle');
-  const [error, setError] = useState<string | null>(null);
-  const active = useRef<Recorder | null>(null);
-  const supported = typeof window !== 'undefined' && 'MediaRecorder' in window && !!navigator.mediaDevices?.getUserMedia;
-
-  useEffect(() => () => active.current?.stream.getTracks().forEach((track) => track.stop()), []);
-
-  async function start() {
-    setError(null);
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const recorder = new MediaRecorder(stream);
-      const chunks: Blob[] = [];
-      recorder.ondataavailable = (event) => event.data.size && chunks.push(event.data);
-      recorder.onstop = async () => {
-        stream.getTracks().forEach((track) => track.stop());
-        setState('transcribing');
-        try {
-          const transcript = await api.transcribe(new Blob(chunks, { type: recorder.mimeType || 'audio/webm' }), locale);
-          onText(transcript.text);
-        } catch (failure) {
-          setError(errorMessage(failure, t('errorGeneric')));
-        } finally {
-          setState('idle');
-        }
-      };
-      active.current = { recorder, chunks, stream };
-      recorder.start();
-      setState('listening');
-    } catch {
-      setError(t('micDenied'));
-    }
-  }
-
-  function stop() {
-    active.current?.recorder.stop();
-    active.current = null;
-  }
-
-  return { supported, state, error, start, stop };
-}
 
 const STEPS = ['analysingPolicy', 'analysingEstimate', 'analysingCash', 'analysingOptions'];
 
@@ -99,7 +54,8 @@ export function Sos() {
   const acting = useActingFor();
 
   const [forWhom, setForWhom] = useState<string>(params.get('for') ?? acting.selected);
-  const [text, setText] = useState('');
+  // The Saathi chat hands over what the user already said (`?text=`).
+  const [text, setText] = useState(() => params.get('text') ?? '');
   const [fromVoice, setFromVoice] = useState(false);
   const [photo, setPhoto] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);

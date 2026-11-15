@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../api/case_stream.dart';
 import '../api/dio_api.dart';
@@ -48,6 +49,8 @@ final smsCodeReaderProvider = Provider<SmsCodeReader>((ref) => PlatformSmsCodeRe
 
 final voiceRecorderProvider = Provider<VoiceRecorder>((ref) => DeviceVoiceRecorder());
 
+final audioPlaybackProvider = Provider<AudioPlayback>((ref) => DeviceAudioPlayback());
+
 final photoSourceProvider = Provider<PhotoSource>((ref) => DevicePhotoSource());
 
 final localVaultProvider = Provider<EncryptedStore>(
@@ -65,6 +68,12 @@ final locationSourceProvider = Provider<LocationSource>((ref) => const DeviceLoc
 
 /// "Now" for scope expiry checks. Tests pin it.
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+/// Opens a web page (a lender's site) outside the app; false when nothing could open it.
+final externalLinkProvider = Provider<Future<bool> Function(Uri uri)>(
+  (ref) =>
+      (uri) => launchUrl(uri, mode: LaunchMode.externalApplication),
+);
 
 // --- server data ---
 
@@ -100,4 +109,18 @@ final policiesProvider = FutureProvider.autoDispose<List<PolicySummary>>((ref) =
 
 final preauthProvider = FutureProvider.autoDispose.family<PreauthStatus, String>(
   (ref, caseId) => ref.watch(apiProvider).preauthStatus(caseId),
+);
+
+final goalsProvider = FutureProvider.autoDispose<List<Goal>>((ref) => ref.watch(apiProvider).listGoals());
+
+final lendersProvider = FutureProvider.autoDispose<LenderCatalogue>((ref) => ref.watch(apiProvider).lenders());
+
+final insightsProvider = FutureProvider.autoDispose<InsightsReport>((ref) => ref.watch(apiProvider).insights());
+
+final netWorthProvider = FutureProvider.autoDispose<NetWorth>((ref) => ref.watch(apiProvider).netWorth());
+
+final creditProvider = FutureProvider.autoDispose<CreditHealth>((ref) => ref.watch(apiProvider).credit());
+
+final conversationsProvider = FutureProvider.autoDispose<List<ConversationSummary>>(
+  (ref) => ref.watch(apiProvider).conversations(),
 );

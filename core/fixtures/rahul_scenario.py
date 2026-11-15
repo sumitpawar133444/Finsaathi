@@ -69,6 +69,33 @@ class FixtureConsent(_Model):
     expires_in_days: int = Field(gt=0)
     fetched_at: datetime
     playbook: str | None = None
+    consent_types: tuple[Literal["SUMMARY", "TRANSACTIONS"], ...] = ("SUMMARY", "TRANSACTIONS")
+
+
+class FixtureCreditConsent(_Model):
+    key: str
+    user: str
+    granted_at: datetime
+    note: str | None = None
+
+
+class FixtureHolding(_Model):
+    """An investment an FIP would share through the AA (M12), served by the mock only for its `fi_type`."""
+
+    key: str
+    user: str
+    fi_type: str
+    fi_type_note: str | None = None
+    fip_id: str
+    fip_name: str
+    asset_class: Literal["fixed_deposit", "mutual_fund", "equity", "gold", "retirement"]
+    name: str
+    masked_ref: str
+    units: Decimal | None = None
+    current_value: Decimal = Field(ge=0)
+    cost_value: Decimal | None = None
+    valued_on: date
+    details: dict[str, Any] = Field(default_factory=dict)
 
 
 class FixtureAccount(_Model):
@@ -178,6 +205,22 @@ class FixtureVaultDocument(_Model):
     title: str | None = None
 
 
+class FixtureGoal(_Model):
+    key: str
+    user: str
+    name: str
+    type: Literal[
+        "emergency_fund", "home", "vehicle", "education", "wedding", "travel", "retirement", "debt_repayment", "custom"
+    ]
+    target_amount: Decimal = Field(gt=0)
+    target_date: date | None
+    current_savings: Decimal = Field(ge=0)
+    monthly_contribution: Decimal | None = Field(default=None, ge=0)
+    priority: Literal["high", "medium", "low"]
+    status: Literal["active", "paused", "completed"]
+    created_at: datetime
+
+
 class RahulScenario(_Model):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -191,10 +234,13 @@ class RahulScenario(_Model):
     users: dict[str, FixtureUser]
     family_circle: FixtureFamilyCircle
     aa_consents: list[FixtureConsent]
+    credit_consents: list[FixtureCreditConsent] = Field(default_factory=list)
+    holdings: list[FixtureHolding] = Field(default_factory=list)
     accounts: list[FixtureAccount]
     transactions: FixtureTransactions
     policies: list[FixturePolicy]
     vault_documents: list[FixtureVaultDocument]
+    goals: list[FixtureGoal] = Field(default_factory=list)
     later: dict[str, Any]
     expected: dict[str, Any]
 
@@ -210,6 +256,9 @@ class RahulScenario(_Model):
             *(f"recurring account {r.account}" for r in self.transactions.recurring if r.account not in accounts),
             *(f"one-off account {o.account}" for o in self.transactions.one_off if o.account not in accounts),
             *(f"policy user {p.user}" for p in self.policies if p.user not in users),
+            *(f"goal user {g.user}" for g in self.goals if g.user not in users),
+            *(f"holding user {h.user}" for h in self.holdings if h.user not in users),
+            *(f"credit consent user {c.user}" for c in self.credit_consents if c.user not in users),
         ]
         if self.family_circle.owner not in users:
             problems.append(f"circle owner {self.family_circle.owner}")

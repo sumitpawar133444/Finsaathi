@@ -3,7 +3,7 @@
 source: >-
   Saathi 2.0 spec §5.3 (product policy). Purpose codes from the ReBIT purpose list as documented by Setu:
   https://docs.setu.co/data/account-aggregator/consent-object (101-105).
-last_verified: "2026-11-07"
+last_verified: "2026-11-15"
 
 templates:
   cashflow_alerts:
@@ -62,3 +62,84 @@ templates:
     consent_validity: P30D
     data_life: P30D
     used_by: [readiness_score]
+
+  # M11 "Can I afford it?": its own consent, so no consent given for another purpose is ever stretched to cover it.
+  # Six months of bank data covers the three whole months the affordability check averages
+  # (config/rules/affordability.yaml `aa_window_months`).
+  affordability:
+    title: Check what you can afford
+    purpose_text: >-
+      Read your bank balance and the last six months of transactions once, so Saathi can check whether a purchase or
+      a loan fits your budget. Deleted after 30 days.
+    # TODO(verify): 105 (one-time access) as for readiness_full; confirm with the AA that it suits a budget check.
+    purpose_code: "105"   # Explicit one-time consent for accessing data from the accounts
+    fi_types: [DEPOSIT]
+    consent_types: [SUMMARY, TRANSACTIONS]
+    data_range_months: 6
+    fetch_type: ONETIME
+    frequency: P1D
+    consent_validity: P30D
+    data_life: P30D
+    used_by: [affordability_check]
+
+  # M12 spending insights and the financial health score: their own consent. Six months covers the month shown,
+  # the month before it and the three whole months averaged for the emergency fund, and is enough history to spot
+  # monthly bills (config/rules/recurring.yaml needs 3 occurrences).
+  insights:
+    title: Spending insights
+    purpose_text: >-
+      Read your bank balance and the last six months of transactions, refreshed daily, so Saathi can show where your
+      money goes each month, your upcoming bills and EMIs, tips on what changed and a financial health score.
+      Deleted after 90 days.
+    # TODO(verify): 102 ("customer spending patterns, budget or other reportings") from the ReBIT purpose list as
+    # documented by Setu; confirm with the AA that it suits monthly insights.
+    purpose_code: "102"
+    fi_types: [DEPOSIT]
+    consent_types: [SUMMARY, TRANSACTIONS]
+    data_range_months: 6
+    fetch_type: PERIODIC
+    frequency: P1D
+    consent_validity: P90D
+    data_life: P90D
+    used_by: [spending_insights]
+
+  # M12 "what if my salary is late?": its own consent. The cash-flow alerts consent promises warnings (an EMI may
+  # bounce, a bill shock, fraud) and Money SOS; a what-if the user asks for, with a ranked list of fixes that can
+  # include using savings or a new loan, is a different use, so that consent is not stretched to cover it.
+  what_if:
+    title: Salary-late what-ifs
+    purpose_text: >-
+      Read your bank balance and the last six months of transactions once, so Saathi can show your balance over the
+      next 30 days if your salary comes late or you skip a bill, and the cheapest way to cover a shortfall. Deleted
+      after 30 days.
+    # TODO(verify): 105 (one-time access) as for affordability; confirm with the AA that it suits a forecast.
+    purpose_code: "105"   # Explicit one-time consent for accessing data from the accounts
+    fi_types: [DEPOSIT]
+    consent_types: [SUMMARY, TRANSACTIONS]
+    data_range_months: 6
+    fetch_type: ONETIME
+    frequency: P1D
+    consent_validity: P30D
+    data_life: P30D
+    used_by: [cashflow_what_if]
+
+  # M12 net worth: current values only (SUMMARY), so one month satisfies the AA data-range requirement.
+  net_worth:
+    title: Net worth
+    purpose_text: >-
+      Read the current value of your bank accounts, fixed deposits, mutual funds and shares, refreshed daily, so
+      Saathi can add up what you own and show your net worth. Deleted after 90 days.
+    # TODO(verify): 101 ("wealth management service") from the ReBIT purpose list as documented by Setu; confirm
+    # with the AA that it suits a net-worth view.
+    purpose_code: "101"
+    # TODO(verify): DEPOSIT and MUTUAL_FUNDS are the names the templates above use; TERM_DEPOSIT and EQUITIES are
+    # from Setu's FI type list. Confirm the spelling the AA expects (ReBIT schemas also write TERM-DEPOSIT) and that
+    # its FIPs share them. PPF and EPF are not asked for: none of these FI types carries them.
+    fi_types: [DEPOSIT, TERM_DEPOSIT, MUTUAL_FUNDS, EQUITIES]
+    consent_types: [SUMMARY]
+    data_range_months: 1
+    fetch_type: PERIODIC
+    frequency: P1D
+    consent_validity: P90D
+    data_life: P90D
+    used_by: [net_worth]

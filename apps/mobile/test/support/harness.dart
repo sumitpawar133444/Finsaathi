@@ -37,6 +37,7 @@ class Harness {
   final FakeSaathiApi api;
   final FakeBiometrics biometrics;
   final recorder = FakeRecorder();
+  final playback = FakePlayback();
   final stream = FakeCaseStream();
   final vault = MemoryEncryptedStore();
   final secure = MemorySecureStore();
@@ -46,6 +47,10 @@ class Harness {
   /// The Account Aggregator page: the URL the app opened, and whether the user approves there.
   String? aaOpened;
   bool aaApproves = true;
+
+  /// Web pages the app asked to open outside itself, and whether opening works.
+  final opened = <Uri>[];
+  bool linksOpen = true;
   late ProviderContainer container;
 
   GoRouter get router => container.read(routerProvider);
@@ -57,10 +62,12 @@ class Harness {
     String locale = 'en',
     bool biometricLock = false,
     bool languageChosen = true,
+    bool voiceConsent = true,
   }) async {
     SharedPreferences.setMockInitialValues({
       if (languageChosen) 'settings.locale': locale,
       'settings.biometric_lock': biometricLock,
+      'settings.voice_consent': voiceConsent,
     });
     final prefs = await SharedPreferences.getInstance();
     addTearDown(stream.close);
@@ -79,11 +86,16 @@ class Harness {
             return aaApproves;
           }),
           voiceRecorderProvider.overrideWithValue(recorder),
+          audioPlaybackProvider.overrideWithValue(playback),
           photoSourceProvider.overrideWithValue(FakePhotos()),
           caseStreamClientProvider.overrideWithValue(stream),
           localVaultProvider.overrideWithValue(vault),
           locationSourceProvider.overrideWithValue(location),
           clockProvider.overrideWithValue(() => fixtureNow),
+          externalLinkProvider.overrideWithValue((uri) async {
+            opened.add(uri);
+            return linksOpen;
+          }),
           if (session != null) sessionProvider.overrideWith(() => FakeSession(session)),
         ],
         child: const SaathiApp(),

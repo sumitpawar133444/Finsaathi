@@ -1,0 +1,147 @@
+{
+  "conversation": {
+    "id": "6beecaea-6e98-4694-aefb-de1bcb983f8c",
+    "title": "I need a car loan of 6.4 lakh",
+    "intent": "loan",
+    "created_at": "2026-12-02T14:00:00Z",
+    "updated_at": "2026-12-02T14:00:00Z",
+    "last_message": "For a car loan of ₹6,40,000 over 60 months, State Bank of India costs the least even at its highest published rate: ₹13,146 to ₹13,441 a month. These rates are indicative; you apply on the lender's own site."
+  },
+  "user": {
+    "id": "43dba39e-30d3-4e82-bf13-69cde0adbcd0",
+    "role": "user",
+    "text": "I need a car loan of 6.4 lakh",
+    "intent": "loan",
+    "created_at": "2026-12-02T14:00:00Z",
+    "facts": [],
+    "actions": [],
+    "card": null
+  },
+  "reply": {
+    "id": "72fbe005-a97f-493c-be0d-6e0230212b57",
+    "role": "saathi",
+    "text": "For a car loan of ₹6,40,000 over 60 months, State Bank of India costs the least even at its highest published rate: ₹13,146 to ₹13,441 a month. These rates are indicative; you apply on the lender's own site.",
+    "intent": "loan",
+    "created_at": "2026-12-02T14:00:00Z",
+    "facts": [
+      {
+        "key": "loan_amount",
+        "label": "Amount to borrow",
+        "value": "640000.00",
+        "source": "user_message",
+        "source_ref": "conversation_messages/43dba39e-30d3-4e82-bf13-69cde0adbcd0#chars=21-29",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "tenure_months",
+        "label": "Loan length in months (Saathi's usual length for this kind of loan)",
+        "value": 60,
+        "source": "config/rules/lenders.yaml",
+        "source_ref": "default_tenure_months.car",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "best_rate_min",
+        "label": "State Bank of India: lowest published rate (% a year)",
+        "value": "8.55",
+        "source": "https://sbi.bank.in/web/interest-rates/interest-rates/loan-schemes-interest-rates/auto-loans",
+        "source_ref": "config/rules/lenders.yaml#sbi/car/SBI Car Loan (new car)",
+        "observed_at": "2026-11-15"
+      },
+      {
+        "key": "best_emi_min",
+        "label": "State Bank of India: EMI at the lowest published rate",
+        "value": "13146",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.loans:emi",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "best_rate_max",
+        "label": "State Bank of India: highest published rate (% a year)",
+        "value": "9.50",
+        "source": "https://sbi.bank.in/web/interest-rates/interest-rates/loan-schemes-interest-rates/auto-loans",
+        "source_ref": "config/rules/lenders.yaml#sbi/car/SBI Car Loan (new car)",
+        "observed_at": "2026-11-15"
+      },
+      {
+        "key": "best_emi_max",
+        "label": "State Bank of India: EMI at the highest published rate",
+        "value": "13441",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.loans:emi",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      }
+    ],
+    "actions": [
+      {
+        "kind": "open",
+        "label": "Compare loans",
+        "route": "loans",
+        "params": {
+          "category": "car",
+          "tenure_months": 60,
+          "amount": "640000.00"
+        },
+        "reply": null
+      }
+    ],
+    "card": {
+      "type": "loan_compare",
+      "data": {
+        "category": "car",
+        "amount": "640000.00",
+        "tenure_months": 60,
+        "quotes": [
+          {
+            "rank": 1,
+            "lender_id": "sbi",
+            "lender_name": "State Bank of India",
+            "product": "SBI Car Loan (new car)",
+            "rate_min": "8.55",
+            "rate_max": "9.50",
+            "emi_min": "13146",
+            "emi_max": "13441",
+            "fee_max": "1475",
+            "total_cost_min": "149940.00",
+            "total_cost_max": "167935.00",
+            "url": "https://sbi.bank.in/web/interest-rates/interest-rates/loan-schemes-interest-rates/auto-loans",
+            "last_verified": "2026-11-15"
+          },
+          {
+            "rank": 2,
+            "lender_id": "pnb",
+            "lender_name": "Punjab National Bank",
+            "product": "PNB Car Loan (new car)",
+            "rate_min": "7.80",
+            "rate_max": "9.95",
+            "emi_min": "12916",
+            "emi_max": "13582",
+            "fee_max": "1770",
+            "total_cost_min": "136730.00",
+            "total_cost_max": "176690.00",
+            "url": "https://pnb.bank.in/Retail-Advances-interst-rate-on-advances-linked-to-mclr.html",
+            "last_verified": "2026-11-15"
+          },
+          {
+            "rank": 3,
+            "lender_id": "bank_of_baroda",
+            "lender_name": "Bank of Baroda",
+            "product": "Baroda Car Loan (new car)",
+            "rate_min": "7.85",
+            "rate_max": "11.55",
+            "emi_min": "12931",
+            "emi_max": "14091",
+            "fee_max": "1770",
+            "total_cost_min": "137630.00",
+            "total_cost_max": "207230.00",
+            "url": "https://bankofbaroda.bank.in/interest-rate-and-service-charges/retail-loans-interest-rates",
+            "last_verified": "2026-11-15"
+          }
+        ],
+        "disclaimer": "Indicative rates published by each lender; your rate depends on the lender's assessment. FinSaathi earns nothing from these lenders and does not rank by commission.",
+        "ranking": "worst_case_total_cost"
+      }
+    }
+  }
+}

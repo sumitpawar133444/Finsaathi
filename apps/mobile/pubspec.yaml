@@ -35,6 +35,9 @@ dependencies:
   geolocator: ^14.1.2
   flutter_svg: ^2.3.2
 
+  # Read-aloud (M15): plays the audio from POST /speech/speak
+  audioplayers: ^6.8.1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

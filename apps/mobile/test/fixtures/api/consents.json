@@ -1,6 +1,125 @@
 [
   {
-    "id": "02febc21-387a-4ad6-9088-2df3a3f3d0da",
+    "id": "dde34279-e160-4715-a506-bce9a1957bac",
+    "template": "affordability",
+    "title": "Check what you can afford",
+    "purpose_text": "Read your bank balance and the last six months of transactions once, so Saathi can check whether a purchase or a loan fits your budget. Deleted after 30 days.",
+    "purpose_code": "105",
+    "provider": "mock",
+    "status": "ACTIVE",
+    "fi_types": [
+      "DEPOSIT"
+    ],
+    "data_range_from": "2026-06-03",
+    "data_range_to": "2026-12-02",
+    "data_life": "P30D",
+    "frequency": "P1D",
+    "expires_at": "2027-01-01T13:00:00Z",
+    "created_at": "2026-12-02T13:00:00Z",
+    "playbook": null,
+    "used_by": [
+      "affordability_check"
+    ],
+    "data_held": {
+      "snapshots": 2,
+      "accounts": 2,
+      "transactions": 251,
+      "policies": 0,
+      "holdings": 0
+    }
+  },
+  {
+    "id": "27207c9f-ee9a-41f5-a86e-ff8772da00da",
+    "template": "what_if",
+    "title": "Salary-late what-ifs",
+    "purpose_text": "Read your bank balance and the last six months of transactions once, so Saathi can show your balance over the next 30 days if your salary comes late or you skip a bill, and the cheapest way to cover a shortfall. Deleted after 30 days.",
+    "purpose_code": "105",
+    "provider": "mock",
+    "status": "ACTIVE",
+    "fi_types": [
+      "DEPOSIT"
+    ],
+    "data_range_from": "2026-06-03",
+    "data_range_to": "2026-12-02",
+    "data_life": "P30D",
+    "frequency": "P1D",
+    "expires_at": "2027-01-01T12:45:00Z",
+    "created_at": "2026-12-02T12:45:00Z",
+    "playbook": null,
+    "used_by": [
+      "cashflow_what_if"
+    ],
+    "data_held": {
+      "snapshots": 2,
+      "accounts": 2,
+      "transactions": 251,
+      "policies": 0,
+      "holdings": 0
+    }
+  },
+  {
+    "id": "65dcc208-8917-413f-b94f-540c28b8e6e4",
+    "template": "net_worth",
+    "title": "Net worth",
+    "purpose_text": "Read the current value of your bank accounts, fixed deposits, mutual funds and shares, refreshed daily, so Saathi can add up what you own and show your net worth. Deleted after 90 days.",
+    "purpose_code": "101",
+    "provider": "mock",
+    "status": "ACTIVE",
+    "fi_types": [
+      "DEPOSIT",
+      "TERM_DEPOSIT",
+      "MUTUAL_FUNDS",
+      "EQUITIES"
+    ],
+    "data_range_from": "2026-11-02",
+    "data_range_to": "2026-12-02",
+    "data_life": "P90D",
+    "frequency": "P1D",
+    "expires_at": "2027-03-01T14:35:00Z",
+    "created_at": "2026-12-01T14:35:00Z",
+    "playbook": null,
+    "used_by": [
+      "net_worth"
+    ],
+    "data_held": {
+      "snapshots": 7,
+      "accounts": 2,
+      "transactions": 0,
+      "policies": 0,
+      "holdings": 5
+    }
+  },
+  {
+    "id": "5a248254-b6ee-4a70-99bd-4fb2834af24f",
+    "template": "insights",
+    "title": "Spending insights",
+    "purpose_text": "Read your bank balance and the last six months of transactions, refreshed daily, so Saathi can show where your money goes each month, your upcoming bills and EMIs, tips on what changed and a financial health score. Deleted after 90 days.",
+    "purpose_code": "102",
+    "provider": "mock",
+    "status": "ACTIVE",
+    "fi_types": [
+      "DEPOSIT"
+    ],
+    "data_range_from": "2026-06-03",
+    "data_range_to": "2026-12-02",
+    "data_life": "P90D",
+    "frequency": "P1D",
+    "expires_at": "2027-03-01T14:30:00Z",
+    "created_at": "2026-12-01T14:30:00Z",
+    "playbook": null,
+    "used_by": [
+      "spending_insights"
+    ],
+    "data_held": {
+      "snapshots": 2,
+      "accounts": 2,
+      "transactions": 251,
+      "policies": 0,
+      "holdings": 0
+    }
+  },
+  {
+    "id": "480a2d23-d13f-4bcc-a603-5e4331ccc998",
     "template": "cashflow_alerts",
     "title": "Cash-flow alerts",
     "purpose_text": "Watch your bank balance so Saathi can warn you before an EMI bounces, a bill shocks you or a payment looks like fraud, and work out what you can pay now in a Money SOS.",
@@ -28,7 +147,8 @@
       "snapshots": 2,
       "accounts": 2,
       "transactions": 500,
-      "policies": 0
+      "policies": 0,
+      "holdings": 0
     }
   }
 ]

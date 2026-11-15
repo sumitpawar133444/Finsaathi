@@ -13,7 +13,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from core.clock import get_clock, parse_travel_target, utcnow
-from db.models import Account, Action, MoneyOwed, Transaction
+from db.models import AAConsent, Account, Action, MoneyOwed, Transaction
 from mcp_servers.payments.tools import set_order_status
 from tests.golden.checks import assert_english, assert_rupees_traced
 
@@ -122,7 +122,11 @@ def test_a_reversal_credit_in_bank_data_also_closes_it(
     client: TestClient, rahul: dict[str, str], session: Session
 ) -> None:
     on(client, "2026-12-15T09:00")
-    account = session.execute(select(Account).where(Account.masked_number == "XXXXXXXX4521")).scalar_one()
+    account = session.execute(
+        select(Account)
+        .join(AAConsent, Account.consent_id == AAConsent.id)
+        .where(Account.masked_number == "XXXXXXXX4521", AAConsent.template == "cashflow_alerts")
+    ).scalar_one()
     session.add(
         Transaction(
             account_id=account.id,

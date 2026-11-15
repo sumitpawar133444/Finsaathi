@@ -1,0 +1,90 @@
+# Credit health (M12): Saathi's own estimate of a credit score, and what would move it. Read by
+# core/decision/credit.py (model saathi-credit-v1, ported from v1's services/api/src/credit.ts).
+source: >-
+  v1 product policy (services/api/src/credit.ts, model saathi-credit-v1): a transparent estimate on the 300-900
+  scale Indian credit bureaus use, from the factors they are known to weigh (payment history, card use, credit age,
+  credit mix, new credit), with v1's points and thresholds. It is NOT a bureau score: TransUnion CIBIL, Experian,
+  Equifax and CRIF High Mark use their own models.
+last_verified: "2026-11-15"
+
+model: saathi-credit-v1
+label: Saathi's estimate, not your bureau score
+disclaimer: >-
+  This is Saathi's estimate from the accounts in your credit report, not a score from CIBIL, Experian, Equifax or
+  CRIF. Lenders use the bureau's own score, which can differ.
+scale: { min: 300, max: 900 }
+
+factors:
+  payment_history:
+    max_points: 210
+    # Each late payment costs points by how late it was (days past due)...
+    late_points:
+      - { min_dpd: 90, points: 160 }
+      - { min_dpd: 60, points: 100 }
+      - { min_dpd: 0, points: 60 }
+    # ...times a weight for how long ago it was. The last entry has no limit.
+    recency_weights:
+      - { under_months: 12, weight: "1" }
+      - { under_months: 24, weight: "0.5" }
+      - { weight: "0.25" }
+  utilisation:
+    max_points: 180
+    no_cards_points: 120
+    # Card balances / card limits. The last band has no limit.
+    bands:
+      - { up_to: "0.10", points: 180 }
+      - { up_to: "0.30", points: 160 }
+      - { up_to: "0.50", points: 110 }
+      - { up_to: "0.75", points: 60 }
+      - { points: 20 }
+  credit_age:
+    max_points: 90
+    # Age of the oldest account, closed ones included; full points at this many months.
+    full_at_months: 120
+    good_at_months: 60
+    fair_at_months: 24
+  credit_mix:
+    max_points: 60
+    secured_and_unsecured_points: 60
+    one_kind_points: 35
+  new_credit:
+    max_points: 60
+    per_enquiry: 15
+    per_new_account: 10
+
+# A factor is "good" at this share of its points or more, "fair" at the second, else "poor".
+status_good_at: "0.8"
+status_fair_at: "0.55"
+
+bands:
+  - { min: 750, band: excellent, label: Excellent }
+  - { min: 700, band: good, label: Good }
+  - { min: 650, band: fair, label: Fair }
+  - { min: 550, band: needs_work, label: Needs work }
+  - { min: 300, band: poor, label: Poor }
+
+simulations:
+  pay_card_to_10:
+    label: Pay card balances down to 10% of the limit
+    utilisation: "0.10"
+  take_small_loan:
+    label: Take a new ₹15,000 personal loan
+    amount: "15000.00"
+  miss_one_emi:
+    label: Miss one EMI by 30 days
+    dpd: 30
+  close_oldest_card:
+    label: Close my oldest credit card
+
+# The consent to fetch a credit report (not through an Account Aggregator: a record Saathi keeps, with the words
+# the user agreed to). Revoking it deletes the stored report.
+consent:
+  purpose: credit_report
+  title: Credit health
+  text: >-
+    Let Saathi fetch your credit report so it can estimate your credit health, show what would move it, and count
+    your loans and card dues in your net worth. The report is deleted when you withdraw this consent.
+  # What the report may be used for (purpose limitation, as AA consent templates' `used_by`).
+  used_by: [credit_health, net_worth_liabilities]
+  # A stored report older than this is fetched again on the next read.
+  report_max_age_days: 30

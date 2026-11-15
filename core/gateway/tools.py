@@ -33,6 +33,8 @@ class ToolCall:
     case: Case | None
     now: datetime
     request_id: str
+    # The consent purposes this call may use (spec §11): consent-bound tools read only data fetched for them.
+    purposes: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -58,6 +60,8 @@ class ToolSpec:
     family_scope: str | None = None
     # FI types the subject must have an ACTIVE Account Aggregator consent for.
     consent_fi_types: tuple[str, ...] = ()
+    # When set, the only consent purposes the tool may be used for, whatever else the caller's context allows.
+    consent_purposes: frozenset[str] = frozenset()
 
     def __post_init__(self) -> None:
         if self.subject == "owner" and self.family_scope is None:

@@ -158,7 +158,9 @@ class BlockTarget:
 
 
 def block_targets(session: Session, user: User) -> list[BlockTarget]:
+    """One target per bank account, however many consents fetched a copy of it."""
     targets = []
+    seen: set[tuple[str, str]] = set()
     for account in session.execute(
         select(Account).where(Account.user_id == user.id).order_by(Account.masked_number)
     ).scalars():
@@ -167,7 +169,8 @@ def block_targets(session: Session, user: User) -> list[BlockTarget]:
             snapshot = session.get(FISnapshot, uuid.UUID(snapshot_id))
         except ValueError:
             snapshot = None
-        if snapshot is not None:
+        if snapshot is not None and (snapshot.fip_id, account.masked_number) not in seen:
+            seen.add((snapshot.fip_id, account.masked_number))
             targets.append(BlockTarget(account, snapshot.fip_id))
     return targets
 

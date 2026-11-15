@@ -15,6 +15,11 @@ os.environ["AA_PROVIDER"] = "mock"
 os.environ["MOCK_AA_DELIVER_WEBHOOKS"] = "false"
 # Tests run the signals job explicitly (POST /dev/signals/run or run_signals), never on a timer.
 os.environ["SIGNALS_SCHEDULER_ENABLED"] = "false"
+# Never the developer's Sarvam setup from .env (environment variables win over .env): no real speech calls, no key.
+os.environ["SPEECH_PROVIDER"] = "mock"
+# Tests cover the production sign-in limits and lockout (off by default outside production).
+os.environ["SIGN_IN_LIMITS_ENABLED"] = "true"
+os.environ["SARVAM_API_KEY"] = ""
 
 import pytest
 from alembic import command
@@ -69,6 +74,15 @@ def _fresh_rate_limits() -> Iterator[None]:
     limiter.reset()
     yield
     limiter.reset()
+
+
+@pytest.fixture(autouse=True)
+def _fresh_speech_providers() -> Iterator[None]:
+    from integrations.speech.factory import set_speech_providers
+
+    set_speech_providers()
+    yield
+    set_speech_providers()
 
 
 @pytest.fixture(autouse=True)

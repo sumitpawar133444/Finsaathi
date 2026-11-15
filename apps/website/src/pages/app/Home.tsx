@@ -4,14 +4,16 @@
 // nothing is added up here (AGENTS rules 1 and 2).
 
 import { useQuery } from '@tanstack/react-query';
-import { Check, Mic } from 'lucide-react';
-import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { Calculator, Check, Landmark, Mic } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 
 import { api } from '../../api/endpoints';
 import type { AccountCashflow, CaseView, Consent, FamilyOverview } from '../../api/types';
 import { alertLook } from '../../components/alertLook';
+import { BalanceChart, useShortDay, type ChartMarker } from '../../components/BalanceChart';
 import { useLabel } from '../../components/domain';
+import { activeByPriority, GOALS_KEY, goalIcon, GoalProgress } from '../../components/goalLook';
 import { ErrorState, Skeleton, useTitle } from '../../components/ui';
 import { Avatar, IconTile, Panel, ReadinessRing, SetupChecklist, StatusPill, cx, dsButton, ic, icSm } from '../../ds';
 import { useI18n } from '../../i18n/I18nProvider';
@@ -159,6 +161,7 @@ function FirstRun({ linked, family, onHide }: { linked: boolean; family: boolean
       </div>
 
       <SosBanner />
+      <ToolsPanel className="mt-5" />
     </div>
   );
 }
@@ -174,7 +177,7 @@ function SosBanner() {
         <h2 className="font-display text-[22px] font-[650] wdth-86">{t('frSosTitle')}</h2>
         <p className="mt-0.5 text-sm text-[#a9bbd8]">{t('frSosBody')}</p>
       </div>
-      <Link to="/app/sos" className={dsButton('cyan', 'sm', 'ml-auto max-narrow:ml-0')}>
+      <Link to="/app/assistant" className={dsButton('cyan', 'sm', 'ml-auto max-narrow:ml-0')}>
         {t('startSos')}
       </Link>
     </section>
@@ -198,7 +201,7 @@ function Dashboard() {
         <h1 className="font-display text-[36px] leading-[1.1] font-[650] wdth-86 max-tabs:text-[30px]">
           {t(greetingKey(new Date().getHours()), { name: firstName(me.name) || t('newUser') })}
         </h1>
-        <Link to="/app/sos" className={dsButton('sos', 'sm', 'ml-auto max-tabs:hidden')}>
+        <Link to="/app/assistant" className={dsButton('sos', 'sm', 'ml-auto max-tabs:hidden')}>
           <Mic size={18} strokeWidth={1.8} aria-hidden />
           {t('startSos')}
         </Link>
@@ -215,9 +218,94 @@ function Dashboard() {
           <AttentionPanel />
           <CashflowPanel />
         </div>
-        <SidePanel live={live} />
+        <div className="grid min-w-0 content-start gap-[18px]">
+          <GoalsPanel />
+          <ToolsPanel />
+          <SidePanel live={live} />
+        </div>
       </div>
     </div>
+  );
+}
+
+function ToolsPanel({ className }: { className?: string }) {
+  const { t } = useI18n();
+  const tools = [
+    { to: '/app/afford', title: t('webAffordTitle'), body: t('webAffordToolsBody'), Icon: Calculator },
+    { to: '/app/loans', title: t('webLoansNav'), body: t('webLoansToolsBody'), Icon: Landmark },
+  ];
+  return (
+    <Panel title={t('webAffordToolsTitle')} className={className}>
+      <ul className="mt-2">
+        {tools.map(({ to, title, body, Icon }) => (
+          <li key={to} className="border-t border-mist first:border-t-0">
+            <Link to={to} className="flex items-center gap-3 py-3 hover:text-cyan-ink">
+              <IconTile size={32}>
+                <Icon {...icSm} size={16} />
+              </IconTile>
+              <span className="min-w-0 flex-1">
+                <b className="block text-[14.5px]">{title}</b>
+                <span className="block text-app-label text-slate">{body}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
+
+function GoalsPanel() {
+  const { t } = useI18n();
+  const goals = useQuery({ queryKey: GOALS_KEY, queryFn: api.listGoals });
+  const top = activeByPriority(goals.data ?? []).slice(0, 2);
+  return (
+    <Panel
+      title={t('webGoalsHomeTitle')}
+      action={
+        (goals.data?.length ?? 0) > 0 && (
+          <Link to="/app/goals" className="text-[13.5px] font-semibold text-cyan-ink hover:underline">
+            {t('webGoalsHomeSeeAll')}
+          </Link>
+        )
+      }
+    >
+      {goals.isPending ? (
+        <Skeleton className="mt-3 h-24" />
+      ) : goals.isError ? (
+        <ErrorState error={goals.error} onRetry={() => void goals.refetch()} />
+      ) : top.length === 0 ? (
+        <>
+          <p className="mt-2 text-sm text-slate">{t('webGoalsHomeEmpty')}</p>
+          <Link to="/app/goals?new=1" className={dsButton('ghost', 'sm', 'mt-3 bg-white!')}>
+            {t('webGoalsHomeSet')}
+          </Link>
+        </>
+      ) : (
+        <ul className="mt-2">
+          {top.map((goal) => {
+            const Icon = goalIcon(goal.type);
+            return (
+              <li key={goal.id} className="border-t border-mist py-3 first:border-t-0 last:pb-0">
+                <div className="flex items-center gap-3">
+                  <IconTile size={32}>
+                    <Icon {...icSm} size={16} />
+                  </IconTile>
+                  <b className="min-w-0 flex-1 truncate text-[14.5px]">{goal.name}</b>
+                  <span className="tabular text-sm font-semibold">{t('webGoalsProgress', { pct: goal.progress_pct })}</span>
+                </div>
+                <GoalProgress goal={goal} className="mt-2 h-2" />
+                {goal.required_monthly !== null && (
+                  <p className="tabular mt-1.5 text-app-label text-slate">
+                    {t('webGoalsHomeNeed', { amount: formatInr(goal.required_monthly) })}
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Panel>
   );
 }
 
@@ -228,6 +316,11 @@ function ReadinessPanel() {
     <Panel
       title={t('dashReadiness')}
       subtitle={readiness.data?.computed_at ? t('dashReadinessSub', { date: formatDate(readiness.data.computed_at, locale) }) : undefined}
+      action={
+        <Link to="/app/insights" className="text-[13.5px] font-semibold text-cyan-ink hover:underline">
+          {t('webInsightsHomeHealth')}
+        </Link>
+      }
     >
       {readiness.isPending ? (
         <Skeleton className="mt-4 h-28" />
@@ -268,7 +361,7 @@ function LiveCasePanel({ live, loading }: { live: CaseView | null; loading: bool
   if (!live) {
     return (
       <Panel title={t('dashNoCase')} subtitle={t('dashNoCaseBody')}>
-        <Link to="/app/sos" className={dsButton('ghost', 'sm', 'mt-4 bg-white!')}>
+        <Link to="/app/assistant" className={dsButton('ghost', 'sm', 'mt-4 bg-white!')}>
           {t('startSos')}
         </Link>
       </Panel>
@@ -434,126 +527,68 @@ function CashflowPanel() {
           </Link>
         </p>
       ) : (
-        <CashflowChart account={account} />
+        <>
+          <CashflowChart account={account} />
+          <Link to="/app/insights?tab=what-if" className="mt-2 inline-block text-[13.5px] font-semibold text-cyan-ink hover:underline">
+            {t('webInsightsHomeWhatIf')}
+          </Link>
+        </>
       )}
     </Panel>
   );
 }
 
-const H = 150;
-const PAD_TOP = 26;
-const PAD_BOTTOM = 26;
-
-/** The element's width in CSS pixels, so the chart's 12px labels stay 12px on a phone. */
-function useWidth(fallback: number): [RefObject<HTMLElement | null>, number] {
-  const ref = useRef<HTMLElement | null>(null);
-  const [width, setWidth] = useState(fallback);
-  useLayoutEffect(() => {
-    const element = ref.current;
-    if (!element || typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(([entry]) => setWidth(Math.max(260, Math.round(entry.contentRect.width))));
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-  return [ref, width];
-}
-
-/** The projected balance as a line (presentation only: positions on screen, no money maths). */
+/** The next 14 days: the first EMI as a dashed line, its day and the next money in marked. */
 function CashflowChart({ account }: { account: AccountCashflow }) {
-  const { t, locale } = useI18n();
-  const [box, W] = useWidth(860);
+  const { t } = useI18n();
+  const short = useShortDay();
   const days = account.days;
-  const values = days.map((day) => Number(day.balance));
   const emiDay = days.find((day) => day.emis.length > 0);
   const creditDay = days.find((day) => day.credits.length > 0);
-  const emi = emiDay ? Number(emiDay.emis[0].amount) : null;
-  const top = Math.max(...values, emi ?? -Infinity);
-  const bottom = Math.min(...values, 0);
-  const y = (value: number) => PAD_TOP + ((top - value) / Math.max(1, top - bottom)) * (H - PAD_TOP - PAD_BOTTOM);
-  const x = (index: number) => (index / Math.max(1, days.length - 1)) * W;
-  const line = values.map((value, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)} ${y(value).toFixed(1)}`).join(' ');
-  // Labels get a white halo so the line never runs through them.
-  const halo = { paintOrder: 'stroke' as const, stroke: 'white', strokeWidth: 4, strokeLinejoin: 'round' as const };
-  const short = (date: string) => formatDate(date, locale).replace(/,? \d{4}$/, '');
-  const at = (day: (typeof days)[number]) => days.indexOf(day);
   const describe = [
     emiDay && t('dashChartEmi', { amount: formatInr(emiDay.emis[0].amount), date: short(emiDay.date), balance: formatInr(emiDay.balance) }),
     creditDay && t('dashChartCredit', { date: short(creditDay.date) }),
   ]
     .filter(Boolean)
     .join(' ');
-
+  const markers: ChartMarker[] = [];
+  if (emiDay) {
+    markers.push({ index: days.indexOf(emiDay), tone: 'red', label: t('dashChartLow', { amount: formatInr(emiDay.balance), date: short(emiDay.date) }) });
+  }
+  if (creditDay) {
+    markers.push({
+      index: days.indexOf(creditDay),
+      tone: 'green',
+      label:
+        creditDay.credits[0].category === 'salary'
+          ? t('dashChartSalary', { date: short(creditDay.date) })
+          : t('dashChartCreditShort', { name: creditDay.credits[0].label, date: short(creditDay.date) }),
+    });
+  }
   return (
-    <figure ref={box} className="mt-2.5">
-      <svg viewBox={`0 0 ${W} ${H}`} width="100%" className="tabular h-auto" role="img" aria-label={`${t('dashCashflow', { days: days.length })}. ${describe}`}>
-        <defs>
-          <linearGradient id="cashflow-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="var(--color-cyan-ink)" stopOpacity="0.18" />
-            <stop offset="1" stopColor="var(--color-cyan-ink)" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        {emi !== null && emiDay && (
-          <>
-            <line x1="0" y1={y(emi)} x2={W} y2={y(emi)} stroke="#b26a00" strokeDasharray="6 6" strokeWidth="1.5" />
-            <text x="6" y={y(emi) - 8} {...halo} fontSize="12" fill="var(--color-amber-ink)" fontWeight="600">
-              {t('dashChartEmiLine', { amount: formatInr(emiDay.emis[0].amount), date: short(emiDay.date) })}
-            </text>
-          </>
-        )}
-        <path d={`${line} L${W} ${H} L0 ${H} Z`} fill="url(#cashflow-fill)" />
-        <path d={line} fill="none" stroke="var(--color-cyan-ink)" strokeWidth="2.5" strokeLinejoin="round" />
-        {emiDay && (
-          <>
-            <circle cx={x(at(emiDay))} cy={y(Number(emiDay.balance))} r="6" fill="var(--color-red)" />
-            <text
-              x={Math.min(x(at(emiDay)) + 12, W - 150)}
-              y={Math.min(y(Number(emiDay.balance)) + 20, H - 4)}
-              {...halo}
-              fontSize="12"
-              fill="var(--color-red-ink)"
-              fontWeight="600"
-            >
-              {t('dashChartLow', { amount: formatInr(emiDay.balance), date: short(emiDay.date) })}
-            </text>
-          </>
-        )}
-        {creditDay && (
-          <>
-            <circle cx={x(at(creditDay))} cy={y(Number(creditDay.balance))} r="6" fill="var(--color-green)" />
-            <text x={Math.min(x(at(creditDay)) + 12, W - 130)} y={Math.max(y(Number(creditDay.balance)) - 4, 14)} {...halo} fontSize="12" fill="var(--color-green-ink)" fontWeight="600">
-              {creditDay.credits[0].category === 'salary'
-                ? t('dashChartSalary', { date: short(creditDay.date) })
-                : t('dashChartCreditShort', { name: creditDay.credits[0].label, date: short(creditDay.date) })}
-            </text>
-          </>
-        )}
-      </svg>
-      <figcaption>
-        <details className="mt-2 text-app-label text-slate">
-          <summary className="cursor-pointer font-semibold text-cyan-ink">{t('dashChartSources')}</summary>
-          <ul className="mt-2 grid gap-1">
-            {account.facts.map((fact) => (
-              <li key={fact.key}>
-                <b className="text-ink">{fact.label}</b>
-                {fact.value !== null && fact.value !== undefined && <span className="tabular"> {formatInr(String(fact.value))}</span>}
-                <span> — {fact.source_ref}</span>
-              </li>
-            ))}
-          </ul>
-          <table className="sr-only">
-            <caption>{t('dashCashflow', { days: days.length })}</caption>
-            <tbody>
-              {days.map((day) => (
-                <tr key={day.date}>
-                  <th scope="row">{formatDate(day.date, locale)}</th>
-                  <td>{formatInr(day.balance)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </details>
-      </figcaption>
-    </figure>
+    <BalanceChart
+      days={days}
+      title={t('dashCashflow', { days: days.length })}
+      description={describe}
+      line={
+        emiDay
+          ? { value: Number(emiDay.emis[0].amount), label: t('dashChartEmiLine', { amount: formatInr(emiDay.emis[0].amount), date: short(emiDay.date) }) }
+          : null
+      }
+      markers={markers}
+      sourcesLabel={t('dashChartSources')}
+      sources={
+        <ul className="mt-2 grid gap-1">
+          {account.facts.map((fact) => (
+            <li key={fact.key}>
+              <b className="text-ink">{fact.label}</b>
+              {fact.value !== null && fact.value !== undefined && <span className="tabular"> {formatInr(String(fact.value))}</span>}
+              <span> — {fact.source_ref}</span>
+            </li>
+          ))}
+        </ul>
+      }
+    />
   );
 }
 

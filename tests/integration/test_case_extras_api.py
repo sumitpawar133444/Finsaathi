@@ -63,7 +63,7 @@ def test_voice_is_transcribed_for_the_user_to_confirm(client: TestClient, people
         data={"language_hint": "hinglish"},
     )
     assert response.status_code == 200, response.text
-    assert response.json() == {"text": SOS_TEXT, "language": "hinglish", "provider": "mock"}
+    assert response.json() == {"text": SOS_TEXT, "language": "hinglish", "provider": "mock", "language_code": None}
 
 
 def test_voice_rejects_other_files_and_empty_recordings(client: TestClient, people: dict[str, dict[str, str]]) -> None:

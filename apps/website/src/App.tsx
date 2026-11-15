@@ -35,6 +35,7 @@ const site = {
 const app = {
   Shell: lazyPage(() => import('./components/layout/AppShell'), 'AppShell'),
   Home: lazyPage(() => import('./pages/app/Home'), 'Home'),
+  Assistant: lazyPage(() => import('./pages/app/Assistant'), 'Assistant'),
   Sos: lazyPage(() => import('./pages/app/Sos'), 'Sos'),
   Alerts: lazyPage(() => import('./pages/app/Alerts'), 'Alerts'),
   Cases: lazyPage(() => import('./pages/app/Cases'), 'Cases'),
@@ -46,6 +47,10 @@ const app = {
   AppealNew: lazyPage(() => import('./pages/app/Recover'), 'AppealNew'),
   AppealDetail: lazyPage(() => import('./pages/app/Recover'), 'AppealDetail'),
   MoneyOwed: lazyPage(() => import('./pages/app/Recover'), 'MoneyOwedList'),
+  Goals: lazyPage(() => import('./pages/app/Goals'), 'Goals'),
+  Loans: lazyPage(() => import('./pages/app/Loans'), 'Loans'),
+  Afford: lazyPage(() => import('./pages/app/Afford'), 'Afford'),
+  Insights: lazyPage(() => import('./pages/app/Insights'), 'Insights'),
   Vault: lazyPage(() => import('./pages/app/Vault'), 'Vault'),
   Hospitals: lazyPage(() => import('./pages/app/Hospitals'), 'Hospitals'),
   ScamSos: lazyPage(() => import('./pages/app/ScamSos'), 'ScamSos'),
@@ -112,6 +117,8 @@ export const routes: RouteObject[] = [
     errorElement: <RouteError />,
     children: [
       { index: true, element: <app.Home /> },
+      // One route for both, so the chat keeps its state when a new conversation gets its address.
+      { path: 'assistant/:id?', element: <app.Assistant /> },
       { path: 'sos', element: <app.Sos /> },
       { path: 'alerts', element: <app.Alerts /> },
       { path: 'cases', element: <app.Cases /> },
@@ -128,6 +135,10 @@ export const routes: RouteObject[] = [
         ],
       },
       { path: 'family', element: <app.Family /> },
+      { path: 'goals', element: <app.Goals /> },
+      { path: 'loans', element: <app.Loans /> },
+      { path: 'afford', element: <app.Afford /> },
+      { path: 'insights', element: <app.Insights /> },
       { path: 'vault', element: <app.Vault /> },
       { path: 'hospitals', element: <app.Hospitals /> },
       { path: 'scam', element: <app.ScamSos /> },

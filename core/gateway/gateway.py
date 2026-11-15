@@ -5,7 +5,9 @@ Checks, in order, on every call; any failure is denied and audited:
 2. the input matches the tool's strict schema;
 3. family scope: when the case is acting for someone else and the tool touches the owner's data or money, the
    caller must be an active Family Circle member holding the tool's scope, unexpired (move_owner_money never);
-4. consent: the subject has an ACTIVE Account Aggregator consent covering the tool's FI types;
+4. consent: the subject has an ACTIVE Account Aggregator consent covering the tool's FI types, given for one of the
+   call's purposes (narrowed to the tool's own `consent_purposes` when it declares them); the handler reads only
+   data fetched for those purposes;
 5. writes: a fresh approval for this case, by this caller, for an option that includes this tool, plus an
    idempotency key (a repeated key returns the first result instead of acting twice).
 Every audit entry carries the owner the case acts for (`on_behalf_of_user_id`).
@@ -152,8 +154,9 @@ class ToolGateway:
                 raise deny("family_scope", f"You need the '{scope}' permission from the owner to use {name}.")
             subject = owner
 
+        purposes = ctx.purposes & spec.consent_purposes if spec.consent_purposes else ctx.purposes
         if spec.consent_fi_types:
-            consent = _active_consent(session, subject.id, spec.consent_fi_types, ctx.purposes)
+            consent = _active_consent(session, subject.id, spec.consent_fi_types, purposes)
             if consent is None:
                 raise deny(
                     "consent_required",
@@ -181,7 +184,7 @@ class ToolGateway:
             session.flush()
 
         request_id = uuid.uuid4().hex[:12]
-        output = spec.handler(ToolCall(session, subject, actor, case, now, request_id), args)
+        output = spec.handler(ToolCall(session, subject, actor, case, now, request_id, purposes), args)
         if action is not None:
             action.status, action.result_ref = "completed", output.ref
         evidence = ToolEvidence(source=f"mcp:{spec.server}", source_ref=f"{name}#{output.ref}", observed_at=now)

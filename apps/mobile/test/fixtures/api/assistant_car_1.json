@@ -1,0 +1,30 @@
+{
+  "conversation": {
+    "id": "a9e73074-9379-4090-89f2-2c2824c996b3",
+    "title": "I want to buy a car",
+    "intent": "afford",
+    "created_at": "2026-12-02T14:00:00Z",
+    "updated_at": "2026-12-02T14:00:00Z",
+    "last_message": "Sure. Roughly how much will the car cost? A rough figure is fine."
+  },
+  "user": {
+    "id": "923c5678-6d21-454f-a06e-dc905e9c70e2",
+    "role": "user",
+    "text": "I want to buy a car",
+    "intent": "afford",
+    "created_at": "2026-12-02T14:00:00Z",
+    "facts": [],
+    "actions": [],
+    "card": null
+  },
+  "reply": {
+    "id": "0dbbf9dc-5850-4e5a-a5ac-56d7942ef202",
+    "role": "saathi",
+    "text": "Sure. Roughly how much will the car cost? A rough figure is fine.",
+    "intent": "afford",
+    "created_at": "2026-12-02T14:00:00Z",
+    "facts": [],
+    "actions": [],
+    "card": null
+  }
+}

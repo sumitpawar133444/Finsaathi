@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from core.clock import get_clock, parse_travel_target
 from core.gateway.audit import verify_audit_chain
-from db.models import AAConsent, Account, AuditLog, Case, User, VaultDocument
+from db.models import AAConsent, Account, AuditLog, Case, CreditReport, Holding, User, UserConsent, VaultDocument
 
 SOS_TEXT = "Baba ko hospital le gaye, surgery hai. Deposit maang rahe hain."
 
@@ -39,8 +39,16 @@ def test_export_holds_everything_about_the_person(client: TestClient, people: di
     assert "attachment" in response.headers["content-disposition"]
     data = response.json()
     assert (data["profile"]["name"], data["profile"]["phone"]) == ("Rahul Deshmukh", "+910000000101")
-    assert len(data["accounts"]) == 2 and len(data["accounts"][0]["transactions"]) > 100
-    assert data["consents"][0]["template"] == "cashflow_alerts"
+    # Two bank accounts, each held once per consent that fetched it.
+    templates = {"cashflow_alerts", "affordability", "insights", "what_if", "net_worth"}
+    assert len(data["accounts"]) == 2 * len(templates) and len(data["accounts"][0]["transactions"]) > 100
+    assert {consent["template"] for consent in data["consents"]} == templates
+    # M12: the holdings fetched for net worth, and the credit-report consent with its report.
+    assert {h["asset_class"] for h in data["holdings"]} == {"fixed_deposit", "mutual_fund", "gold", "equity"}
+    [credit] = data["other_consents"]
+    assert (credit["purpose"], credit["revoked_at"]) == ("credit_report", None)
+    assert credit["used_by"] == ["credit_health", "net_worth_liabilities"]
+    assert credit["credit_reports"][0]["report"]["synthetic"] is True
     assert data["cases"][0]["playbook"] == "family_hospital_sos"
     assert data["family"]["member_of"][0]["relation"] == "son"
     assert data["audit_entries_about_you"] > 0
@@ -58,13 +66,16 @@ def test_deleting_an_account_needs_a_fresh_code_and_leaves_nothing_behind(
     assert client.post("/me/delete/code", headers=rahul).status_code == 202
     response = client.request("DELETE", "/me", headers=rahul, json={"code": "123456"})
     assert response.status_code == 200, response.text
-    assert response.json()["consents_revoked"] == 1
+    assert response.json()["consents_revoked"] == 5
+    assert response.json()["credit_reports_deleted"] == 1
     assert response.json()["cases_deleted"] == 1
 
     session.expire_all()
     assert session.get(User, rahul_id) is None
-    assert session.execute(select(AAConsent).where(AAConsent.user_id == rahul_id)).first() is None
-    assert session.execute(select(Account).where(Account.user_id == rahul_id)).first() is None
+    for model in (AAConsent, Account, Holding, UserConsent, CreditReport):
+        assert session.execute(select(model).where(model.user_id == rahul_id)).first() is None, model.__name__
+    withdrawn = session.execute(select(AuditLog).where(AuditLog.action == "credit.consent_revoked")).scalar_one()
+    assert withdrawn.actor_user_id == rahul_id
     assert session.execute(select(Case).where(Case.user_id == rahul_id)).first() is None
     # Baba's policy schedule, which Rahul uploaded, stays Baba's.
     [policy] = session.execute(select(VaultDocument).where(VaultDocument.owner_user_id == baba_id)).scalars().all()

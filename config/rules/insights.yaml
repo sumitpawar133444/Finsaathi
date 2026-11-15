@@ -1,0 +1,31 @@
+# Spending insights and "Saathi noticed" tips (M12). Read by core/signals/insights.py, ported from v1's
+# services/api/src/insights.ts. Amounts come only from account data fetched under the `insights` consent.
+source: >-
+  FinSaathi product policy carried over from v1 (services/api/src/insights.ts): the 5% month-over-month spending
+  change, the 7-day EMI notice, the 30-day policy-renewal window and the common 3-to-6-month emergency-fund
+  guideline. Internal policy, not regulatory numbers.
+last_verified: "2026-11-15"
+
+# Credits in these categories are not income: money moved between your own accounts, refunds and interest.
+income_excluded_categories: [transfer, refund, interest]
+# Debits in these categories are not spending: transfers to yourself, and investments (shown as invested).
+spend_excluded_categories: [transfer, investment]
+invested_categories: [investment]
+# Upcoming obligations: recurring debits expected from today for this many days.
+upcoming_days: 30
+# The emergency fund is measured against average monthly spending over this many whole months, ending with the
+# month shown.
+average_months: 3
+
+tips:
+  spending_change:
+    # Spending this much higher or lower than the month before (a share) is worth a tip.
+    min_change: "0.05"
+  emi_due:
+    within_days: 7
+  emergency_fund:
+    # Below this many months of spending, or below the emergency-fund goal's target, Saathi suggests building it.
+    min_months: 3
+    guideline_months: 6
+  policy_renewal:
+    within_days: 30

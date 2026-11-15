@@ -248,6 +248,8 @@ export interface CaseView {
 export interface Transcript {
   text: string;
   language: string;
+  /** What the speech service detected (BCP-47, e.g. hi-IN), when it says. */
+  language_code?: string | null;
 }
 
 export interface CaseDocument {
@@ -420,6 +422,793 @@ export interface VaultDoc {
   created_at: string | null;
   mine: boolean;
   shared_with: Array<{ member_user_id: string; name: string | null }>;
+}
+
+// --- Saathi chat (docs/V1_TO_V2_PARITY.md §7) -------------------------------------------------------------------
+
+export type AssistantRoute =
+  | 'sos'
+  | 'scam_sos'
+  | 'money_owed'
+  | 'appeal_new'
+  | 'hospitals'
+  | 'consents'
+  | 'alerts'
+  | 'readiness'
+  | 'help'
+  | 'goals'
+  | 'afford'
+  | 'loans'
+  | 'insights'
+  | 'net_worth'
+  | 'credit'
+  | 'what_if';
+
+export interface ChatFact extends Evidence {
+  key: string;
+  label: string;
+  value: unknown;
+  observed_at: string;
+}
+
+export interface ChatAction {
+  kind: 'open' | 'reply';
+  label: string;
+  route?: AssistantRoute | null;
+  params?: Record<string, unknown> | null;
+  reply?: string | null;
+}
+
+export interface ReadinessCardData {
+  score: number;
+  computed_at: string;
+  fixes: ReadinessFix[];
+}
+
+export interface CashflowCardData {
+  account_label: string;
+  masked_number: string;
+  as_of: string;
+  balance: string;
+  daily_spend: string;
+  lowest: { date: string; balance: string };
+  next_emi: { date: string; amount: string; lender: string | null } | null;
+  /** Only with an EMI shortfall. */
+  shortfall?: { date: string; amount: string };
+  days: Array<{ date: string; balance: string; emis: string[]; credits: string[] }>;
+  source: string;
+}
+
+/** A goal Saathi heard in the chat, before it is saved; "Create this goal" opens the form with it filled in. */
+export interface GoalDraftCardData {
+  name: string;
+  type: GoalType;
+  target_amount: string;
+  target_date: string | null;
+  current_savings: string;
+  required_monthly: string | null;
+}
+
+/** "Can I afford it?" in the chat: the verdict, the recommended plan and the top three lenders, compact. */
+export interface AffordCardData {
+  item: string;
+  category: LoanCategory | string;
+  price: string;
+  verdict: AffordVerdict | null;
+  data_source: AffordDataSource | null;
+  recommended: AffordScenario | null;
+  goal_impact: AffordGoalImpact | null;
+  quotes: CompactQuote[];
+  disclaimer: string;
+}
+
+/** A loan question in the chat: the three cheapest eligible lenders at their highest published rate, compact. */
+export interface LoanCompareCardData {
+  category: LoanCategory | string;
+  amount: string;
+  tenure_months: number;
+  quotes: CompactQuote[];
+  disclaimer: string;
+  ranking: string;
+}
+
+export type ChatCard =
+  | { type: 'readiness'; data: ReadinessCardData }
+  | { type: 'cashflow'; data: CashflowCardData }
+  | { type: 'goal_draft'; data: GoalDraftCardData }
+  | { type: 'afford'; data: AffordCardData }
+  | { type: 'loan_compare'; data: LoanCompareCardData }
+  | { type: 'insights'; data: InsightsCardData }
+  | { type: 'net_worth'; data: NetWorthCardData }
+  | { type: 'credit'; data: CreditCardData }
+  | { type: 'what_if'; data: WhatIfCardData };
+
+export interface ChatMessage {
+  id: string;
+  role: 'user' | 'saathi';
+  text: string;
+  intent: string | null;
+  created_at: string;
+  facts: ChatFact[];
+  actions: ChatAction[];
+  card: ChatCard | null;
+}
+
+export interface ConversationSummary {
+  id: string;
+  title: string;
+  intent: string;
+  created_at: string;
+  updated_at: string;
+  last_message: string | null;
+}
+
+export interface Conversation extends ConversationSummary {
+  messages: ChatMessage[];
+}
+
+export interface ChatTurn {
+  conversation: ConversationSummary;
+  user: ChatMessage;
+  reply: ChatMessage;
+}
+
+// --- savings goals (M10, services/saathi_api/routers/goals.py) --------------------------------------------------
+
+export const GOAL_TYPES = [
+  'emergency_fund',
+  'home',
+  'vehicle',
+  'education',
+  'wedding',
+  'travel',
+  'retirement',
+  'debt_repayment',
+  'custom',
+] as const;
+export type GoalType = (typeof GOAL_TYPES)[number];
+
+export const GOAL_PRIORITIES = ['high', 'medium', 'low'] as const;
+export type GoalPriority = (typeof GOAL_PRIORITIES)[number];
+
+export type GoalStatus = 'active' | 'paused' | 'completed';
+
+export interface GoalFact extends Evidence {
+  key: string;
+  label: string;
+  value: unknown;
+  observed_at: string;
+}
+
+/** A goal with the server's computed figures (core/decision/goals.py); each has a fact naming its source. */
+export interface Goal {
+  id: string;
+  name: string;
+  type: GoalType | string;
+  target_amount: string;
+  target_date: string | null;
+  current_savings: string;
+  monthly_contribution: string | null;
+  priority: GoalPriority | string;
+  status: GoalStatus | string;
+  created_at: string;
+  updated_at: string;
+  remaining: string;
+  progress_pct: number;
+  months_left: number | null;
+  /** null without a target date. */
+  required_monthly: string | null;
+  /** null unless active with a monthly contribution. */
+  expected_completion: string | null;
+  /** null without a target date or a monthly contribution. */
+  on_track: boolean | null;
+  facts: GoalFact[];
+}
+
+/** POST /goals. Amounts are decimal strings in rupees; target_date is a calendar date after today. */
+export interface GoalInput {
+  name: string;
+  type: GoalType;
+  target_amount: string;
+  target_date?: string | null;
+  current_savings?: string;
+  monthly_contribution?: string | null;
+  priority?: GoalPriority;
+}
+
+/** PATCH /goals/:id: only what changes. target_date and monthly_contribution can be cleared with null. */
+export type GoalPatch = Partial<GoalInput> & { status?: GoalStatus };
+
+// --- loans and "Can I afford it?" (M11, services/saathi_api/routers/loans.py) -----------------------------------
+
+export const LOAN_CATEGORIES = ['personal', 'car', 'two_wheeler', 'home'] as const;
+export type LoanCategory = (typeof LOAN_CATEGORIES)[number];
+
+/** The quote fields the chat cards carry. */
+export interface CompactQuote {
+  rank: number;
+  lender_id: string;
+  lender_name: string;
+  product: string;
+  rate_min: string;
+  /** null when the lender publishes only a "from" rate; so are the other *_max figures. */
+  rate_max: string | null;
+  emi_min: string;
+  emi_max: string | null;
+  fee_max: string;
+  total_cost_min: string;
+  total_cost_max: string | null;
+  /** The lender's own page, where the rate and fee were read and where the user applies. */
+  url: string;
+  last_verified: string;
+}
+
+/** One lender's product quoted at its best and worst published rate and fee (core/decision/loans.py). */
+export interface LoanQuote extends CompactQuote {
+  lender_kind: string;
+  category: LoanCategory | string;
+  principal: string;
+  tenure_months: number;
+  rate_basis: 'advertised' | 'disclosed_range' | string;
+  rate_note: string | null;
+  interest_min: string;
+  interest_max: string | null;
+  fee_min: string;
+  /** The lender quotes its fee before GST; the fee figures here include it. */
+  fee_plus_gst: boolean;
+  apr_min: string;
+  apr_max: string | null;
+  eligible: boolean;
+  ineligible_reason: string | null;
+  also_from: string[];
+  source_ref: string;
+}
+
+export interface LoanCatalogueHeader {
+  disclaimer: string;
+  ranking: string;
+  ranking_rationale: string;
+  gst_pct: string;
+  catalogue_last_verified: string;
+}
+
+/** GET /loans/compare: quotes in the server's order (worst-case total cost); never re-sorted here. */
+export interface LoanComparison extends LoanCatalogueHeader {
+  category: LoanCategory | string;
+  amount: string;
+  tenure_months: number;
+  quotes: LoanQuote[];
+}
+
+export interface LoanCompareQuery {
+  category: LoanCategory;
+  amount: string;
+  tenure_months?: number;
+}
+
+export interface LenderProduct {
+  category: LoanCategory | string;
+  name: string;
+  rate_min_pct: string;
+  rate_max_pct: string | null;
+  rate_basis: string;
+  rate_note: string | null;
+  processing_fee: { plus_gst: boolean; slabs: Array<Record<string, string | null>> };
+  tenure_months_min: number;
+  tenure_months_max: number;
+  amount_min: string;
+  amount_max: string;
+  url: string;
+  also_from: string[];
+  last_verified: string;
+}
+
+/** GET /lenders: the catalogue (config/rules/lenders.yaml). */
+export interface LenderCatalogue {
+  source: string;
+  last_verified: string;
+  disclaimer: string;
+  ranking: string;
+  ranking_rationale: string;
+  gst_pct: string;
+  gst_source: string;
+  default_tenure_months: Record<LoanCategory, number>;
+  tenure_months_limits: { min: number; max: number };
+  lenders: Array<{ id: string; name: string; kind: string; website: string; products: LenderProduct[] }>;
+}
+
+export type AffordVerdict = 'yes' | 'yes_with_plan' | 'not_now';
+export type AffordDataSource = 'accounts' | 'you_entered' | 'mixed';
+export type AffordStatus = 'comfortable' | 'manageable' | 'high_stress' | 'not_possible';
+
+/** One way to buy it (core/decision/afford.py). Loans are judged at the lender's highest published rate. */
+export interface AffordScenario {
+  id: string;
+  kind: 'cash' | 'wait' | 'loan';
+  status: AffordStatus | string;
+  /**
+   * needs_buffer, short_of_savings, down_payment_above_spare, fails_emi_check, no_lender, no_free_cash, long_wait, or
+   * wait_too_long (then wait_months is null and the limit is the `wait_long_months` fact).
+   */
+  reason: string | null;
+  upfront: string;
+  savings_after: string;
+  down_payment: string | null;
+  principal: string | null;
+  tenure_months: number | null;
+  emi_min: string | null;
+  emi_max: string | null;
+  total_cost_min: string | null;
+  total_cost_max: string | null;
+  /** All EMIs as a share of income at the worst case, e.g. "0.337". */
+  emi_to_income: string | null;
+  wait_months: number | null;
+  monthly_saving: string | null;
+  lender: {
+    lender_id: string;
+    lender_name: string;
+    product: string;
+    rate_min: string;
+    rate_max: string | null;
+    url: string;
+    last_verified: string;
+  } | null;
+}
+
+export interface AffordGoalImpact {
+  goal_id: string;
+  goal_name: string;
+  contribution: string;
+  monthly_room: string;
+  reduced_contribution: string;
+  affected: boolean;
+  commitment_months: number;
+  months_before: number;
+  months_after: number;
+  delay_months: number;
+  finish_before: string | null;
+  finish_after: string | null;
+}
+
+/** POST /afford. Amounts are decimal strings in rupees; leave out what the user didn't give. */
+export interface AffordInput {
+  item: string;
+  price: string;
+  category?: LoanCategory;
+  down_payment?: string;
+  monthly_income?: string;
+  monthly_expenses?: string;
+  existing_emis?: string;
+  savings?: string;
+}
+
+export type AffordMoneyKey = 'monthly_income' | 'monthly_expenses' | 'existing_emis' | 'savings';
+
+/** Without income and spending (typed, or from accounts under the affordability consent), `verdict` is null and
+ * `needs` lists what to ask for. */
+export interface AffordResult extends LoanCatalogueHeader {
+  item: string;
+  category: LoanCategory | string;
+  price: string;
+  down_payment: string | null;
+  tenure_months: number;
+  verdict: AffordVerdict | null;
+  recommended: string | null;
+  scenarios: AffordScenario[];
+  context: { free_cash: string; safety_buffer: string; spare_savings: string; max_new_emi: string; monthly_saving: string } | null;
+  goal_impact: AffordGoalImpact | null;
+  quotes: LoanQuote[];
+  data_source: AffordDataSource | null;
+  needs: AffordMoneyKey[];
+  rules_source: string;
+  facts: GoalFact[];
+}
+
+// --- insights and the money picture (M12, docs/V1_TO_V2_PARITY.md §7) --------------------------------------------
+
+export interface MoneyFact extends Evidence {
+  key: string;
+  label: string;
+  value: unknown;
+}
+
+/**
+ * 403 from an M12 endpoint without its consent; nothing was read. `needs_consent` names the AA template to offer
+ * (`insights`, `what_if`, `net_worth`), or `credit_report` with the words to agree to in `consent`.
+ */
+export interface NeedsConsent {
+  detail: string;
+  needs_consent: string;
+  purpose?: string;
+  consent?: { title: string; text: string; used_by: string[] };
+}
+
+export interface SpendingCategory {
+  category: string;
+  amount: string;
+  previous: string | null;
+  change: string | null;
+}
+
+export interface MonthOverMonth {
+  previous_month: string;
+  previous_month_label?: string;
+  previous_income?: string;
+  previous_spending: string;
+  /** A fraction, e.g. "0.1374". */
+  change: string | null;
+  change_pct: number | null;
+}
+
+export interface UpcomingPayment {
+  id: string;
+  label: string;
+  category: string | null;
+  kind: string;
+  amount: string;
+  due_date: string;
+  fact_key: string;
+}
+
+export interface UpcomingPayments {
+  days: number;
+  total: string;
+  count: number;
+  items: UpcomingPayment[];
+}
+
+export interface HealthPart {
+  key: string;
+  label: string;
+  points: number;
+  max_points: number;
+  measure: Record<string, unknown>;
+}
+
+/** The financial health score (core/signals/health.py): everyday money this month, not crisis readiness. */
+export interface HealthScore {
+  score: number;
+  max: number;
+  band: 'healthy' | 'fair' | 'needs_attention' | string;
+  label: string;
+  parts: HealthPart[];
+  rules_source?: string;
+  about?: string;
+}
+
+export interface InsightTip {
+  id: string;
+  kind: 'spending_change' | 'emi_due' | 'shortfall' | 'emergency_fund' | 'policy_renewal' | string;
+  tone: 'info' | 'warn' | 'alert' | string;
+  title: string;
+  detail: string;
+  /** A question to ask Saathi about it. */
+  ask?: string;
+  data?: Record<string, unknown>;
+  fact_keys?: string[];
+}
+
+export interface EmergencyFund {
+  liquid: string;
+  average_spending: string;
+  /** Months of spending the bank balance covers, e.g. "0.78". */
+  months: string;
+  window: { from: string; to: string };
+  goal: { goal_id: string; name: string; target: string; saved: string } | null;
+}
+
+/** GET /insights?month=YYYY-MM, under the `insights` consent. */
+export interface Insights {
+  month: string;
+  month_label: string;
+  period: { from: string; to: string };
+  complete: boolean;
+  as_of: string;
+  data_window: { from: string; to: string };
+  income: string;
+  spending: string;
+  invested: string;
+  savings: string;
+  savings_rate: string | null;
+  categories: SpendingCategory[];
+  month_over_month: MonthOverMonth | null;
+  upcoming: UpcomingPayments;
+  debt: {
+    monthly_emis: string;
+    emis_paid_this_month?: string;
+    emi_to_income: string | null;
+    loans?: Array<{ id: string; lender: string; amount: string; usual_day: number; next_due: string }>;
+  };
+  emergency_fund: EmergencyFund;
+  salary: { amount: string; expected_date: string; usual_day: number } | null;
+  health: HealthScore;
+  tips: InsightTip[];
+  rules_source: string;
+  facts: MoneyFact[];
+}
+
+export interface AllocationRow {
+  asset_class: string;
+  label: string;
+  value: string;
+  invested: string;
+  count: number;
+  /** A fraction of what you own, e.g. "0.4945". */
+  share: string;
+}
+
+export interface Holding {
+  asset_class: string;
+  name: string;
+  institution: string;
+  masked_ref: string;
+  value: string;
+  cost: string | null;
+  valued_on: string;
+  details: Record<string, unknown>;
+  fact_key: string;
+}
+
+export interface Liability {
+  kind: string;
+  lender: string;
+  account_id: string;
+  outstanding: string;
+  emi: string | null;
+}
+
+/** GET /net-worth, under the `net_worth` consent. Without the credit consent, liabilities and net worth are null. */
+export interface NetWorth {
+  as_of: string;
+  total_assets: string;
+  total_liabilities: string | null;
+  net_worth: string | null;
+  liquid: string;
+  market_value: string;
+  market_invested: string;
+  market_gain: string;
+  allocation: AllocationRow[];
+  assets: Holding[];
+  liabilities: Liability[] | null;
+  liabilities_source: string | null;
+  needs: string[];
+  not_covered: Array<{ asset_class: string; label: string; reason: string }>;
+  trend: null;
+  trend_note: string;
+  facts: MoneyFact[];
+}
+
+export const CREDIT_SCENARIOS = ['pay_card_to_10', 'take_small_loan', 'miss_one_emi', 'close_oldest_card'] as const;
+export type CreditScenario = (typeof CREDIT_SCENARIOS)[number];
+
+export interface CreditFactor {
+  id: string;
+  label: string;
+  value: string;
+  points: string;
+  max_points: number;
+  status: 'good' | 'fair' | 'poor' | string;
+  detail?: string;
+  tip?: string;
+  measure?: Record<string, unknown>;
+}
+
+export interface CreditConsent {
+  id: string;
+  purpose: string;
+  title: string;
+  text: string;
+  used_by: string[];
+  text_version: string;
+  granted_at: string | null;
+  revoked_at: string | null;
+}
+
+export interface CreditReportAccount {
+  account_id: string;
+  type: string;
+  lender: string;
+  secured: boolean;
+  status: string;
+  opened: string | null;
+  closed: string | null;
+  limit: string | null;
+  sanctioned: string | null;
+  outstanding: string;
+  emi: string | null;
+}
+
+export interface CreditReportSummary {
+  id: string;
+  report_id: string;
+  bureau: string;
+  provider: string;
+  synthetic: boolean;
+  as_of: string;
+  fetched_at: string;
+  accounts: CreditReportAccount[];
+  payment_history: { on_time_payments: number; late_payments: Array<{ account_id: string; dpd: number; months_ago: number }> };
+  enquiries_6m: number;
+  new_accounts_6m: number;
+}
+
+interface CreditHeader {
+  model: string;
+  label: string;
+  disclaimer: string;
+  scale: { min: number; max: number };
+  rules_source: string;
+}
+
+/** GET /credit (and POST /credit/consent): Saathi's estimate (saathi-credit-v1), never a bureau score. */
+export interface CreditView extends CreditHeader {
+  consent: CreditConsent;
+  status: 'ok' | 'no_record';
+  score: number | null;
+  band: string | null;
+  band_label: string | null;
+  utilisation?: string | null;
+  factors: CreditFactor[];
+  report: CreditReportSummary | null;
+  simulations: Array<{ scenario: CreditScenario; label: string }>;
+  facts: MoneyFact[];
+}
+
+export interface CreditRevoked {
+  revoked: boolean;
+  consent: CreditConsent;
+  deleted: Record<string, number>;
+}
+
+export interface CreditSimulation extends CreditHeader {
+  scenario: CreditScenario;
+  before: { score: number; band: string; band_label: string };
+  after: { score: number; band: string; band_label: string; factors: CreditFactor[] };
+  change: number;
+  changed_factors: Array<{ id: string; label: string; before: string; after: string; change: string }>;
+  report_id: string;
+  facts: MoneyFact[];
+}
+
+export interface WhatIfShortfall {
+  amount: string;
+  first_date: string | null;
+  first_amount: string | null;
+  lowest_date: string | null;
+  lowest_balance: string | null;
+}
+
+export interface WhatIfFix {
+  id: string;
+  kind: 'shift_emi' | 'card_minimum' | 'defer_bill' | 'use_savings' | 'bridge_loan' | string;
+  title: string;
+  detail?: string;
+  /** null: unknown (ask the lender). */
+  cost: string | null;
+  cost_known: boolean;
+  relief: string;
+  data?: Record<string, unknown>;
+  lender?: {
+    lender_id: string;
+    lender_name: string;
+    product: string;
+    principal: string;
+    tenure_months: number;
+    rate_max: string | null;
+    emi_max: string | null;
+    total_cost_max: string | null;
+    url: string;
+    last_verified: string;
+  } | null;
+}
+
+export interface WhatIfPlan {
+  fix_ids: string[];
+  cost: string | null;
+  cost_known: boolean;
+  uses_loan: boolean;
+  lowest_balance: string;
+  summary: string;
+}
+
+export interface RecurringPayment {
+  id: string;
+  label: string;
+  category: string | null;
+  kind: string;
+  amount: string;
+  usual_day: number;
+  /** Can be left out or moved (SIP, utilities, subscriptions…). */
+  flexible: boolean;
+  skipped: boolean;
+}
+
+export interface WhatIfDay {
+  date: string;
+  balance: string;
+  events?: Array<{ id: string; label: string; kind: string; amount: string }>;
+}
+
+export interface WhatIfQuery {
+  salary_delay_days: number;
+  skip?: string[];
+}
+
+/** GET /cashflow/what-if, under the `what_if` consent: the next 30 days, day by day, and fixes ranked by cost. */
+export interface WhatIf {
+  as_of: string;
+  horizon_days: number;
+  from: string;
+  to: string;
+  scenario: { salary_delay_days: number; skip: string[] };
+  account: { account_id: string; label: string; masked_number: string; balance: string; as_of: string } | null;
+  salary: { id: string; label: string; amount: string; usual_date: string; expected_date: string } | null;
+  daily_spend: string;
+  recurring: RecurringPayment[];
+  days: WhatIfDay[];
+  shortfall: WhatIfShortfall | null;
+  without_what_if: WhatIfShortfall | null;
+  fixes: WhatIfFix[];
+  unavailable: Array<{ kind: string; reason: string }>;
+  cheapest_plan: WhatIfPlan | null;
+  cheapest_plan_without_loan: WhatIfPlan | null;
+  other_accounts: Array<{ label: string; masked_number: string; balance: string }>;
+  spare_savings: string;
+  rules_source: string;
+  method: string;
+  facts: MoneyFact[];
+}
+
+/** The spending card in the chat: the month's figures, top five categories, first three bills. */
+export interface InsightsCardData {
+  month: string;
+  month_label: string;
+  complete: boolean;
+  income: string;
+  spending: string;
+  invested: string;
+  savings: string;
+  savings_rate: string | null;
+  categories: SpendingCategory[];
+  month_over_month: MonthOverMonth | null;
+  upcoming: UpcomingPayments;
+  debt: { monthly_emis: string; emi_to_income: string | null };
+  emergency_fund: EmergencyFund;
+  health: HealthScore;
+  tips: InsightTip[];
+}
+
+export interface NetWorthCardData {
+  as_of: string;
+  total_assets: string;
+  total_liabilities: string | null;
+  net_worth: string | null;
+  liquid: string;
+  allocation: AllocationRow[];
+  needs: string[];
+  liabilities: Liability[] | null;
+  not_covered: Array<{ asset_class: string; label: string; reason: string }>;
+}
+
+export interface CreditCardData extends Omit<CreditHeader, 'rules_source'> {
+  score: number | null;
+  band: string | null;
+  band_label: string | null;
+  simulations: Array<{ scenario: CreditScenario; label: string }>;
+  factors: CreditFactor[];
+  report: { report_id: string; bureau: string; as_of: string; synthetic: boolean } | null;
+}
+
+export interface WhatIfCardData {
+  salary_delay_days: number;
+  payday: string | null;
+  usual_payday: string | null;
+  shortfall: WhatIfShortfall | null;
+  without_what_if: WhatIfShortfall | null;
+  cheapest_plan: WhatIfPlan | null;
+  cheapest_plan_without_loan: WhatIfPlan | null;
+  fixes: WhatIfFix[];
+  days: WhatIfDay[];
 }
 
 export interface DevClock {

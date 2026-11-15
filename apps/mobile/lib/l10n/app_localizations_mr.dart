@@ -1000,4 +1000,867 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get obGoHome => 'होमवर जा';
+
+  @override
+  String get chatTitle => 'Saathi';
+
+  @override
+  String get chatEmptyTitle => 'नमस्कार, मी Saathi';
+
+  @override
+  String get chatEmptyBody =>
+      'पैशांची कोणतीही काळजी तुमच्या शब्दांत सांगा: रुग्णालयाचे बिल, फसवणूक, उशिरा आलेला पगार किंवा मोठी खरेदी. प्रत्येक आकडा कुठून आला तेही मी दाखवतो.';
+
+  @override
+  String get chatStarterCar => 'मला कार खरेदी करायची आहे';
+
+  @override
+  String get chatStarterSalary => 'माझा पगार उशिरा आहे';
+
+  @override
+  String get chatStarterHospital => 'रुग्णालयात आणीबाणी आहे';
+
+  @override
+  String get chatStarterScam => 'माझी फसवणूक झाली';
+
+  @override
+  String get chatHint => 'तुमची पैशांची काळजी लिहा…';
+
+  @override
+  String get chatSend => 'पाठवा';
+
+  @override
+  String get chatMicStart => 'बोलून सांगा';
+
+  @override
+  String get chatMicStop => 'रेकॉर्डिंग थांबवा';
+
+  @override
+  String get chatTranscriptCheck => 'तुम्ही हेच म्हणालात ना ते तपासा, मग पाठवा.';
+
+  @override
+  String get chatTyping => 'Saathi लिहित आहे…';
+
+  @override
+  String chatYouSaid(String text) {
+    return 'तुम्ही म्हणालात: $text';
+  }
+
+  @override
+  String chatSaathiSaid(String text) {
+    return 'Saathi म्हणाला: $text';
+  }
+
+  @override
+  String get chatNotSent => 'संदेश गेला नाही.';
+
+  @override
+  String get chatHistory => 'तुमची संभाषणे';
+
+  @override
+  String get chatNoConversations => 'अजून कोणतेही संभाषण नाही.';
+
+  @override
+  String get chatNewConversation => 'नवीन संभाषण';
+
+  @override
+  String chatUpdated(String date) {
+    return '$date रोजी अपडेट झाले';
+  }
+
+  @override
+  String chatOptionsFor(String title) {
+    return '$title साठी पर्याय';
+  }
+
+  @override
+  String get chatRename => 'नाव बदला';
+
+  @override
+  String get chatRenameTitle => 'संभाषणाचे नाव बदला';
+
+  @override
+  String get chatSave => 'सेव्ह करा';
+
+  @override
+  String get chatDelete => 'हटवा';
+
+  @override
+  String get chatDeleteConfirm => 'हे संभाषण हटवायचे? ते परत आणता येणार नाही.';
+
+  @override
+  String get chatCashflowTitle => 'तुमचा कॅश फ्लो';
+
+  @override
+  String chatBalanceOn(String date) {
+    return '$date रोजी शिल्लक';
+  }
+
+  @override
+  String chatLowestOn(String date) {
+    return 'सर्वात कमी अंदाज, $date';
+  }
+
+  @override
+  String chatNextEmiOn(String date) {
+    return 'पुढचा EMI, $date';
+  }
+
+  @override
+  String chatShortfallOn(String date) {
+    return 'इतकी तूट, $date';
+  }
+
+  @override
+  String chatBalanceTrend(int days) {
+    return 'पुढील $days दिवसांतील अंदाजे शिल्लक';
+  }
+
+  @override
+  String get goalsTitle => 'उद्दिष्टे';
+
+  @override
+  String get goalsAdd => 'उद्दिष्ट जोडा';
+
+  @override
+  String get goalsEmptyTitle => 'अजून कोणतेही उद्दिष्ट नाही';
+
+  @override
+  String get goalsEmptyBody =>
+      'कार, घर किंवा अडीअडचणीसाठी बचत करताय? उद्दिष्ट जोडा, दर महिन्याला किती बाजूला ठेवायचे ते Saathi सांगेल.';
+
+  @override
+  String get goalsAskHint =>
+      'किंवा Saathi ला तुमच्या शब्दांत सांगा, उदा. “मला डिसेंबर 2028 पर्यंत कारसाठी 10 लाख वाचवायचे आहेत”.';
+
+  @override
+  String get goalsAskSaathi => 'Saathi ला विचारा';
+
+  @override
+  String goalsCompletedSection(int count) {
+    return 'पूर्ण झालेली ($count)';
+  }
+
+  @override
+  String get goalsAllComplete => 'तुमची सगळी उद्दिष्टे पूर्ण झाली. तयार असाल तेव्हा नवे उद्दिष्ट जोडा.';
+
+  @override
+  String get goalsStatusActive => 'सुरू';
+
+  @override
+  String get goalsStatusPaused => 'थांबवलेले';
+
+  @override
+  String get goalsStatusCompleted => 'पूर्ण';
+
+  @override
+  String goalsSavedOf(String saved, String target) {
+    return '$target पैकी $saved जमा';
+  }
+
+  @override
+  String goalsProgress(int percent) {
+    return '$percent% जमा';
+  }
+
+  @override
+  String get goalsRemaining => 'अजून जमवायचे';
+
+  @override
+  String get goalsRequiredMonthly => 'दर महिन्याला लागणारे';
+
+  @override
+  String get goalsTargetMonth => 'उद्दिष्टाचा महिना';
+
+  @override
+  String get goalsExpected => 'पूर्ण होण्याचा अंदाज';
+
+  @override
+  String get goalsOnTrack => 'उद्दिष्टाच्या महिन्यापर्यंत पोहोचण्याच्या मार्गावर';
+
+  @override
+  String get goalsOffTrack => 'सध्याच्या मासिक बचतीने उद्दिष्ट वेळेत पूर्ण होणार नाही';
+
+  @override
+  String goalsOptionsFor(String name) {
+    return '$name साठी पर्याय';
+  }
+
+  @override
+  String get goalsEdit => 'बदला';
+
+  @override
+  String get goalsPause => 'थांबवा';
+
+  @override
+  String get goalsResume => 'पुन्हा सुरू करा';
+
+  @override
+  String get goalsComplete => 'पूर्ण झाले म्हणून खूण करा';
+
+  @override
+  String get goalsReopen => 'पुन्हा उघडा';
+
+  @override
+  String get goalsDelete => 'हटवा';
+
+  @override
+  String goalsDeleteConfirm(String name) {
+    return '“$name” हे उद्दिष्ट हटवायचे? ते परत आणता येणार नाही.';
+  }
+
+  @override
+  String get goalsNewTitle => 'नवे उद्दिष्ट';
+
+  @override
+  String get goalsEditTitle => 'उद्दिष्ट बदला';
+
+  @override
+  String get goalsName => 'उद्दिष्टाचे नाव';
+
+  @override
+  String get goalsType => 'कशासाठी';
+
+  @override
+  String get goalsTargetAmount => 'एकूण रक्कम (₹)';
+
+  @override
+  String get goalsCurrentSavings => 'आतापर्यंत जमा (₹)';
+
+  @override
+  String get goalsMonthlyContribution => 'दरमहा बचत (₹, ऐच्छिक)';
+
+  @override
+  String get goalsTargetMonthOptional => 'उद्दिष्टाचा महिना (ऐच्छिक)';
+
+  @override
+  String get goalsNoTargetMonth => 'ठरवलेला नाही';
+
+  @override
+  String get goalsClearMonth => 'उद्दिष्टाचा महिना काढा';
+
+  @override
+  String get goalsPickMonth => 'उद्दिष्टाचा महिना निवडा';
+
+  @override
+  String get goalsPreviousYear => 'मागील वर्ष';
+
+  @override
+  String get goalsNextYear => 'पुढील वर्ष';
+
+  @override
+  String get goalsPriority => 'प्राधान्य';
+
+  @override
+  String get goalsPriorityHigh => 'जास्त';
+
+  @override
+  String get goalsPriorityMedium => 'मध्यम';
+
+  @override
+  String get goalsPriorityLow => 'कमी';
+
+  @override
+  String get goalsTypeEmergencyFund => 'आपत्कालीन निधी';
+
+  @override
+  String get goalsTypeHome => 'घर';
+
+  @override
+  String get goalsTypeVehicle => 'गाडी';
+
+  @override
+  String get goalsTypeEducation => 'शिक्षण';
+
+  @override
+  String get goalsTypeWedding => 'लग्न';
+
+  @override
+  String get goalsTypeTravel => 'प्रवास';
+
+  @override
+  String get goalsTypeRetirement => 'निवृत्ती';
+
+  @override
+  String get goalsTypeDebtRepayment => 'कर्ज फेडणे';
+
+  @override
+  String get goalsTypeCustom => 'इतर';
+
+  @override
+  String get goalsFieldRequired => 'हे भरणे आवश्यक आहे';
+
+  @override
+  String get goalsChooseType => 'एक प्रकार निवडा';
+
+  @override
+  String get goalsAmountFormat => 'रक्कम अंकांत लिहा, उदा. 150000';
+
+  @override
+  String get goalsSave => 'उद्दिष्ट सेव्ह करा';
+
+  @override
+  String get goalsSavedTitle => 'उद्दिष्ट सेव्ह झाले';
+
+  @override
+  String get goalsSavedBody => 'तुम्ही दिलेल्या माहितीवरून Saathi ने हे आकडे काढले आहेत.';
+
+  @override
+  String get goalsDone => 'ठीक आहे';
+
+  @override
+  String get goalsDraftTitle => 'बचतीचे उद्दिष्ट';
+
+  @override
+  String get goalsTarget => 'एकूण रक्कम';
+
+  @override
+  String get goalsSavedSoFar => 'आतापर्यंत जमा';
+
+  @override
+  String get goalsHomeTitle => 'तुमची उद्दिष्टे';
+
+  @override
+  String get goalsHomeEmpty => 'कशासाठी बचत करताय? उद्दिष्ट ठरवा, दर महिन्याला किती बाजूला ठेवायचे ते Saathi दाखवेल.';
+
+  @override
+  String get goalsSetGoal => 'उद्दिष्ट ठरवा';
+
+  @override
+  String goalsNeededEachMonth(String amount) {
+    return 'दर महिन्याला लागणारे: $amount';
+  }
+
+  @override
+  String get goalsYes => 'हो';
+
+  @override
+  String get goalsNo => 'नाही';
+
+  @override
+  String get loansTitle => 'कर्जांची तुलना';
+
+  @override
+  String get loansMoreSubtitle => 'प्रत्येक कर्जाच्या जास्तीत जास्त खर्चानुसार क्रम';
+
+  @override
+  String get loansIntro =>
+      'प्रत्येक कर्जदाता तुमच्याकडून किती घेऊ शकतो ते एकत्र पाहा. अर्ज तुम्ही कर्जदात्याच्या स्वतःच्या वेबसाइटवर करता.';
+
+  @override
+  String get loansCategory => 'कर्जाचा प्रकार';
+
+  @override
+  String get loansCategoryPersonal => 'वैयक्तिक';
+
+  @override
+  String get loansCategoryCar => 'कार';
+
+  @override
+  String get loansCategoryTwoWheeler => 'दुचाकी';
+
+  @override
+  String get loansCategoryHome => 'घर';
+
+  @override
+  String get loansAmount => 'कर्जाची रक्कम (₹)';
+
+  @override
+  String get loansTenure => 'कर्जाचा कालावधी';
+
+  @override
+  String loansTenureUsual(int months) {
+    return 'रिकामे ठेवल्यास नेहमीचा कालावधी: $months महिने';
+  }
+
+  @override
+  String get loansTenureDefault => 'रिकामे ठेवल्यास नेहमीचा कालावधी';
+
+  @override
+  String get loansMonths => 'महिने';
+
+  @override
+  String get loansYears => 'वर्षे';
+
+  @override
+  String loansTenureRange(int min, int max) {
+    return '$min ते $max महिन्यांच्या दरम्यान निवडा';
+  }
+
+  @override
+  String get loansWholeNumber => 'पूर्ण संख्या लिहा, उदा. 5';
+
+  @override
+  String get loansFieldRequired => 'हे भरणे आवश्यक आहे';
+
+  @override
+  String get loansAmountFormat => 'रक्कम अंकांत लिहा, उदा. 500000';
+
+  @override
+  String get loansCompare => 'तुलना करा';
+
+  @override
+  String loansResultsFor(String amount, int months) {
+    return '$amount, $months महिन्यांसाठी';
+  }
+
+  @override
+  String get loansRankingNote =>
+      'क्रम प्रत्येक कर्ज तुम्हाला एकूण जास्तीत जास्त किती पडू शकते (व्याज आणि शुल्क) यावर आहे, सर्वात कमी जाहिरात केलेल्या दरावर नाही. FinSaathi कर्जदात्यांकडून काहीही कमवत नाही.';
+
+  @override
+  String get loansWhyOrder => 'हा क्रम का';
+
+  @override
+  String get loansRate => 'व्याजदर';
+
+  @override
+  String loansRateRange(String min, String max) {
+    return 'वार्षिक $min% ते $max%';
+  }
+
+  @override
+  String loansRateFrom(String min) {
+    return 'वार्षिक $min% पासून';
+  }
+
+  @override
+  String get loansEmi => 'दरमहा EMI';
+
+  @override
+  String get loansTotalCost => 'एकूण खर्च (व्याज + शुल्क)';
+
+  @override
+  String get loansFees => 'प्रोसेसिंग शुल्क';
+
+  @override
+  String loansFeeWithGst(String fee) {
+    return '$fee, GST सह';
+  }
+
+  @override
+  String get loansAprMax => 'APR, जास्तीत जास्त';
+
+  @override
+  String get loansNotPublished => 'प्रकाशित नाही';
+
+  @override
+  String loansMoneyRange(String min, String max) {
+    return '$min ते $max';
+  }
+
+  @override
+  String loansMoneyFrom(String min) {
+    return '$min पासून; जास्तीत जास्त प्रकाशित नाही';
+  }
+
+  @override
+  String loansChecked(String date) {
+    return '$date रोजी तपासले';
+  }
+
+  @override
+  String get loansVisitLender => 'कर्जदात्याची साइट उघडा';
+
+  @override
+  String get loansOpenFailed => 'कर्जदात्याचे पेज उघडता आले नाही.';
+
+  @override
+  String loansIneligibleSection(int count) {
+    return 'ही रक्कम किंवा कालावधी देत नाहीत ($count)';
+  }
+
+  @override
+  String get loansNoQuotes => 'आमच्या यादीतील कोणताही कर्जदाता हे कर्ज देत नाही.';
+
+  @override
+  String loansAlsoFrom(String pages) {
+    return 'येथेही वाचले: $pages';
+  }
+
+  @override
+  String get loansCompareAll => 'सर्व कर्जदात्यांची तुलना करा';
+
+  @override
+  String get loansTopLenders => 'या कर्जासाठी कर्जदाते';
+
+  @override
+  String get affordTitle => 'मला हे परवडेल का?';
+
+  @override
+  String get affordMoreSubtitle => 'तुमच्या स्वतःच्या आकड्यांवरून निर्णय आणि पर्याय';
+
+  @override
+  String get affordIntro => 'तुम्हाला काय घ्यायचे आहे ते Saathi ला सांगा. तो तुमचे पैसे तपासून पर्याय दाखवेल.';
+
+  @override
+  String get affordItem => 'तुम्ही काय घेताय?';
+
+  @override
+  String get affordItemHint => 'उदा. कार, फोन, घर';
+
+  @override
+  String get affordPrice => 'किंमत (₹)';
+
+  @override
+  String get affordDownPayment => 'किती डाउन पेमेंट करायचा विचार आहे (₹, ऐच्छिक)';
+
+  @override
+  String get affordMoneyTitle => 'तुमचे दरमहा पैसे';
+
+  @override
+  String get affordMoneyBody => 'Saathi ला तुमचे मासिक उत्पन्न आणि खर्च हवे आहेत. अंदाजे आकडेही चालतील.';
+
+  @override
+  String get affordIncome => 'मासिक उत्पन्न (₹)';
+
+  @override
+  String get affordExpenses => 'मासिक खर्च, EMI सोडून (₹)';
+
+  @override
+  String get affordEmis => 'दरमहा आधीच भरत असलेले EMI (₹, ऐच्छिक)';
+
+  @override
+  String get affordSavings => 'वापरता येणारी बचत (₹, ऐच्छिक)';
+
+  @override
+  String get affordCheck => 'तपासा';
+
+  @override
+  String get affordNeedsTitle => 'Saathi ला काही आकडे हवे आहेत';
+
+  @override
+  String get affordNeedsBody => 'खाली तुमचे मासिक उत्पन्न आणि खर्च भरा, किंवा तुमच्या बँकेचा डेटा वापरा.';
+
+  @override
+  String get affordVerdictYes => 'हो, तुम्हाला हे परवडेल';
+
+  @override
+  String get affordVerdictPlan => 'हो, योजनेसह';
+
+  @override
+  String get affordVerdictNotNow => 'आत्ता नाही';
+
+  @override
+  String get affordWhyYes => 'तुम्ही रोख पैसे देऊ शकता आणि तरीही तुमची आपत्कालीन बचत राहील.';
+
+  @override
+  String affordWhyWait(int months) {
+    return 'आधी $months महिने बचत करा, मग आपत्कालीन बचतीला हात न लावता घ्या.';
+  }
+
+  @override
+  String get affordWhyLoan => 'कर्जदात्याच्या सर्वात जास्त प्रकाशित दरानेही कर्ज तुमच्या बजेटमध्ये बसते.';
+
+  @override
+  String get affordWhyNotNow =>
+      'आत्ता कोणताही पर्याय सुरक्षा तपासणीत बसत नाही. दरमहा थोडे पैसे मोकळे केल्यास मदत होईल.';
+
+  @override
+  String get affordRecommended => 'Saathi ची सूचना';
+
+  @override
+  String get affordScenarios => 'सर्व पर्याय';
+
+  @override
+  String get affordScenarioCash => 'रोख पैसे द्या';
+
+  @override
+  String get affordScenarioWait => 'आधी बचत करा';
+
+  @override
+  String affordScenarioLoanDown(String percent) {
+    return '$percent% डाउन पेमेंटसह कर्ज';
+  }
+
+  @override
+  String get affordScenarioLoanNoDown => 'डाउन पेमेंटशिवाय कर्ज';
+
+  @override
+  String get affordScenarioLoanYourDown => 'तुमच्या डाउन पेमेंटसह कर्ज';
+
+  @override
+  String get affordScenarioLoanMinDown => 'किमान परवानगी असलेल्या डाउन पेमेंटसह कर्ज';
+
+  @override
+  String get affordScenarioLoan => 'वैयक्तिक कर्ज';
+
+  @override
+  String get affordStatusComfortable => 'आरामात';
+
+  @override
+  String get affordStatusManageable => 'जमण्यासारखे';
+
+  @override
+  String get affordStatusHighStress => 'खूप ताण';
+
+  @override
+  String get affordStatusNotPossible => 'शक्य नाही';
+
+  @override
+  String get affordPaidFromSavings => 'बचतीतून भरले';
+
+  @override
+  String get affordSavingsAfter => 'नंतर उरलेली बचत';
+
+  @override
+  String get affordDownPaymentLine => 'डाउन पेमेंट';
+
+  @override
+  String get affordLoanAmount => 'कर्जाची रक्कम';
+
+  @override
+  String get affordEmiToIncome => 'उत्पन्नातील सर्व EMI चा वाटा';
+
+  @override
+  String get affordWaitMonths => 'बचतीचे महिने';
+
+  @override
+  String get affordMonthlySaving => 'दरमहा बचत';
+
+  @override
+  String get affordLender => 'गणनेसाठी घेतलेला कर्जदाता';
+
+  @override
+  String get affordReasonNeedsBuffer => 'यात तुमची आपत्कालीन बचत वापरली जाईल.';
+
+  @override
+  String get affordReasonShortOfSavings => 'हे तुमच्या बचतीपेक्षा जास्त आहे.';
+
+  @override
+  String get affordReasonDownPaymentAboveSpare => 'डाउन पेमेंटमुळे तुमची आपत्कालीन बचत कमी होईल.';
+
+  @override
+  String get affordReasonFailsEmiCheck => 'सर्वात जास्त प्रकाशित दराने EMI तुमच्या उत्पन्नाच्या मानाने खूप जास्त आहे.';
+
+  @override
+  String get affordReasonNoLender => 'आमच्या यादीतील कोणताही कर्जदाता हे कर्ज देत नाही.';
+
+  @override
+  String get affordReasonNoFreeCash => 'दरमहा बचतीसाठी काहीच उरत नाही.';
+
+  @override
+  String get affordReasonLongWait => 'बचत करायला खूप वेळ लागेल.';
+
+  @override
+  String get affordReasonWaitTooLong => 'दरमहा सध्या जितके पैसे उरतात, त्यातून बचत करायला खूप जास्त वेळ लागेल.';
+
+  @override
+  String affordReasonWaitTooLongYears(int years) {
+    return 'दरमहा सध्या जितके पैसे उरतात, त्यातून बचत करायला $years वर्षांपेक्षा जास्त वेळ लागेल.';
+  }
+
+  @override
+  String affordReasonWaitTooLongMonths(int months) {
+    return 'दरमहा सध्या जितके पैसे उरतात, त्यातून बचत करायला $months महिन्यांपेक्षा जास्त वेळ लागेल.';
+  }
+
+  @override
+  String affordGoalDelayed(String goal, int months) {
+    return 'यामुळे $goal ला $months महिने उशीर होईल.';
+  }
+
+  @override
+  String affordGoalDelayedUntil(String goal, int months, String date) {
+    return 'यामुळे $goal ला $months महिने उशीर होईल, $date पर्यंत.';
+  }
+
+  @override
+  String affordGoalOk(String goal) {
+    return 'तुमचे उद्दिष्ट $goal वेळेवर राहील.';
+  }
+
+  @override
+  String get affordSourceAccounts => 'तुमच्या जोडलेल्या खात्यांमधून';
+
+  @override
+  String get affordSourceEntered => 'तुम्ही भरलेल्या माहितीवरून';
+
+  @override
+  String get affordSourceMixed => 'तुमची जोडलेली खाती आणि तुम्ही भरलेल्या माहितीवरून';
+
+  @override
+  String get affordUseBankTitle => 'त्याऐवजी माझ्या बँकेचा डेटा वापरा';
+
+  @override
+  String get affordUseBankBody =>
+      'या तपासणीसाठी तुमचे बँक खाते एकदा वाचण्याची परवानगी द्या, म्हणजे टाइप करावे लागणार नाही. 30 दिवसांनी हटवले जाते.';
+
+  @override
+  String get voiceListen => 'ऐका';
+
+  @override
+  String get voiceStop => 'थांबवा';
+
+  @override
+  String get voiceConsentTitle => 'Sarvam AI सोबत आवाज वापरायचा?';
+
+  @override
+  String get voiceConsentBody =>
+      'तुमचे बोलणे लिखित शब्दांत बदलण्यासाठी आणि साथीची उत्तरे वाचून दाखवण्यासाठी, साथी तुमचे रेकॉर्डिंग किंवा मजकूर प्रक्रियेसाठी Sarvam AI (एक भारतीय स्पीच सेवा) कडे पाठवतो. साथी ऑडिओ साठवत नाही. तुम्ही हे सेटिंग्जमध्ये बंद करू शकता.';
+
+  @override
+  String get voiceConsentAllow => 'परवानगी द्या';
+
+  @override
+  String get voiceConsentDecline => 'आत्ता नाही';
+
+  @override
+  String get voiceConsentDeclined => 'आवाज बंद आहे. तुम्ही लिहू शकता.';
+
+  @override
+  String get voiceSettingTitle => 'Sarvam AI सोबत आवाज';
+
+  @override
+  String get voiceSettingBody =>
+      'रेकॉर्डिंग आणि वाचून दाखवायचा मजकूर प्रक्रियेसाठी Sarvam AI कडे जातो; साथी ऑडिओ साठवत नाही';
+
+  @override
+  String get insightsTitle => 'माहिती';
+
+  @override
+  String get insightsMoreSubtitle => 'खर्च, नेट वर्थ, क्रेडिट हेल्थ आणि जर-तर';
+
+  @override
+  String get insightsTabSpending => 'खर्च';
+
+  @override
+  String get insightsTabNetWorth => 'नेट वर्थ';
+
+  @override
+  String get insightsTabCredit => 'क्रेडिट';
+
+  @override
+  String get insightsTabWhatIf => 'जर-तर';
+
+  @override
+  String get insightsIncome => 'उत्पन्न';
+
+  @override
+  String get insightsSpent => 'खर्च केले';
+
+  @override
+  String get insightsInvested => 'गुंतवणूक केली';
+
+  @override
+  String get insightsSaved => 'बचत';
+
+  @override
+  String insightsChangeFrom(String month) {
+    return '$month पासून खर्चातील बदल';
+  }
+
+  @override
+  String get insightsCategories => 'पैसे कुठे गेले';
+
+  @override
+  String get insightsTips => 'लक्ष देण्यासारखे';
+
+  @override
+  String get insightsHealth => 'आर्थिक आरोग्य';
+
+  @override
+  String insightsOutOf(String value, String max) {
+    return '$max पैकी $value';
+  }
+
+  @override
+  String get insightsNeedsConsent => 'यासाठी साथीला तुमचा बँक डेटा वाचण्याची संमती हवी.';
+
+  @override
+  String get insightsGiveConsent => 'संमती द्या';
+
+  @override
+  String get insightsAssets => 'तुमच्याकडे काय आहे';
+
+  @override
+  String get insightsLiabilities => 'तुमचे देणे';
+
+  @override
+  String get insightsNetWorth => 'नेट वर्थ';
+
+  @override
+  String get insightsLiquid => 'बँक खाती आणि एफडी';
+
+  @override
+  String get insightsAllocation => 'पैसे कसे विभागले आहेत';
+
+  @override
+  String get insightsLiabilitiesPrompt =>
+      'साथीला अजून तुमची कर्जे आणि कार्डची थकबाकी माहीत नाही. नेट वर्थ पाहण्यासाठी तुमच्या क्रेडिट रिपोर्टला परवानगी द्या.';
+
+  @override
+  String get insightsOpenCredit => 'क्रेडिट हेल्थ सेट करा';
+
+  @override
+  String get insightsCreditEstimate => 'साथीचा अंदाज, ब्युरो स्कोअर नाही';
+
+  @override
+  String get insightsCreditConsentBody =>
+      'तुमची क्रेडिट हेल्थ अंदाजण्यासाठी आणि ती कशाने बदलेल हे दाखवण्यासाठी साथीला तुमचा क्रेडिट रिपोर्ट आणू द्या. संमती मागे घेतल्यावर रिपोर्ट हटवला जातो.';
+
+  @override
+  String get insightsCreditGrant => 'क्रेडिट रिपोर्टला परवानगी द्या';
+
+  @override
+  String get insightsCreditGrantConfirm => 'साथी ब्युरोकडून तुमचा क्रेडिट रिपोर्ट आणेल. पुढे जायचे?';
+
+  @override
+  String get insightsCreditRevoke => 'संमती मागे घ्या';
+
+  @override
+  String get insightsCreditRevokeConfirm => 'संमती मागे घ्यायची? साथी तुमचा क्रेडिट रिपोर्ट हटवेल.';
+
+  @override
+  String insightsCreditScale(String min, String max) {
+    return '$min ते $max च्या प्रमाणावर';
+  }
+
+  @override
+  String get insightsCreditFactors => 'अंदाज कशावरून ठरतो';
+
+  @override
+  String get insightsCreditTry => 'तो कशाने बदलेल';
+
+  @override
+  String insightsCreditAfter(String after, String change) {
+    return 'नंतरचा अंदाज: $after ($change)';
+  }
+
+  @override
+  String insightsWhatIfDelay(int days) {
+    return 'पगार $days दिवस उशिरा';
+  }
+
+  @override
+  String get insightsWhatIfSkip => 'ही देयके वगळा';
+
+  @override
+  String get insightsWhatIfShortfall => 'तूट';
+
+  @override
+  String get insightsWhatIfNoShortfall => 'तूट नाही: तुमची शिल्लक किमान मर्यादेच्या वर राहील.';
+
+  @override
+  String insightsWhatIfLowest(String date) {
+    return 'सर्वात कमी शिल्लक, $date';
+  }
+
+  @override
+  String get insightsWhatIfPayday => 'पगार अपेक्षित';
+
+  @override
+  String get insightsWhatIfWithout => 'जर-तर शिवाय तूट';
+
+  @override
+  String get insightsWhatIfFixes => 'भरून काढण्याचे मार्ग';
+
+  @override
+  String get insightsWhatIfCheapest => 'सर्वात स्वस्त योजना';
+
+  @override
+  String get insightsCost => 'खर्च';
+
+  @override
+  String get insightsCostUnknown => 'खर्च माहीत नाही';
 }

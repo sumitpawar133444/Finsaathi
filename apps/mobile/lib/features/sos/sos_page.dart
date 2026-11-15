@@ -14,13 +14,14 @@ import '../../state/settings.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/approval.dart';
 import '../../widgets/common.dart';
+import '../../widgets/voice.dart';
 import '../onboarding/onboarding_pages.dart' show linkAccounts;
 
 enum _Phase { input, analysing, plan }
 
 /// Money SOS (spec §10 screen 3): say or type what happened, pick who it is for, see the plan, approve.
 class SosPage extends ConsumerStatefulWidget {
-  const SosPage({super.key, this.startListening = false, this.recording});
+  const SosPage({super.key, this.startListening = false, this.recording, this.initialText});
 
   /// Opened from the home-screen widget: start the microphone at once.
   final bool startListening;
@@ -28,12 +29,16 @@ class SosPage extends ConsumerStatefulWidget {
   /// Recorded by holding the SOS button on Home.
   final List<int>? recording;
 
+  /// What the user already told Saathi in chat, filled in for them to check.
+  final String? initialText;
+
   @override
   ConsumerState<SosPage> createState() => _SosPageState();
 }
 
 class _SosPageState extends ConsumerState<SosPage> {
-  static const maxRecording = Duration(seconds: 60);
+  /// The speech service's limit for one clip (Sarvam's REST speech to text).
+  static const maxRecording = Duration(seconds: 30);
 
   final _text = TextEditingController();
   _Phase _phase = _Phase.input;
@@ -50,10 +55,13 @@ class _SosPageState extends ConsumerState<SosPage> {
   int _step = 0;
   Timer? _ticker;
   Timer? _autoStop;
+  late final AudioPlayback _playback;
 
   @override
   void initState() {
     super.initState();
+    _playback = ref.read(audioPlaybackProvider);
+    _text.text = widget.initialText ?? '';
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (widget.recording != null) {
         _transcribe(widget.recording!);
@@ -68,11 +76,13 @@ class _SosPageState extends ConsumerState<SosPage> {
     _ticker?.cancel();
     _autoStop?.cancel();
     if (_listening) unawaited(ref.read(voiceRecorderProvider).cancel());
+    unawaited(_playback.stop());
     _text.dispose();
     super.dispose();
   }
 
   Future<void> _startListening() async {
+    if (!await ensureVoiceConsent(context, ref) || !mounted) return;
     final started = await ref.read(voiceRecorderProvider).start();
     if (!mounted) return;
     if (!started) {
@@ -92,9 +102,12 @@ class _SosPageState extends ConsumerState<SosPage> {
   }
 
   Future<void> _transcribe(List<int> audio) async {
+    if (!await ensureVoiceConsent(context, ref) || !mounted) return;
     setState(() => _transcribing = true);
     try {
-      final transcript = await ref.read(apiProvider).transcribe(audio, languageHint: ref.read(settingsProvider).locale);
+      final transcript = await ref
+          .read(apiProvider)
+          .transcribe(audio, languageHint: ref.read(settingsProvider).locale, consent: true);
       _text.text = transcript.text;
       _transcribed = true;
     } on ApiException catch (error) {
@@ -348,7 +361,12 @@ class _PlanView extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(SaathiSpace.l),
       children: [
-        Text(l10n.planTitle, style: Theme.of(context).textTheme.headlineSmall),
+        Row(
+          children: [
+            Expanded(child: Text(l10n.planTitle, style: Theme.of(context).textTheme.headlineSmall)),
+            ListenButton(text: _spokenSummary(context)),
+          ],
+        ),
         if (view.actingForLabel != null) Text(l10n.planFor(view.actingForLabel!)),
         const SizedBox(height: SaathiSpace.m),
         PlanCard(view: view),
@@ -380,6 +398,24 @@ class _PlanView extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  /// The plan card read aloud: the labels and amounts it shows, as the server sent them.
+  String _spokenSummary(BuildContext context) {
+    final l10n = context.l10n;
+    final plan = view.plan;
+    return [
+      l10n.planTitle,
+      if (view.actingForLabel case final who?) l10n.planFor(who),
+      for (final (label, amount) in [
+        (l10n.planEstimate, plan.estimate),
+        (l10n.planCover, plan.cashlessApproved),
+        (l10n.planPayNow, plan.payNow),
+        (l10n.planGap, plan.gap),
+      ])
+        if (amount != null) '$label: ${formatInr(amount)}',
+      if (plan.recommended case final recommended?) '${l10n.recommended}: $recommended',
+    ].join('. ');
   }
 
   void _showWhy(BuildContext context, CaseOption option) {

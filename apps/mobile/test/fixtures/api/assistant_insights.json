@@ -1,0 +1,768 @@
+{
+  "conversation": {
+    "id": "4628d131-9390-46b5-8398-f86ffa300ba3",
+    "title": "How much did I spend last month?",
+    "intent": "cashflow",
+    "created_at": "2026-12-02T14:00:00Z",
+    "updated_at": "2026-12-02T14:00:00Z",
+    "last_message": "In November 2026, you earned ₹92,000 but spent ₹99,348: ₹7,348 more than came in. Spending was 14% higher than the month before. Your financial health score is 38 out of 100 (Needs attention). I noticed 4 things worth a look."
+  },
+  "user": {
+    "id": "b3740a38-df77-4faf-bd55-635e9eec9a87",
+    "role": "user",
+    "text": "How much did I spend last month?",
+    "intent": "cashflow",
+    "created_at": "2026-12-02T14:00:00Z",
+    "facts": [],
+    "actions": [],
+    "card": null
+  },
+  "reply": {
+    "id": "f7572bb8-35ac-4125-b575-04819a007bde",
+    "role": "saathi",
+    "text": "In November 2026, you earned ₹92,000 but spent ₹99,348: ₹7,348 more than came in. Spending was 14% higher than the month before. Your financial health score is 38 out of 100 (Needs attention). I noticed 4 things worth a look.",
+    "intent": "cashflow",
+    "created_at": "2026-12-02T14:00:00Z",
+    "facts": [
+      {
+        "key": "income",
+        "label": "Income (credits that are not transfers, refunds or interest), November 2026",
+        "value": "92000.00",
+        "source": "aa:mock",
+        "source_ref": "core.signals.insights:month_figures#income (2026-11-01..2026-11-30, 41 transactions, accounts XXXXXXXX4521, XXXXXXXX7710)",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "spending",
+        "label": "Spending (debits that are not transfers to yourself or investments), November 2026",
+        "value": "99348.00",
+        "source": "aa:mock",
+        "source_ref": "core.signals.insights:month_figures#spending (2026-11-01..2026-11-30, 41 transactions, accounts XXXXXXXX4521, XXXXXXXX7710)",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "invested",
+        "label": "Invested, November 2026",
+        "value": "5000.00",
+        "source": "aa:mock",
+        "source_ref": "core.signals.insights:month_figures#invested (2026-11-01..2026-11-30, 41 transactions, accounts XXXXXXXX4521, XXXXXXXX7710)",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "emis",
+        "label": "EMIs paid, November 2026",
+        "value": "14200.00",
+        "source": "aa:mock",
+        "source_ref": "core.signals.insights:month_figures#emis (2026-11-01..2026-11-30, 41 transactions, accounts XXXXXXXX4521, XXXXXXXX7710)",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "savings",
+        "label": "Saved (income - spending), November 2026",
+        "value": "-7348.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.signals.insights:MonthFigures.savings",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "spending_credit_card",
+        "label": "Spent on credit card, November 2026",
+        "value": "38000.00",
+        "source": "aa:mock",
+        "source_ref": "core.signals.insights:month_figures#spending_credit_card (2026-11-01..2026-11-30, 41 transactions, accounts XXXXXXXX4521, XXXXXXXX7710)",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "spending_rent",
+        "label": "Spent on rent, November 2026",
+        "value": "21000.00",
+        "source": "aa:mock",
+        "source_ref": "core.signals.insights:month_figures#spending_rent (2026-11-01..2026-11-30, 41 transactions, accounts XXXXXXXX4521, XXXXXXXX7710)",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "spending_emi",
+        "label": "Spent on emi, November 2026",
+        "value": "14200.00",
+        "source": "aa:mock",
+        "source_ref": "core.signals.insights:month_figures#spending_emi (2026-11-01..2026-11-30, 41 transactions, accounts XXXXXXXX4521, XXXXXXXX7710)",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "spending_family",
+        "label": "Spent on family, November 2026",
+        "value": "8000.00",
+        "source": "aa:mock",
+        "source_ref": "core.signals.insights:month_figures#spending_family (2026-11-01..2026-11-30, 41 transactions, accounts XXXXXXXX4521, XXXXXXXX7710)",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "spending_groceries",
+        "label": "Spent on groceries, November 2026",
+        "value": "5100.00",
+        "source": "aa:mock",
+        "source_ref": "core.signals.insights:month_figures#spending_groceries (2026-11-01..2026-11-30, 41 transactions, accounts XXXXXXXX4521, XXXXXXXX7710)",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "spending_food",
+        "label": "Spent on food, November 2026",
+        "value": "3800.00",
+        "source": "aa:mock",
+        "source_ref": "core.signals.insights:month_figures#spending_food (2026-11-01..2026-11-30, 41 transactions, accounts XXXXXXXX4521, XXXXXXXX7710)",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "spending_transport",
+        "label": "Spent on transport, November 2026",
+        "value": "3150.00",
+        "source": "aa:mock",
+        "source_ref": "core.signals.insights:month_figures#spending_transport (2026-11-01..2026-11-30, 41 transactions, accounts XXXXXXXX4521, XXXXXXXX7710)",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "spending_utilities",
+        "label": "Spent on utilities, November 2026",
+        "value": "2849.00",
+        "source": "aa:mock",
+        "source_ref": "core.signals.insights:month_figures#spending_utilities (2026-11-01..2026-11-30, 41 transactions, accounts XXXXXXXX4521, XXXXXXXX7710)",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "spending_shopping",
+        "label": "Spent on shopping, November 2026",
+        "value": "1550.00",
+        "source": "aa:mock",
+        "source_ref": "core.signals.insights:month_figures#spending_shopping (2026-11-01..2026-11-30, 41 transactions, accounts XXXXXXXX4521, XXXXXXXX7710)",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "spending_health",
+        "label": "Spent on health, November 2026",
+        "value": "1050.00",
+        "source": "aa:mock",
+        "source_ref": "core.signals.insights:month_figures#spending_health (2026-11-01..2026-11-30, 41 transactions, accounts XXXXXXXX4521, XXXXXXXX7710)",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "spending_subscription",
+        "label": "Spent on subscription, November 2026",
+        "value": "649.00",
+        "source": "aa:mock",
+        "source_ref": "core.signals.insights:month_figures#spending_subscription (2026-11-01..2026-11-30, 41 transactions, accounts XXXXXXXX4521, XXXXXXXX7710)",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "savings_rate",
+        "label": "Savings rate (saved / income)",
+        "value": "-0.0799",
+        "source": "saathi_calculation",
+        "source_ref": "core.signals.insights:MonthFigures.savings_rate",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "previous_income",
+        "label": "Income (credits that are not transfers, refunds or interest), October 2026",
+        "value": "92000.00",
+        "source": "aa:mock",
+        "source_ref": "core.signals.insights:month_figures#income (2026-10-01..2026-10-31, 42 transactions, accounts XXXXXXXX4521, XXXXXXXX7710)",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "previous_spending",
+        "label": "Spending (debits that are not transfers to yourself or investments), October 2026",
+        "value": "87348.00",
+        "source": "aa:mock",
+        "source_ref": "core.signals.insights:month_figures#spending (2026-10-01..2026-10-31, 42 transactions, accounts XXXXXXXX4521, XXXXXXXX7710)",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "previous_invested",
+        "label": "Invested, October 2026",
+        "value": "5000.00",
+        "source": "aa:mock",
+        "source_ref": "core.signals.insights:month_figures#invested (2026-10-01..2026-10-31, 42 transactions, accounts XXXXXXXX4521, XXXXXXXX7710)",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "previous_emis",
+        "label": "EMIs paid, October 2026",
+        "value": "14200.00",
+        "source": "aa:mock",
+        "source_ref": "core.signals.insights:month_figures#emis (2026-10-01..2026-10-31, 42 transactions, accounts XXXXXXXX4521, XXXXXXXX7710)",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "previous_savings",
+        "label": "Saved (income - spending), October 2026",
+        "value": "4652.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.signals.insights:MonthFigures.savings",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "spending_change",
+        "label": "Change in spending from October 2026 (share)",
+        "value": "0.1374",
+        "source": "saathi_calculation",
+        "source_ref": "core.signals.insights:compute_insights (spending - previous) / previous",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "upcoming_44f52260-8c64-5a2b-8e37-f7c1c0b346fe_2026-12-05",
+        "label": "DEMO HOME FINANCE LTD (synthetic), expected 2026-12-05",
+        "value": "14200.00",
+        "source": "aa:mock",
+        "source_ref": "fi_snapshot:780af26b-a462-4152-9b23-808f254b3fc7#SYN-HOME_LOAN_EMI-20261105",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "upcoming_dbdebb43-9806-5783-ab01-2933f60aef7b_2026-12-08",
+        "label": "Self - Demo Savings Bank, expected 2026-12-08",
+        "value": "3000.00",
+        "source": "aa:mock",
+        "source_ref": "fi_snapshot:780af26b-a462-4152-9b23-808f254b3fc7#SYN-TO_SAVINGS-20261108",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "upcoming_74423fc3-40de-512a-b3d9-525c762d4f7d_2026-12-09",
+        "label": "Vasant Deshmukh, expected 2026-12-09",
+        "value": "8000.00",
+        "source": "aa:mock",
+        "source_ref": "fi_snapshot:780af26b-a462-4152-9b23-808f254b3fc7#SYN-TO_BABA-20261109",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "upcoming_4c467f0b-3322-548b-8d9b-46cd25020e5c_2026-12-10",
+        "label": "Demo Mutual Fund (synthetic), expected 2026-12-10",
+        "value": "5000.00",
+        "source": "aa:mock",
+        "source_ref": "fi_snapshot:780af26b-a462-4152-9b23-808f254b3fc7#SYN-SIP-20261110",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "upcoming_9872db45-79d4-5091-8e67-08cd5601e6e3_2026-12-12",
+        "label": "Demo Power Distribution (synthetic), expected 2026-12-12",
+        "value": "1850.00",
+        "source": "aa:mock",
+        "source_ref": "fi_snapshot:780af26b-a462-4152-9b23-808f254b3fc7#SYN-ELECTRICITY-20261112",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "upcoming_7010bd82-945c-5b24-bf8b-1894558c9c94_2026-12-15",
+        "label": "Demo Fibernet (synthetic), expected 2026-12-15",
+        "value": "999.00",
+        "source": "aa:mock",
+        "source_ref": "fi_snapshot:780af26b-a462-4152-9b23-808f254b3fc7#SYN-BROADBAND-20261115",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "upcoming_ed4c83ad-f130-5cf0-8aa0-9f7c28bc23ba_2026-12-18",
+        "label": "Demo Card Services (synthetic), expected 2026-12-18",
+        "value": "24000.00",
+        "source": "aa:mock",
+        "source_ref": "fi_snapshot:780af26b-a462-4152-9b23-808f254b3fc7#SYN-CARD_BILL-20261018",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "upcoming_0d973397-c79f-5c4d-b127-0cc24997aeb7_2026-12-20",
+        "label": "Demo Streaming (synthetic), expected 2026-12-20",
+        "value": "649.00",
+        "source": "aa:mock",
+        "source_ref": "fi_snapshot:780af26b-a462-4152-9b23-808f254b3fc7#SYN-STREAMING-20261120",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "upcoming_total",
+        "label": "Bills and EMIs expected in the next 30 days",
+        "value": "57698.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.signals.cashflow_forecast:expected_dates over the recurring debits",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "emi_44f52260-8c64-5a2b-8e37-f7c1c0b346fe",
+        "label": "EMI to DEMO HOME FINANCE LTD (synthetic)",
+        "value": "14200.00",
+        "source": "aa:mock",
+        "source_ref": "fi_snapshot:780af26b-a462-4152-9b23-808f254b3fc7#SYN-HOME_LOAN_EMI-20261105",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "liquid_balance",
+        "label": "Bank balances",
+        "value": "71000.00",
+        "source": "aa:mock",
+        "source_ref": "latest balances of accounts XXXXXXXX4521, XXXXXXXX7710",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "average_spending",
+        "label": "Average monthly spending, 2026-09-01..2026-11-30",
+        "value": "90764.67",
+        "source": "saathi_calculation",
+        "source_ref": "core.signals.insights:average_spending over 3 months",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "emergency_months",
+        "label": "Months of spending your bank balance covers",
+        "value": "0.78",
+        "source": "saathi_calculation",
+        "source_ref": "core.signals.insights:compute_insights (bank balances / average monthly spending)",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "due_before_salary",
+        "label": "Bills and EMIs due before your next salary",
+        "value": "14200.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.signals.insights:due_before 2026-12-02..2026-12-06",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "salary",
+        "label": "Salary",
+        "value": "92000.00",
+        "source": "aa:mock",
+        "source_ref": "fi_snapshot:780af26b-a462-4152-9b23-808f254b3fc7#SYN-SALARY-20261107",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "next_salary_date",
+        "label": "Next salary expected",
+        "value": "2026-12-07",
+        "source": "saathi_calculation",
+        "source_ref": "recurring stream 1340fbe1-6773-5aab-96cb-a6d54c997ac2: usually day 7 of the month",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "goal_target",
+        "label": "Emergency fund: target",
+        "value": "150000.00",
+        "source": "user_input",
+        "source_ref": "goals/1062d001-b5db-47cc-ab6f-56c0d151c7f9#target_amount",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "goal_saved",
+        "label": "Emergency fund: saved so far",
+        "value": "60000.00",
+        "source": "user_input",
+        "source_ref": "goals/1062d001-b5db-47cc-ab6f-56c0d151c7f9#current_savings",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "shortfall_starting_balance",
+        "label": "Balance",
+        "value": "11000.00",
+        "source": "aa:mock",
+        "source_ref": "fi_snapshot:780af26b-a462-4152-9b23-808f254b3fc7",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "shortfall_emi_amount",
+        "label": "EMI",
+        "value": "14200.00",
+        "source": "aa:mock",
+        "source_ref": "fi_snapshot:780af26b-a462-4152-9b23-808f254b3fc7#SYN-HOME_LOAN_EMI-20261105",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "shortfall_emi_due_date",
+        "label": "EMI due",
+        "value": "2026-12-05",
+        "source": "core.signals.cashflow_forecast",
+        "source_ref": "recurring stream 44f52260-8c64-5a2b-8e37-f7c1c0b346fe: usually the 5th",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "shortfall_daily_spend",
+        "label": "Usual daily spend",
+        "value": "400.00",
+        "source": "core.signals.cashflow_forecast",
+        "source_ref": "median daily non-recurring debits 2026-09-04..2026-12-02",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "shortfall_projected_balance",
+        "label": "Expected balance on the due date",
+        "value": "9800.00",
+        "source": "core.signals.cashflow_forecast",
+        "source_ref": "balance - daily spend x days + expected credits - expected debits",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "shortfall_buffer",
+        "label": "Buffer",
+        "value": "0",
+        "source": "config/rules/emi_predictor.yaml",
+        "source_ref": "buffer",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "shortfall",
+        "label": "Shortfall",
+        "value": "4400.00",
+        "source": "core.signals.cashflow_forecast",
+        "source_ref": "EMI + buffer - expected balance",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "shortfall_salary_usual_day",
+        "label": "Salary usually on",
+        "value": 7,
+        "source": "aa:mock",
+        "source_ref": "fi_snapshot:780af26b-a462-4152-9b23-808f254b3fc7#SYN-SALARY-20261107",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "shortfall_move_from_balance",
+        "label": "Balance available to move",
+        "value": "60000.00",
+        "source": "aa:mock",
+        "source_ref": "fi_snapshot:fce7b266-1f0a-44d0-a4a7-077c9b85a541",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "policy_7b935264-ed09-4d2e-b509-c0f26c30167f_renewal",
+        "label": "Baba's Suraksha Health Insurance (synthetic) policy renews on",
+        "value": "2027-03-15",
+        "source": "vault_upload",
+        "source_ref": "vault:baba_policy_schedule",
+        "observed_at": "2026-11-20T12:35:00+00:00"
+      },
+      {
+        "key": "health_score",
+        "label": "Financial health score (out of 100)",
+        "value": 38,
+        "source": "saathi_calculation",
+        "source_ref": "core.signals.health:compute_health (config/rules/health.yaml)",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "health_savings_rate",
+        "label": "Health score: savings rate points of 30",
+        "value": 0,
+        "source": "saathi_calculation",
+        "source_ref": "core.signals.health:compute_health#savings_rate",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "health_emi_burden",
+        "label": "Health score: emi burden points of 25",
+        "value": 15,
+        "source": "saathi_calculation",
+        "source_ref": "core.signals.health:compute_health#emi_burden",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "health_emergency_fund",
+        "label": "Health score: emergency fund points of 25",
+        "value": 3,
+        "source": "saathi_calculation",
+        "source_ref": "core.signals.health:compute_health#emergency_fund",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "health_cash_before_salary",
+        "label": "Health score: cash before salary points of 20",
+        "value": 20,
+        "source": "saathi_calculation",
+        "source_ref": "core.signals.health:compute_health#cash_before_salary",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "tip_min_change",
+        "label": "Spending change worth a tip (share)",
+        "value": "0.05",
+        "source": "saathi_config",
+        "source_ref": "config/rules/insights.yaml:tips.spending_change",
+        "observed_at": "2026-11-15"
+      },
+      {
+        "key": "tip_emi_days",
+        "label": "EMIs due within this many days get a tip",
+        "value": 7,
+        "source": "saathi_config",
+        "source_ref": "config/rules/insights.yaml:tips.emi_due",
+        "observed_at": "2026-11-15"
+      },
+      {
+        "key": "tip_fund_min_months",
+        "label": "Emergency fund below this many months gets a tip",
+        "value": "3",
+        "source": "saathi_config",
+        "source_ref": "config/rules/insights.yaml:tips.emergency_fund",
+        "observed_at": "2026-11-15"
+      },
+      {
+        "key": "tip_renewal_days",
+        "label": "Policies renewing within this many days get a tip",
+        "value": 30,
+        "source": "saathi_config",
+        "source_ref": "config/rules/insights.yaml:tips.policy_renewal",
+        "observed_at": "2026-11-15"
+      },
+      {
+        "key": "health_weight_savings_rate",
+        "label": "Health score: most points for savings rate",
+        "value": 30,
+        "source": "saathi_config",
+        "source_ref": "config/rules/health.yaml:weights.savings_rate",
+        "observed_at": "2026-11-15"
+      },
+      {
+        "key": "health_weight_emi_burden",
+        "label": "Health score: most points for emi burden",
+        "value": 25,
+        "source": "saathi_config",
+        "source_ref": "config/rules/health.yaml:weights.emi_burden",
+        "observed_at": "2026-11-15"
+      },
+      {
+        "key": "health_weight_emergency_fund",
+        "label": "Health score: most points for emergency fund",
+        "value": 25,
+        "source": "saathi_config",
+        "source_ref": "config/rules/health.yaml:weights.emergency_fund",
+        "observed_at": "2026-11-15"
+      },
+      {
+        "key": "health_weight_cash_before_salary",
+        "label": "Health score: most points for cash before salary",
+        "value": 20,
+        "source": "saathi_config",
+        "source_ref": "config/rules/health.yaml:weights.cash_before_salary",
+        "observed_at": "2026-11-15"
+      },
+      {
+        "key": "month",
+        "label": "Month",
+        "value": "2026-11",
+        "source": "saathi_calculation",
+        "source_ref": "core.insights.views:parse_month (the last whole month)",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "spending_change_pct",
+        "label": "Change in spending from the month before (%)",
+        "value": 14,
+        "source": "saathi_calculation",
+        "source_ref": "core.signals.insights:compute_insights, rounded to a whole per cent",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "health_max",
+        "label": "Most points on the health score (the weights add up to it)",
+        "value": 100,
+        "source": "saathi_config",
+        "source_ref": "config/rules/health.yaml:weights",
+        "observed_at": "2026-11-15"
+      },
+      {
+        "key": "tips_count",
+        "label": "Things Saathi noticed",
+        "value": 4,
+        "source": "saathi_calculation",
+        "source_ref": "core.signals.insights:_tips (config/rules/insights.yaml)",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      }
+    ],
+    "actions": [
+      {
+        "kind": "open",
+        "label": "See my spending",
+        "route": "insights",
+        "params": {
+          "month": "2026-11"
+        },
+        "reply": null
+      }
+    ],
+    "card": {
+      "type": "insights",
+      "data": {
+        "month": "2026-11",
+        "month_label": "November 2026",
+        "complete": true,
+        "income": "92000.00",
+        "spending": "99348.00",
+        "invested": "5000.00",
+        "savings": "-7348.00",
+        "savings_rate": "-0.0799",
+        "categories": [
+          {
+            "category": "credit_card",
+            "amount": "38000.00",
+            "previous": "26000.00",
+            "change": "12000.00"
+          },
+          {
+            "category": "rent",
+            "amount": "21000.00",
+            "previous": "21000.00",
+            "change": "0.00"
+          },
+          {
+            "category": "emi",
+            "amount": "14200.00",
+            "previous": "14200.00",
+            "change": "0.00"
+          },
+          {
+            "category": "family",
+            "amount": "8000.00",
+            "previous": "8000.00",
+            "change": "0.00"
+          },
+          {
+            "category": "groceries",
+            "amount": "5100.00",
+            "previous": "5600.00",
+            "change": "-500.00"
+          }
+        ],
+        "month_over_month": {
+          "previous_month": "2026-10",
+          "previous_month_label": "October 2026",
+          "previous_income": "92000.00",
+          "previous_spending": "87348.00",
+          "change": "0.1374",
+          "change_pct": 14
+        },
+        "upcoming": {
+          "days": 30,
+          "total": "57698.00",
+          "count": 8,
+          "items": [
+            {
+              "id": "44f52260-8c64-5a2b-8e37-f7c1c0b346fe",
+              "label": "DEMO HOME FINANCE LTD (synthetic)",
+              "category": "emi",
+              "kind": "emi",
+              "amount": "14200.00",
+              "due_date": "2026-12-05",
+              "fact_key": "upcoming_44f52260-8c64-5a2b-8e37-f7c1c0b346fe_2026-12-05"
+            },
+            {
+              "id": "dbdebb43-9806-5783-ab01-2933f60aef7b",
+              "label": "Self - Demo Savings Bank",
+              "category": "transfer",
+              "kind": "transfer",
+              "amount": "3000.00",
+              "due_date": "2026-12-08",
+              "fact_key": "upcoming_dbdebb43-9806-5783-ab01-2933f60aef7b_2026-12-08"
+            },
+            {
+              "id": "74423fc3-40de-512a-b3d9-525c762d4f7d",
+              "label": "Vasant Deshmukh",
+              "category": "family",
+              "kind": "family",
+              "amount": "8000.00",
+              "due_date": "2026-12-09",
+              "fact_key": "upcoming_74423fc3-40de-512a-b3d9-525c762d4f7d_2026-12-09"
+            }
+          ]
+        },
+        "debt": {
+          "monthly_emis": "14200.00",
+          "emi_to_income": "0.1543"
+        },
+        "emergency_fund": {
+          "liquid": "71000.00",
+          "average_spending": "90764.67",
+          "months": "0.78",
+          "window": {
+            "from": "2026-09-01",
+            "to": "2026-11-30"
+          },
+          "goal": {
+            "goal_id": "1062d001-b5db-47cc-ab6f-56c0d151c7f9",
+            "name": "Emergency fund",
+            "target": "150000.00",
+            "saved": "60000.00"
+          }
+        },
+        "health": {
+          "score": 38,
+          "max": 100,
+          "band": "needs_attention",
+          "label": "Needs attention",
+          "parts": [
+            {
+              "key": "savings_rate",
+              "label": "Savings rate",
+              "points": 0,
+              "max_points": 30,
+              "measure": {
+                "savings_rate": "-0.0799",
+                "full_at": "0.20"
+              }
+            },
+            {
+              "key": "emi_burden",
+              "label": "EMI burden",
+              "points": 15,
+              "max_points": 25,
+              "measure": {
+                "emi_to_income": "0.1543",
+                "zero_at": "0.40"
+              }
+            },
+            {
+              "key": "emergency_fund",
+              "label": "Emergency fund",
+              "points": 3,
+              "max_points": 25,
+              "measure": {
+                "months": "0.78",
+                "full_at": "6"
+              }
+            },
+            {
+              "key": "cash_before_salary",
+              "label": "Cash before salary",
+              "points": 20,
+              "max_points": 20,
+              "measure": {
+                "due_before_salary": "14200.00",
+                "shortfall": "0"
+              }
+            }
+          ]
+        },
+        "tips": [
+          {
+            "id": "spending_change",
+            "kind": "spending_change",
+            "tone": "warn",
+            "title": "Spending rose 14% in November 2026",
+            "detail": "₹99,348 against ₹87,348 in October 2026, mostly credit_card (+₹12,000)."
+          },
+          {
+            "id": "emi_due:44f52260-8c64-5a2b-8e37-f7c1c0b346fe:2026-12-05",
+            "kind": "emi_due",
+            "tone": "warn",
+            "title": "EMI of ₹14,200 to DEMO HOME FINANCE LTD (synthetic) is due in 3 days",
+            "detail": "Due on 5 Dec 2026."
+          },
+          {
+            "id": "shortfall:44f52260-8c64-5a2b-8e37-f7c1c0b346fe:2026-12-05",
+            "kind": "shortfall",
+            "tone": "alert",
+            "title": "You may be ₹4,400 short for your EMI on 5 Dec 2026",
+            "detail": "Your salary account is expected to hold ₹9,800 that day, against an EMI of ₹14,200."
+          },
+          {
+            "id": "emergency_fund",
+            "kind": "emergency_fund",
+            "tone": "warn",
+            "title": "Your bank balance covers 0.78 months of spending",
+            "detail": "A common guideline is 3 to 6 months. You hold ₹71,000 against about ₹90,764.67 spent a month. Your Emergency fund goal is ₹1,50,000; you've put ₹60,000 towards it."
+          }
+        ]
+      }
+    }
+  }
+}

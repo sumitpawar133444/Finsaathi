@@ -1,0 +1,1195 @@
+{
+  "source": "Each lender's official interest-rate and fees pages (one `url` per product, other official pages in `also_from`), read on 15 Nov 2026. Ranking rule: FinSaathi product decision of 15 Nov 2026 (docs/V1_TO_V2_PARITY.md §6).",
+  "last_verified": "2026-11-15",
+  "disclaimer": "Indicative rates published by each lender; your rate depends on the lender's assessment. FinSaathi earns nothing from these lenders and does not rank by commission.",
+  "ranking": "worst_case_total_cost",
+  "ranking_rationale": "You cannot know where in an advertised range your rate will land, so loans are ranked by the most they could cost you in total (interest at the highest published rate plus the highest processing fee, with GST). This protects you and does not reward low \"from\" rates. Ties go to the lower best-case cost, then the lender's name. Loans whose lender publishes no highest rate come after those that do, because their worst case is unknown.",
+  "gst_pct": "18",
+  "gst_source": "CBIC Notification No. 11/2017-Central Tax (Rate), Heading 9971 (financial and related services), residual entry: 9% central tax plus 9% state tax. https://cbic-gst.gov.in/hindi/pdf/central-tax-rate/Notification11-CGST.pdf",
+  "default_tenure_months": {
+    "personal": 24,
+    "car": 60,
+    "two_wheeler": 36,
+    "home": 240
+  },
+  "tenure_months_limits": {
+    "min": 3,
+    "max": 360
+  },
+  "lenders": [
+    {
+      "id": "sbi",
+      "name": "State Bank of India",
+      "kind": "bank",
+      "website": "https://sbi.bank.in",
+      "products": [
+        {
+          "category": "personal",
+          "name": "Xpress Credit (personal loan)",
+          "rate_min_pct": "10.00",
+          "rate_max_pct": "15.00",
+          "rate_basis": "advertised",
+          "rate_note": "Spread over the 2-year MCLR, w.e.f. 15 Dec 2025; depends on your employer category.",
+          "processing_fee": {
+            "plus_gst": true,
+            "slabs": [
+              {
+                "up_to_inr": null,
+                "pct_min": "1.50",
+                "pct_max": "1.50",
+                "min_inr": "1000",
+                "max_inr": "15000",
+                "flat_inr_min": null,
+                "flat_inr_max": null
+              }
+            ]
+          },
+          "tenure_months_min": 6,
+          "tenure_months_max": 84,
+          "amount_min": "100000",
+          "amount_max": "5000000",
+          "url": "https://sbi.bank.in/web/interest-rates/interest-rates/loan-schemes-interest-rates/personal-loans-schemes",
+          "also_from": [
+            "https://sbi.bank.in/web/interest-rates/interest-rates/processing-fees",
+            "https://sbi.bank.in/web/personal-banking/loans/personal-loans/real-time-xpress-credit"
+          ],
+          "last_verified": "2026-11-15"
+        },
+        {
+          "category": "car",
+          "name": "SBI Car Loan (new car)",
+          "rate_min_pct": "8.55",
+          "rate_max_pct": "9.50",
+          "rate_basis": "advertised",
+          "rate_note": "Fixed rate by credit score and tenure; rates page last updated 15 Oct 2026.",
+          "processing_fee": {
+            "plus_gst": true,
+            "slabs": [
+              {
+                "up_to_inr": "500000",
+                "pct_min": null,
+                "pct_max": null,
+                "min_inr": null,
+                "max_inr": null,
+                "flat_inr_min": "500",
+                "flat_inr_max": "750"
+              },
+              {
+                "up_to_inr": "1000000",
+                "pct_min": null,
+                "pct_max": null,
+                "min_inr": null,
+                "max_inr": null,
+                "flat_inr_min": "1000",
+                "flat_inr_max": "1250"
+              },
+              {
+                "up_to_inr": null,
+                "pct_min": null,
+                "pct_max": null,
+                "min_inr": null,
+                "max_inr": null,
+                "flat_inr_min": "1500",
+                "flat_inr_max": "2000"
+              }
+            ]
+          },
+          "tenure_months_min": null,
+          "tenure_months_max": 84,
+          "amount_min": null,
+          "amount_max": null,
+          "url": "https://sbi.bank.in/web/interest-rates/interest-rates/loan-schemes-interest-rates/auto-loans",
+          "also_from": [
+            "https://sbi.bank.in/web/interest-rates/interest-rates/processing-fees",
+            "https://sbi.bank.in/web/personal-banking/loans/auto-loans/sbi-new-car-loan-scheme"
+          ],
+          "last_verified": "2026-11-15"
+        },
+        {
+          "category": "two_wheeler",
+          "name": "SBI Two-Wheeler Loan",
+          "rate_min_pct": "11.85",
+          "rate_max_pct": "15.85",
+          "rate_basis": "advertised",
+          "rate_note": "0.50% lower for electric two-wheelers.",
+          "processing_fee": {
+            "plus_gst": true,
+            "slabs": [
+              {
+                "up_to_inr": null,
+                "pct_min": "1.50",
+                "pct_max": "3.00",
+                "min_inr": null,
+                "max_inr": null,
+                "flat_inr_min": null,
+                "flat_inr_max": null
+              }
+            ]
+          },
+          "tenure_months_min": null,
+          "tenure_months_max": 60,
+          "amount_min": "50000",
+          "amount_max": "300000",
+          "url": "https://sbi.bank.in/web/interest-rates/interest-rates/loan-schemes-interest-rates/auto-loans",
+          "also_from": [
+            "https://sbi.bank.in/web/interest-rates/interest-rates/processing-fees",
+            "https://sbi.bank.in/web/personal-banking/loans/auto-loans/sbi-two-wheeler-loan-scheme"
+          ],
+          "last_verified": "2026-11-15"
+        },
+        {
+          "category": "home",
+          "name": "SBI Regular Home Loan",
+          "rate_min_pct": "7.50",
+          "rate_max_pct": null,
+          "rate_basis": "advertised",
+          "rate_note": "Card rate 7.50% onwards, w.e.f. 15 Oct 2026.",
+          "processing_fee": {
+            "plus_gst": true,
+            "slabs": [
+              {
+                "up_to_inr": null,
+                "pct_min": "0.35",
+                "pct_max": "0.35",
+                "min_inr": "2000",
+                "max_inr": "10000",
+                "flat_inr_min": null,
+                "flat_inr_max": null
+              }
+            ]
+          },
+          "tenure_months_min": null,
+          "tenure_months_max": 360,
+          "amount_min": null,
+          "amount_max": null,
+          "url": "https://sbi.bank.in/web/interest-rates/interest-rates/loan-schemes-interest-rates/home-loans-interest-rates-current",
+          "also_from": [
+            "https://homeloans.sbi/downloads/Processing-Fee-Card-Rates.pdf",
+            "https://homeloans.sbi.bank.in/products/view/regular-home-loan"
+          ],
+          "last_verified": "2026-11-15"
+        }
+      ]
+    },
+    {
+      "id": "hdfc_bank",
+      "name": "HDFC Bank",
+      "kind": "bank",
+      "website": "https://www.hdfc.bank.in",
+      "products": [
+        {
+          "category": "personal",
+          "name": "Xpress Personal Loan",
+          "rate_min_pct": "10.25",
+          "rate_max_pct": "24.00",
+          "rate_basis": "advertised",
+          "rate_note": "Rack rate for salaried customers, fixed.",
+          "processing_fee": {
+            "plus_gst": true,
+            "slabs": [
+              {
+                "up_to_inr": null,
+                "pct_min": null,
+                "pct_max": null,
+                "min_inr": null,
+                "max_inr": null,
+                "flat_inr_min": "0",
+                "flat_inr_max": "6500"
+              }
+            ]
+          },
+          "tenure_months_min": null,
+          "tenure_months_max": 84,
+          "amount_min": "25000",
+          "amount_max": "10000000",
+          "url": "https://www.hdfc.bank.in/personal-loan/interest-rates-and-charges",
+          "also_from": [
+            "https://www.hdfc.bank.in/personal-loan"
+          ],
+          "last_verified": "2026-11-15"
+        },
+        {
+          "category": "car",
+          "name": "New Car Loan",
+          "rate_min_pct": "7.60",
+          "rate_max_pct": "14.00",
+          "rate_basis": "disclosed_range",
+          "rate_note": "Advertised as 8.40% onwards with no ceiling, so this is the range HDFC Bank says it charged auto-loan customers in Apr-Jun 2026.",
+          "processing_fee": {
+            "plus_gst": true,
+            "slabs": [
+              {
+                "up_to_inr": null,
+                "pct_min": "0",
+                "pct_max": "0.50",
+                "min_inr": "3500",
+                "max_inr": "8000",
+                "flat_inr_min": null,
+                "flat_inr_max": null
+              }
+            ]
+          },
+          "tenure_months_min": null,
+          "tenure_months_max": null,
+          "amount_min": null,
+          "amount_max": null,
+          "url": "https://www.hdfc.bank.in/car-loan/interest-rates-and-charges",
+          "also_from": [],
+          "last_verified": "2026-11-15"
+        },
+        {
+          "category": "two_wheeler",
+          "name": "Two Wheeler Loan",
+          "rate_min_pct": "9.99",
+          "rate_max_pct": "25.02",
+          "rate_basis": "disclosed_range",
+          "rate_note": "Advertised as 14.50% onwards with no ceiling, so this is the range HDFC Bank says it charged two-wheeler customers in Apr-Jun 2026.",
+          "processing_fee": {
+            "plus_gst": true,
+            "slabs": [
+              {
+                "up_to_inr": null,
+                "pct_min": "0",
+                "pct_max": "2.50",
+                "min_inr": null,
+                "max_inr": null,
+                "flat_inr_min": null,
+                "flat_inr_max": null
+              }
+            ]
+          },
+          "tenure_months_min": null,
+          "tenure_months_max": null,
+          "amount_min": null,
+          "amount_max": null,
+          "url": "https://www.hdfc.bank.in/two-wheeler-loan/interest-rates-and-charges",
+          "also_from": [
+            "https://www.hdfc.bank.in/two-wheeler-loan"
+          ],
+          "last_verified": "2026-11-15"
+        },
+        {
+          "category": "home",
+          "name": "Home Loan",
+          "rate_min_pct": "8.10",
+          "rate_max_pct": "13.55",
+          "rate_basis": "advertised",
+          "rate_note": "Policy repo rate (5.50%) plus 2.60% to 8.05%, salaried and self-employed.",
+          "processing_fee": {
+            "plus_gst": true,
+            "slabs": [
+              {
+                "up_to_inr": null,
+                "pct_min": "0",
+                "pct_max": "0.50",
+                "min_inr": "4000",
+                "max_inr": null,
+                "flat_inr_min": null,
+                "flat_inr_max": null
+              }
+            ]
+          },
+          "tenure_months_min": null,
+          "tenure_months_max": 360,
+          "amount_min": null,
+          "amount_max": "100000000",
+          "url": "https://homeloans.hdfc.bank.in/housing-loans/home-loans",
+          "also_from": [],
+          "last_verified": "2026-11-15"
+        }
+      ]
+    },
+    {
+      "id": "icici_bank",
+      "name": "ICICI Bank",
+      "kind": "bank",
+      "website": "https://www.icici.bank.in",
+      "products": [
+        {
+          "category": "personal",
+          "name": "Personal Loan",
+          "rate_min_pct": "10.25",
+          "rate_max_pct": "16.50",
+          "rate_basis": "advertised",
+          "rate_note": "1-year MCLR plus a 1.80% to 8.05% spread.",
+          "processing_fee": {
+            "plus_gst": true,
+            "slabs": [
+              {
+                "up_to_inr": null,
+                "pct_min": "0",
+                "pct_max": "2.00",
+                "min_inr": null,
+                "max_inr": null,
+                "flat_inr_min": null,
+                "flat_inr_max": null
+              }
+            ]
+          },
+          "tenure_months_min": null,
+          "tenure_months_max": null,
+          "amount_min": null,
+          "amount_max": null,
+          "url": "https://www.icici.bank.in/personal-banking/loans/personal-loan/personal-loan-interest-rates",
+          "also_from": [
+            "https://www.icici.bank.in/personal-banking/loans/personal-loan/service-charges"
+          ],
+          "last_verified": "2026-11-15"
+        },
+        {
+          "category": "car",
+          "name": "New Car Loan (36 months or less)",
+          "rate_min_pct": "10.25",
+          "rate_max_pct": null,
+          "rate_basis": "advertised",
+          "rate_note": "10.25% onwards for tenures under 36 months, effective 1 Jun 2026.",
+          "processing_fee": {
+            "plus_gst": true,
+            "slabs": [
+              {
+                "up_to_inr": null,
+                "pct_min": null,
+                "pct_max": null,
+                "min_inr": null,
+                "max_inr": null,
+                "flat_inr_min": "0",
+                "flat_inr_max": "8500"
+              }
+            ]
+          },
+          "tenure_months_min": 12,
+          "tenure_months_max": 36,
+          "amount_min": null,
+          "amount_max": null,
+          "url": "https://www.icici.bank.in/personal-banking/loans/car-loan/interest-rate",
+          "also_from": [
+            "https://www.icici.bank.in/personal-banking/loans/car-loan/service-charges"
+          ],
+          "last_verified": "2026-11-15"
+        },
+        {
+          "category": "car",
+          "name": "New Car Loan (over 36 months)",
+          "rate_min_pct": "8.40",
+          "rate_max_pct": null,
+          "rate_basis": "advertised",
+          "rate_note": "8.40% onwards for tenures over 36 months, effective 1 Jun 2026.",
+          "processing_fee": {
+            "plus_gst": true,
+            "slabs": [
+              {
+                "up_to_inr": null,
+                "pct_min": null,
+                "pct_max": null,
+                "min_inr": null,
+                "max_inr": null,
+                "flat_inr_min": "0",
+                "flat_inr_max": "8500"
+              }
+            ]
+          },
+          "tenure_months_min": 37,
+          "tenure_months_max": 84,
+          "amount_min": null,
+          "amount_max": null,
+          "url": "https://www.icici.bank.in/personal-banking/loans/car-loan/interest-rate",
+          "also_from": [
+            "https://www.icici.bank.in/personal-banking/loans/car-loan/service-charges"
+          ],
+          "last_verified": "2026-11-15"
+        },
+        {
+          "category": "two_wheeler",
+          "name": "Two-Wheeler Loan",
+          "rate_min_pct": "10.25",
+          "rate_max_pct": "26.10",
+          "rate_basis": "advertised",
+          "rate_note": null,
+          "processing_fee": {
+            "plus_gst": true,
+            "slabs": [
+              {
+                "up_to_inr": null,
+                "pct_min": "0",
+                "pct_max": "4.00",
+                "min_inr": null,
+                "max_inr": null,
+                "flat_inr_min": null,
+                "flat_inr_max": null
+              }
+            ]
+          },
+          "tenure_months_min": 12,
+          "tenure_months_max": 36,
+          "amount_min": null,
+          "amount_max": null,
+          "url": "https://www.icici.bank.in/personal-banking/loans/two-wheeler-loan/interest-rate",
+          "also_from": [
+            "https://www.icici.bank.in/personal-banking/loans/two-wheeler-loan"
+          ],
+          "last_verified": "2026-11-15"
+        },
+        {
+          "category": "home",
+          "name": "Home Loan (standard rates)",
+          "rate_min_pct": "8.75",
+          "rate_max_pct": "10.05",
+          "rate_basis": "advertised",
+          "rate_note": "Repo-linked; salaried 8.75% to 9.90%, self-employed up to 10.05%; valid till 30 Nov 2026.",
+          "processing_fee": {
+            "plus_gst": true,
+            "slabs": [
+              {
+                "up_to_inr": null,
+                "pct_min": "0.50",
+                "pct_max": "0.50",
+                "min_inr": null,
+                "max_inr": null,
+                "flat_inr_min": null,
+                "flat_inr_max": null
+              }
+            ]
+          },
+          "tenure_months_min": null,
+          "tenure_months_max": null,
+          "amount_min": null,
+          "amount_max": null,
+          "url": "https://www.icici.bank.in/personal-banking/loans/home-loan/interest-rates",
+          "also_from": [],
+          "last_verified": "2026-11-15"
+        }
+      ]
+    },
+    {
+      "id": "axis_bank",
+      "name": "Axis Bank",
+      "kind": "bank",
+      "website": "https://www.axis.bank.in",
+      "products": [
+        {
+          "category": "personal",
+          "name": "Personal Loan",
+          "rate_min_pct": "9.99",
+          "rate_max_pct": "22.00",
+          "rate_basis": "advertised",
+          "rate_note": null,
+          "processing_fee": {
+            "plus_gst": true,
+            "slabs": [
+              {
+                "up_to_inr": null,
+                "pct_min": "0",
+                "pct_max": "2.00",
+                "min_inr": null,
+                "max_inr": null,
+                "flat_inr_min": null,
+                "flat_inr_max": null
+              }
+            ]
+          },
+          "tenure_months_min": 6,
+          "tenure_months_max": 72,
+          "amount_min": "50000",
+          "amount_max": "5000000",
+          "url": "https://www.axis.bank.in/loans/personal-loan/interest-rates-charges",
+          "also_from": [
+            "https://www.axis.bank.in/digital-lending-applications"
+          ],
+          "last_verified": "2026-11-15"
+        },
+        {
+          "category": "car",
+          "name": "New Car Loan",
+          "rate_min_pct": "8.80",
+          "rate_max_pct": "11.70",
+          "rate_basis": "advertised",
+          "rate_note": "Fixed rate, 3-year MCLR plus 0% to 2.90%.",
+          "processing_fee": {
+            "plus_gst": true,
+            "slabs": [
+              {
+                "up_to_inr": null,
+                "pct_min": "0",
+                "pct_max": "2.00",
+                "min_inr": null,
+                "max_inr": null,
+                "flat_inr_min": null,
+                "flat_inr_max": null
+              }
+            ]
+          },
+          "tenure_months_min": null,
+          "tenure_months_max": null,
+          "amount_min": null,
+          "amount_max": null,
+          "url": "https://www.axis.bank.in/loans/car-loan/interest-rates-charges",
+          "also_from": [],
+          "last_verified": "2026-11-15"
+        },
+        {
+          "category": "two_wheeler",
+          "name": "Two Wheeler Loan",
+          "rate_min_pct": "15.00",
+          "rate_max_pct": "25.00",
+          "rate_basis": "advertised",
+          "rate_note": "Varies with the vehicle model.",
+          "processing_fee": {
+            "plus_gst": true,
+            "slabs": [
+              {
+                "up_to_inr": null,
+                "pct_min": "0",
+                "pct_max": "2.50",
+                "min_inr": null,
+                "max_inr": null,
+                "flat_inr_min": null,
+                "flat_inr_max": null
+              }
+            ]
+          },
+          "tenure_months_min": null,
+          "tenure_months_max": null,
+          "amount_min": null,
+          "amount_max": null,
+          "url": "https://www.axis.bank.in/loans/two-wheeler-loans/interest-rates",
+          "also_from": [],
+          "last_verified": "2026-11-15"
+        },
+        {
+          "category": "home",
+          "name": "Home Loan",
+          "rate_min_pct": "8.00",
+          "rate_max_pct": "9.10",
+          "rate_basis": "advertised",
+          "rate_note": "Repo plus 2.50% to 3.60%, by credit score.",
+          "processing_fee": {
+            "plus_gst": true,
+            "slabs": [
+              {
+                "up_to_inr": null,
+                "pct_min": "0",
+                "pct_max": "1.00",
+                "min_inr": "10000",
+                "max_inr": null,
+                "flat_inr_min": null,
+                "flat_inr_max": null
+              }
+            ]
+          },
+          "tenure_months_min": null,
+          "tenure_months_max": null,
+          "amount_min": null,
+          "amount_max": "50000000",
+          "url": "https://www.axis.bank.in/loans/home-loan/interest-rates-charges",
+          "also_from": [
+            "https://www.axis.bank.in/docs/default-source/default-document-library/home-loan-fees-charges.pdf",
+            "https://www.axis.bank.in/loans/home-loan"
+          ],
+          "last_verified": "2026-11-15"
+        }
+      ]
+    },
+    {
+      "id": "kotak_mahindra_bank",
+      "name": "Kotak Mahindra Bank",
+      "kind": "bank",
+      "website": "https://www.kotak.bank.in",
+      "products": [
+        {
+          "category": "personal",
+          "name": "Personal Loan",
+          "rate_min_pct": "9.99",
+          "rate_max_pct": "30.00",
+          "rate_basis": "advertised",
+          "rate_note": "Fixed rate for salaried individuals; rates page effective 6 Apr 2026.",
+          "processing_fee": {
+            "plus_gst": true,
+            "slabs": [
+              {
+                "up_to_inr": null,
+                "pct_min": "0",
+                "pct_max": "5.00",
+                "min_inr": null,
+                "max_inr": null,
+                "flat_inr_min": null,
+                "flat_inr_max": null
+              }
+            ]
+          },
+          "tenure_months_min": null,
+          "tenure_months_max": null,
+          "amount_min": null,
+          "amount_max": null,
+          "url": "https://www.kotak.bank.in/en/rates.html",
+          "also_from": [
+            "https://www.kotak.bank.in/en/personal-banking/loans/personal-loan/fees-and-charges.html"
+          ],
+          "last_verified": "2026-11-15"
+        },
+        {
+          "category": "home",
+          "name": "Home Loan",
+          "rate_min_pct": "7.70",
+          "rate_max_pct": "13.05",
+          "rate_basis": "advertised",
+          "rate_note": "Repo-linked; salaried 7.70% to 12.00%, self-employed 7.70% to 13.05% (the home-loan page says 7.60% onwards).",
+          "processing_fee": {
+            "plus_gst": true,
+            "slabs": [
+              {
+                "up_to_inr": null,
+                "pct_min": "0",
+                "pct_max": "2.00",
+                "min_inr": "5000",
+                "max_inr": null,
+                "flat_inr_min": null,
+                "flat_inr_max": null
+              }
+            ]
+          },
+          "tenure_months_min": null,
+          "tenure_months_max": null,
+          "amount_min": null,
+          "amount_max": null,
+          "url": "https://www.kotak.bank.in/en/rates.html",
+          "also_from": [
+            "https://www.kotak.bank.in/en/personal-banking/loans/home-loan/interest-rates.html",
+            "https://www.kotak.bank.in/en/personal-banking/loans/home-loan/fees-and-charges.html"
+          ],
+          "last_verified": "2026-11-15"
+        }
+      ]
+    },
+    {
+      "id": "bank_of_baroda",
+      "name": "Bank of Baroda",
+      "kind": "bank",
+      "website": "https://bankofbaroda.bank.in",
+      "products": [
+        {
+          "category": "personal",
+          "name": "Baroda Personal Loan",
+          "rate_min_pct": "10.40",
+          "rate_max_pct": "17.75",
+          "rate_basis": "advertised",
+          "rate_note": "Floating (repo-linked), by customer category and credit score, w.e.f. 8 Oct 2026.",
+          "processing_fee": {
+            "plus_gst": true,
+            "slabs": [
+              {
+                "up_to_inr": null,
+                "pct_min": "1.00",
+                "pct_max": "2.00",
+                "min_inr": "1000",
+                "max_inr": "10000",
+                "flat_inr_min": null,
+                "flat_inr_max": null
+              }
+            ]
+          },
+          "tenure_months_min": null,
+          "tenure_months_max": null,
+          "amount_min": "50000",
+          "amount_max": "2000000",
+          "url": "https://bankofbaroda.bank.in/interest-rate-and-service-charges/retail-loans-interest-rates",
+          "also_from": [
+            "https://bankofbaroda.bank.in/loans/personal-loan/baroda-personal-loan"
+          ],
+          "last_verified": "2026-11-15"
+        },
+        {
+          "category": "car",
+          "name": "Baroda Car Loan (new car)",
+          "rate_min_pct": "7.85",
+          "rate_max_pct": "11.55",
+          "rate_basis": "advertised",
+          "rate_note": "Floating (repo-linked), w.e.f. 8 Oct 2026; fixed rates are 8.50% to 11.20%.",
+          "processing_fee": {
+            "plus_gst": true,
+            "slabs": [
+              {
+                "up_to_inr": "1000000",
+                "pct_min": null,
+                "pct_max": null,
+                "min_inr": null,
+                "max_inr": null,
+                "flat_inr_min": "1500",
+                "flat_inr_max": "1500"
+              },
+              {
+                "up_to_inr": null,
+                "pct_min": null,
+                "pct_max": null,
+                "min_inr": null,
+                "max_inr": null,
+                "flat_inr_min": "2000",
+                "flat_inr_max": "2000"
+              }
+            ]
+          },
+          "tenure_months_min": null,
+          "tenure_months_max": 84,
+          "amount_min": null,
+          "amount_max": "30000000",
+          "url": "https://bankofbaroda.bank.in/interest-rate-and-service-charges/retail-loans-interest-rates",
+          "also_from": [
+            "https://bankofbaroda.bank.in/loans/vehicle-loan/baroda-car-loan"
+          ],
+          "last_verified": "2026-11-15"
+        },
+        {
+          "category": "two_wheeler",
+          "name": "Baroda Two Wheeler Loan",
+          "rate_min_pct": "12.65",
+          "rate_max_pct": "13.65",
+          "rate_basis": "advertised",
+          "rate_note": "12.65% floating and 13.65% fixed on the retail rates page, w.e.f. 8 Oct 2026 (the product page shows 13.60% floating).",
+          "processing_fee": {
+            "plus_gst": true,
+            "slabs": [
+              {
+                "up_to_inr": null,
+                "pct_min": "2.00",
+                "pct_max": "2.00",
+                "min_inr": "250",
+                "max_inr": null,
+                "flat_inr_min": null,
+                "flat_inr_max": null
+              }
+            ]
+          },
+          "tenure_months_min": null,
+          "tenure_months_max": 60,
+          "amount_min": null,
+          "amount_max": "1000000",
+          "url": "https://bankofbaroda.bank.in/interest-rate-and-service-charges/retail-loans-interest-rates",
+          "also_from": [
+            "https://bankofbaroda.bank.in/loans/vehicle-loan/baroda-two-wheeler-loan"
+          ],
+          "last_verified": "2026-11-15"
+        },
+        {
+          "category": "home",
+          "name": "Baroda Home Loan",
+          "rate_min_pct": "7.40",
+          "rate_max_pct": "9.15",
+          "rate_basis": "advertised",
+          "rate_note": "Floating (repo-linked), salaried and non-salaried, w.e.f. 8 Oct 2026.",
+          "processing_fee": {
+            "plus_gst": true,
+            "slabs": [
+              {
+                "up_to_inr": "5000000",
+                "pct_min": "0.50",
+                "pct_max": "0.50",
+                "min_inr": "8500",
+                "max_inr": "15000",
+                "flat_inr_min": null,
+                "flat_inr_max": null
+              },
+              {
+                "up_to_inr": null,
+                "pct_min": "0.25",
+                "pct_max": "0.25",
+                "min_inr": "8500",
+                "max_inr": "25000",
+                "flat_inr_min": null,
+                "flat_inr_max": null
+              }
+            ]
+          },
+          "tenure_months_min": null,
+          "tenure_months_max": 360,
+          "amount_min": null,
+          "amount_max": null,
+          "url": "https://bankofbaroda.bank.in/interest-rate-and-service-charges/retail-loans-interest-rates",
+          "also_from": [
+            "https://bankofbaroda.bank.in/loans/home-loan/baroda-home-loan"
+          ],
+          "last_verified": "2026-11-15"
+        }
+      ]
+    },
+    {
+      "id": "pnb",
+      "name": "Punjab National Bank",
+      "kind": "bank",
+      "website": "https://pnb.bank.in",
+      "products": [
+        {
+          "category": "personal",
+          "name": "PNB Sahyog Rin (personal loan for public)",
+          "rate_min_pct": "10.50",
+          "rate_max_pct": "16.05",
+          "rate_basis": "advertised",
+          "rate_note": "Floating (repo-linked), by customer category and credit score.",
+          "processing_fee": {
+            "plus_gst": true,
+            "slabs": [
+              {
+                "up_to_inr": null,
+                "pct_min": "1.00",
+                "pct_max": "1.00",
+                "min_inr": null,
+                "max_inr": null,
+                "flat_inr_min": null,
+                "flat_inr_max": null
+              }
+            ]
+          },
+          "tenure_months_min": null,
+          "tenure_months_max": null,
+          "amount_min": null,
+          "amount_max": null,
+          "url": "https://pnb.bank.in/Retail-Advances-interst-rate-on-advances-linked-to-mclr.html",
+          "also_from": [
+            "https://pnb.bank.in/service-charges-related-to-retail-advances.html"
+          ],
+          "last_verified": "2026-11-15"
+        },
+        {
+          "category": "car",
+          "name": "PNB Car Loan (new car)",
+          "rate_min_pct": "7.80",
+          "rate_max_pct": "9.95",
+          "rate_basis": "advertised",
+          "rate_note": "Floating (repo-linked), by credit score; fixed rates are 1% higher.",
+          "processing_fee": {
+            "plus_gst": true,
+            "slabs": [
+              {
+                "up_to_inr": null,
+                "pct_min": "0.25",
+                "pct_max": "0.25",
+                "min_inr": "1000",
+                "max_inr": "1500",
+                "flat_inr_min": null,
+                "flat_inr_max": null
+              }
+            ]
+          },
+          "tenure_months_min": null,
+          "tenure_months_max": 84,
+          "amount_min": null,
+          "amount_max": "10000000",
+          "url": "https://pnb.bank.in/Retail-Advances-interst-rate-on-advances-linked-to-mclr.html",
+          "also_from": [
+            "https://pnb.bank.in/service-charges-related-to-retail-advances.html",
+            "https://pnb.bank.in/carloaninnerpage.html"
+          ],
+          "last_verified": "2026-11-15"
+        },
+        {
+          "category": "two_wheeler",
+          "name": "PNB Saarthi (two-wheeler loan)",
+          "rate_min_pct": "11.10",
+          "rate_max_pct": "11.60",
+          "rate_basis": "advertised",
+          "rate_note": "Floating; 11.10% for salaried, 11.60% for others.",
+          "processing_fee": {
+            "plus_gst": true,
+            "slabs": [
+              {
+                "up_to_inr": null,
+                "pct_min": "0.50",
+                "pct_max": "0.50",
+                "min_inr": "500",
+                "max_inr": "1000",
+                "flat_inr_min": null,
+                "flat_inr_max": null
+              }
+            ]
+          },
+          "tenure_months_min": null,
+          "tenure_months_max": null,
+          "amount_min": null,
+          "amount_max": "1000000",
+          "url": "https://pnb.bank.in/Retail-Advances-interst-rate-on-advances-linked-to-mclr.html",
+          "also_from": [
+            "https://pnb.bank.in/service-charges-related-to-retail-advances.html",
+            "https://pnb.bank.in/pnbsaarthi.html"
+          ],
+          "last_verified": "2026-11-15"
+        },
+        {
+          "category": "home",
+          "name": "PNB Housing Loan for public",
+          "rate_min_pct": "7.45",
+          "rate_max_pct": "9.35",
+          "rate_basis": "advertised",
+          "rate_note": "Floating (repo-linked) campaign rates from 1 Oct to 31 Dec 2026, by credit score and LTV.",
+          "processing_fee": {
+            "plus_gst": true,
+            "slabs": [
+              {
+                "up_to_inr": null,
+                "pct_min": "0.35",
+                "pct_max": "0.35",
+                "min_inr": "2500",
+                "max_inr": "15000",
+                "flat_inr_min": null,
+                "flat_inr_max": null
+              }
+            ]
+          },
+          "tenure_months_min": null,
+          "tenure_months_max": null,
+          "amount_min": null,
+          "amount_max": null,
+          "url": "https://pnb.bank.in/Retail-Advances-interst-rate-on-advances-linked-to-mclr.html",
+          "also_from": [
+            "https://pnb.bank.in/service-charges-related-to-retail-advances.html"
+          ],
+          "last_verified": "2026-11-15"
+        }
+      ]
+    },
+    {
+      "id": "bajaj_finance",
+      "name": "Bajaj Finance",
+      "kind": "nbfc",
+      "website": "https://www.bajajfinserv.in",
+      "products": [
+        {
+          "category": "personal",
+          "name": "Personal Loan",
+          "rate_min_pct": "10.00",
+          "rate_max_pct": "30.50",
+          "rate_basis": "advertised",
+          "rate_note": "Effective Oct 2026.",
+          "processing_fee": {
+            "plus_gst": false,
+            "slabs": [
+              {
+                "up_to_inr": null,
+                "pct_min": "0",
+                "pct_max": "4.13",
+                "min_inr": null,
+                "max_inr": null,
+                "flat_inr_min": null,
+                "flat_inr_max": null
+              }
+            ]
+          },
+          "tenure_months_min": 12,
+          "tenure_months_max": 108,
+          "amount_min": "40000",
+          "amount_max": "7500000",
+          "url": "https://www.bajajfinserv.in/personal-loan-processing-fees-and-interest-rates",
+          "also_from": [
+            "https://www.bajajfinserv.in/all-fees-and-charges"
+          ],
+          "last_verified": "2026-11-15"
+        }
+      ]
+    },
+    {
+      "id": "tata_capital",
+      "name": "Tata Capital",
+      "kind": "nbfc",
+      "website": "https://www.tatacapital.com",
+      "products": [
+        {
+          "category": "personal",
+          "name": "Personal Loan",
+          "rate_min_pct": "10.99",
+          "rate_max_pct": "33.00",
+          "rate_basis": "advertised",
+          "rate_note": null,
+          "processing_fee": {
+            "plus_gst": true,
+            "slabs": [
+              {
+                "up_to_inr": null,
+                "pct_min": "0",
+                "pct_max": "5.00",
+                "min_inr": null,
+                "max_inr": null,
+                "flat_inr_min": null,
+                "flat_inr_max": null
+              }
+            ]
+          },
+          "tenure_months_min": null,
+          "tenure_months_max": null,
+          "amount_min": null,
+          "amount_max": null,
+          "url": "https://www.tatacapital.com/personal-loan/rates-and-charges.html",
+          "also_from": [],
+          "last_verified": "2026-11-15"
+        },
+        {
+          "category": "car",
+          "name": "New Car Loan",
+          "rate_min_pct": "9.49",
+          "rate_max_pct": null,
+          "rate_basis": "advertised",
+          "rate_note": null,
+          "processing_fee": {
+            "plus_gst": true,
+            "slabs": [
+              {
+                "up_to_inr": null,
+                "pct_min": "0",
+                "pct_max": "2.95",
+                "min_inr": null,
+                "max_inr": null,
+                "flat_inr_min": null,
+                "flat_inr_max": null
+              }
+            ]
+          },
+          "tenure_months_min": null,
+          "tenure_months_max": null,
+          "amount_min": null,
+          "amount_max": null,
+          "url": "https://www.tatacapital.com/vehicle-loan/car-loan/interest-rates.html",
+          "also_from": [],
+          "last_verified": "2026-11-15"
+        },
+        {
+          "category": "two_wheeler",
+          "name": "Two Wheeler Loan",
+          "rate_min_pct": "11.99",
+          "rate_max_pct": null,
+          "rate_basis": "advertised",
+          "rate_note": null,
+          "processing_fee": {
+            "plus_gst": true,
+            "slabs": [
+              {
+                "up_to_inr": null,
+                "pct_min": "0",
+                "pct_max": "4.00",
+                "min_inr": null,
+                "max_inr": null,
+                "flat_inr_min": null,
+                "flat_inr_max": null
+              }
+            ]
+          },
+          "tenure_months_min": 12,
+          "tenure_months_max": 60,
+          "amount_min": "20000",
+          "amount_max": "1500000",
+          "url": "https://www.tatacapital.com/vehicle-loan/two-wheeler-loan/rates-and-charges.html",
+          "also_from": [],
+          "last_verified": "2026-11-15"
+        },
+        {
+          "category": "home",
+          "name": "Home Loan",
+          "rate_min_pct": "8.00",
+          "rate_max_pct": "13.00",
+          "rate_basis": "advertised",
+          "rate_note": "Salaried 8.00% to 13%, self-employed 8.35% to 13%.",
+          "processing_fee": {
+            "plus_gst": true,
+            "slabs": [
+              {
+                "up_to_inr": null,
+                "pct_min": "0",
+                "pct_max": "3.00",
+                "min_inr": null,
+                "max_inr": null,
+                "flat_inr_min": null,
+                "flat_inr_max": null
+              }
+            ]
+          },
+          "tenure_months_min": null,
+          "tenure_months_max": null,
+          "amount_min": "500000",
+          "amount_max": "75000000",
+          "url": "https://www.tatacapital.com/home-loan/rates-and-charges.html",
+          "also_from": [],
+          "last_verified": "2026-11-15"
+        }
+      ]
+    },
+    {
+      "id": "lic_housing_finance",
+      "name": "LIC Housing Finance",
+      "kind": "hfc",
+      "website": "https://www.lichousing.com",
+      "products": [
+        {
+          "category": "home",
+          "name": "Griha Prakash (home loan)",
+          "rate_min_pct": "7.15",
+          "rate_max_pct": "10.25",
+          "rate_basis": "disclosed_range",
+          "rate_note": "Range of rates LIC HFL says it charged on Griha Prakash loans in Apr-Jun 2026 (its website shows no rate card).",
+          "processing_fee": {
+            "plus_gst": true,
+            "slabs": [
+              {
+                "up_to_inr": "2500000",
+                "pct_min": null,
+                "pct_max": null,
+                "min_inr": null,
+                "max_inr": null,
+                "flat_inr_min": "3000",
+                "flat_inr_max": "3000"
+              },
+              {
+                "up_to_inr": "5000000",
+                "pct_min": null,
+                "pct_max": null,
+                "min_inr": null,
+                "max_inr": null,
+                "flat_inr_min": "5000",
+                "flat_inr_max": "5000"
+              },
+              {
+                "up_to_inr": "10000000",
+                "pct_min": null,
+                "pct_max": null,
+                "min_inr": null,
+                "max_inr": null,
+                "flat_inr_min": "7500",
+                "flat_inr_max": "7500"
+              },
+              {
+                "up_to_inr": "50000000",
+                "pct_min": null,
+                "pct_max": null,
+                "min_inr": null,
+                "max_inr": null,
+                "flat_inr_min": "15000",
+                "flat_inr_max": "15000"
+              },
+              {
+                "up_to_inr": "150000000",
+                "pct_min": null,
+                "pct_max": null,
+                "min_inr": null,
+                "max_inr": null,
+                "flat_inr_min": "30000",
+                "flat_inr_max": "30000"
+              },
+              {
+                "up_to_inr": null,
+                "pct_min": null,
+                "pct_max": null,
+                "min_inr": null,
+                "max_inr": null,
+                "flat_inr_min": "50000",
+                "flat_inr_max": "50000"
+              }
+            ]
+          },
+          "tenure_months_min": null,
+          "tenure_months_max": null,
+          "amount_min": null,
+          "amount_max": null,
+          "url": "https://cdn.lichousing.com/2026/08/Interest-Rate-Range-for-Contracted-loans-for-Q1FY27.pdf",
+          "also_from": [
+            "https://cdn.lichousing.com/2026/01/fees_and_other_charges.pdf"
+          ],
+          "last_verified": "2026-11-15"
+        }
+      ]
+    }
+  ]
+}

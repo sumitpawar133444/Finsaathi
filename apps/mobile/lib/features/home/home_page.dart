@@ -8,6 +8,7 @@ import '../../state/session.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common.dart';
 import '../alerts/alerts_page.dart';
+import '../goals/goals_page.dart';
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
@@ -23,7 +24,8 @@ class HomePage extends ConsumerWidget {
           onRefresh: () async {
             ref
               ..invalidate(readinessProvider)
-              ..invalidate(alertsProvider);
+              ..invalidate(alertsProvider)
+              ..invalidate(goalsProvider);
             await ref.read(readinessProvider.future);
           },
           child: ListView(
@@ -62,6 +64,35 @@ class HomePage extends ConsumerWidget {
                   ),
                 ],
               ),
+              const SizedBox(height: SaathiSpace.m),
+              Row(
+                children: [
+                  Expanded(
+                    child: _QuickAction(
+                      icon: Icons.fact_check_outlined,
+                      label: l10n.affordTitle,
+                      color: SaathiColors.cyanDark,
+                      onTap: () => context.push('/afford'),
+                    ),
+                  ),
+                  const SizedBox(width: SaathiSpace.m),
+                  Expanded(
+                    child: _QuickAction(
+                      icon: Icons.account_balance_outlined,
+                      label: l10n.loansTitle,
+                      color: SaathiColors.navy,
+                      onTap: () => context.push('/loans'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: SaathiSpace.m),
+              _QuickAction(
+                icon: Icons.insights_outlined,
+                label: l10n.insightsTitle,
+                color: SaathiColors.cyanDark,
+                onTap: () => context.push('/insights'),
+              ),
               SectionTitle(
                 l10n.forYou,
                 trailing: TextButton(onPressed: () => context.go('/alerts'), child: Text(l10n.seeAll)),
@@ -73,6 +104,7 @@ class HomePage extends ConsumerWidget {
                     ? Text(l10n.noAlerts)
                     : Column(children: [for (final alert in items.take(3)) AlertTile(alert: alert)]),
               ),
+              const GoalsHomeCard(),
             ],
           ),
         ),
@@ -183,7 +215,7 @@ class _QuickAction extends StatelessWidget {
   );
 }
 
-/// The big red button. Tap to open the SOS screen; hold to speak straight away.
+/// The big red button: ask Saathi about any money worry. Tap to type; hold to speak straight away.
 class SosButton extends ConsumerStatefulWidget {
   const SosButton({super.key});
 
@@ -208,7 +240,7 @@ class _SosButtonState extends ConsumerState<SosButton> {
     if (!_listening) return;
     setState(() => _listening = false);
     final audio = await ref.read(voiceRecorderProvider).stop();
-    if (mounted) await context.push('/sos', extra: audio);
+    if (mounted) await context.push('/assistant', extra: audio);
   }
 
   @override
@@ -220,7 +252,7 @@ class _SosButtonState extends ConsumerState<SosButton> {
       hint: l10n.sosButtonHint,
       excludeSemantics: true,
       child: GestureDetector(
-        onTap: () => context.push('/sos'),
+        onTap: () => context.push('/assistant'),
         onLongPressStart: (_) => _startHold(),
         onLongPressEnd: (_) => _endHold(),
         child: AnimatedContainer(

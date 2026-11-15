@@ -1,0 +1,14 @@
+# Savings goals (M10, docs/V1_TO_V2_PARITY.md §5). Read by core/decision/goals.py.
+# Limits and rounding ported from v1: services/api/src/routes/money.ts (goal validation) and services/api/src/goals.ts
+# (computeGoal rounds the monthly need up to the next ₹100 so rounding never makes a goal miss its date).
+source: >-
+  FinSaathi product policy for savings goals, ported from the v1 API (services/api/src/goals.ts computeGoal and the
+  goal schema in services/api/src/routes/money.ts).
+last_verified: "2026-11-15"
+
+# Largest target, saved amount or monthly contribution a goal can hold, in rupees.
+max_amount: 1000000000
+# How many goals one person can keep (any status).
+max_goals_per_user: 20
+# The monthly amount needed is rounded up to a multiple of this many rupees.
+rounding_step: 100

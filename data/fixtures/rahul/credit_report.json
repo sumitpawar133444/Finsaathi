@@ -1,0 +1,67 @@
+{
+  "fixture_id": "rahul-credit-report-v1",
+  "synthetic": true,
+  "notice": "Synthetic credit report for the Saathi 2.0 demo (M12). Every account, lender and number is invented. It is not a CIBIL, Experian, Equifax or CRIF report, and no bureau was contacted. Keyed by the fixture users' phone numbers (invalid +91 0 prefix).",
+  "bureau": "Mock credit bureau (synthetic)",
+  "reports": {
+    "+910000000101": {
+      "report_id": "SYN-CR-RAHUL-0001",
+      "as_of": "2026-12-01",
+      "accounts": [
+        {
+          "account_id": "XXXXXX5521",
+          "type": "home_loan",
+          "secured": true,
+          "lender": "Demo Home Finance Ltd (synthetic)",
+          "opened": "2019-07-05",
+          "sanctioned": "1150000.00",
+          "outstanding": "395800.00",
+          "emi": "14200.00",
+          "status": "active"
+        },
+        {
+          "account_id": "XXXXXX0418",
+          "type": "credit_card",
+          "secured": false,
+          "lender": "Demo Card Services (synthetic)",
+          "opened": "2018-02-20",
+          "limit": "150000.00",
+          "outstanding": "31000.00",
+          "status": "active"
+        },
+        {
+          "account_id": "XXXXXX7702",
+          "type": "credit_card",
+          "secured": false,
+          "lender": "Demo Bank Platinum Card (synthetic)",
+          "opened": "2016-08-11",
+          "limit": "40000.00",
+          "outstanding": "1500.00",
+          "status": "active"
+        },
+        {
+          "account_id": "XXXXXX3310",
+          "type": "personal_loan",
+          "secured": false,
+          "lender": "Demo Finance Ltd (synthetic)",
+          "opened": "2020-01-15",
+          "closed": "2023-01-15",
+          "sanctioned": "200000.00",
+          "outstanding": "0.00",
+          "status": "closed"
+        }
+      ],
+      "payment_history": {
+        "on_time_payments": 118,
+        "late_payments": [{ "account_id": "XXXXXX0418", "dpd": 30, "months_ago": 20 }]
+      },
+      "enquiries_6m": 1,
+      "new_accounts_6m": 0
+    }
+  },
+  "expected": {
+    "note": "saathi-credit-v1 with config/rules/credit.yaml: payment history 180 (one 30-day late payment 20 months ago: 60 x 0.5), card use 160 (32,500 of 1,90,000 = 17%), credit age 90 (oldest account 10 years 4 months), credit mix 60, new credit 45 (one enquiry). 300 + 535 = 835.",
+    "score": 835,
+    "band": "excellent"
+  }
+}

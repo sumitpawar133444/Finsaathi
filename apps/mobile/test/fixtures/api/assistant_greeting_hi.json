@@ -1,0 +1,59 @@
+{
+  "conversation": {
+    "id": "523e6ccc-b5a2-4bd9-a3ec-232dbf51fd2e",
+    "title": "नमस्ते",
+    "intent": "greeting",
+    "created_at": "2026-12-02T14:00:00Z",
+    "updated_at": "2026-12-02T14:00:00Z",
+    "last_message": "नमस्ते, मैं Saathi हूँ, FinSaathi में आपका पैसों का साथी। अपनी कोई भी पैसों की चिंता बताइए, जैसे अस्पताल का बिल, धोखाधड़ी, फेल पेमेंट, सैलरी से पहले EMI या कोई बड़ी खरीद। या इनमें से एक चुनिए:"
+  },
+  "user": {
+    "id": "a558266e-cee0-4b85-86a1-860a8775db1d",
+    "role": "user",
+    "text": "नमस्ते",
+    "intent": "greeting",
+    "created_at": "2026-12-02T14:00:00Z",
+    "facts": [],
+    "actions": [],
+    "card": null
+  },
+  "reply": {
+    "id": "96db7cc5-2c22-40c4-9859-61c9439b658e",
+    "role": "saathi",
+    "text": "नमस्ते, मैं Saathi हूँ, FinSaathi में आपका पैसों का साथी। अपनी कोई भी पैसों की चिंता बताइए, जैसे अस्पताल का बिल, धोखाधड़ी, फेल पेमेंट, सैलरी से पहले EMI या कोई बड़ी खरीद। या इनमें से एक चुनिए:",
+    "intent": "greeting",
+    "created_at": "2026-12-02T14:00:00Z",
+    "facts": [],
+    "actions": [
+      {
+        "kind": "reply",
+        "label": "मुझे कार खरीदनी है",
+        "route": null,
+        "params": null,
+        "reply": "मुझे कार खरीदनी है"
+      },
+      {
+        "kind": "reply",
+        "label": "मेरी सैलरी लेट है",
+        "route": null,
+        "params": null,
+        "reply": "मेरी सैलरी लेट है"
+      },
+      {
+        "kind": "reply",
+        "label": "अस्पताल में इमरजेंसी है",
+        "route": null,
+        "params": null,
+        "reply": "अस्पताल में इमरजेंसी है"
+      },
+      {
+        "kind": "reply",
+        "label": "मेरे साथ धोखा हुआ",
+        "route": null,
+        "params": null,
+        "reply": "मेरे साथ धोखा हुआ"
+      }
+    ],
+    "card": null
+  }
+}

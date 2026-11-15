@@ -153,10 +153,34 @@ class FakeSaathiApi implements SaathiApi {
     return (await family()).members.first;
   }
 
+  // --- voice ---
+
+  /// The consent flag each transcribe call carried, in order.
+  final transcribeConsents = <bool>[];
+
+  /// Every read-aloud request: (text, language, consent).
+  final spoken = <(String, String, bool)>[];
+
+  /// Makes speak fail while set.
+  ApiException? speakError;
+
   @override
-  Future<Transcript> transcribe(List<int> audio, {String mimeType = 'audio/m4a', String? languageHint}) async {
+  Future<Transcript> transcribe(
+    List<int> audio, {
+    String mimeType = 'audio/m4a',
+    String? languageHint,
+    bool consent = false,
+  }) async {
     _record('transcribe', audio.length);
+    transcribeConsents.add(consent);
     return Transcript.fromJson(fixtureMap('transcript'));
+  }
+
+  @override
+  Future<SpeechClip> speak(String text, {required String language, bool consent = false}) async {
+    spoken.add((text, language, consent));
+    if (speakError != null) throw speakError!;
+    return const SpeechClip(bytes: [0x52, 0x49, 0x46, 0x46], mimeType: 'audio/wav');
   }
 
   @override
@@ -295,6 +319,214 @@ class FakeSaathiApi implements SaathiApi {
     return (await vaultDocuments()).first;
   }
 
+  // --- savings goals ---
+
+  /// The goals the server holds, as it returned them (tool/export_fixtures.py).
+  List<Json> goalRows = fixtureList('goals');
+
+  /// Makes createGoal and updateGoal fail while set, e.g. with the server's 422.
+  ApiException? goalError;
+
+  @override
+  Future<List<Goal>> listGoals() async => goalRows.map(Goal.fromJson).toList();
+
+  @override
+  Future<Goal> getGoal(String id) async => Goal.fromJson(goalRows.firstWhere((row) => row['id'] == id));
+
+  /// The new goal is the fixture goal with the user's fields: its computed figures are the fixture's, as sent.
+  @override
+  Future<Goal> createGoal(Json fields) async {
+    _record('createGoal', fields);
+    if (goalError != null) throw goalError!;
+    final row = {...fixtureMap('goal'), ...fields, 'id': 'goal-${goalRows.length + 1}'};
+    goalRows = [...goalRows, row];
+    return Goal.fromJson(row);
+  }
+
+  @override
+  Future<Goal> updateGoal(String id, Json changes) async {
+    _record('updateGoal', {'id': id, ...changes});
+    if (goalError != null) throw goalError!;
+    goalRows = [
+      for (final row in goalRows) row['id'] == id ? {...row, ...changes} : row,
+    ];
+    return getGoal(id);
+  }
+
+  @override
+  Future<void> deleteGoal(String id) async {
+    _record('deleteGoal', id);
+    goalRows = [
+      for (final row in goalRows)
+        if (row['id'] != id) row,
+    ];
+  }
+
+  // --- loans and affordability ---
+
+  /// Replaces the answer to the next afford calls, e.g. 'afford_needs_input'. Null answers like the server: a verdict
+  /// from account data under an active affordability consent or from typed income and spending, else the needs.
+  String? affordFixture;
+
+  /// Replaces the answer outright (wins over [affordFixture]), e.g. a fixture changed to carry a goal impact.
+  Json? affordJson;
+
+  /// Every afford request, in order.
+  final affordRequests = <Json>[];
+
+  /// Every compare request, in order: (category, amount, tenure months).
+  final compareRequests = <(String, String, int?)>[];
+
+  @override
+  Future<LenderCatalogue> lenders() async => LenderCatalogue.fromJson(fixtureMap('lenders'));
+
+  @override
+  Future<LoanComparison> compareLoans(String category, String amount, {int? tenureMonths}) async {
+    compareRequests.add((category, amount, tenureMonths));
+    _record('compareLoans', {'category': category, 'amount': amount, 'tenure_months': tenureMonths});
+    return LoanComparison.fromJson(fixtureMap('loans_compare_car'));
+  }
+
+  @override
+  Future<AffordResult> afford(AffordRequest request) async {
+    final body = request.toJson();
+    affordRequests.add(body);
+    _record('afford', body);
+    final typed = body.containsKey('monthly_income') && body.containsKey('monthly_expenses');
+    final consented = consentRows.any((row) => row['template'] == 'affordability' && row['status'] == 'ACTIVE');
+    if (affordJson case final json?) return AffordResult.fromJson(json);
+    final json = fixtureMap(affordFixture ?? (typed || consented ? 'afford_car' : 'afford_needs_input'));
+    if (affordFixture == null && typed) json['data_source'] = 'you_entered';
+    return AffordResult.fromJson(json);
+  }
+
+  // --- money picture ---
+
+  /// Clear to answer like the server without the spending-insights consent (403 with needs_consent).
+  bool insightsConsented = true;
+
+  /// Clear to answer like the server without the credit-report consent.
+  bool creditConsented = true;
+
+  ApiException _needsConsent(String template) =>
+      ApiException(fixtureMap('insights_needs_consent')['detail'] as String, status: 403, needsConsent: template);
+
+  @override
+  Future<InsightsReport> insights({String? month}) async {
+    _record('insights', month);
+    if (!insightsConsented) throw _needsConsent('insights');
+    return InsightsReport.fromJson(fixtureMap('insights'));
+  }
+
+  @override
+  Future<NetWorth> netWorth() async => NetWorth.fromJson(fixtureMap('net_worth'));
+
+  @override
+  Future<CreditHealth> credit() async {
+    if (!creditConsented) throw _needsConsent('credit_report');
+    return CreditHealth.fromJson(fixtureMap('credit'));
+  }
+
+  @override
+  Future<CreditHealth> grantCreditConsent() async {
+    _record('grantCreditConsent');
+    creditConsented = true;
+    return CreditHealth.fromJson(fixtureMap('credit'));
+  }
+
+  @override
+  Future<void> revokeCreditConsent() async {
+    _record('revokeCreditConsent');
+    creditConsented = false;
+  }
+
+  @override
+  Future<CreditSimulation> simulateCredit(String scenario) async {
+    _record('simulateCredit', scenario);
+    return CreditSimulation.fromJson({...fixtureMap('credit_simulate'), 'scenario': scenario});
+  }
+
+  @override
+  Future<WhatIfResult> whatIf({int salaryDelayDays = 0, List<String> skip = const []}) async {
+    _record('whatIf', {'salary_delay_days': salaryDelayDays, 'skip': skip});
+    return WhatIfResult.fromJson(fixtureMap('what_if_salary_delay'));
+  }
+
+  // --- Saathi chat ---
+
+  /// The fixture holding the real API's answer to each message (tool/export_fixtures.py). Other messages get the
+  /// greeting reply, with the user's text as sent.
+  Map<String, String> chatReplies = {
+    'Hello': 'assistant_greeting',
+    'नमस्ते': 'assistant_greeting_hi',
+    'नमस्कार, तुम्ही काय करू शकता?': 'assistant_greeting_mr',
+    'I want to buy a car': 'assistant_car_1',
+    '8 lakh': 'assistant_car_2',
+    'Mera EMI Friday ko hai lekin salary Monday ko aayegi': 'assistant_emi',
+    'How prepared am I for an emergency?': 'assistant_readiness',
+    'Baba ko hospital le gaye, surgery hai. Deposit maang rahe hain.': 'assistant_hospital',
+    'I want to save 10 lakh for a car by December 2028': 'assistant_goal_draft',
+    'Can I afford a car for 8 lakh?': 'assistant_afford',
+    'I need a car loan of 6.4 lakh': 'assistant_loan',
+    'How much did I spend last month?': 'assistant_insights',
+    'What is my net worth?': 'assistant_net_worth',
+    'What is my credit score?': 'assistant_credit',
+    'What if my salary is late by 10 days?': 'assistant_what_if',
+  };
+
+  /// Every message sent, in order: (text, conversation id).
+  final sentMessages = <(String, String?)>[];
+
+  /// Makes sendMessage fail while set.
+  ApiException? sendError;
+
+  /// Holds sendMessage until completed, so a test can see the typing indicator.
+  Completer<void>? holdSend;
+
+  List<Json> conversationRows = fixtureList('assistant_conversations');
+
+  @override
+  Future<SendResult> sendMessage(String text, {String? conversationId}) async {
+    sentMessages.add((text, conversationId));
+    _record('sendMessage', {'text': text, 'conversation_id': conversationId});
+    if (holdSend != null) await holdSend!.future;
+    if (sendError != null) throw sendError!;
+    final json = fixtureMap(chatReplies[text] ?? 'assistant_greeting');
+    json['user'] = {...json['user'] as Map, 'text': text};
+    if (conversationId != null) json['conversation'] = {...json['conversation'] as Map, 'id': conversationId};
+    return SendResult.fromJson(json);
+  }
+
+  @override
+  Future<List<ConversationSummary>> conversations() async =>
+      conversationRows.map(ConversationSummary.fromJson).toList();
+
+  @override
+  Future<ConversationDetail> conversation(String id) async {
+    _record('conversation', id);
+    final detail = fixtureMap('assistant_car_conversation');
+    if (detail['id'] != id) throw const ApiException('Conversation not found.', status: 404);
+    return ConversationDetail.fromJson(detail);
+  }
+
+  @override
+  Future<ConversationSummary> renameConversation(String id, String title) async {
+    _record('renameConversation', {'id': id, 'title': title});
+    conversationRows = [
+      for (final row in conversationRows) row['id'] == id ? {...row, 'title': title} : row,
+    ];
+    return ConversationSummary.fromJson(conversationRows.firstWhere((row) => row['id'] == id));
+  }
+
+  @override
+  Future<void> deleteConversation(String id) async {
+    _record('deleteConversation', id);
+    conversationRows = [
+      for (final row in conversationRows)
+        if (row['id'] != id) row,
+    ];
+  }
+
   @override
   Future<void> seedRahul() async => _record('seedRahul');
 
@@ -346,6 +578,31 @@ class FakeRecorder implements VoiceRecorder {
 
   @override
   Future<void> cancel() async => recording = false;
+}
+
+/// Read-aloud without a speaker: [finish] ends the clip that is playing, as the end of the audio would.
+class FakePlayback implements AudioPlayback {
+  final played = <(int, String)>[];
+  Completer<void>? _playing;
+
+  bool get playing => _playing != null;
+
+  @override
+  Future<void> play(List<int> bytes, {required String mimeType}) async {
+    await stop();
+    played.add((bytes.length, mimeType));
+    final playing = _playing = Completer<void>();
+    await playing.future;
+  }
+
+  void finish() => stop();
+
+  @override
+  Future<void> stop() async {
+    final playing = _playing;
+    _playing = null;
+    if (playing != null && !playing.isCompleted) playing.complete();
+  }
 }
 
 class FakePhotos implements PhotoSource {

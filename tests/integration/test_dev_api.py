@@ -15,9 +15,12 @@ from db.models import (
     AAConsent,
     Account,
     AuditLog,
+    CreditReport,
     FamilyMember,
     FamilyScope,
     FISnapshot,
+    Goal,
+    Holding,
     Policy,
     PolicyClause,
     Transaction,
@@ -41,14 +44,25 @@ def test_seed_creates_the_rahul_scenario(client: TestClient, session: Session) -
     assert body["counts"] == {
         "users": 2,
         "family_members": 1,
-        "aa_consents": 1,
-        "fi_snapshots": 2,
+        # Rahul's consents, each holding its own copy of what it fetched: cash-flow alerts (12 months), affordability,
+        # insights and what-ifs (6 months each), and net worth (current values only: two balances and five
+        # holdings, no transactions). Baba has none.
+        "aa_consents": 5,
+        "fi_snapshots": 15,
         "accounts": 2,
-        "transactions": 500,
+        "transactions": 500 + 3 * 251,
+        "holdings": 5,
         "policies": 1,
         "vault_documents": 1,
+        "goals": 2,
+        "credit_consents": 1,
     }
     rahul = session.execute(select(User).where(User.phone_lookup == phone_lookup("+910000000101"))).scalar_one()
+    goals = session.execute(select(Goal).order_by(Goal.created_at)).scalars().all()
+    assert [(g.user_id, g.name, g.type, g.target_amount, g.current_savings) for g in goals] == [
+        (rahul.id, "Emergency fund", "emergency_fund", Decimal("150000.00"), Decimal("60000.00")),
+        (rahul.id, "Car", "vehicle", Decimal("800000.00"), Decimal("120000.00")),
+    ]
     assert (rahul.name, rahul.language, rahul.city) == ("Rahul Deshmukh", "hinglish", "Pune (Hinjewadi)")
 
     balances = {
@@ -104,7 +118,8 @@ def test_seed_is_idempotent(client: TestClient, session: Session) -> None:
     assert second["replaced_users"] == 2
     assert first["users"] != second["users"]
     assert session.execute(select(func.count()).select_from(User)).scalar_one() == 2
-    assert session.execute(select(func.count()).select_from(Transaction)).scalar_one() == 500
+    assert session.execute(select(func.count()).select_from(Transaction)).scalar_one() == 1253
+    assert session.execute(select(func.count()).select_from(CreditReport)).scalar_one() == 1
     # The audit log keeps both seeds and stays a valid chain.
     seeds = session.execute(select(func.count()).where(AuditLog.action == "dev.seed.rahul")).scalar_one()
     assert seeds == 2
@@ -117,30 +132,69 @@ def test_seed_without_family_circle(client: TestClient, session: Session) -> Non
     assert session.execute(select(func.count()).select_from(FamilyMember)).scalar_one() == 0
 
 
-def test_revoking_a_consent_deletes_the_data_fetched_under_it(client: TestClient, session: Session) -> None:
+@pytest.mark.parametrize(
+    ("template", "other_template"),
+    [
+        ("cashflow_alerts", "affordability"),
+        ("affordability", "cashflow_alerts"),
+        ("insights", "what_if"),
+        ("what_if", "insights"),
+        ("net_worth", "cashflow_alerts"),
+    ],
+)
+def test_deleting_a_consent_deletes_only_the_data_fetched_under_it(
+    client: TestClient, session: Session, template: str, other_template: str
+) -> None:
     seed(client)
-    consent = session.execute(select(AAConsent)).scalar_one()
+    consent = session.execute(select(AAConsent).where(AAConsent.template == template)).scalar_one()
+    other = session.execute(select(AAConsent).where(AAConsent.template == other_template)).scalar_one()
+
+    def held(model: Any, consent_id: Any) -> int:
+        statement = select(func.count()).select_from(model)
+        if model is Transaction:
+            statement = statement.join(Account)
+        column = {Account: Account.consent_id, Transaction: Account.consent_id, Holding: Holding.consent_id}.get(
+            model, FISnapshot.consent_id
+        )
+        return int(session.execute(statement.where(column == consent_id)).scalar_one())
+
+    kept = {model: held(model, other.id) for model in (FISnapshot, Account, Transaction)}
+    held_before = held(Holding, consent.id)
+    assert (held_before > 0) == (template == "net_worth"), "only the net-worth consent fetched holdings"
     session.delete(consent)
     session.commit()
+    for model in (FISnapshot, Account, Transaction, Holding):
+        assert held(model, consent.id) == 0, model.__name__
     for model in (FISnapshot, Account, Transaction):
-        assert session.execute(select(func.count()).select_from(model)).scalar_one() == 0, model.__name__
+        assert held(model, other.id) == kept[model] > 0, f"{model.__name__} of the other consent stays"
     # The uploaded policy was not fetched under the consent, so it stays.
     assert session.execute(select(func.count()).select_from(Policy)).scalar_one() == 1
 
 
 def test_snapshot_payload_round_trips_and_expires_with_data_life(client: TestClient, session: Session) -> None:
     seed(client)
-    snapshot = session.execute(select(FISnapshot).where(FISnapshot.fip_id == "MOCK-FIP-DEMOBANK")).scalar_one()
+    cashflow = session.execute(select(AAConsent).where(AAConsent.template == "cashflow_alerts")).scalar_one()
+    snapshot = session.execute(
+        select(FISnapshot).where(FISnapshot.fip_id == "MOCK-FIP-DEMOBANK", FISnapshot.consent_id == cashflow.id)
+    ).scalar_one()
     assert snapshot.payload["synthetic"] is True
     account = snapshot.payload["account"]
     assert account["summary"]["currentBalance"] == "11000.00"
     assert (
         len(account["transactions"]["transaction"])
         == session.execute(
-            select(func.count()).select_from(Transaction).join(Account).where(Account.masked_number == "XXXXXXXX4521")
+            select(func.count())
+            .select_from(Transaction)
+            .join(Account)
+            .where(Account.masked_number == "XXXXXXXX4521", Account.consent_id == cashflow.id)
         ).scalar_one()
     )
     assert (snapshot.delete_after - snapshot.fetched_at).days == 90
+    affordability = session.execute(select(AAConsent).where(AAConsent.template == "affordability")).scalar_one()
+    afford = session.execute(
+        select(FISnapshot).where(FISnapshot.fip_id == "MOCK-FIP-DEMOBANK", FISnapshot.consent_id == affordability.id)
+    ).scalar_one()
+    assert (afford.delete_after - afford.fetched_at).days == 30, "the affordability consent keeps data 30 days"
 
 
 def test_time_travel_moves_the_clock_and_is_audited(client: TestClient, session: Session) -> None:

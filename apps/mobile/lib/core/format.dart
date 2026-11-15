@@ -18,6 +18,21 @@ String formatInr(Object? amount) {
   return '${negative ? '-' : ''}₹${_groupIndian(whole)}${paise == '00' ? '' : '.$paise'}';
 }
 
+/// A ratio the API sent as a decimal string ("0.337") as a percentage ("33.7%"), by moving the decimal point in the
+/// string rather than multiplying. Anything that is not a plain decimal is returned as is.
+String formatRatioPct(Object? ratio) {
+  if (ratio == null) return '—';
+  var text = ratio.toString().trim();
+  if (!_decimal.hasMatch(text)) return text;
+  final negative = text.startsWith('-');
+  if (negative) text = text.substring(1);
+  final parts = text.split('.');
+  final fraction = (parts.length > 1 ? parts[1] : '').padRight(2, '0');
+  final whole = '${parts[0]}${fraction.substring(0, 2)}'.replaceFirst(RegExp(r'^0+(?=\d)'), '');
+  final rest = fraction.substring(2).replaceFirst(RegExp(r'0+$'), '');
+  return '${negative ? '-' : ''}$whole${rest.isEmpty ? '' : '.$rest'}%';
+}
+
 String _groupIndian(String digits) {
   if (digits.length <= 3) return digits;
   final lastThree = digits.substring(digits.length - 3);
@@ -45,3 +60,9 @@ DateTime parseDay(String isoDate) {
 }
 
 String formatDay(String isoDate, String locale) => DateFormat.yMMMd(locale).format(parseDay(isoDate));
+
+/// "2027-06" as "June 2027" in the user's language.
+String formatMonth(String isoMonth, String locale) {
+  final parts = isoMonth.split('-').map(int.parse).toList();
+  return DateFormat.yMMMM(locale).format(DateTime(parts[0], parts[1]));
+}

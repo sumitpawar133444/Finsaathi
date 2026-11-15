@@ -1,0 +1,40 @@
+{
+  "conversation": {
+    "id": "73ec9e0b-ff20-468c-82e7-a89c97940b98",
+    "title": "How much did I spend last month?",
+    "intent": "cashflow",
+    "created_at": "2026-12-02T14:00:00Z",
+    "updated_at": "2026-12-02T14:00:00Z",
+    "last_message": "दर महिन्याला तुमचे पैसे कुठे जातात हे दाखवण्यासाठी मला खर्चाच्या माहितीसाठी तुमचा बँक डेटा वाचण्याची परवानगी हवी. संमती द्या आणि मग पुन्हा विचारा."
+  },
+  "user": {
+    "id": "a7baede3-0634-47ed-96e6-2c1f8ca2c270",
+    "role": "user",
+    "text": "How much did I spend last month?",
+    "intent": "cashflow",
+    "created_at": "2026-12-02T14:00:00Z",
+    "facts": [],
+    "actions": [],
+    "card": null
+  },
+  "reply": {
+    "id": "705d0efd-e60f-4434-9ef6-9171e3f0a41c",
+    "role": "saathi",
+    "text": "दर महिन्याला तुमचे पैसे कुठे जातात हे दाखवण्यासाठी मला खर्चाच्या माहितीसाठी तुमचा बँक डेटा वाचण्याची परवानगी हवी. संमती द्या आणि मग पुन्हा विचारा.",
+    "intent": "cashflow",
+    "created_at": "2026-12-02T14:00:00Z",
+    "facts": [],
+    "actions": [
+      {
+        "kind": "open",
+        "label": "संमती द्या",
+        "route": "consents",
+        "params": {
+          "template": "insights"
+        },
+        "reply": null
+      }
+    ],
+    "card": null
+  }
+}

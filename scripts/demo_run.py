@@ -278,6 +278,8 @@ def main() -> int:
             "MOCK_AA_DELIVER_WEBHOOKS": "false",
             "SIGNALS_SCHEDULER_ENABLED": "false",
             "SAATHI_OPENAI_API_KEY": "",
+            "SPEECH_PROVIDER": "mock",
+            "SARVAM_API_KEY": "",
             "OTEL_EXPORTER_OTLP_ENDPOINT": "",
             "SENTRY_DSN": "",
             "LOG_LEVEL": "WARNING",

@@ -1844,6 +1844,1554 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Go to home'**
   String get obGoHome;
+
+  /// No description provided for @chatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saathi'**
+  String get chatTitle;
+
+  /// No description provided for @chatEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi, I\'m Saathi'**
+  String get chatEmptyTitle;
+
+  /// No description provided for @chatEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell me any money worry in your own words: a hospital bill, a scam, a late salary or a big purchase. I\'ll show you where every number comes from.'**
+  String get chatEmptyBody;
+
+  /// No description provided for @chatStarterCar.
+  ///
+  /// In en, this message translates to:
+  /// **'I want to buy a car'**
+  String get chatStarterCar;
+
+  /// No description provided for @chatStarterSalary.
+  ///
+  /// In en, this message translates to:
+  /// **'My salary is late'**
+  String get chatStarterSalary;
+
+  /// No description provided for @chatStarterHospital.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospital emergency'**
+  String get chatStarterHospital;
+
+  /// No description provided for @chatStarterScam.
+  ///
+  /// In en, this message translates to:
+  /// **'I was scammed'**
+  String get chatStarterScam;
+
+  /// No description provided for @chatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type your money worry…'**
+  String get chatHint;
+
+  /// No description provided for @chatSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get chatSend;
+
+  /// No description provided for @chatMicStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak your message'**
+  String get chatMicStart;
+
+  /// No description provided for @chatMicStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop recording'**
+  String get chatMicStop;
+
+  /// No description provided for @chatTranscriptCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check this is what you said, then send.'**
+  String get chatTranscriptCheck;
+
+  /// No description provided for @chatTyping.
+  ///
+  /// In en, this message translates to:
+  /// **'Saathi is typing…'**
+  String get chatTyping;
+
+  /// No description provided for @chatYouSaid.
+  ///
+  /// In en, this message translates to:
+  /// **'You said: {text}'**
+  String chatYouSaid(String text);
+
+  /// No description provided for @chatSaathiSaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Saathi said: {text}'**
+  String chatSaathiSaid(String text);
+
+  /// No description provided for @chatNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent.'**
+  String get chatNotSent;
+
+  /// No description provided for @chatHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Your conversations'**
+  String get chatHistory;
+
+  /// No description provided for @chatNoConversations.
+  ///
+  /// In en, this message translates to:
+  /// **'No conversations yet.'**
+  String get chatNoConversations;
+
+  /// No description provided for @chatNewConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'New conversation'**
+  String get chatNewConversation;
+
+  /// No description provided for @chatUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {date}'**
+  String chatUpdated(String date);
+
+  /// No description provided for @chatOptionsFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Options for {title}'**
+  String chatOptionsFor(String title);
+
+  /// No description provided for @chatRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get chatRename;
+
+  /// No description provided for @chatRenameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename conversation'**
+  String get chatRenameTitle;
+
+  /// No description provided for @chatSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get chatSave;
+
+  /// No description provided for @chatDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get chatDelete;
+
+  /// No description provided for @chatDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this conversation? This cannot be undone.'**
+  String get chatDeleteConfirm;
+
+  /// No description provided for @chatCashflowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cash flow'**
+  String get chatCashflowTitle;
+
+  /// No description provided for @chatBalanceOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance on {date}'**
+  String chatBalanceOn(String date);
+
+  /// No description provided for @chatLowestOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest expected, {date}'**
+  String chatLowestOn(String date);
+
+  /// No description provided for @chatNextEmiOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Next EMI, {date}'**
+  String chatNextEmiOn(String date);
+
+  /// No description provided for @chatShortfallOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Short by, {date}'**
+  String chatShortfallOn(String date);
+
+  /// No description provided for @chatBalanceTrend.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected balance over the next {days} days'**
+  String chatBalanceTrend(int days);
+
+  /// No description provided for @goalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get goalsTitle;
+
+  /// No description provided for @goalsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a goal'**
+  String get goalsAdd;
+
+  /// No description provided for @goalsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No goals yet'**
+  String get goalsEmptyTitle;
+
+  /// No description provided for @goalsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving for a car, a home or a rainy day? Add a goal and Saathi works out how much to put aside each month.'**
+  String get goalsEmptyBody;
+
+  /// No description provided for @goalsAskHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Or tell Saathi in your own words, like “I want to save 10 lakh for a car by December 2028”.'**
+  String get goalsAskHint;
+
+  /// No description provided for @goalsAskSaathi.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask Saathi'**
+  String get goalsAskSaathi;
+
+  /// No description provided for @goalsCompletedSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed ({count})'**
+  String goalsCompletedSection(int count);
+
+  /// No description provided for @goalsAllComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Every goal is complete. Add a new one when you\'re ready.'**
+  String get goalsAllComplete;
+
+  /// No description provided for @goalsStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get goalsStatusActive;
+
+  /// No description provided for @goalsStatusPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get goalsStatusPaused;
+
+  /// No description provided for @goalsStatusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get goalsStatusCompleted;
+
+  /// No description provided for @goalsSavedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{saved} saved of {target}'**
+  String goalsSavedOf(String saved, String target);
+
+  /// No description provided for @goalsProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% saved'**
+  String goalsProgress(int percent);
+
+  /// No description provided for @goalsRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Still to save'**
+  String get goalsRemaining;
+
+  /// No description provided for @goalsRequiredMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed each month'**
+  String get goalsRequiredMonthly;
+
+  /// No description provided for @goalsTargetMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Target month'**
+  String get goalsTargetMonth;
+
+  /// No description provided for @goalsExpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected to finish'**
+  String get goalsExpected;
+
+  /// No description provided for @goalsOnTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'On track for your target month'**
+  String get goalsOnTrack;
+
+  /// No description provided for @goalsOffTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on track at your current monthly amount'**
+  String get goalsOffTrack;
+
+  /// No description provided for @goalsOptionsFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Options for {name}'**
+  String goalsOptionsFor(String name);
+
+  /// No description provided for @goalsEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get goalsEdit;
+
+  /// No description provided for @goalsPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get goalsPause;
+
+  /// No description provided for @goalsResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get goalsResume;
+
+  /// No description provided for @goalsComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark complete'**
+  String get goalsComplete;
+
+  /// No description provided for @goalsReopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen'**
+  String get goalsReopen;
+
+  /// No description provided for @goalsDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get goalsDelete;
+
+  /// No description provided for @goalsDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the goal “{name}”? This cannot be undone.'**
+  String goalsDeleteConfirm(String name);
+
+  /// No description provided for @goalsNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New goal'**
+  String get goalsNewTitle;
+
+  /// No description provided for @goalsEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit goal'**
+  String get goalsEditTitle;
+
+  /// No description provided for @goalsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal name'**
+  String get goalsName;
+
+  /// No description provided for @goalsType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get goalsType;
+
+  /// No description provided for @goalsTargetAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Target amount (₹)'**
+  String get goalsTargetAmount;
+
+  /// No description provided for @goalsCurrentSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved so far (₹)'**
+  String get goalsCurrentSavings;
+
+  /// No description provided for @goalsMonthlyContribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly saving (₹, optional)'**
+  String get goalsMonthlyContribution;
+
+  /// No description provided for @goalsTargetMonthOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Target month (optional)'**
+  String get goalsTargetMonthOptional;
+
+  /// No description provided for @goalsNoTargetMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get goalsNoTargetMonth;
+
+  /// No description provided for @goalsClearMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear target month'**
+  String get goalsClearMonth;
+
+  /// No description provided for @goalsPickMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the target month'**
+  String get goalsPickMonth;
+
+  /// No description provided for @goalsPreviousYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous year'**
+  String get goalsPreviousYear;
+
+  /// No description provided for @goalsNextYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Next year'**
+  String get goalsNextYear;
+
+  /// No description provided for @goalsPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get goalsPriority;
+
+  /// No description provided for @goalsPriorityHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get goalsPriorityHigh;
+
+  /// No description provided for @goalsPriorityMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get goalsPriorityMedium;
+
+  /// No description provided for @goalsPriorityLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get goalsPriorityLow;
+
+  /// No description provided for @goalsTypeEmergencyFund.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency fund'**
+  String get goalsTypeEmergencyFund;
+
+  /// No description provided for @goalsTypeHome.
+  ///
+  /// In en, this message translates to:
+  /// **'House'**
+  String get goalsTypeHome;
+
+  /// No description provided for @goalsTypeVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle'**
+  String get goalsTypeVehicle;
+
+  /// No description provided for @goalsTypeEducation.
+  ///
+  /// In en, this message translates to:
+  /// **'Education'**
+  String get goalsTypeEducation;
+
+  /// No description provided for @goalsTypeWedding.
+  ///
+  /// In en, this message translates to:
+  /// **'Wedding'**
+  String get goalsTypeWedding;
+
+  /// No description provided for @goalsTypeTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel'**
+  String get goalsTypeTravel;
+
+  /// No description provided for @goalsTypeRetirement.
+  ///
+  /// In en, this message translates to:
+  /// **'Retirement'**
+  String get goalsTypeRetirement;
+
+  /// No description provided for @goalsTypeDebtRepayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay off a loan'**
+  String get goalsTypeDebtRepayment;
+
+  /// No description provided for @goalsTypeCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get goalsTypeCustom;
+
+  /// No description provided for @goalsFieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fill this in'**
+  String get goalsFieldRequired;
+
+  /// No description provided for @goalsChooseType.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a type'**
+  String get goalsChooseType;
+
+  /// No description provided for @goalsAmountFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter rupees in digits, like 150000'**
+  String get goalsAmountFormat;
+
+  /// No description provided for @goalsSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save goal'**
+  String get goalsSave;
+
+  /// No description provided for @goalsSavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal saved'**
+  String get goalsSavedTitle;
+
+  /// No description provided for @goalsSavedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Saathi worked out these figures from what you entered.'**
+  String get goalsSavedBody;
+
+  /// No description provided for @goalsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get goalsDone;
+
+  /// No description provided for @goalsDraftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal to save for'**
+  String get goalsDraftTitle;
+
+  /// No description provided for @goalsTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get goalsTarget;
+
+  /// No description provided for @goalsSavedSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved so far'**
+  String get goalsSavedSoFar;
+
+  /// No description provided for @goalsHomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your goals'**
+  String get goalsHomeTitle;
+
+  /// No description provided for @goalsHomeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving for something? Set a goal and Saathi shows how much to put aside each month.'**
+  String get goalsHomeEmpty;
+
+  /// No description provided for @goalsSetGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a goal'**
+  String get goalsSetGoal;
+
+  /// No description provided for @goalsNeededEachMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed each month: {amount}'**
+  String goalsNeededEachMonth(String amount);
+
+  /// No description provided for @goalsYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get goalsYes;
+
+  /// No description provided for @goalsNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get goalsNo;
+
+  /// No description provided for @loansTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare loans'**
+  String get loansTitle;
+
+  /// No description provided for @loansMoreSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranked by the most each loan could cost you'**
+  String get loansMoreSubtitle;
+
+  /// No description provided for @loansIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'See what each lender could charge you, side by side. You apply on the lender\'s own site.'**
+  String get loansIntro;
+
+  /// No description provided for @loansCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Type of loan'**
+  String get loansCategory;
+
+  /// No description provided for @loansCategoryPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal'**
+  String get loansCategoryPersonal;
+
+  /// No description provided for @loansCategoryCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Car'**
+  String get loansCategoryCar;
+
+  /// No description provided for @loansCategoryTwoWheeler.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-wheeler'**
+  String get loansCategoryTwoWheeler;
+
+  /// No description provided for @loansCategoryHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get loansCategoryHome;
+
+  /// No description provided for @loansAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan amount (₹)'**
+  String get loansAmount;
+
+  /// No description provided for @loansTenure.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan length'**
+  String get loansTenure;
+
+  /// No description provided for @loansTenureUsual.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty for the usual {months} months'**
+  String loansTenureUsual(int months);
+
+  /// No description provided for @loansTenureDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty for the usual length'**
+  String get loansTenureDefault;
+
+  /// No description provided for @loansMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Months'**
+  String get loansMonths;
+
+  /// No description provided for @loansYears.
+  ///
+  /// In en, this message translates to:
+  /// **'Years'**
+  String get loansYears;
+
+  /// No description provided for @loansTenureRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose between {min} and {max} months'**
+  String loansTenureRange(int min, int max);
+
+  /// No description provided for @loansWholeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number, like 5'**
+  String get loansWholeNumber;
+
+  /// No description provided for @loansFieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fill this in'**
+  String get loansFieldRequired;
+
+  /// No description provided for @loansAmountFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter rupees in digits, like 500000'**
+  String get loansAmountFormat;
+
+  /// No description provided for @loansCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare'**
+  String get loansCompare;
+
+  /// No description provided for @loansResultsFor.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over {months} months'**
+  String loansResultsFor(String amount, int months);
+
+  /// No description provided for @loansRankingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranked by the most each loan could cost you in total (interest plus fees), not by the lowest advertised rate. FinSaathi earns nothing from lenders.'**
+  String get loansRankingNote;
+
+  /// No description provided for @loansWhyOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Why this order'**
+  String get loansWhyOrder;
+
+  /// No description provided for @loansRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Interest rate'**
+  String get loansRate;
+
+  /// No description provided for @loansRateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{min}% to {max}% a year'**
+  String loansRateRange(String min, String max);
+
+  /// No description provided for @loansRateFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From {min}% a year'**
+  String loansRateFrom(String min);
+
+  /// No description provided for @loansEmi.
+  ///
+  /// In en, this message translates to:
+  /// **'EMI each month'**
+  String get loansEmi;
+
+  /// No description provided for @loansTotalCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Total cost (interest + fees)'**
+  String get loansTotalCost;
+
+  /// No description provided for @loansFees.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing fee'**
+  String get loansFees;
+
+  /// No description provided for @loansFeeWithGst.
+  ///
+  /// In en, this message translates to:
+  /// **'{fee}, with GST'**
+  String loansFeeWithGst(String fee);
+
+  /// No description provided for @loansAprMax.
+  ///
+  /// In en, this message translates to:
+  /// **'APR, at most'**
+  String get loansAprMax;
+
+  /// No description provided for @loansNotPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Not published'**
+  String get loansNotPublished;
+
+  /// No description provided for @loansMoneyRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{min} to {max}'**
+  String loansMoneyRange(String min, String max);
+
+  /// No description provided for @loansMoneyFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From {min}; highest not published'**
+  String loansMoneyFrom(String min);
+
+  /// No description provided for @loansChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked {date}'**
+  String loansChecked(String date);
+
+  /// No description provided for @loansVisitLender.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit lender'**
+  String get loansVisitLender;
+
+  /// No description provided for @loansOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the lender\'s page.'**
+  String get loansOpenFailed;
+
+  /// No description provided for @loansIneligibleSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t lend this amount or length ({count})'**
+  String loansIneligibleSection(int count);
+
+  /// No description provided for @loansNoQuotes.
+  ///
+  /// In en, this message translates to:
+  /// **'No lender in our list offers this loan.'**
+  String get loansNoQuotes;
+
+  /// No description provided for @loansAlsoFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Also read on: {pages}'**
+  String loansAlsoFrom(String pages);
+
+  /// No description provided for @loansCompareAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare all lenders'**
+  String get loansCompareAll;
+
+  /// No description provided for @loansTopLenders.
+  ///
+  /// In en, this message translates to:
+  /// **'Lenders for this loan'**
+  String get loansTopLenders;
+
+  /// No description provided for @affordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Can I afford it?'**
+  String get affordTitle;
+
+  /// No description provided for @affordMoreSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A verdict and your options, from your own numbers'**
+  String get affordMoreSubtitle;
+
+  /// No description provided for @affordIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell Saathi what you want to buy. It checks your money and shows your options.'**
+  String get affordIntro;
+
+  /// No description provided for @affordItem.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you buying?'**
+  String get affordItem;
+
+  /// No description provided for @affordItemHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. car, phone, house'**
+  String get affordItemHint;
+
+  /// No description provided for @affordPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price (₹)'**
+  String get affordPrice;
+
+  /// No description provided for @affordDownPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Down payment you have in mind (₹, optional)'**
+  String get affordDownPayment;
+
+  /// No description provided for @affordMoneyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your monthly money'**
+  String get affordMoneyTitle;
+
+  /// No description provided for @affordMoneyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Saathi needs your monthly income and spending. Rough figures are fine.'**
+  String get affordMoneyBody;
+
+  /// No description provided for @affordIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly income (₹)'**
+  String get affordIncome;
+
+  /// No description provided for @affordExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly spending, without EMIs (₹)'**
+  String get affordExpenses;
+
+  /// No description provided for @affordEmis.
+  ///
+  /// In en, this message translates to:
+  /// **'EMIs you already pay each month (₹, optional)'**
+  String get affordEmis;
+
+  /// No description provided for @affordSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings you can use (₹, optional)'**
+  String get affordSavings;
+
+  /// No description provided for @affordCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get affordCheck;
+
+  /// No description provided for @affordNeedsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saathi needs a few numbers'**
+  String get affordNeedsTitle;
+
+  /// No description provided for @affordNeedsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in your monthly income and spending below, or use your bank data.'**
+  String get affordNeedsBody;
+
+  /// No description provided for @affordVerdictYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, you can afford it'**
+  String get affordVerdictYes;
+
+  /// No description provided for @affordVerdictPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, with a plan'**
+  String get affordVerdictPlan;
+
+  /// No description provided for @affordVerdictNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get affordVerdictNotNow;
+
+  /// No description provided for @affordWhyYes.
+  ///
+  /// In en, this message translates to:
+  /// **'You can pay in cash and still keep your emergency savings.'**
+  String get affordWhyYes;
+
+  /// No description provided for @affordWhyWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Save for {months} months first, then buy without touching your emergency savings.'**
+  String affordWhyWait(int months);
+
+  /// No description provided for @affordWhyLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'A loan fits your budget even at the lender\'s highest published rate.'**
+  String get affordWhyLoan;
+
+  /// No description provided for @affordWhyNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'No option passes the safety checks right now. Freeing up some cash each month would help.'**
+  String get affordWhyNotNow;
+
+  /// No description provided for @affordRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Saathi suggests'**
+  String get affordRecommended;
+
+  /// No description provided for @affordScenarios.
+  ///
+  /// In en, this message translates to:
+  /// **'All options'**
+  String get affordScenarios;
+
+  /// No description provided for @affordScenarioCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay in cash'**
+  String get affordScenarioCash;
+
+  /// No description provided for @affordScenarioWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Save first'**
+  String get affordScenarioWait;
+
+  /// No description provided for @affordScenarioLoanDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan with {percent}% down'**
+  String affordScenarioLoanDown(String percent);
+
+  /// No description provided for @affordScenarioLoanNoDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan with no down payment'**
+  String get affordScenarioLoanNoDown;
+
+  /// No description provided for @affordScenarioLoanYourDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan with your down payment'**
+  String get affordScenarioLoanYourDown;
+
+  /// No description provided for @affordScenarioLoanMinDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan with the smallest down payment allowed'**
+  String get affordScenarioLoanMinDown;
+
+  /// No description provided for @affordScenarioLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal loan'**
+  String get affordScenarioLoan;
+
+  /// No description provided for @affordStatusComfortable.
+  ///
+  /// In en, this message translates to:
+  /// **'Comfortable'**
+  String get affordStatusComfortable;
+
+  /// No description provided for @affordStatusManageable.
+  ///
+  /// In en, this message translates to:
+  /// **'Manageable'**
+  String get affordStatusManageable;
+
+  /// No description provided for @affordStatusHighStress.
+  ///
+  /// In en, this message translates to:
+  /// **'High stress'**
+  String get affordStatusHighStress;
+
+  /// No description provided for @affordStatusNotPossible.
+  ///
+  /// In en, this message translates to:
+  /// **'Not possible'**
+  String get affordStatusNotPossible;
+
+  /// No description provided for @affordPaidFromSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid from savings'**
+  String get affordPaidFromSavings;
+
+  /// No description provided for @affordSavingsAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings left afterwards'**
+  String get affordSavingsAfter;
+
+  /// No description provided for @affordDownPaymentLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Down payment'**
+  String get affordDownPaymentLine;
+
+  /// No description provided for @affordLoanAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan amount'**
+  String get affordLoanAmount;
+
+  /// No description provided for @affordEmiToIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'All EMIs as a share of income'**
+  String get affordEmiToIncome;
+
+  /// No description provided for @affordWaitMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Months to save'**
+  String get affordWaitMonths;
+
+  /// No description provided for @affordMonthlySaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved each month'**
+  String get affordMonthlySaving;
+
+  /// No description provided for @affordLender.
+  ///
+  /// In en, this message translates to:
+  /// **'Lender used'**
+  String get affordLender;
+
+  /// No description provided for @affordReasonNeedsBuffer.
+  ///
+  /// In en, this message translates to:
+  /// **'This would use your emergency savings.'**
+  String get affordReasonNeedsBuffer;
+
+  /// No description provided for @affordReasonShortOfSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'This is more than your savings.'**
+  String get affordReasonShortOfSavings;
+
+  /// No description provided for @affordReasonDownPaymentAboveSpare.
+  ///
+  /// In en, this message translates to:
+  /// **'The down payment would eat into your emergency savings.'**
+  String get affordReasonDownPaymentAboveSpare;
+
+  /// No description provided for @affordReasonFailsEmiCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'At the highest published rate, the EMI is too much for your income.'**
+  String get affordReasonFailsEmiCheck;
+
+  /// No description provided for @affordReasonNoLender.
+  ///
+  /// In en, this message translates to:
+  /// **'No lender in our list offers this loan.'**
+  String get affordReasonNoLender;
+
+  /// No description provided for @affordReasonNoFreeCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is left over each month to save.'**
+  String get affordReasonNoFreeCash;
+
+  /// No description provided for @affordReasonLongWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving up would take a long time.'**
+  String get affordReasonLongWait;
+
+  /// No description provided for @affordReasonWaitTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving up would take too long at your current free cash.'**
+  String get affordReasonWaitTooLong;
+
+  /// No description provided for @affordReasonWaitTooLongYears.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving up would take more than {years, plural, =1{1 year} other{{years} years}} at your current free cash.'**
+  String affordReasonWaitTooLongYears(int years);
+
+  /// No description provided for @affordReasonWaitTooLongMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving up would take more than {months} months at your current free cash.'**
+  String affordReasonWaitTooLongMonths(int months);
+
+  /// No description provided for @affordGoalDelayed.
+  ///
+  /// In en, this message translates to:
+  /// **'This would delay {goal} by {months} months.'**
+  String affordGoalDelayed(String goal, int months);
+
+  /// No description provided for @affordGoalDelayedUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'This would delay {goal} by {months} months, to {date}.'**
+  String affordGoalDelayedUntil(String goal, int months, String date);
+
+  /// No description provided for @affordGoalOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Your goal {goal} stays on track.'**
+  String affordGoalOk(String goal);
+
+  /// No description provided for @affordSourceAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'From your linked accounts'**
+  String get affordSourceAccounts;
+
+  /// No description provided for @affordSourceEntered.
+  ///
+  /// In en, this message translates to:
+  /// **'From what you entered'**
+  String get affordSourceEntered;
+
+  /// No description provided for @affordSourceMixed.
+  ///
+  /// In en, this message translates to:
+  /// **'From your linked accounts and what you entered'**
+  String get affordSourceMixed;
+
+  /// No description provided for @affordUseBankTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my bank data instead'**
+  String get affordUseBankTitle;
+
+  /// No description provided for @affordUseBankBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow a one-time read of your bank account for this check, so you don\'t have to type. Deleted after 30 days.'**
+  String get affordUseBankBody;
+
+  /// No description provided for @voiceListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get voiceListen;
+
+  /// No description provided for @voiceStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get voiceStop;
+
+  /// No description provided for @voiceConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your voice with Sarvam AI?'**
+  String get voiceConsentTitle;
+
+  /// No description provided for @voiceConsentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'To turn what you say into text, and to read Saathi\'s replies aloud, Saathi sends your recording or the text to Sarvam AI, an Indian speech service, for processing. Saathi doesn\'t store the audio. You can turn this off in Settings.'**
+  String get voiceConsentBody;
+
+  /// No description provided for @voiceConsentAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get voiceConsentAllow;
+
+  /// No description provided for @voiceConsentDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get voiceConsentDecline;
+
+  /// No description provided for @voiceConsentDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice is off. You can type instead.'**
+  String get voiceConsentDeclined;
+
+  /// No description provided for @voiceSettingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice with Sarvam AI'**
+  String get voiceSettingTitle;
+
+  /// No description provided for @voiceSettingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Recordings and read-aloud text go to Sarvam AI for processing; Saathi doesn\'t store the audio'**
+  String get voiceSettingBody;
+
+  /// No description provided for @insightsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Insights'**
+  String get insightsTitle;
+
+  /// No description provided for @insightsMoreSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending, net worth, credit health and what-ifs'**
+  String get insightsMoreSubtitle;
+
+  /// No description provided for @insightsTabSpending.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending'**
+  String get insightsTabSpending;
+
+  /// No description provided for @insightsTabNetWorth.
+  ///
+  /// In en, this message translates to:
+  /// **'Net worth'**
+  String get insightsTabNetWorth;
+
+  /// No description provided for @insightsTabCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit'**
+  String get insightsTabCredit;
+
+  /// No description provided for @insightsTabWhatIf.
+  ///
+  /// In en, this message translates to:
+  /// **'What if'**
+  String get insightsTabWhatIf;
+
+  /// No description provided for @insightsIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get insightsIncome;
+
+  /// No description provided for @insightsSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent'**
+  String get insightsSpent;
+
+  /// No description provided for @insightsInvested.
+  ///
+  /// In en, this message translates to:
+  /// **'Invested'**
+  String get insightsInvested;
+
+  /// No description provided for @insightsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get insightsSaved;
+
+  /// No description provided for @insightsChangeFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending change from {month}'**
+  String insightsChangeFrom(String month);
+
+  /// No description provided for @insightsCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the money went'**
+  String get insightsCategories;
+
+  /// No description provided for @insightsTips.
+  ///
+  /// In en, this message translates to:
+  /// **'Worth a look'**
+  String get insightsTips;
+
+  /// No description provided for @insightsHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial health'**
+  String get insightsHealth;
+
+  /// No description provided for @insightsOutOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} of {max}'**
+  String insightsOutOf(String value, String max);
+
+  /// No description provided for @insightsNeedsConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Saathi needs your consent to read your bank data for this.'**
+  String get insightsNeedsConsent;
+
+  /// No description provided for @insightsGiveConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Give consent'**
+  String get insightsGiveConsent;
+
+  /// No description provided for @insightsAssets.
+  ///
+  /// In en, this message translates to:
+  /// **'What you own'**
+  String get insightsAssets;
+
+  /// No description provided for @insightsLiabilities.
+  ///
+  /// In en, this message translates to:
+  /// **'What you owe'**
+  String get insightsLiabilities;
+
+  /// No description provided for @insightsNetWorth.
+  ///
+  /// In en, this message translates to:
+  /// **'Net worth'**
+  String get insightsNetWorth;
+
+  /// No description provided for @insightsLiquid.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank accounts and fixed deposits'**
+  String get insightsLiquid;
+
+  /// No description provided for @insightsAllocation.
+  ///
+  /// In en, this message translates to:
+  /// **'How it is spread'**
+  String get insightsAllocation;
+
+  /// No description provided for @insightsLiabilitiesPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Saathi doesn\'t know your loans and card dues yet. Allow your credit report to see your net worth.'**
+  String get insightsLiabilitiesPrompt;
+
+  /// No description provided for @insightsOpenCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up credit health'**
+  String get insightsOpenCredit;
+
+  /// No description provided for @insightsCreditEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Saathi\'s estimate, not a bureau score'**
+  String get insightsCreditEstimate;
+
+  /// No description provided for @insightsCreditConsentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Let Saathi fetch your credit report to estimate your credit health and show what would move it. The report is deleted when you withdraw consent.'**
+  String get insightsCreditConsentBody;
+
+  /// No description provided for @insightsCreditGrant.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow credit report'**
+  String get insightsCreditGrant;
+
+  /// No description provided for @insightsCreditGrantConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Saathi will fetch your credit report from the bureau. Continue?'**
+  String get insightsCreditGrantConfirm;
+
+  /// No description provided for @insightsCreditRevoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw consent'**
+  String get insightsCreditRevoke;
+
+  /// No description provided for @insightsCreditRevokeConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw consent? Saathi deletes your credit report.'**
+  String get insightsCreditRevokeConfirm;
+
+  /// No description provided for @insightsCreditScale.
+  ///
+  /// In en, this message translates to:
+  /// **'On a {min} to {max} scale'**
+  String insightsCreditScale(String min, String max);
+
+  /// No description provided for @insightsCreditFactors.
+  ///
+  /// In en, this message translates to:
+  /// **'What makes up the estimate'**
+  String get insightsCreditFactors;
+
+  /// No description provided for @insightsCreditTry.
+  ///
+  /// In en, this message translates to:
+  /// **'What would change it'**
+  String get insightsCreditTry;
+
+  /// No description provided for @insightsCreditAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate after: {after} ({change})'**
+  String insightsCreditAfter(String after, String change);
+
+  /// No description provided for @insightsWhatIfDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary late by {days} days'**
+  String insightsWhatIfDelay(int days);
+
+  /// No description provided for @insightsWhatIfSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip these payments'**
+  String get insightsWhatIfSkip;
+
+  /// No description provided for @insightsWhatIfShortfall.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortfall'**
+  String get insightsWhatIfShortfall;
+
+  /// No description provided for @insightsWhatIfNoShortfall.
+  ///
+  /// In en, this message translates to:
+  /// **'No shortfall: your balance stays above the floor.'**
+  String get insightsWhatIfNoShortfall;
+
+  /// No description provided for @insightsWhatIfLowest.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest balance, {date}'**
+  String insightsWhatIfLowest(String date);
+
+  /// No description provided for @insightsWhatIfPayday.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary expected'**
+  String get insightsWhatIfPayday;
+
+  /// No description provided for @insightsWhatIfWithout.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortfall without the what-if'**
+  String get insightsWhatIfWithout;
+
+  /// No description provided for @insightsWhatIfFixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Ways to cover it'**
+  String get insightsWhatIfFixes;
+
+  /// No description provided for @insightsWhatIfCheapest.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheapest plan'**
+  String get insightsWhatIfCheapest;
+
+  /// No description provided for @insightsCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get insightsCost;
+
+  /// No description provided for @insightsCostUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost not known'**
+  String get insightsCostUnknown;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

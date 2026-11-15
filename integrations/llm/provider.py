@@ -4,7 +4,8 @@ Two tasks so far:
 - `locate`: find fields in a document and return each with its character span, so Saathi can check the value is
   really there (`core.recover.extraction` rejects anything else);
 - `draft`: write prose from supplied facts, citing them as [F<n>] (`core.recover.drafting` rejects any sentence
-  whose numbers are not in its cited facts).
+  whose numbers are not in its cited facts). `assistant_general` drafts a short chat answer to a general money
+  question (`core.assistant.guard` rejects any number the user did not write).
 
 `MockLLMProvider` is deterministic: regular expressions for settlement letters and a fixed template for appeals.
 `get_llm_provider` returns the router (integrations/llm/router.py) that chains providers per task.

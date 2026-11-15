@@ -32,6 +32,14 @@ export function Consents() {
     refetchInterval: (query) => ((query.state.data ?? []).some((item) => item.status === 'PENDING') ? 2000 : false),
   });
   const templates = useQuery({ queryKey: ['templates'], queryFn: api.consentTemplates });
+  // ?template=affordability (from "Can I afford it?"): the consent a feature asked for, highlighted and scrolled to.
+  const wanted = params.get('template');
+  const ready = consents.isSuccess && templates.isSuccess;
+
+  useEffect(() => {
+    if (!wanted || !ready) return;
+    document.getElementById(`consent-${wanted}`)?.scrollIntoView?.({ block: 'center' });
+  }, [wanted, ready]);
 
   useEffect(() => {
     if (params.get('returned')) {
@@ -126,7 +134,12 @@ export function Consents() {
             ) : (
               <ul className="grid gap-4 lg:grid-cols-2">
                 {live.map((consent) => (
-                  <Card as="li" key={consent.id}>
+                  <Card
+                    as="li"
+                    key={consent.id}
+                    id={consent.template ? `consent-${consent.template}` : undefined}
+                    className={consent.template === wanted ? 'ring-2! ring-cyan-ink!' : undefined}
+                  >
                     <div className="flex items-start justify-between gap-3">
                       <h3 className="text-lg font-bold">{consent.title ?? consent.template}</h3>
                       <StatusBadge status={consent.status} />
@@ -183,7 +196,14 @@ export function Consents() {
               <SectionTitle>{t('consentsAvailable')}</SectionTitle>
               <ul className="grid gap-4 lg:grid-cols-2">
                 {available.map((template) => (
-                  <Card as="li" key={template.name} className="flex flex-col">
+                  <Card
+                    as="li"
+                    key={template.name}
+                    id={`consent-${template.name}`}
+                    aria-label={template.title}
+                    className={template.name === wanted ? 'flex flex-col ring-2! ring-cyan-ink!' : 'flex flex-col'}
+                  >
+                    {template.name === wanted && <Badge tone="info" className="mb-2 self-start">{t('webAffordConsentHighlight')}</Badge>}
                     <h3 className="text-lg font-bold">{template.title}</h3>
                     <p className="mt-2 flex-1 text-muted">{template.purpose_text}</p>
                     <p className="mt-3 text-xs text-muted">

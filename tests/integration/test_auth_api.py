@@ -190,3 +190,24 @@ def test_production_needs_a_jwt_secret(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(tokens, "get_settings", lambda: production)
     with pytest.raises(tokens.TokenError):
         tokens.issue_access(uuid.uuid4(), uuid.uuid4())
+
+
+def test_outside_production_sign_in_has_no_code_limits_or_lockout(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from core.config import get_settings
+    from core.security.rate_limit import limiter
+
+    monkeypatch.setenv("SIGN_IN_LIMITS_ENABLED", "false")
+    get_settings.cache_clear()
+    try:
+        limiter.reset()
+        statuses = [client.post("/auth/otp/request", json={"phone": NEW_PHONE}).status_code for _ in range(8)]
+        assert statuses == [202] * 8
+        for _ in range(6):
+            assert wrong_code(client).status_code == 400
+        assert client.post("/auth/otp/request", json={"phone": NEW_PHONE}).status_code == 202
+        sign_in(client, NEW_PHONE)
+    finally:
+        monkeypatch.undo()
+        get_settings.cache_clear()

@@ -8,26 +8,42 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
+from core.assistant.intents import intent_rules
+from core.assistant.replies import load_replies
 from core.config import get_settings
+from core.credit.service import consent_settings
+from core.decision.afford import afford_rules
+from core.decision.credit import credit_rules
+from core.loans.catalogue import load_catalogue
 from core.observability.errors import configure_sentry
 from core.observability.logging import configure_logging
 from core.observability.tracing import configure_tracing
 from core.security.rate_limit import RateLimited
+from core.signals.health import health_rules
+from core.signals.insights import insights_rules
+from core.signals.what_if import forecast_rules
+from db.schema_check import ensure_migrated
 from db.session import get_engine
+from integrations.speech.factory import check_speech_settings
 from saathi_api.middleware import RequestContextMiddleware
 from saathi_api.routers import (
     aa,
     alerts,
     appeals,
+    assistant,
     auth,
     case_stream,
     cases,
     cashflow,
+    credit,
     dev,
     family,
     fraud,
+    goals,
     health,
     hospitals,
+    insights,
+    loans,
     me,
     mock_aa,
     money_owed,
@@ -40,11 +56,26 @@ from saathi_api.scheduler import SignalsScheduler
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    # Fail at startup, not mid-chat, if the assistant's intents or reply templates are broken.
+    intent_rules()
+    load_replies()
+    # Likewise for the lender catalogue and the affordability rules (M11), and the M12 money-picture rules.
+    load_catalogue()
+    afford_rules()
+    insights_rules()
+    health_rules()
+    forecast_rules()
+    credit_rules()
+    consent_settings()
+    # And for SPEECH_PROVIDER=sarvam without its key.
+    check_speech_settings(settings)
     configure_logging(settings.log_level, settings.log_format)
     configure_sentry(settings)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        # A stale database fails every new feature with a 500; refuse to start instead.
+        ensure_migrated(get_engine())
         scheduler = SignalsScheduler(settings.signals_tick_seconds) if settings.signals_scheduler_enabled else None
         app.state.signals_scheduler = scheduler
         if scheduler:
@@ -85,6 +116,11 @@ def create_app() -> FastAPI:
     app.include_router(fraud.router)
     app.include_router(hospitals.router)
     app.include_router(vault.router)
+    app.include_router(assistant.router)
+    app.include_router(goals.router)
+    app.include_router(loans.router)
+    app.include_router(insights.router)
+    app.include_router(credit.router)
     if not settings.is_production:
         app.include_router(dev.router)
         if settings.aa_provider == "mock":

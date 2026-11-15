@@ -4,12 +4,17 @@ import 'package:go_router/go_router.dart';
 
 import 'api/models.dart';
 import 'features/alerts/alerts_page.dart';
+import 'features/assistant/assistant_page.dart';
 import 'features/consents/consent_webview_page.dart';
 import 'features/consents/consents_page.dart';
 import 'features/family/family_page.dart';
 import 'features/fraud/scam_sos_page.dart';
+import 'features/goals/goals_page.dart';
 import 'features/home/home_page.dart';
 import 'features/hospitals/hospitals_page.dart';
+import 'features/insights/insights_page.dart';
+import 'features/loans/afford_page.dart';
+import 'features/loans/loans_page.dart';
 import 'features/more/more_page.dart';
 import 'features/onboarding/onboarding_pages.dart';
 import 'features/recover/appeal_pages.dart';
@@ -25,6 +30,14 @@ import 'widgets/app_shell.dart';
 final initialLaunchRouteProvider = Provider<String?>((ref) => null);
 
 const _signedOutRoutes = {'/welcome', '/onboarding/language', '/onboarding/phone', '/onboarding/otp'};
+
+/// A route's parameters: a map passed as `extra`, overridden by the query string.
+Map<String, String> _params(GoRouterState state) => {
+  if (state.extra case final Map<Object?, Object?> extra)
+    for (final MapEntry(:key, :value) in extra.entries)
+      if (key is String && value != null) key: '$value',
+  ...state.uri.queryParameters,
+};
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
@@ -117,19 +130,44 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: '/more',
                 builder: (_, _) => const MorePage(),
                 routes: [
-                  GoRoute(path: 'consents', builder: (_, _) => const ConsentsPage()),
+                  // ?template= highlights that purpose, e.g. affordability from "Can I afford it?".
+                  GoRoute(
+                    path: 'consents',
+                    builder: (_, state) => ConsentsPage(highlight: state.uri.queryParameters['template']),
+                  ),
                   GoRoute(path: 'vault', builder: (_, _) => const VaultPage()),
                 ],
+              ),
+              // ?add=1 opens the add form, filled in from Saathi's goal draft (name, type, target_amount,
+              // target_date) when those are given.
+              GoRoute(
+                path: '/goals',
+                builder: (_, state) => GoalsPage(
+                  prefill: state.uri.queryParameters['add'] == '1'
+                      ? GoalDraft.fromJson(state.uri.queryParameters)
+                      : null,
+                ),
               ),
             ],
           ),
         ],
+      ),
+      // Money SOS on Home opens Saathi chat; a hospital worry there leads on to /sos with the text filled in.
+      GoRoute(
+        path: '/assistant',
+        builder: (_, state) => AssistantPage(recording: state.extra is List<int> ? state.extra! as List<int> : null),
+      ),
+      GoRoute(
+        path: '/assistant/:id',
+        builder: (_, state) =>
+            AssistantPage(key: ValueKey(state.pathParameters['id']), conversationId: state.pathParameters['id']),
       ),
       GoRoute(
         path: '/sos',
         builder: (_, state) => SosPage(
           startListening: state.uri.queryParameters['mic'] == '1',
           recording: state.extra is List<int> ? state.extra! as List<int> : null,
+          initialText: state.uri.queryParameters['text'],
         ),
       ),
       GoRoute(
@@ -145,6 +183,38 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(path: '/hospitals', builder: (_, _) => const HospitalsPage()),
+      // Loans and "Can I afford it?" (M11), filled in from query parameters or a map in `extra` (chat, Home).
+      GoRoute(
+        path: '/loans',
+        builder: (_, state) {
+          final params = _params(state);
+          return LoansPage(
+            category: params['category'],
+            amount: params['amount'],
+            tenureMonths: int.tryParse(params['tenure_months'] ?? ''),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/afford',
+        builder: (_, state) {
+          final params = _params(state);
+          return AffordPage(
+            item: params['item'],
+            price: params['price'],
+            category: params['category'],
+            downPayment: params['down_payment'],
+          );
+        },
+      ),
+      // Money picture (M12): ?tab=spending|net-worth|credit|what-if, and salary_delay_days for the what-if.
+      GoRoute(
+        path: '/insights',
+        builder: (_, state) => InsightsPage(
+          tab: state.uri.queryParameters['tab'],
+          salaryDelayDays: int.tryParse(state.uri.queryParameters['salary_delay_days'] ?? ''),
+        ),
+      ),
       GoRoute(
         path: '/consent-approval',
         builder: (_, state) => ConsentWebViewPage(url: state.extra! as String),

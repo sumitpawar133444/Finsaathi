@@ -4,7 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -60,8 +60,22 @@ class Settings(BaseSettings):
     release: str = Field(default="dev", alias="SAATHI_RELEASE")
     # Per-process request limits (config/rules/rate_limits.yaml). Behind several replicas, move them to Redis.
     rate_limits_enabled: bool = Field(default=True, alias="RATE_LIMITS_ENABLED")
-    # Speech to text for voice SOS (spec §6.9). Only "mock" exists so far.
-    speech_provider: Literal["mock"] = Field(default="mock", alias="SPEECH_PROVIDER")
+    # Sign-in code limits and the wrong-code lockout. Unset: on in production (SMS cost and brute force), off
+    # elsewhere so demos and local testing can sign in as often as they like.
+    sign_in_limits: bool | None = Field(default=None, alias="SIGN_IN_LIMITS_ENABLED")
+    # Voice in and read-aloud out (spec §6.9, M15). "mock": fixture transcript and silent audio (refused in
+    # production). "sarvam": Sarvam AI, which needs SARVAM_API_KEY (startup fails without it). SARVAM_ENABLED is
+    # v1's switch; the 2.0 API only looks at SPEECH_PROVIDER.
+    speech_provider: Literal["mock", "sarvam"] = Field(default="mock", alias="SPEECH_PROVIDER")
+    sarvam_api_key: SecretStr = Field(default=SecretStr(""), alias="SARVAM_API_KEY")
+    sarvam_base_url: str = Field(default="https://api.sarvam.ai", alias="SARVAM_BASE_URL")
+    sarvam_stt_model: str = Field(default="saaras:v4", alias="SARVAM_STT_MODEL")
+    # Empty: Sarvam's default voice model and speaker. A speaker must belong to the chosen model.
+    sarvam_tts_model: str = Field(default="", alias="SARVAM_TTS_MODEL")
+    sarvam_tts_speaker: str = Field(default="", alias="SARVAM_TTS_SPEAKER")
+    sarvam_tts_codec: Literal["wav", "mp3"] = Field(default="wav", alias="SARVAM_TTS_CODEC")
+    sarvam_timeout_seconds: float = Field(default=20.0, gt=0, le=60, alias="SARVAM_TIMEOUT_SECONDS")
+    sarvam_max_retries: int = Field(default=2, ge=0, le=5, alias="SARVAM_MAX_RETRIES")
 
     # Sign-in (spec §9 Auth). HS256 key for access tokens; production refuses to start sessions without one.
     jwt_secret: str = Field(default="", alias="SAATHI_JWT_SECRET")
@@ -76,6 +90,10 @@ class Settings(BaseSettings):
     # How often the case WebSocket checks for new timeline events.
     case_stream_poll_seconds: float = Field(default=1.0, gt=0, alias="CASE_STREAM_POLL_SECONDS")
 
+    # The Human Saathi phone number the assistant gives when someone asks for a person (the apps read their own
+    # SAATHI_HELPLINE / VITE_SAATHI_HELPLINE). Empty: the assistant says the helpline is not set up.
+    helpline: str = Field(default="", alias="SAATHI_HELPLINE")
+
     # Signals job (spec §6.1-6.8): runs once per fixture-clock day, checked every tick, so time travel triggers it.
     signals_scheduler_enabled: bool = Field(default=True, alias="SIGNALS_SCHEDULER_ENABLED")
     signals_tick_seconds: float = Field(default=30.0, gt=0, alias="SIGNALS_TICK_SECONDS")
@@ -83,6 +101,15 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.env == "production"
+
+    @field_validator("sign_in_limits", mode="before")
+    @classmethod
+    def _blank_means_default(cls, value: object) -> object:
+        return None if isinstance(value, str) and not value.strip() else value
+
+    @property
+    def sign_in_limits_enabled(self) -> bool:
+        return self.is_production if self.sign_in_limits is None else self.sign_in_limits
 
     @property
     def web_origin_list(self) -> tuple[str, ...]:

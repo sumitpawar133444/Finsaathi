@@ -246,26 +246,39 @@ Future<String?> promptForText(
   required String confirmLabel,
   TextInputType keyboardType = TextInputType.text,
   int? maxLength,
+  String? initialValue,
 }) => showDialog<String>(
   context: context,
-  builder: (context) =>
-      _TextPrompt(title: title, confirmLabel: confirmLabel, keyboardType: keyboardType, maxLength: maxLength),
+  builder: (context) => _TextPrompt(
+    title: title,
+    confirmLabel: confirmLabel,
+    keyboardType: keyboardType,
+    maxLength: maxLength,
+    initialValue: initialValue,
+  ),
 );
 
 class _TextPrompt extends StatefulWidget {
-  const _TextPrompt({required this.title, required this.confirmLabel, required this.keyboardType, this.maxLength});
+  const _TextPrompt({
+    required this.title,
+    required this.confirmLabel,
+    required this.keyboardType,
+    this.maxLength,
+    this.initialValue,
+  });
 
   final String title;
   final String confirmLabel;
   final TextInputType keyboardType;
   final int? maxLength;
+  final String? initialValue;
 
   @override
   State<_TextPrompt> createState() => _TextPromptState();
 }
 
 class _TextPromptState extends State<_TextPrompt> {
-  final _controller = TextEditingController();
+  late final _controller = TextEditingController(text: widget.initialValue);
 
   @override
   void dispose() {

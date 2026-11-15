@@ -104,6 +104,21 @@ class FIPolicyData(_Frozen):
     clauses: tuple[tuple[str, str], ...] = ()
 
 
+class FIHoldingData(_Frozen):
+    """A term deposit, mutual fund folio, demat holding or similar investment, valued as the FIP reports it (M12).
+    The adapter decides the asset class (a gold fund is `gold`, not `mutual_fund`)."""
+
+    asset_class: Literal["fixed_deposit", "mutual_fund", "equity", "gold", "retirement"]
+    name: str
+    institution: str
+    masked_ref: str
+    units: Decimal | None = None
+    current_value: Decimal = Field(ge=0)
+    cost_value: Decimal | None = Field(default=None, ge=0)
+    valued_on: date
+    details: dict[str, Any] = Field(default_factory=dict)
+
+
 class FIData(_Frozen):
     """One FIP account's data, decrypted and normalised. `raw` is what the provider returned for it."""
 
@@ -113,6 +128,7 @@ class FIData(_Frozen):
     link_ref: str | None = None
     account: FIAccountData | None = None
     policy: FIPolicyData | None = None
+    holding: FIHoldingData | None = None
     raw: dict[str, Any]
 
 

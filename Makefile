@@ -38,7 +38,7 @@ dev: .env ## Start the full stack in Docker: v1 (:8000), mock MCP (:8100), 2.0 A
 dev-local: .env ## Run the v1 API and web app locally with hot reload (no Docker)
 	npm run dev
 
-api: .env ## Run the 2.0 API locally with reload on :8200 (DATABASE_URL from .env, else SQLite)
+api: .env migrate ## Run the 2.0 API locally with reload on :8200 (DATABASE_URL from .env, else SQLite); migrates first
 	$(PY) -m uvicorn saathi_api.main:app --app-dir services --reload --port 8200
 
 migrate: ## Apply Alembic migrations to DATABASE_URL (default: data/saathi2.sqlite3)

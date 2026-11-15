@@ -9,7 +9,7 @@ from __future__ import annotations
 import statistics
 import uuid
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
@@ -147,11 +147,14 @@ def consents_for(session: Session, user_id: uuid.UUID, purpose: str) -> list[uui
     return allowed
 
 
-def load_finance(session: Session, user_id: uuid.UUID, purpose: str | None = None) -> UserFinance:
-    """The user's accounts and transactions. With a purpose, only data fetched under a consent given for it."""
+def load_finance(session: Session, user_id: uuid.UUID, purpose: str | Collection[str] | None = None) -> UserFinance:
+    """The user's accounts and transactions. With a purpose (or several), only data fetched under a consent given
+    for one of them."""
     query = select(Account).where(Account.user_id == user_id)
     if purpose is not None:
-        query = query.where(Account.consent_id.in_(consents_for(session, user_id, purpose)))
+        purposes = [purpose] if isinstance(purpose, str) else sorted(purpose)
+        allowed = {consent_id for name in purposes for consent_id in consents_for(session, user_id, name)}
+        query = query.where(Account.consent_id.in_(allowed))
     accounts = session.execute(query).scalars().all()
     account_ids = [account.id for account in accounts]
     rows = (

@@ -1,5 +1,8 @@
+import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:audioplayers/audioplayers.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
@@ -47,6 +50,43 @@ class DeviceVoiceRecorder implements VoiceRecorder {
   Future<void> cancel() async {
     await _recorder.cancel();
     _path = null;
+  }
+}
+
+/// Plays read-aloud audio from memory; one clip at a time, nothing written to disk.
+abstract interface class AudioPlayback {
+  /// Plays [bytes] and completes when the clip ends or [stop] is called (also by the next [play]).
+  Future<void> play(List<int> bytes, {required String mimeType});
+
+  Future<void> stop();
+}
+
+class DeviceAudioPlayback implements AudioPlayback {
+  AudioPlayer? _player;
+  Completer<void>? _done;
+
+  @override
+  Future<void> play(List<int> bytes, {required String mimeType}) async {
+    await stop();
+    final player = _player ??= AudioPlayer();
+    final done = _done = Completer<void>();
+    final ended = player.onPlayerComplete.listen((_) {
+      if (!done.isCompleted) done.complete();
+    });
+    try {
+      await player.play(BytesSource(Uint8List.fromList(bytes), mimeType: mimeType));
+      await done.future;
+    } finally {
+      await ended.cancel();
+    }
+  }
+
+  @override
+  Future<void> stop() async {
+    final done = _done;
+    _done = null;
+    if (done != null && !done.isCompleted) done.complete();
+    await _player?.stop();
   }
 }
 

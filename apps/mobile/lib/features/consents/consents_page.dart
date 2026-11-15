@@ -11,14 +11,37 @@ import '../onboarding/onboarding_pages.dart' show linkAccounts;
 
 /// "Your data, your switch" (spec §6.17): one switch per consent purpose; off revokes and deletes the data.
 class ConsentsPage extends ConsumerStatefulWidget {
-  const ConsentsPage({super.key});
+  const ConsentsPage({super.key, this.highlight});
+
+  /// A template to scroll to and mark, e.g. affordability when "Can I afford it?" offers bank data.
+  final String? highlight;
 
   @override
   ConsumerState<ConsentsPage> createState() => _ConsentsPageState();
 }
 
 class _ConsentsPageState extends ConsumerState<ConsentsPage> {
+  final _highlighted = GlobalKey();
+  bool _scrolledToHighlight = false;
   String? _busy;
+
+  @override
+  void didUpdateWidget(ConsentsPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.highlight != oldWidget.highlight) _scrolledToHighlight = false;
+  }
+
+  /// Once the templates are on screen, bring the highlighted one into view.
+  void _scrollToHighlight() {
+    if (_scrolledToHighlight || widget.highlight == null) return;
+    _scrolledToHighlight = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _highlighted.currentContext;
+      if (target != null && target.mounted) {
+        Scrollable.ensureVisible(target, alignment: 0.1, duration: const Duration(milliseconds: 250));
+      }
+    });
+  }
 
   Future<void> _run(String key, Future<void> Function() action) async {
     setState(() => _busy = key);
@@ -70,25 +93,30 @@ class _ConsentsPageState extends ConsumerState<ConsentsPage> {
                 builder: (templates) => AsyncView<List<Consent>>(
                   value: consents,
                   onRetry: () => ref.invalidate(consentsProvider),
-                  builder: (consents) => Column(
-                    children: [
-                      for (final template in templates)
-                        _ConsentTile(
-                          template: template,
-                          consent: consents.where((c) => c.template == template.name && c.isOn).firstOrNull,
-                          busy: _busy == template.name || _busy == 'all',
-                          onChanged: (on, current) => _toggle(template, current, on),
-                        ),
-                      const SizedBox(height: SaathiSpace.l),
-                      if (consents.any((consent) => consent.isOn))
-                        OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(foregroundColor: SaathiColors.red),
-                          onPressed: _busy == null ? _revokeAll : null,
-                          icon: const Icon(Icons.power_settings_new),
-                          label: Text(l10n.revokeAll),
-                        ),
-                    ],
-                  ),
+                  builder: (consents) {
+                    if (templates.any((template) => template.name == widget.highlight)) _scrollToHighlight();
+                    return Column(
+                      children: [
+                        for (final template in templates)
+                          _ConsentTile(
+                            key: template.name == widget.highlight ? _highlighted : null,
+                            highlighted: template.name == widget.highlight,
+                            template: template,
+                            consent: consents.where((c) => c.template == template.name && c.isOn).firstOrNull,
+                            busy: _busy == template.name || _busy == 'all',
+                            onChanged: (on, current) => _toggle(template, current, on),
+                          ),
+                        const SizedBox(height: SaathiSpace.l),
+                        if (consents.any((consent) => consent.isOn))
+                          OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(foregroundColor: SaathiColors.red),
+                            onPressed: _busy == null ? _revokeAll : null,
+                            icon: const Icon(Icons.power_settings_new),
+                            label: Text(l10n.revokeAll),
+                          ),
+                      ],
+                    );
+                  },
                 ),
               ),
             ],
@@ -100,11 +128,19 @@ class _ConsentsPageState extends ConsumerState<ConsentsPage> {
 }
 
 class _ConsentTile extends StatelessWidget {
-  const _ConsentTile({required this.template, required this.consent, required this.busy, required this.onChanged});
+  const _ConsentTile({
+    super.key,
+    required this.template,
+    required this.consent,
+    required this.busy,
+    required this.onChanged,
+    this.highlighted = false,
+  });
 
   final ConsentTemplate template;
   final Consent? consent;
   final bool busy;
+  final bool highlighted;
   final void Function(bool on, Consent? current) onChanged;
 
   @override
@@ -115,6 +151,7 @@ class _ConsentTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: SaathiSpace.s),
       child: SaathiCard(
+        color: highlighted ? SaathiColors.cyanWash : null,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

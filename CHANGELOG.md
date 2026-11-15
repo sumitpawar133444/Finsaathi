@@ -1,5 +1,148 @@
 # Changelog
 
+## Fix: a stale database broke chat and Insights
+
+### Fixed
+- **Stale database.** The local database was still at migration 0006, so the chat (0007) and Insights (0010) tables
+  were missing. Chat failed with "Saathi couldn't reply" and Insights showed "Not Found" from an API process
+  started before M12.
+  - The API now refuses to start when the database is behind the code, and says to run `make migrate`
+    (`db/schema_check.py`, with tests).
+  - `make api` now migrates first.
+- **Insights text.** "Spending vs {month}" now shows the month name. Average spending is in whole rupees (no
+  "₹86,231.33").
+- **Top bar.** The search box no longer wraps onto several lines when the demo-time badge is shown.
+
+## M12: insights and money picture
+
+### Added
+- **Insights** (`/insights` in the app, `/app/insights` on the website), with four tabs:
+  - **Spending** (`GET /insights`): income, spending by category, savings, the change on last month, "Saathi
+    noticed" tips, and a financial health score out of 100 using v1's weights. The score is separate from the
+    readiness score.
+  - **Net worth** (`GET /net-worth`): deposits, term deposits, mutual funds and equities through the Account
+    Aggregator, with loans taken from the credit report. Without the credit report, net worth is left blank rather
+    than counting loans as zero.
+  - **Credit** (`GET /credit`, `POST /credit/simulate`, `POST`/`DELETE /credit/consent`): Saathi's estimate from 300
+    to 900, labelled "not a bureau score", with what-ifs such as paying cards down to 10%. Only a mock bureau exists;
+    a real one needs a licensed partner.
+  - **What if** (`GET /cashflow/what-if`): salary late by up to 20 days, or a bill skipped. Fixes are ranked by cost,
+    with the cheapest plan overall and the cheapest without a new loan. A bridge loan is priced from the M11 lender
+    list at the lender's highest rate.
+- **Their own consents:** the Account Aggregator templates `insights`, `what_if` and `net_worth`, and a separate
+  credit-report consent (migration 0010). Each is read through a gateway tool that serves only that purpose. No
+  existing consent was widened, and revoking deletes that consent's data.
+- **Saathi** answers spending, net worth, credit score and "what if my salary is late" questions with cards.
+
+### Tests
+Python 1060, mobile 178, website 131.
+
+## M15: real voice with Sarvam AI
+
+### Added
+- **Speech to text:** Sarvam `saaras:v4` behind the existing speech interface (`integrations/speech/sarvam.py`).
+  Select it with `SPEECH_PROVIDER=sarvam` and `SARVAM_API_KEY`; the API refuses to start with `sarvam` and no key,
+  and production refuses the mock.
+  - Hindi and Marathi screens send `hi-IN` / `mr-IN`. English and Hinglish screens let Sarvam detect the language.
+  - Clips are limited to 30 seconds.
+- **Read aloud:** `POST /speech/speak`. Up to 1,500 characters, rate-limited per user, with emails, UPI handles and
+  ID-like numbers removed before the text is sent. Both apps have a "Listen" button on Saathi's replies; the mobile
+  app also has one on the SOS plan.
+- **Voice consent:** a one-time dialog explains that audio and text go to Sarvam AI for processing and aren't stored.
+  It can be switched off in Settings or More. Each Sarvam call is audited without its content.
+- `scripts/sarvam_smoke.py`: a manual round trip (speak, then transcribe), verified against the live service.
+
+### Tests
+Python 958, mobile 172, website 128. No test calls Sarvam; tests force the mock even when `.env` holds a key.
+
+## M11: honest loan comparison and "Can I afford it?"
+
+### Added
+- **Lender catalogue** (`config/rules/lenders.yaml`): 33 products (personal, car, two-wheeler and home loans) from
+  10 lenders, read from each lender's own rate and charges pages on 15 Nov 2026:
+  - SBI, HDFC Bank, ICICI Bank, Axis Bank, Kotak Mahindra Bank, Bank of Baroda and PNB;
+  - Bajaj Finance, Tata Capital and LIC Housing Finance.
+
+  Each product records its page address and the date checked. Figures the lender doesn't publish are left out and
+  marked `TODO(verify)`, never guessed. GST is added to fees quoted without it.
+- **Comparison** (`GET /loans/compare`, `GET /lenders`; screens at `/loans` and `/app/loans`):
+  - Lenders are ranked by the highest total cost the loan could have: interest at the lender's highest published
+    rate plus its highest fee.
+  - Each row shows the EMI range, total-cost range, fees, APR and the date checked, with a link to apply on the
+    lender's site.
+  - The ranking can't take commission, payout or margin fields; a test checks this. FinSaathi earns nothing from
+    lenders.
+- **Can I afford it?** (`POST /afford`; screens at `/afford` and `/app/afford`):
+  - **Ways to pay:** in cash, by saving up, or with a loan at 20%, 10% or 0% down. Home loans use RBI's
+    loan-to-value bands.
+  - **Result:** an answer of yes, yes with a plan, or not now. Under "Lenders for this loan" it lists the cheapest
+    lenders at their highest published rates.
+  - **Goals:** the effect on your top goal.
+  - **No made-up timelines:** if saving up would take more than 3 years, Saathi says so rather than showing a
+    longer plan.
+  - **Thresholds** are in `config/rules/affordability.yaml`.
+- **Its own consent:** "Can I afford it?" uses bank data only with the new `affordability` consent, through a
+  gateway tool that serves only that purpose. Without it, the user types income and spending. Existing consents
+  were not widened, and revoking deletes only that consent's data.
+- **Saathi** answers "Can I afford a car for 8 lakh?" with a verdict card, and "I need a personal loan of 2 lakh"
+  with the three cheapest lenders (new `loan` intent, migration 0009).
+
+### Fixed
+- **Money SOS reads only its own consent's data.** With two consents, it was reading Rahul's accounts twice.
+- **Scam SOS lists each account once.**
+
+## M10: Goals
+
+### Added
+- **Goals** (`/goals` and `/app/goals`): create, edit, pause, complete and delete goals (emergency fund, home,
+  vehicle, education, wedding, travel, retirement, debt, custom).
+  - Each goal shows progress, what's left, the monthly need, the expected finish and whether it's on track, all
+    worked out on the server (`core/decision/goals.py`, ported from v1).
+  - Every figure shows its source. Limits are in `config/rules/goals.yaml`.
+- **From chat:** "I want to save 10 lakh for a car by December 2028" shows a draft with the monthly need. "Create
+  this goal" opens the filled-in form, and "show my goals" summarises them.
+- **Home** shows your top two goals. Goals are included in data export and account deletion (migration 0008), and
+  the Rahul demo has two goals.
+
+## M9: Ask Saathi, for any money worry
+
+Money SOS was hospital-only in v2. It now opens **Ask Saathi**, a chat that accepts any money worry, like v1's
+assistant. See `docs/V1_TO_V2_PARITY.md` for the v1 feature map and the plan.
+
+### Added (API)
+- **Endpoints:** `POST /assistant/messages`, `GET /assistant/conversations`, `GET /assistant/conversations/{id}`,
+  `PATCH /assistant/conversations/{id}` and `DELETE /assistant/conversations/{id}`.
+- **14 intents**, matched deterministically by keyword in English, Hinglish, Hindi and Marathi
+  (`config/rules/intents.yaml`): hospital, scam, refund, appeal, cashless, emi, cashflow, readiness, afford, goal,
+  protection, specialist, greeting, general.
+- **Amounts** are parsed without an LLM (`core/assistant/amounts.py`): ₹, commas, k, lakh, crore and Devanagari
+  digits. Each one is stored as a fact with its source.
+- **EMI and cash-flow answers** come from the existing forecast, and only with an active consent. Without one,
+  Saathi asks for consent.
+- **Purchases and goals:** Saathi asks for the price or date. Working out whether the user can afford it is M11;
+  creating the goal is M10.
+- **General questions** go to the LLM. An answer containing any number the user didn't give is discarded and
+  replaced by suggestions.
+- **Replies** in English, Hindi and Marathi (`config/assistant/replies.yaml`), checked at startup.
+- **Conversations** and their messages are stored encrypted (migration 0007). They're included in data export and
+  account deletion.
+- **`SAATHI_HELPLINE`** for the Human Saathi number.
+
+### Added (apps)
+- **Mobile:** `/assistant` (chat, voice, quick replies, cards, the sources of every number, history with rename and
+  delete). Money SOS on Home opens it. A hospital worry leads to the hospital SOS with the text filled in. The
+  home-screen widget still opens the hospital SOS listening.
+- **Website:** `/app/assistant` with the same features. Every Money SOS button and the search palette open it, and
+  `/app/sos?text=` prefills the hospital SOS.
+
+### Tests
+Python 695 (219 new), mobile 119 (22 new), website 90 (12 new). The chat was also checked in a browser against the
+real API with the Rahul demo.
+
+### Known
+- **Hidden buttons:** "Can I afford it?" and goals buttons stay hidden until M10 and M11. Until then, the purchase
+  reply mentions a screen that isn't there yet.
+
 ## FinSaathi: ready for Google Play
 
 The mobile app and the 2.0 website are now **FinSaathi**. The in-app assistant keeps the name Saathi.

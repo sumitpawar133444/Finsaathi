@@ -16,7 +16,15 @@ DateTime? _time(Object? value) => value is String ? DateTime.parse(value) : null
 
 /// The API failed with a message that is safe to show the user.
 class ApiException implements Exception {
-  const ApiException(this.message, {this.status, this.code, this.offline = false, this.retryAfter, this.attemptsLeft});
+  const ApiException(
+    this.message, {
+    this.status,
+    this.code,
+    this.offline = false,
+    this.retryAfter,
+    this.attemptsLeft,
+    this.needsConsent,
+  });
 
   final String message;
   final int? status;
@@ -30,6 +38,9 @@ class ApiException implements Exception {
 
   /// Sign-in tries left after a wrong code.
   final int? attemptsLeft;
+
+  /// The consent template the call needs first (a 403 with `needs_consent`), e.g. "insights" or "credit_report".
+  final String? needsConsent;
 
   @override
   String toString() => 'ApiException($status, $code): $message';
@@ -640,13 +651,27 @@ class CaseDocument {
 }
 
 class Transcript {
-  const Transcript({required this.text, required this.language});
+  const Transcript({required this.text, required this.language, this.languageCode});
 
-  factory Transcript.fromJson(Json json) =>
-      Transcript(text: json['text'] as String, language: json['language'] as String);
+  factory Transcript.fromJson(Json json) => Transcript(
+    text: json['text'] as String,
+    language: json['language'] as String,
+    languageCode: json['language_code'] as String?,
+  );
 
   final String text;
   final String language;
+
+  /// What the speech service detected (BCP-47, e.g. hi-IN), when it says.
+  final String? languageCode;
+}
+
+/// Read-aloud audio from POST /speech/speak.
+class SpeechClip {
+  const SpeechClip({required this.bytes, required this.mimeType});
+
+  final List<int> bytes;
+  final String mimeType;
 }
 
 // --- recover --------------------------------------------------------------------------------------------------
@@ -1129,6 +1154,961 @@ class VaultDoc {
   bool get isImage => contentType == 'image/jpeg' || contentType == 'image/png';
 }
 
+// --- savings goals (M10, docs/V1_TO_V2_PARITY.md §5) ------------------------------------------------------------
+
+const goalTypes = [
+  'emergency_fund',
+  'home',
+  'vehicle',
+  'education',
+  'wedding',
+  'travel',
+  'retirement',
+  'debt_repayment',
+  'custom',
+];
+
+const goalPriorities = ['high', 'medium', 'low'];
+
+/// A savings goal. [remaining], [progressPct], [monthsLeft], [requiredMonthly], [expectedCompletion] and [onTrack]
+/// are computed by the server (core/decision/goals.py) and shown exactly as sent; each has a fact in [facts].
+class Goal {
+  const Goal({
+    required this.id,
+    required this.name,
+    required this.type,
+    required this.targetAmount,
+    required this.currentSavings,
+    required this.priority,
+    required this.status,
+    required this.remaining,
+    required this.progressPct,
+    required this.facts,
+    this.targetDate,
+    this.monthlyContribution,
+    this.createdAt,
+    this.updatedAt,
+    this.monthsLeft,
+    this.requiredMonthly,
+    this.expectedCompletion,
+    this.onTrack,
+  });
+
+  factory Goal.fromJson(Json json) => Goal(
+    id: json['id'] as String,
+    name: json['name'] as String? ?? '',
+    type: json['type'] as String? ?? 'custom',
+    targetAmount: _string(json['target_amount']) ?? '0',
+    targetDate: json['target_date'] as String?,
+    currentSavings: _string(json['current_savings']) ?? '0',
+    monthlyContribution: _string(json['monthly_contribution']),
+    priority: json['priority'] as String? ?? 'medium',
+    status: json['status'] as String? ?? 'active',
+    createdAt: _time(json['created_at']),
+    updatedAt: _time(json['updated_at']),
+    remaining: _string(json['remaining']) ?? '0',
+    progressPct: (json['progress_pct'] as num?)?.toInt() ?? 0,
+    monthsLeft: (json['months_left'] as num?)?.toInt(),
+    requiredMonthly: _string(json['required_monthly']),
+    expectedCompletion: json['expected_completion'] as String?,
+    onTrack: json['on_track'] as bool?,
+    facts: _maps(json['facts']).map(ChatFact.fromJson).toList(),
+  );
+
+  final String id;
+  final String name;
+
+  /// One of [goalTypes].
+  final String type;
+  final String targetAmount;
+
+  /// Calendar date, "2027-12-31"; the last day of the month the user picked.
+  final String? targetDate;
+  final String currentSavings;
+  final String? monthlyContribution;
+
+  /// One of [goalPriorities].
+  final String priority;
+
+  /// active, paused or completed.
+  final String status;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+  final String remaining;
+  final int progressPct;
+  final int? monthsLeft;
+
+  /// Null without a target date.
+  final String? requiredMonthly;
+
+  /// Calendar date; null unless active with a monthly contribution.
+  final String? expectedCompletion;
+
+  /// Null without a target date or a monthly contribution.
+  final bool? onTrack;
+  final List<ChatFact> facts;
+
+  bool get isActive => status == 'active';
+  bool get isPaused => status == 'paused';
+  bool get isCompleted => status == 'completed';
+}
+
+/// A goal Saathi drafted from a chat message (the `goal_draft` card and the `goals` action's params), used to fill
+/// in the add-goal form. Every value is as the server sent it.
+class GoalDraft {
+  const GoalDraft({
+    this.name,
+    this.type,
+    this.targetAmount,
+    this.targetDate,
+    this.currentSavings,
+    this.requiredMonthly,
+  });
+
+  factory GoalDraft.fromJson(Map<String, Object?> json) => GoalDraft(
+    name: _string(json['name']),
+    type: _string(json['type']),
+    targetAmount: _string(json['target_amount']),
+    targetDate: _string(json['target_date']),
+    currentSavings: _string(json['current_savings']),
+    requiredMonthly: _string(json['required_monthly']),
+  );
+
+  final String? name;
+  final String? type;
+  final String? targetAmount;
+  final String? targetDate;
+  final String? currentSavings;
+  final String? requiredMonthly;
+
+  /// The fields the form takes, as query parameters for /goals.
+  Map<String, String> toQuery() => {
+    'name': ?name,
+    'type': ?type,
+    'target_amount': ?targetAmount,
+    'target_date': ?targetDate,
+  };
+}
+
+// --- Loans and "Can I afford it?" (M11, docs/V1_TO_V2_PARITY.md §7) ------------------------------------------
+
+const loanCategories = ['personal', 'car', 'two_wheeler', 'home'];
+
+/// One product in the lender catalogue (GET /lenders): the published rate range, the page it was read on and when.
+class LenderProduct {
+  const LenderProduct({
+    required this.category,
+    required this.name,
+    required this.rateMinPct,
+    required this.url,
+    required this.lastVerified,
+    this.rateMaxPct,
+    this.tenureMonthsMin,
+    this.tenureMonthsMax,
+    this.amountMin,
+    this.amountMax,
+  });
+
+  factory LenderProduct.fromJson(Json json) => LenderProduct(
+    category: json['category'] as String? ?? 'personal',
+    name: json['name'] as String? ?? '',
+    rateMinPct: _string(json['rate_min_pct']) ?? '',
+    rateMaxPct: _string(json['rate_max_pct']),
+    tenureMonthsMin: (json['tenure_months_min'] as num?)?.toInt(),
+    tenureMonthsMax: (json['tenure_months_max'] as num?)?.toInt(),
+    amountMin: _string(json['amount_min']),
+    amountMax: _string(json['amount_max']),
+    url: json['url'] as String? ?? '',
+    lastVerified: json['last_verified'] as String? ?? '',
+  );
+
+  final String category;
+  final String name;
+  final String rateMinPct;
+  final String? rateMaxPct;
+  final int? tenureMonthsMin;
+  final int? tenureMonthsMax;
+  final String? amountMin;
+  final String? amountMax;
+  final String url;
+  final String lastVerified;
+}
+
+class Lender {
+  const Lender({required this.id, required this.name, required this.kind, required this.products, this.website});
+
+  factory Lender.fromJson(Json json) => Lender(
+    id: json['id'] as String,
+    name: json['name'] as String? ?? '',
+    kind: json['kind'] as String? ?? '',
+    website: json['website'] as String?,
+    products: _maps(json['products']).map(LenderProduct.fromJson).toList(),
+  );
+
+  final String id;
+  final String name;
+
+  /// bank or nbfc.
+  final String kind;
+  final String? website;
+  final List<LenderProduct> products;
+}
+
+/// GET /lenders (config/rules/lenders.yaml): the catalogue, the disclaimer, the ranking rule and tenure defaults.
+class LenderCatalogue {
+  const LenderCatalogue({
+    required this.disclaimer,
+    required this.ranking,
+    required this.rankingRationale,
+    required this.lastVerified,
+    required this.defaultTenureMonths,
+    required this.lenders,
+    this.source,
+    this.tenureMonthsMin,
+    this.tenureMonthsMax,
+  });
+
+  factory LenderCatalogue.fromJson(Json json) {
+    final limits = _map(json['tenure_months_limits']);
+    return LenderCatalogue(
+      source: json['source'] as String?,
+      lastVerified: json['last_verified'] as String? ?? '',
+      disclaimer: json['disclaimer'] as String? ?? '',
+      ranking: json['ranking'] as String? ?? '',
+      rankingRationale: json['ranking_rationale'] as String? ?? '',
+      defaultTenureMonths: _map(json['default_tenure_months'])
+          .map((key, value) => MapEntry(key, (value as num).toInt())),
+      tenureMonthsMin: (limits['min'] as num?)?.toInt(),
+      tenureMonthsMax: (limits['max'] as num?)?.toInt(),
+      lenders: _maps(json['lenders']).map(Lender.fromJson).toList(),
+    );
+  }
+
+  final String? source;
+  final String lastVerified;
+  final String disclaimer;
+  final String ranking;
+  final String rankingRationale;
+
+  /// The loan length Saathi assumes for each category when the user doesn't choose one.
+  final Map<String, int> defaultTenureMonths;
+  final int? tenureMonthsMin;
+  final int? tenureMonthsMax;
+  final List<Lender> lenders;
+}
+
+/// One lender's product quoted for a loan, at its lowest and highest published rate and fee
+/// (core/decision/loans.py). The `*Max` figures are null when the lender publishes no highest rate. The chat cards
+/// carry a compact form with fewer fields, so most fields are optional.
+class LenderQuote {
+  const LenderQuote({
+    required this.rank,
+    required this.lenderId,
+    required this.lenderName,
+    required this.product,
+    required this.rateMin,
+    required this.url,
+    required this.lastVerified,
+    this.lenderKind,
+    this.category,
+    this.principal,
+    this.tenureMonths,
+    this.rateMax,
+    this.rateBasis,
+    this.rateNote,
+    this.emiMin,
+    this.emiMax,
+    this.interestMin,
+    this.interestMax,
+    this.feeMin,
+    this.feeMax,
+    this.feePlusGst = false,
+    this.totalCostMin,
+    this.totalCostMax,
+    this.aprMin,
+    this.aprMax,
+    this.eligible = true,
+    this.ineligibleReason,
+    this.alsoFrom = const [],
+    this.sourceRef,
+  });
+
+  factory LenderQuote.fromJson(Json json) => LenderQuote(
+    rank: (json['rank'] as num?)?.toInt() ?? 0,
+    lenderId: json['lender_id'] as String? ?? '',
+    lenderName: json['lender_name'] as String? ?? '',
+    lenderKind: json['lender_kind'] as String?,
+    product: json['product'] as String? ?? '',
+    category: json['category'] as String?,
+    principal: _string(json['principal']),
+    tenureMonths: (json['tenure_months'] as num?)?.toInt(),
+    rateMin: _string(json['rate_min']) ?? '',
+    rateMax: _string(json['rate_max']),
+    rateBasis: json['rate_basis'] as String?,
+    rateNote: json['rate_note'] as String?,
+    emiMin: _string(json['emi_min']),
+    emiMax: _string(json['emi_max']),
+    interestMin: _string(json['interest_min']),
+    interestMax: _string(json['interest_max']),
+    feeMin: _string(json['fee_min']),
+    feeMax: _string(json['fee_max']),
+    feePlusGst: json['fee_plus_gst'] as bool? ?? false,
+    totalCostMin: _string(json['total_cost_min']),
+    totalCostMax: _string(json['total_cost_max']),
+    aprMin: _string(json['apr_min']),
+    aprMax: _string(json['apr_max']),
+    eligible: json['eligible'] as bool? ?? true,
+    ineligibleReason: json['ineligible_reason'] as String?,
+    url: json['url'] as String? ?? '',
+    alsoFrom: _strings(json['also_from']),
+    lastVerified: json['last_verified'] as String? ?? '',
+    sourceRef: json['source_ref'] as String?,
+  );
+
+  /// The server's rank (1 costs the least at worst). Lists keep the server's order; the app never re-sorts.
+  final int rank;
+  final String lenderId;
+  final String lenderName;
+  final String? lenderKind;
+  final String product;
+  final String? category;
+  final String? principal;
+  final int? tenureMonths;
+
+  /// % a year, as published.
+  final String rateMin;
+  final String? rateMax;
+
+  /// advertised, or disclosed_range (what the lender says it charged last quarter).
+  final String? rateBasis;
+  final String? rateNote;
+  final String? emiMin;
+  final String? emiMax;
+  final String? interestMin;
+  final String? interestMax;
+
+  /// Processing fee in rupees, with GST when [feePlusGst] (the lender quotes it before GST).
+  final String? feeMin;
+  final String? feeMax;
+  final bool feePlusGst;
+
+  /// Interest plus processing fee.
+  final String? totalCostMin;
+  final String? totalCostMax;
+  final String? aprMin;
+  final String? aprMax;
+  final bool eligible;
+  final String? ineligibleReason;
+
+  /// The lender's page the rate and fee were read on.
+  final String url;
+  final List<String> alsoFrom;
+
+  /// Calendar date the figures were read, "2026-11-15".
+  final String lastVerified;
+  final String? sourceRef;
+}
+
+/// GET /loans/compare: every lender's product for a category, ranked by worst-case total cost.
+class LoanComparison {
+  const LoanComparison({
+    required this.category,
+    required this.amount,
+    required this.tenureMonths,
+    required this.disclaimer,
+    required this.ranking,
+    required this.rankingRationale,
+    required this.quotes,
+    this.catalogueLastVerified,
+  });
+
+  factory LoanComparison.fromJson(Json json) => LoanComparison(
+    category: json['category'] as String? ?? 'personal',
+    amount: _string(json['amount']) ?? '',
+    tenureMonths: (json['tenure_months'] as num?)?.toInt() ?? 0,
+    disclaimer: json['disclaimer'] as String? ?? '',
+    ranking: json['ranking'] as String? ?? '',
+    rankingRationale: json['ranking_rationale'] as String? ?? '',
+    catalogueLastVerified: json['catalogue_last_verified'] as String?,
+    quotes: _maps(json['quotes']).map(LenderQuote.fromJson).toList(),
+  );
+
+  final String category;
+  final String amount;
+  final int tenureMonths;
+  final String disclaimer;
+  final String ranking;
+  final String rankingRationale;
+  final String? catalogueLastVerified;
+
+  /// In the server's order: eligible products first, then those that can't lend this amount or length.
+  final List<LenderQuote> quotes;
+}
+
+/// The lender a loan scenario was worked out with.
+class ScenarioLender {
+  const ScenarioLender({
+    required this.lenderId,
+    required this.lenderName,
+    required this.product,
+    required this.rateMin,
+    required this.url,
+    required this.lastVerified,
+    this.rateMax,
+  });
+
+  factory ScenarioLender.fromJson(Json json) => ScenarioLender(
+    lenderId: json['lender_id'] as String? ?? '',
+    lenderName: json['lender_name'] as String? ?? '',
+    product: json['product'] as String? ?? '',
+    rateMin: _string(json['rate_min']) ?? '',
+    rateMax: _string(json['rate_max']),
+    url: json['url'] as String? ?? '',
+    lastVerified: json['last_verified'] as String? ?? '',
+  );
+
+  final String lenderId;
+  final String lenderName;
+  final String product;
+  final String rateMin;
+  final String? rateMax;
+  final String url;
+  final String lastVerified;
+}
+
+/// One way to pay for the purchase (core/decision/afford.py), with every figure as the server worked it out.
+class AffordScenario {
+  const AffordScenario({
+    required this.id,
+    required this.kind,
+    required this.status,
+    this.reason,
+    this.upfront,
+    this.savingsAfter,
+    this.downPayment,
+    this.principal,
+    this.tenureMonths,
+    this.emiMin,
+    this.emiMax,
+    this.totalCostMin,
+    this.totalCostMax,
+    this.emiToIncome,
+    this.waitMonths,
+    this.monthlySaving,
+    this.lender,
+  });
+
+  factory AffordScenario.fromJson(Json json) => AffordScenario(
+    id: json['id'] as String? ?? '',
+    kind: json['kind'] as String? ?? '',
+    status: json['status'] as String? ?? '',
+    reason: json['reason'] as String?,
+    upfront: _string(json['upfront']),
+    savingsAfter: _string(json['savings_after']),
+    downPayment: _string(json['down_payment']),
+    principal: _string(json['principal']),
+    tenureMonths: (json['tenure_months'] as num?)?.toInt(),
+    emiMin: _string(json['emi_min']),
+    emiMax: _string(json['emi_max']),
+    totalCostMin: _string(json['total_cost_min']),
+    totalCostMax: _string(json['total_cost_max']),
+    emiToIncome: _string(json['emi_to_income']),
+    waitMonths: (json['wait_months'] as num?)?.toInt(),
+    monthlySaving: _string(json['monthly_saving']),
+    lender: json['lender'] is Map ? ScenarioLender.fromJson(_map(json['lender'])) : null,
+  );
+
+  /// cash, wait, loan, or loan_20_down, loan_10_down, loan_0_down, loan_min_down_payment, loan_your_down_payment.
+  final String id;
+
+  /// cash, wait or loan.
+  final String kind;
+
+  /// comfortable, manageable, high_stress or not_possible.
+  final String status;
+
+  /// Why it is not comfortable: needs_buffer, short_of_savings, down_payment_above_spare, fails_emi_check,
+  /// no_lender, no_free_cash, long_wait, or wait_too_long (then [waitMonths] is null and the limit is the
+  /// `wait_long_months` fact, [AffordResult.waitLimitMonths]).
+  final String? reason;
+  final String? upfront;
+  final String? savingsAfter;
+  final String? downPayment;
+  final String? principal;
+  final int? tenureMonths;
+  final String? emiMin;
+  final String? emiMax;
+  final String? totalCostMin;
+  final String? totalCostMax;
+
+  /// All EMIs as a share of income at the worst-case rate, a ratio like "0.300".
+  final String? emiToIncome;
+  final int? waitMonths;
+  final String? monthlySaving;
+  final ScenarioLender? lender;
+}
+
+/// How the plan changes the user's top goal; null on the result when no goal is affected or none has a contribution.
+class GoalImpact {
+  const GoalImpact({
+    required this.goalId,
+    required this.goalName,
+    required this.affected,
+    required this.delayMonths,
+    this.contribution,
+    this.monthlyRoom,
+    this.reducedContribution,
+    this.commitmentMonths,
+    this.monthsBefore,
+    this.monthsAfter,
+    this.finishBefore,
+    this.finishAfter,
+  });
+
+  factory GoalImpact.fromJson(Json json) => GoalImpact(
+    goalId: json['goal_id'] as String? ?? '',
+    goalName: json['goal_name'] as String? ?? '',
+    contribution: _string(json['contribution']),
+    monthlyRoom: _string(json['monthly_room']),
+    reducedContribution: _string(json['reduced_contribution']),
+    affected: json['affected'] as bool? ?? false,
+    commitmentMonths: (json['commitment_months'] as num?)?.toInt(),
+    monthsBefore: (json['months_before'] as num?)?.toInt(),
+    monthsAfter: (json['months_after'] as num?)?.toInt(),
+    delayMonths: (json['delay_months'] as num?)?.toInt() ?? 0,
+    finishBefore: json['finish_before'] as String?,
+    finishAfter: json['finish_after'] as String?,
+  );
+
+  final String goalId;
+  final String goalName;
+  final String? contribution;
+  final String? monthlyRoom;
+  final String? reducedContribution;
+  final bool affected;
+  final int? commitmentMonths;
+  final int? monthsBefore;
+  final int? monthsAfter;
+  final int delayMonths;
+
+  /// Calendar dates, "2028-06-02".
+  final String? finishBefore;
+  final String? finishAfter;
+}
+
+/// What POST /afford takes. Amounts are rupees as decimal strings, exactly as the user typed them.
+class AffordRequest {
+  const AffordRequest({
+    required this.item,
+    required this.price,
+    this.category,
+    this.downPayment,
+    this.monthlyIncome,
+    this.monthlyExpenses,
+    this.existingEmis,
+    this.savings,
+  });
+
+  final String item;
+  final String price;
+  final String? category;
+  final String? downPayment;
+  final String? monthlyIncome;
+  final String? monthlyExpenses;
+  final String? existingEmis;
+  final String? savings;
+
+  Json toJson() => {
+    'item': item,
+    'price': price,
+    'category': ?category,
+    'down_payment': ?downPayment,
+    'monthly_income': ?monthlyIncome,
+    'monthly_expenses': ?monthlyExpenses,
+    'existing_emis': ?existingEmis,
+    'savings': ?savings,
+  };
+}
+
+/// POST /afford: the verdict, every scenario, the goal impact and the lenders for the loan shown. Without income and
+/// spending (typed, or from accounts under the affordability consent), [verdict] is null and [needs] lists them.
+class AffordResult {
+  const AffordResult({
+    required this.item,
+    required this.category,
+    required this.price,
+    required this.scenarios,
+    required this.quotes,
+    required this.needs,
+    required this.facts,
+    required this.disclaimer,
+    this.downPayment,
+    this.tenureMonths,
+    this.verdict,
+    this.recommended,
+    this.goalImpact,
+    this.dataSource,
+    this.rankingRationale,
+  });
+
+  factory AffordResult.fromJson(Json json) => AffordResult(
+    item: json['item'] as String? ?? '',
+    category: json['category'] as String? ?? 'personal',
+    price: _string(json['price']) ?? '',
+    downPayment: _string(json['down_payment']),
+    tenureMonths: (json['tenure_months'] as num?)?.toInt(),
+    verdict: json['verdict'] as String?,
+    recommended: json['recommended'] as String?,
+    scenarios: _maps(json['scenarios']).map(AffordScenario.fromJson).toList(),
+    goalImpact: json['goal_impact'] is Map ? GoalImpact.fromJson(_map(json['goal_impact'])) : null,
+    quotes: _maps(json['quotes']).map(LenderQuote.fromJson).toList(),
+    dataSource: json['data_source'] as String?,
+    needs: _strings(json['needs']),
+    facts: _maps(json['facts']).map(ChatFact.fromJson).toList(),
+    disclaimer: json['disclaimer'] as String? ?? '',
+    rankingRationale: json['ranking_rationale'] as String?,
+  );
+
+  final String item;
+  final String category;
+  final String price;
+  final String? downPayment;
+  final int? tenureMonths;
+
+  /// yes, yes_with_plan, not_now, or null when [needs] is not empty.
+  final String? verdict;
+
+  /// The id of the recommended scenario, if any.
+  final String? recommended;
+  final List<AffordScenario> scenarios;
+  final GoalImpact? goalImpact;
+
+  /// The top eligible lenders for the loan scenario shown, in the server's order.
+  final List<LenderQuote> quotes;
+
+  /// accounts, you_entered, mixed, or null.
+  final String? dataSource;
+
+  /// monthly_income and/or monthly_expenses when they are missing.
+  final List<String> needs;
+  final List<ChatFact> facts;
+  final String disclaimer;
+  final String? rankingRationale;
+
+  AffordScenario? get recommendedScenario => scenarios.where((s) => s.id == recommended).firstOrNull;
+
+  /// The longest wait Saathi plans for, in months, from the `wait_long_months` fact (config/rules/affordability.yaml);
+  /// sent when saving up would take longer.
+  int? get waitLimitMonths => switch (facts.where((fact) => fact.key == 'wait_long_months').firstOrNull?.value) {
+    final num months => months.toInt(),
+    final String months => int.tryParse(months),
+    _ => null,
+  };
+}
+
+/// The `afford` chat card: the verdict, the recommended scenario and the top three lenders, compact.
+class AffordCard {
+  const AffordCard({
+    required this.item,
+    required this.category,
+    required this.price,
+    required this.quotes,
+    required this.disclaimer,
+    this.verdict,
+    this.dataSource,
+    this.recommended,
+    this.goalImpact,
+  });
+
+  factory AffordCard.fromJson(Json json) => AffordCard(
+    item: json['item'] as String? ?? '',
+    category: json['category'] as String? ?? 'personal',
+    price: _string(json['price']) ?? '',
+    verdict: json['verdict'] as String?,
+    dataSource: json['data_source'] as String?,
+    recommended: json['recommended'] is Map ? AffordScenario.fromJson(_map(json['recommended'])) : null,
+    goalImpact: json['goal_impact'] is Map ? GoalImpact.fromJson(_map(json['goal_impact'])) : null,
+    quotes: _maps(json['quotes']).map(LenderQuote.fromJson).toList(),
+    disclaimer: json['disclaimer'] as String? ?? '',
+  );
+
+  final String item;
+  final String category;
+  final String price;
+  final String? verdict;
+  final String? dataSource;
+  final AffordScenario? recommended;
+  final GoalImpact? goalImpact;
+  final List<LenderQuote> quotes;
+  final String disclaimer;
+}
+
+/// The `loan_compare` chat card: the top three eligible lenders for the loan asked about, compact.
+class LoanCompareCard {
+  const LoanCompareCard({
+    required this.category,
+    required this.amount,
+    required this.quotes,
+    required this.disclaimer,
+    this.tenureMonths,
+    this.ranking,
+  });
+
+  factory LoanCompareCard.fromJson(Json json) => LoanCompareCard(
+    category: json['category'] as String? ?? 'personal',
+    amount: _string(json['amount']) ?? '',
+    tenureMonths: (json['tenure_months'] as num?)?.toInt(),
+    quotes: _maps(json['quotes']).map(LenderQuote.fromJson).toList(),
+    disclaimer: json['disclaimer'] as String? ?? '',
+    ranking: json['ranking'] as String?,
+  );
+
+  final String category;
+  final String amount;
+  final int? tenureMonths;
+  final List<LenderQuote> quotes;
+  final String disclaimer;
+  final String? ranking;
+}
+
+// --- Saathi chat (M9, docs/V1_TO_V2_PARITY.md §7) --------------------------------------------------------------
+
+class ConversationSummary {
+  const ConversationSummary({
+    required this.id,
+    required this.title,
+    required this.intent,
+    this.createdAt,
+    this.updatedAt,
+    this.lastMessage,
+  });
+
+  factory ConversationSummary.fromJson(Json json) => ConversationSummary(
+    id: json['id'] as String,
+    title: json['title'] as String? ?? '',
+    intent: json['intent'] as String? ?? 'general',
+    createdAt: _time(json['created_at']),
+    updatedAt: _time(json['updated_at']),
+    lastMessage: json['last_message'] as String?,
+  );
+
+  final String id;
+  final String title;
+  final String intent;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+  final String? lastMessage;
+}
+
+/// A figure in a Saathi reply or on a goal, with where it came from (AGENTS rule 2).
+class ChatFact {
+  const ChatFact({required this.key, required this.label, required this.value, required this.evidence});
+
+  factory ChatFact.fromJson(Json json) => ChatFact(
+    key: json['key'] as String,
+    label: json['label'] as String? ?? json['key'] as String,
+    value: json['value'],
+    evidence: Evidence.fromJson(json),
+  );
+
+  final String key;
+  final String label;
+
+  /// A decimal string for amounts, an ISO date ("2026-12-05") or month ("2027-06"), a number or text.
+  final Object? value;
+  final Evidence evidence;
+}
+
+/// A button under a reply: "open" goes to a screen ([route] with [params]); "reply" sends [reply] as the next message.
+class ChatAction {
+  const ChatAction({required this.kind, required this.label, this.route, this.params = const {}, this.reply});
+
+  factory ChatAction.fromJson(Json json) => ChatAction(
+    kind: json['kind'] as String,
+    label: json['label'] as String? ?? '',
+    route: json['route'] as String?,
+    params: _map(json['params']),
+    reply: json['reply'] as String?,
+  );
+
+  final String kind;
+  final String label;
+
+  /// One of sos, scam_sos, money_owed, appeal_new, hospitals, consents, alerts, readiness, help, goals, afford,
+  /// loans.
+  final String? route;
+  final Json params;
+  final String? reply;
+
+  bool get isOpen => kind == 'open';
+  bool get isReply => kind == 'reply';
+
+  /// What tapping a reply sends.
+  String get replyText => reply ?? label;
+}
+
+class CashflowDay {
+  const CashflowDay({required this.date, required this.balance});
+
+  final String date;
+  final String balance;
+}
+
+/// The cash-flow card: balance now, the lowest expected balance, the next EMI and any shortfall.
+class CashflowCard {
+  const CashflowCard({
+    required this.balance,
+    required this.asOf,
+    required this.lowestBalance,
+    required this.lowestDate,
+    required this.days,
+    required this.source,
+    this.accountLabel,
+    this.maskedNumber,
+    this.nextEmiAmount,
+    this.nextEmiDate,
+    this.nextEmiLender,
+    this.shortfallAmount,
+    this.shortfallDate,
+  });
+
+  factory CashflowCard.fromJson(Json json) {
+    final lowest = _map(json['lowest']);
+    final emi = json['next_emi'] is Map ? _map(json['next_emi']) : null;
+    final shortfall = json['shortfall'] is Map ? _map(json['shortfall']) : null;
+    return CashflowCard(
+      accountLabel: json['account_label'] as String?,
+      maskedNumber: json['masked_number'] as String?,
+      balance: _string(json['balance']) ?? '0',
+      asOf: json['as_of'] as String? ?? '',
+      lowestBalance: _string(lowest['balance']) ?? '0',
+      lowestDate: lowest['date'] as String? ?? '',
+      nextEmiAmount: _string(emi?['amount']),
+      nextEmiDate: emi?['date'] as String?,
+      nextEmiLender: emi?['lender'] as String?,
+      shortfallAmount: _string(shortfall?['amount']),
+      shortfallDate: shortfall?['date'] as String?,
+      days: [
+        for (final day in _maps(json['days']))
+          CashflowDay(date: day['date'] as String? ?? '', balance: _string(day['balance']) ?? '0'),
+      ],
+      source: json['source'] as String? ?? '',
+    );
+  }
+
+  final String? accountLabel;
+  final String? maskedNumber;
+  final String balance;
+  final String asOf;
+  final String lowestBalance;
+  final String lowestDate;
+  final String? nextEmiAmount;
+  final String? nextEmiDate;
+  final String? nextEmiLender;
+  final String? shortfallAmount;
+  final String? shortfallDate;
+  final List<CashflowDay> days;
+  final String source;
+}
+
+class ReadinessChatCard {
+  const ReadinessChatCard({required this.score, required this.fixes, this.computedAt});
+
+  factory ReadinessChatCard.fromJson(Json json) => ReadinessChatCard(
+    score: (json['score'] as num).toInt(),
+    computedAt: _time(json['computed_at']),
+    fixes: _maps(json['fixes']).map(ReadinessFix.fromJson).toList(),
+  );
+
+  final int score;
+  final DateTime? computedAt;
+  final List<ReadinessFix> fixes;
+}
+
+class ChatCard {
+  const ChatCard({required this.type, required this.data});
+
+  factory ChatCard.fromJson(Json json) => ChatCard(type: json['type'] as String, data: _map(json['data']));
+
+  final String type;
+  final Json data;
+
+  ReadinessChatCard? get readiness => type == 'readiness' ? ReadinessChatCard.fromJson(data) : null;
+  CashflowCard? get cashflow => type == 'cashflow' ? CashflowCard.fromJson(data) : null;
+  GoalDraft? get goalDraft => type == 'goal_draft' ? GoalDraft.fromJson(data) : null;
+  AffordCard? get afford => type == 'afford' ? AffordCard.fromJson(data) : null;
+  LoanCompareCard? get loanCompare => type == 'loan_compare' ? LoanCompareCard.fromJson(data) : null;
+  InsightsReport? get insights => type == 'insights' ? InsightsReport.fromJson(data) : null;
+  NetWorth? get netWorth => type == 'net_worth' ? NetWorth.fromJson(data) : null;
+  CreditHealth? get credit => type == 'credit' ? CreditHealth.fromJson(data) : null;
+  WhatIfResult? get whatIf => type == 'what_if' ? WhatIfResult.fromJson(data) : null;
+}
+
+class ChatMessage {
+  const ChatMessage({
+    required this.id,
+    required this.role,
+    required this.text,
+    required this.facts,
+    required this.actions,
+    this.intent,
+    this.createdAt,
+    this.card,
+  });
+
+  factory ChatMessage.fromJson(Json json) => ChatMessage(
+    id: json['id'] as String,
+    role: json['role'] as String,
+    text: json['text'] as String? ?? '',
+    intent: json['intent'] as String?,
+    createdAt: _time(json['created_at']),
+    facts: _maps(json['facts']).map(ChatFact.fromJson).toList(),
+    actions: _maps(json['actions']).map(ChatAction.fromJson).toList(),
+    card: json['card'] is Map ? ChatCard.fromJson(_map(json['card'])) : null,
+  );
+
+  final String id;
+
+  /// "user" or "saathi".
+  final String role;
+  final String text;
+  final String? intent;
+  final DateTime? createdAt;
+  final List<ChatFact> facts;
+  final List<ChatAction> actions;
+  final ChatCard? card;
+
+  bool get fromUser => role == 'user';
+}
+
+/// GET /assistant/conversations/{id}: the summary and every message, oldest first.
+class ConversationDetail {
+  const ConversationDetail({required this.summary, required this.messages});
+
+  factory ConversationDetail.fromJson(Json json) => ConversationDetail(
+    summary: ConversationSummary.fromJson(json),
+    messages: _maps(json['messages']).map(ChatMessage.fromJson).toList(),
+  );
+
+  final ConversationSummary summary;
+  final List<ChatMessage> messages;
+}
+
+/// POST /assistant/messages: the user's message as saved, and Saathi's reply.
+class SendResult {
+  const SendResult({required this.conversation, required this.user, required this.reply});
+
+  factory SendResult.fromJson(Json json) => SendResult(
+    conversation: ConversationSummary.fromJson(_map(json['conversation'])),
+    user: ChatMessage.fromJson(_map(json['user'])),
+    reply: ChatMessage.fromJson(_map(json['reply'])),
+  );
+
+  final ConversationSummary conversation;
+  final ChatMessage user;
+  final ChatMessage reply;
+}
+
 class DevClock {
   const DevClock({required this.mode, required this.now});
 
@@ -1137,4 +2117,419 @@ class DevClock {
 
   final String mode;
   final DateTime now;
+}
+
+// --- Money picture (M12): spending insights, net worth, credit health and what-if ---
+
+List<ChatFact> _facts(Object? value) => _maps(value).map(ChatFact.fromJson).toList();
+
+int? _int(Object? value) => value is num ? value.toInt() : int.tryParse('${value ?? ''}');
+
+class SpendCategory {
+  const SpendCategory({required this.category, required this.amount, this.change});
+
+  factory SpendCategory.fromJson(Json json) =>
+      SpendCategory(category: '${json['category']}', amount: '${json['amount']}', change: _string(json['change']));
+
+  final String category;
+  final String amount;
+  final String? change;
+}
+
+class InsightTip {
+  const InsightTip({required this.id, required this.kind, required this.tone, required this.title, this.detail});
+
+  factory InsightTip.fromJson(Json json) => InsightTip(
+    id: '${json['id']}',
+    kind: '${json['kind']}',
+    tone: _string(json['tone']) ?? 'info',
+    title: _string(json['title']) ?? '',
+    detail: _string(json['detail']),
+  );
+
+  final String id;
+  final String kind;
+  final String tone;
+  final String title;
+  final String? detail;
+}
+
+class HealthPart {
+  const HealthPart({required this.key, required this.label, required this.points, required this.maxPoints});
+
+  factory HealthPart.fromJson(Json json) => HealthPart(
+    key: '${json['key']}',
+    label: _string(json['label']) ?? '',
+    points: '${json['points']}',
+    maxPoints: '${json['max_points']}',
+  );
+
+  final String key;
+  final String label;
+  final String points;
+  final String maxPoints;
+}
+
+class HealthScore {
+  const HealthScore({required this.score, required this.max, required this.label, required this.parts, this.about});
+
+  factory HealthScore.fromJson(Json json) => HealthScore(
+    score: _int(json['score']) ?? 0,
+    max: _int(json['max']) ?? 100,
+    label: _string(json['label']) ?? '',
+    about: _string(json['about']),
+    parts: _maps(json['parts']).map(HealthPart.fromJson).toList(),
+  );
+
+  final int score;
+  final int max;
+  final String label;
+  final String? about;
+  final List<HealthPart> parts;
+}
+
+/// GET /insights: one month's income, spending and savings with tips and the health score, all server figures.
+class InsightsReport {
+  const InsightsReport({
+    required this.month,
+    required this.monthLabel,
+    required this.income,
+    required this.spending,
+    required this.savings,
+    required this.categories,
+    required this.tips,
+    required this.facts,
+    this.invested,
+    this.changePct,
+    this.previousMonthLabel,
+    this.health,
+  });
+
+  factory InsightsReport.fromJson(Json json) {
+    final mom = _map(json['month_over_month']);
+    return InsightsReport(
+      month: '${json['month']}',
+      monthLabel: _string(json['month_label']) ?? '${json['month']}',
+      income: '${json['income']}',
+      spending: '${json['spending']}',
+      invested: _string(json['invested']),
+      savings: '${json['savings']}',
+      changePct: _int(mom['change_pct']),
+      previousMonthLabel: _string(mom['previous_month_label']),
+      categories: _maps(json['categories']).map(SpendCategory.fromJson).toList(),
+      tips: _maps(json['tips']).map(InsightTip.fromJson).toList(),
+      health: json['health'] is Map ? HealthScore.fromJson(_map(json['health'])) : null,
+      facts: _facts(json['facts']),
+    );
+  }
+
+  final String month;
+  final String monthLabel;
+  final String income;
+  final String spending;
+  final String? invested;
+  final String savings;
+  final int? changePct;
+  final String? previousMonthLabel;
+  final List<SpendCategory> categories;
+  final List<InsightTip> tips;
+  final HealthScore? health;
+  final List<ChatFact> facts;
+}
+
+class AssetShare {
+  const AssetShare({required this.assetClass, required this.label, required this.value, required this.share});
+
+  factory AssetShare.fromJson(Json json) => AssetShare(
+    assetClass: '${json['asset_class']}',
+    label: _string(json['label']) ?? '',
+    value: '${json['value']}',
+    share: '${json['share']}',
+  );
+
+  final String assetClass;
+  final String label;
+  final String value;
+
+  /// A ratio as a decimal string ("0.4945").
+  final String share;
+}
+
+class Liability {
+  const Liability({required this.kind, required this.lender, required this.outstanding});
+
+  factory Liability.fromJson(Json json) =>
+      Liability(kind: '${json['kind']}', lender: _string(json['lender']) ?? '', outstanding: '${json['outstanding']}');
+
+  final String kind;
+  final String lender;
+  final String outstanding;
+}
+
+/// GET /net-worth. Without the credit-report consent [totalLiabilities] and [netWorth] are null and [needs] names it.
+class NetWorth {
+  const NetWorth({
+    required this.asOf,
+    required this.totalAssets,
+    required this.liquid,
+    required this.allocation,
+    required this.liabilities,
+    required this.needs,
+    required this.facts,
+    this.totalLiabilities,
+    this.netWorth,
+  });
+
+  factory NetWorth.fromJson(Json json) => NetWorth(
+    asOf: _string(json['as_of']),
+    totalAssets: '${json['total_assets']}',
+    totalLiabilities: _string(json['total_liabilities']),
+    netWorth: _string(json['net_worth']),
+    liquid: '${json['liquid']}',
+    allocation: _maps(json['allocation']).map(AssetShare.fromJson).toList(),
+    liabilities: _maps(json['liabilities']).map(Liability.fromJson).toList(),
+    needs: _strings(json['needs']),
+    facts: _facts(json['facts']),
+  );
+
+  final String? asOf;
+  final String totalAssets;
+  final String? totalLiabilities;
+  final String? netWorth;
+  final String liquid;
+  final List<AssetShare> allocation;
+  final List<Liability> liabilities;
+  final List<String> needs;
+  final List<ChatFact> facts;
+}
+
+class CreditFactor {
+  const CreditFactor({
+    required this.id,
+    required this.label,
+    required this.value,
+    required this.points,
+    required this.maxPoints,
+    required this.status,
+    this.detail,
+    this.tip,
+  });
+
+  factory CreditFactor.fromJson(Json json) => CreditFactor(
+    id: '${json['id']}',
+    label: _string(json['label']) ?? '',
+    value: _string(json['value']) ?? '',
+    points: '${json['points']}',
+    maxPoints: '${json['max_points']}',
+    status: _string(json['status']) ?? '',
+    detail: _string(json['detail']),
+    tip: _string(json['tip']),
+  );
+
+  final String id;
+  final String label;
+  final String value;
+  final String points;
+  final String maxPoints;
+  final String status;
+  final String? detail;
+  final String? tip;
+}
+
+class CreditScenario {
+  const CreditScenario({required this.scenario, required this.label});
+
+  factory CreditScenario.fromJson(Json json) =>
+      CreditScenario(scenario: '${json['scenario']}', label: _string(json['label']) ?? '');
+
+  final String scenario;
+  final String label;
+}
+
+/// GET /credit (also POST /credit/consent): Saathi's own estimate from the credit report, not a bureau score.
+class CreditHealth {
+  const CreditHealth({
+    required this.label,
+    required this.disclaimer,
+    required this.factors,
+    required this.simulations,
+    required this.facts,
+    this.score,
+    this.bandLabel,
+    this.scaleMin,
+    this.scaleMax,
+    this.consentTitle,
+    this.consentText,
+  });
+
+  factory CreditHealth.fromJson(Json json) {
+    final scale = _map(json['scale']);
+    final consent = _map(json['consent']);
+    return CreditHealth(
+      label: _string(json['label']) ?? '',
+      disclaimer: _string(json['disclaimer']) ?? '',
+      score: _int(json['score']),
+      bandLabel: _string(json['band_label']),
+      scaleMin: _int(scale['min']),
+      scaleMax: _int(scale['max']),
+      consentTitle: _string(consent['title']),
+      consentText: _string(consent['text']),
+      factors: _maps(json['factors']).map(CreditFactor.fromJson).toList(),
+      simulations: _maps(json['simulations']).map(CreditScenario.fromJson).toList(),
+      facts: _facts(json['facts']),
+    );
+  }
+
+  final String label;
+  final String disclaimer;
+  final int? score;
+  final String? bandLabel;
+  final int? scaleMin;
+  final int? scaleMax;
+  final String? consentTitle;
+  final String? consentText;
+  final List<CreditFactor> factors;
+  final List<CreditScenario> simulations;
+  final List<ChatFact> facts;
+}
+
+/// POST /credit/simulate: the estimate before and after one hypothetical change, and the server's difference.
+class CreditSimulation {
+  const CreditSimulation({
+    required this.scenario,
+    required this.label,
+    required this.change,
+    required this.facts,
+    this.before,
+    this.after,
+  });
+
+  factory CreditSimulation.fromJson(Json json) => CreditSimulation(
+    scenario: '${json['scenario']}',
+    label: _string(json['label']) ?? '',
+    before: _int(_map(json['before'])['score']),
+    after: _int(_map(json['after'])['score']),
+    change: _int(json['change']) ?? 0,
+    facts: _facts(json['facts']),
+  );
+
+  final String scenario;
+  final String label;
+  final int? before;
+  final int? after;
+  final int change;
+  final List<ChatFact> facts;
+}
+
+class RecurringPayment {
+  const RecurringPayment({
+    required this.id,
+    required this.label,
+    required this.kind,
+    required this.amount,
+    required this.skipped,
+  });
+
+  factory RecurringPayment.fromJson(Json json) => RecurringPayment(
+    id: '${json['id']}',
+    label: _string(json['label']) ?? '',
+    kind: _string(json['kind']) ?? '',
+    amount: '${json['amount']}',
+    skipped: json['skipped'] == true,
+  );
+
+  final String id;
+  final String label;
+  final String kind;
+  final String amount;
+  final bool skipped;
+}
+
+class WhatIfShortfall {
+  const WhatIfShortfall({required this.amount, this.firstDate, this.lowestDate, this.lowestBalance});
+
+  factory WhatIfShortfall.fromJson(Json json) => WhatIfShortfall(
+    amount: '${json['amount']}',
+    firstDate: _string(json['first_date']),
+    lowestDate: _string(json['lowest_date']),
+    lowestBalance: _string(json['lowest_balance']),
+  );
+
+  final String amount;
+  final String? firstDate;
+  final String? lowestDate;
+  final String? lowestBalance;
+}
+
+class WhatIfFix {
+  const WhatIfFix({required this.id, required this.kind, required this.title, this.detail, this.cost, this.relief});
+
+  factory WhatIfFix.fromJson(Json json) => WhatIfFix(
+    id: '${json['id']}',
+    kind: '${json['kind']}',
+    title: _string(json['title']) ?? '',
+    detail: _string(json['detail']),
+    cost: _string(json['cost']),
+    relief: _string(json['relief']),
+  );
+
+  final String id;
+  final String kind;
+  final String title;
+  final String? detail;
+
+  /// Null when the cost is not known (e.g. a lender's fee).
+  final String? cost;
+  final String? relief;
+}
+
+class WhatIfPlan {
+  const WhatIfPlan({required this.summary, required this.usesLoan, this.cost});
+
+  factory WhatIfPlan.fromJson(Json json) => WhatIfPlan(
+    summary: _string(json['summary']) ?? '',
+    cost: _string(json['cost']),
+    usesLoan: json['uses_loan'] == true,
+  );
+
+  final String summary;
+  final String? cost;
+  final bool usesLoan;
+}
+
+/// GET /cashflow/what-if: the next days' balance with the salary late and some bills skipped, and ranked fixes.
+class WhatIfResult {
+  const WhatIfResult({
+    required this.salaryDelayDays,
+    required this.recurring,
+    required this.fixes,
+    required this.facts,
+    this.payday,
+    this.shortfall,
+    this.withoutWhatIf,
+    this.cheapestPlan,
+    this.method,
+  });
+
+  factory WhatIfResult.fromJson(Json json) => WhatIfResult(
+    salaryDelayDays: _int(_map(json['scenario'])['salary_delay_days'] ?? json['salary_delay_days']) ?? 0,
+    payday: _string(_map(json['salary'])['expected_date'] ?? json['payday']),
+    recurring: _maps(json['recurring']).map(RecurringPayment.fromJson).toList(),
+    shortfall: json['shortfall'] is Map ? WhatIfShortfall.fromJson(_map(json['shortfall'])) : null,
+    withoutWhatIf: json['without_what_if'] is Map ? WhatIfShortfall.fromJson(_map(json['without_what_if'])) : null,
+    fixes: _maps(json['fixes']).map(WhatIfFix.fromJson).toList(),
+    cheapestPlan: json['cheapest_plan'] is Map ? WhatIfPlan.fromJson(_map(json['cheapest_plan'])) : null,
+    method: _string(json['method']),
+    facts: _facts(json['facts']),
+  );
+
+  final int salaryDelayDays;
+  final String? payday;
+  final List<RecurringPayment> recurring;
+  final WhatIfShortfall? shortfall;
+  final WhatIfShortfall? withoutWhatIf;
+  final List<WhatIfFix> fixes;
+  final WhatIfPlan? cheapestPlan;
+  final String? method;
+  final List<ChatFact> facts;
 }

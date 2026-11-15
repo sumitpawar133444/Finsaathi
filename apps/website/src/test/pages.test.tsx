@@ -53,7 +53,8 @@ describe('signed in', () => {
     expect(screen.getByText('Salary on 10 Dec')).toBeInTheDocument();
     expect(screen.getByText('Salary account ••4821')).toBeInTheDocument();
     expect(screen.getByText('You can act for 1 person')).toBeInTheDocument();
-    expect(screen.getByText('1 active, 0 paused')).toBeInTheDocument();
+    // Cash-flow alerts, affordability, insights, what-ifs and net worth.
+    expect(screen.getByText(`${consents.length} active, 0 paused`)).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: /Money SOS|Start Money SOS/ }).length).toBeGreaterThan(0);
   });
 

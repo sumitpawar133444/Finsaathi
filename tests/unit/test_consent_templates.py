@@ -18,12 +18,25 @@ def test_every_rule_file_cites_a_source_and_verification_date() -> None:
 
 def test_templates_match_the_spec_table() -> None:
     templates = load_templates()
-    assert set(templates) == {"cashflow_alerts", "emergency_once", "family_policy", "readiness_full"}
+    assert set(templates) == {
+        "cashflow_alerts",
+        "emergency_once",
+        "family_policy",
+        "readiness_full",
+        "affordability",
+        "insights",
+        "what_if",
+        "net_worth",
+    }
     expected = {
         "cashflow_alerts": (("DEPOSIT",), 12, "PERIODIC", timedelta(days=90)),
         "emergency_once": (("DEPOSIT", "INSURANCE_POLICIES"), 6, "ONETIME", timedelta(hours=72)),
         "family_policy": (("INSURANCE_POLICIES",), 1, "ONETIME", timedelta(hours=72)),
         "readiness_full": (("DEPOSIT", "INSURANCE_POLICIES", "MUTUAL_FUNDS"), 12, "ONETIME", timedelta(days=30)),
+        "affordability": (("DEPOSIT",), 6, "ONETIME", timedelta(days=30)),
+        "insights": (("DEPOSIT",), 6, "PERIODIC", timedelta(days=90)),
+        "what_if": (("DEPOSIT",), 6, "ONETIME", timedelta(days=30)),
+        "net_worth": (("DEPOSIT", "TERM_DEPOSIT", "MUTUAL_FUNDS", "EQUITIES"), 1, "PERIODIC", timedelta(days=90)),
     }
     for name, (fi_types, months, fetch, expiry) in expected.items():
         template = templates[name]
@@ -35,7 +48,43 @@ def test_templates_match_the_spec_table() -> None:
 
 def test_purpose_codes_follow_the_rebit_list() -> None:
     assert get_template("cashflow_alerts").purpose_code == "104"  # monitor the accounts
-    assert {get_template(n).purpose_code for n in ("emergency_once", "family_policy", "readiness_full")} == {"105"}
+    one_time = ("emergency_once", "family_policy", "readiness_full", "affordability", "what_if")
+    assert {get_template(n).purpose_code for n in one_time} == {"105"}
+    assert get_template("insights").purpose_code == "102"  # spending patterns and budgets
+    assert get_template("net_worth").purpose_code == "101"  # wealth management
+
+
+@pytest.mark.parametrize(
+    ("template", "purpose"),
+    [("insights", "spending_insights"), ("what_if", "cashflow_what_if"), ("net_worth", "net_worth")],
+)
+def test_each_m12_purpose_has_its_own_consent(template: str, purpose: str) -> None:
+    # M12 adds purposes without stretching an existing consent (AGENTS rule 4, the M11 lesson).
+    users = {name for name, spec in load_templates().items() if purpose in spec.used_by}
+    assert users == {template}
+    assert get_template(template).used_by == (purpose,)
+
+
+def test_net_worth_reads_current_values_only() -> None:
+    template = get_template("net_worth")
+    assert template.consent_types == ("SUMMARY",)
+    assert "INSURANCE_POLICIES" not in template.fi_types
+
+
+def test_affordability_has_its_own_consent() -> None:
+    # A consent given for another purpose is never stretched to cover "Can I afford it?" (AGENTS rule 4).
+    users = {name for name, template in load_templates().items() if "affordability_check" in template.used_by}
+    assert users == {"affordability"}
+    template = get_template("affordability")
+    assert template.used_by == ("affordability_check",)
+    assert template.consent_types == ("SUMMARY", "TRANSACTIONS")
+    assert get_template("cashflow_alerts").used_by == (
+        "emi_bounce_predictor",
+        "readiness_score",
+        "bill_shock_alerts",
+        "fraud_shield",
+        "money_sos",
+    )
 
 
 def test_templates_never_ask_for_profile_data() -> None:

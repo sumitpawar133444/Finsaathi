@@ -6,6 +6,7 @@ import alerts from '../../../mobile/test/fixtures/api/alerts.json';
 import consents from '../../../mobile/test/fixtures/api/consents.json';
 import templates from '../../../mobile/test/fixtures/api/consent_templates.json';
 import family from '../../../mobile/test/fixtures/api/family_rahul.json';
+import goals from '../../../mobile/test/fixtures/api/goals.json';
 import me from '../../../mobile/test/fixtures/api/me.json';
 import readiness from '../../../mobile/test/fixtures/api/readiness.json';
 import { makeQueryClient, Providers, routes } from '../App';
@@ -14,6 +15,7 @@ import type { Locale } from '../lib/format';
 export interface Call {
   method: string;
   path: string;
+  query: Record<string, string>;
   body: unknown;
   headers: Record<string, string>;
 }
@@ -74,6 +76,7 @@ export const SIGNED_IN: Record<string, Reply> = {
   'GET /money-owed': [],
   'GET /appeals': [],
   'GET /cashflow': CASHFLOW,
+  'GET /goals': goals,
   'GET /dev/clock': { mode: 'frozen', now: '2026-12-02T14:00:00Z', now_ist: '2026-12-02T19:30:00+05:30', offset_seconds: 0 },
 };
 
@@ -99,7 +102,8 @@ export function fakeApi(routes: Record<string, Reply>): Call[] {
     const method = (init.method ?? 'GET').toUpperCase();
     let body: unknown = init.body;
     if (typeof body === 'string') body = JSON.parse(body);
-    const call: Call = { method, path, body, headers: (init.headers ?? {}) as Record<string, string> };
+    const query = Object.fromEntries(url.searchParams);
+    const call: Call = { method, path, query, body, headers: (init.headers ?? {}) as Record<string, string> };
     calls.push(call);
     for (const route of table) {
       const match = route.method === method ? route.pattern.exec(path) : null;

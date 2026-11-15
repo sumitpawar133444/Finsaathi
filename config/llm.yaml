@@ -25,6 +25,13 @@ tasks:
     chain: ["openai:gpt-4o-mini", "mock"]
     cache: false
     max_output_tokens: 900
+  # Chat answers to general money questions (core/assistant/service.py): short and educational, no product
+  # recommendations, no amounts. core/assistant/guard.py rejects any answer with a number the user did not write;
+  # the mock has no answer, so without a key Saathi replies with a safe template.
+  assistant_general:
+    chain: ["openai:gpt-4o-mini", "mock"]
+    cache: false
+    max_output_tokens: 300
 
 cache:
   ttl_seconds: 3600

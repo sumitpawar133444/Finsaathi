@@ -1,0 +1,69 @@
+{
+  "conversation": {
+    "id": "18cae85e-6166-49a5-bd12-12a087906f4c",
+    "title": "How prepared am I for an emergency?",
+    "intent": "readiness",
+    "created_at": "2026-12-02T14:00:00Z",
+    "updated_at": "2026-12-02T14:00:00Z",
+    "last_message": "Your crisis readiness score is 62. These fixes would raise it the most."
+  },
+  "user": {
+    "id": "f07c09fa-280b-4c22-acb2-2a99b7ea7d22",
+    "role": "user",
+    "text": "How prepared am I for an emergency?",
+    "intent": "readiness",
+    "created_at": "2026-12-02T14:00:00Z",
+    "facts": [],
+    "actions": [],
+    "card": null
+  },
+  "reply": {
+    "id": "66167e16-c61e-4f44-8e92-0738b726e8dd",
+    "role": "saathi",
+    "text": "Your crisis readiness score is 62. These fixes would raise it the most.",
+    "intent": "readiness",
+    "created_at": "2026-12-02T14:00:00Z",
+    "facts": [
+      {
+        "key": "readiness_score",
+        "label": "Crisis readiness score",
+        "value": 62,
+        "source": "core.signals.readiness",
+        "source_ref": "readiness_scores/8fd6e805-bfc4-401c-af4e-52f94286e03f",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      }
+    ],
+    "actions": [
+      {
+        "kind": "open",
+        "label": "See my readiness",
+        "route": "readiness",
+        "params": null,
+        "reply": null
+      }
+    ],
+    "card": {
+      "type": "readiness",
+      "data": {
+        "score": 62,
+        "computed_at": "2026-12-02T14:00:00+00:00",
+        "fixes": [
+          {
+            "key": "health_top_up",
+            "text": "add a health top-up",
+            "estimated_gain": "12.00",
+            "suggested_top_up": "120000.00",
+            "suggested_top_up_text": "₹1,20,000"
+          },
+          {
+            "key": "emergency_fund",
+            "text": "build 1 more month of emergency fund",
+            "estimated_gain": "5.00",
+            "amount": "47499.00",
+            "amount_text": "₹47,499"
+          }
+        ]
+      }
+    }
+  }
+}

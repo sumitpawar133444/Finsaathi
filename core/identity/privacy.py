@@ -1,8 +1,10 @@
 """Data-subject rights under the DPDP Act (spec §11): export everything Saathi holds about a person, and delete it.
 
 Deleting an account:
-- revokes every live Account Aggregator consent (the AA is told; data fetched under it is deleted);
-- deletes the person's vault files, cases raised by or for them, and every row tied to them (database cascades);
+- revokes every live Account Aggregator consent (the AA is told; data fetched under it, holdings included, is
+  deleted) and the credit-report consent (its reports are deleted);
+- deletes the person's vault files, cases raised by or for them, their Saathi conversations, their goals, and every
+  row tied to them (database cascades);
 - documents they uploaded into someone else's vault stay with that owner, re-attributed to the owner;
 - keeps the hash-chained audit log, which holds only pseudonymous ids and payload hashes, plus one entry recording
   the deletion. Nothing else about the person remains.
@@ -17,6 +19,7 @@ from sqlalchemy.orm import Session
 
 from core.clock import utcnow
 from core.consent import service as consent_service
+from core.credit import service as credit_service
 from core.gateway.audit import append_audit
 from core.storage.objects import ObjectStore
 from db.models import (
@@ -28,9 +31,14 @@ from db.models import (
     AuthSession,
     Case,
     CaseFact,
+    Conversation,
+    ConversationMessage,
+    CreditReport,
     FamilyCircle,
     FamilyMember,
     FamilyScope,
+    Goal,
+    Holding,
     MoneyOwed,
     Policy,
     PolicyClause,
@@ -38,6 +46,7 @@ from db.models import (
     TimelineEvent,
     Transaction,
     User,
+    UserConsent,
     VaultDocument,
 )
 from integrations.aa.provider import AAProvider
@@ -194,6 +203,80 @@ def export_user_data(session: Session, user: User) -> dict[str, Any]:
             }
             for d in session.execute(select(VaultDocument).where(VaultDocument.owner_user_id == user.id)).scalars()
         ],
+        "conversations": [
+            {
+                "id": str(c.id),
+                "title": c.title,
+                "intent": c.intent,
+                "created_at": _iso(c.created_at),
+                "messages": [
+                    {"role": m.role, "text": m.text, "intent": m.intent, "at": _iso(m.created_at)}
+                    for m in session.execute(
+                        select(ConversationMessage)
+                        .where(ConversationMessage.conversation_id == c.id)
+                        .order_by(ConversationMessage.seq)
+                    ).scalars()
+                ],
+            }
+            for c in session.execute(
+                select(Conversation).where(Conversation.user_id == user.id).order_by(Conversation.created_at)
+            ).scalars()
+        ],
+        "goals": [
+            {
+                "id": str(g.id),
+                "name": g.name,
+                "type": g.type,
+                "target_amount": str(g.target_amount),
+                "target_date": _iso(g.target_date),
+                "current_savings": str(g.current_savings),
+                "monthly_contribution": None if g.monthly_contribution is None else str(g.monthly_contribution),
+                "priority": g.priority,
+                "status": g.status,
+                "created_at": _iso(g.created_at),
+                "updated_at": _iso(g.updated_at),
+            }
+            for g in session.execute(select(Goal).where(Goal.user_id == user.id).order_by(Goal.created_at)).scalars()
+        ],
+        "holdings": [
+            {
+                "consent_id": str(h.consent_id),
+                "fi_type": h.fi_type,
+                "asset_class": h.asset_class,
+                "name": h.name,
+                "institution": h.institution,
+                "masked_ref": h.masked_ref,
+                "units": None if h.units is None else str(h.units),
+                "current_value": str(h.current_value),
+                "cost_value": None if h.cost_value is None else str(h.cost_value),
+                "valued_on": _iso(h.valued_on),
+                "details": h.details,
+                "source": h.source,
+            }
+            for h in session.execute(select(Holding).where(Holding.user_id == user.id).order_by(Holding.name)).scalars()
+        ],
+        "other_consents": [
+            {
+                "id": str(c.id),
+                "purpose": c.purpose,
+                "text": c.text,
+                "used_by": list(c.used_by),
+                "granted_at": _iso(c.granted_at),
+                "revoked_at": _iso(c.revoked_at),
+                "credit_reports": [
+                    {
+                        "report_ref": r.report_ref,
+                        "as_of": _iso(r.as_of),
+                        "fetched_at": _iso(r.fetched_at),
+                        "report": r.payload,
+                    }
+                    for r in session.execute(select(CreditReport).where(CreditReport.consent_id == c.id)).scalars()
+                ],
+            }
+            for c in session.execute(
+                select(UserConsent).where(UserConsent.user_id == user.id).order_by(UserConsent.granted_at)
+            ).scalars()
+        ],
         "signed_in_devices": [
             {"device": s.device, "created_at": _iso(s.created_at), "ended_at": _iso(s.revoked_at)}
             for s in session.execute(select(AuthSession).where(AuthSession.user_id == user.id)).scalars()
@@ -207,12 +290,22 @@ def export_user_data(session: Session, user: User) -> dict[str, Any]:
 
 
 def delete_account(session: Session, provider: AAProvider, store: ObjectStore, user: User) -> dict[str, int]:
-    summary = {"consents_revoked": 0, "files_deleted": 0, "cases_deleted": 0}
+    summary = {
+        "consents_revoked": 0,
+        "files_deleted": 0,
+        "cases_deleted": 0,
+        "conversations_deleted": 0,
+        "goals_deleted": 0,
+        "credit_reports_deleted": 0,
+    }
     for consent in session.execute(
         select(AAConsent).where(AAConsent.user_id == user.id, AAConsent.status.in_(("PENDING", "ACTIVE", "PAUSED")))
     ).scalars():
         consent_service.revoke_consent(session, provider, consent, actor_user_id=user.id)
         summary["consents_revoked"] += 1
+    # The credit-report consent is Saathi's own record: withdrawing it deletes the reports (audited).
+    if (withdrawn := credit_service.revoke_consent(session, user, utcnow())) is not None:
+        summary["credit_reports_deleted"] = withdrawn[1]["reports"]
     # Documents this person uploaded into someone else's vault belong to that owner.
     session.execute(
         update(VaultDocument)
@@ -227,6 +320,12 @@ def delete_account(session: Session, provider: AAProvider, store: ObjectStore, u
     ).scalars():
         session.delete(case)
         summary["cases_deleted"] += 1
+    for conversation in session.execute(select(Conversation).where(Conversation.user_id == user.id)).scalars():
+        session.delete(conversation)
+        summary["conversations_deleted"] += 1
+    for goal in session.execute(select(Goal).where(Goal.user_id == user.id)).scalars():
+        session.delete(goal)
+        summary["goals_deleted"] += 1
     session.flush()
     append_audit(session, action="privacy.account_deleted", actor_user_id=user.id, payload=summary)
     session.delete(user)

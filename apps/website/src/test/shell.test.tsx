@@ -25,12 +25,17 @@ describe('app shell', () => {
         'Alerts3',
         'Family',
         'Money back',
+        'Goals',
+        'Compare loans',
+        'Insights',
         'Data and consents',
         'Settings',
         'Help',
       ]),
     );
-    expect(screen.getAllByRole('link', { name: 'Money SOS' })[0]).toHaveAttribute('href', '/app/sos');
+    expect(within(sidebar).getByRole('link', { name: 'Goals' })).toHaveAttribute('href', '/app/goals');
+    expect(within(sidebar).getByRole('link', { name: 'Compare loans' })).toHaveAttribute('href', '/app/loans');
+    expect(screen.getAllByRole('link', { name: 'Money SOS' })[0]).toHaveAttribute('href', '/app/assistant');
     expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent('Home');
   });
 
@@ -46,6 +51,30 @@ describe('app shell', () => {
     await user.keyboard('{Enter}');
     await waitFor(() => expect(router.state.location.pathname).toBe('/app/consents'));
     expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent('Data and consents');
+  });
+
+  it('Home and search lead to Compare loans and Can I afford it?', async () => {
+    fakeApi(SIGNED_IN);
+    const user = userEvent.setup();
+    const { router } = renderAt('/app');
+    const tools = (await screen.findByRole('heading', { name: 'Money tools' })).closest('section')!;
+    expect(within(tools).getByRole('link', { name: /^Can I afford it\?/ })).toHaveAttribute('href', '/app/afford');
+    expect(within(tools).getByRole('link', { name: /^Compare loans/ })).toHaveAttribute('href', '/app/loans');
+
+    await user.keyboard('{Control>}k{/Control}');
+    const pages = within(screen.getByRole('dialog', { name: 'Search or jump to…' })).getByRole('group', { name: 'Pages' });
+    expect(within(pages).getByRole('option', { name: 'Compare loans' })).toBeInTheDocument();
+    await user.click(within(pages).getByRole('option', { name: 'Can I afford it?' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/app/afford'));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Can I afford it?' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent('Can I afford it?');
+  });
+
+  it('first-run Home also offers the money tools', async () => {
+    fakeApi(NEW_USER);
+    renderAt('/app');
+    const tools = (await screen.findByRole('heading', { name: 'Money tools' })).closest('section')!;
+    expect(within(tools).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/app/afford', '/app/loans']);
   });
 
   it('lists actions such as Start Money SOS in search', async () => {

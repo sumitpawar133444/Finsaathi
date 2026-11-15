@@ -122,8 +122,13 @@ def _client(request: Request) -> str:
 
 
 def _limit(key: str, name: str) -> None:
-    if get_settings().rate_limits_enabled:
+    settings = get_settings()
+    if settings.rate_limits_enabled and settings.sign_in_limits_enabled:
         limiter.hit(key, limits()[name])
+
+
+def _lockout_on() -> bool:
+    return get_settings().sign_in_limits_enabled
 
 
 def _failure(status: int, code: str, message: str, **extra: int) -> HTTPException:
@@ -150,7 +155,7 @@ def request_code(body: OtpRequestIn, session: SessionDep, request: Request) -> O
         user = User(phone=body.phone, phone_lookup=phone_lookup(body.phone), name="", language=body.language or "en")
         session.add(user)
         session.flush()
-    elif wait := sign_in.locked_for(session, user):
+    elif _lockout_on() and (wait := sign_in.locked_for(session, user)):
         raise _locked(wait)
     try:
         challenge = otp.issue(session, user, purpose=SIGN_IN, subject_id=user.id, carry_attempts=True)
@@ -171,7 +176,7 @@ def verify_code(body: OtpVerifyIn, session: SessionDep, request: Request, respon
     user = session.execute(select(User).where(User.phone_lookup == phone_lookup(body.phone))).scalar_one_or_none()
     if user is None:
         raise _failure(400, "otp_missing", "No code is waiting for this number. Ask for a new one.")
-    if wait := sign_in.locked_for(session, user):
+    if _lockout_on() and (wait := sign_in.locked_for(session, user)):
         raise _locked(wait)
     try:
         otp.verify(
@@ -182,7 +187,8 @@ def verify_code(body: OtpVerifyIn, session: SessionDep, request: Request, respon
             max_attempts=sign_in.sign_in_rules().max_wrong_codes,
         )
     except otp.OtpError as error:
-        if error.reason == "used_up" or (error.reason == "wrong" and error.attempts_left == 0):
+        locks = error.reason == "used_up" or (error.reason == "wrong" and error.attempts_left == 0)
+        if locks and _lockout_on():
             seconds = sign_in.lock(session, user)
             session.commit()
             raise _locked(seconds) from None
