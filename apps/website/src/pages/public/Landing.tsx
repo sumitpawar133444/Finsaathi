@@ -15,7 +15,6 @@ import {
   Smartphone,
   Stethoscope,
   TrendingUp,
-  Trophy,
   Users,
   type LucideIcon,
 } from 'lucide-react';
@@ -121,17 +120,7 @@ export function Landing() {
           />
           <div className="site-container relative grid grid-cols-[1.08fr_0.92fr] items-center gap-10 max-menu:grid-cols-1 max-menu:gap-12">
             <div>
-              <span
-                className={cx(
-                  'inline-flex h-[34px] items-center gap-2 rounded-full bg-white/7 pr-3.5 pl-2.5 text-[13.5px] text-[#cfe0f5] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]',
-                  rise,
-                  'motion-safe:[animation-delay:50ms]',
-                )}
-              >
-                <Trophy size={18} strokeWidth={1.8} className="text-amber" aria-hidden />
-                {t('lpBadge')}
-              </span>
-              <h1 id="hero-h" className="my-[26px] font-display text-hero font-bold">
+              <h1 id="hero-h" className="mb-[26px] font-display text-hero font-bold">
                 <span className={cx('block', rise, 'motion-safe:[animation-delay:120ms]')}>{t('lpHeroLine1')}</span>
                 <span className={cx('block', rise, 'motion-safe:[animation-delay:220ms]')}>{t('lpHeroLine2')}</span>
               </h1>
