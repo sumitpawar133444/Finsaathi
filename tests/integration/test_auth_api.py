@@ -6,6 +6,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+import jwt
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
@@ -175,6 +176,54 @@ def test_bad_and_expired_access_tokens_are_refused(client: TestClient) -> None:
     assert client.get("/me", headers=bearer("not-a-token")).status_code == 401
     assert client.get("/me", headers={"Authorization": "Basic abc"}).status_code == 401
     assert client.get("/me").status_code == 401
+
+
+WEB = {"X-Saathi-Client": "web"}
+TRAVEL = [(-5, False), (-5, True), (12, False), (40, True)]
+
+
+def claims(token: str) -> dict[str, Any]:
+    found: dict[str, Any] = jwt.decode(token, options={"verify_signature": False})
+    return found
+
+
+@pytest.mark.parametrize(("days", "freeze"), TRAVEL)
+def test_the_demo_clock_does_not_sign_anyone_out(client: TestClient, days: int, freeze: bool) -> None:
+    """Sessions run on real time on every side (API, refresh rows, the website's own expiry check), so moving the
+    demo clock back or forward, before or after signing in, keeps people signed in."""
+    signed_in_before = sign_in(client, NEW_PHONE)
+    get_clock().travel_to(datetime.now(UTC) + timedelta(days=days), freeze=freeze)
+    assert client.get("/me", headers=bearer(signed_in_before["access_token"])).status_code == 200
+    body = sign_in(client, NEW_PHONE)
+    issued = claims(body["access_token"])
+    assert abs(issued["iat"] - datetime.now(UTC).timestamp()) < 60
+    assert issued["exp"] - issued["iat"] == 15 * 60
+    assert client.get("/me", headers=bearer(body["access_token"])).status_code == 200
+    rotated = client.post("/auth/refresh", json={"refresh_token": body["refresh_token"]})
+    assert rotated.status_code == 200, rotated.text
+    assert client.get("/alerts", headers=bearer(rotated.json()["access_token"])).status_code == 200
+    # The website: refresh cookie only, a refresh on every page load.
+    client.post("/auth/otp/request", json={"phone": NEW_PHONE})
+    assert client.post("/auth/otp/verify", json={"phone": NEW_PHONE, "code": "123456"}, headers=WEB).status_code == 200
+    for _ in range(3):
+        page = client.post("/auth/refresh", headers=WEB)
+        assert page.status_code == 200, page.text
+        assert client.get("/me", headers={**WEB, **bearer(page.json()["access_token"])}).status_code == 200
+
+
+def test_expired_sessions_stay_expired_whatever_the_demo_clock_says(client: TestClient, session: Session) -> None:
+    body = sign_in(client, NEW_PHONE)
+    user_id = uuid.UUID(body["user"]["id"])
+    expired, _ = tokens.issue_access(user_id, uuid.uuid4(), datetime.now(UTC) - timedelta(hours=1))
+    row = session.execute(select(AuthSession)).scalar_one()
+    row.expires_at = datetime.now(UTC) - timedelta(minutes=1)
+    session.commit()
+    # Travelling back to when they were valid does not revive them.
+    get_clock().travel_to(datetime.now(UTC) - timedelta(days=2), freeze=True)
+    response = client.get("/me", headers=bearer(expired))
+    assert response.status_code == 401 and "expired" in response.json()["detail"]
+    refreshed = client.post("/auth/refresh", json={"refresh_token": body["refresh_token"]})
+    assert refreshed.status_code == 401 and "expired" in refreshed.json()["detail"]
 
 
 def test_production_ignores_the_dev_header(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:

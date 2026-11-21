@@ -8,6 +8,7 @@ cannot add the header, and a cross-site script cannot send it without a CORS pre
 from __future__ import annotations
 
 import contextlib
+import logging
 import math
 from datetime import datetime
 from typing import Annotated, Any
@@ -28,6 +29,7 @@ from saathi_api.deps import get_session
 from saathi_api.routers.me import Language, me_view
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+logger = logging.getLogger(__name__)
 
 SessionDep = Annotated[Session, Depends(get_session)]
 SIGN_IN = sign_in.PURPOSE
@@ -216,6 +218,7 @@ def refresh(
         user, pair = tokens.refresh(session, token)
     except tokens.TokenError as error:
         session.commit()  # a reused token signs the user out everywhere; keep that
+        logger.info("refresh refused: %s", error)
         return _signed_out(request, str(error))
     return _issue(request, response, user, pair)
 

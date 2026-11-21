@@ -327,7 +327,7 @@ class Subscription:
     next_expected: date
     charges: int
     status: str = "active"
-    # What the charges say, before the user's answer (a cancel reminder ends when this is no longer live).
+    # What the charges say, before the user's answer (a cancel reminder ends when this is `stopped`).
     detected_status: str = "active"
     new: bool = False
     first: _Charge | None = None
@@ -782,7 +782,8 @@ def alert_drafts(
         }
         actions = [_suggestion("feedback", answer, config) for answer in ANSWERS]
         if sub.status == "marked_unused":
-            if sub.detected_status not in _LIVE:
+            # A late (`missed`) charge may still come, so only `stopped` ends the reminder.
+            if sub.detected_status == "stopped":
                 continue
             drafts.append(
                 _draft(

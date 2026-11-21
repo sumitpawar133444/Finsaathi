@@ -14,7 +14,7 @@ export const config = {
   androidUrl: (env.VITE_SAATHI_ANDROID_URL as string | undefined) || '#get',
   iosUrl: (env.VITE_SAATHI_IOS_URL as string | undefined) || '#get',
   /**
-   * The API's own public origin, e.g. "https://finsaathi-api.onrender.com". Set it only where the /api proxy cannot
+   * The API's own public origin, e.g. "https://finsaathi-9sh6.onrender.com". Set it only where the /api proxy cannot
    * carry WebSockets (Vercel rewrites): the live case timeline then connects straight to the API. Empty keeps every
    * call, WebSockets included, on the same origin under /api.
    */
