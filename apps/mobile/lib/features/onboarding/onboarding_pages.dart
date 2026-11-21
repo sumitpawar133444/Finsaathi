@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../api/models.dart';
@@ -193,6 +194,7 @@ class WelcomePage extends StatelessWidget {
   }
 }
 
+/// The official logo (docs/Design/finsaathi-logo.svg), reversed to white for the night screen as the brand sheet asks.
 class _Logo extends StatelessWidget {
   const _Logo();
 
@@ -200,22 +202,7 @@ class _Logo extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     label: 'FinSaathi',
     excludeSemantics: true,
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Image.asset('assets/brand/emblem-white.png', width: 36, height: 36, fit: BoxFit.contain),
-        const SizedBox(width: 10),
-        Text(
-          'FinSaathi',
-          style: SaathiType.displayL.copyWith(
-            fontSize: 23,
-            height: 1,
-            fontWeight: FontWeight.w700,
-            color: Colors.white,
-          ),
-        ),
-      ],
-    ),
+    child: SvgPicture.asset('assets/brand/finsaathi-logo-white.svg', height: 32, width: 32 * 973 / 196),
   );
 }
 

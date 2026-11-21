@@ -24,8 +24,9 @@ certificate; required for production), `SAATHI_HELPLINE` (Human Saathi number; e
 - **Store build.** `make mobile-aab SAATHI_API_URL=https://… SAATHI_CERT_PINS=… SAATHI_HELPLINE=…` writes
   `build/app/outputs/bundle/release/app-release.aab`. Keep `build/symbols` from each release to read crash traces.
 - **Version.** `version:` in `pubspec.yaml`; raise the number after `+` for every upload.
-- **Icon and store art.** The adaptive launcher icon is `res/mipmap-anydpi-v26/ic_launcher.xml`.
-  `python apps/mobile/store/render_art.py` redraws the older-Android PNG icons, `store/icon-512.png` and
+- **Icon and store art.** The adaptive launcher icon is `res/mipmap-anydpi-v26/ic_launcher.xml`. All of it comes
+  from the official logo and app icon in `docs/Design/`: `python apps/mobile/store/render_art.py` redraws the
+  Android and iOS launcher icons, the logo SVGs of both apps, the website's favicons, `store/icon-512.png` and
   `store/feature-graphic.png`.
 - **Account deletion.** More → Delete my account: a code to the phone, then `DELETE /me`. The phone's encrypted
   vault is then wiped (files and key) and the app signs out.
