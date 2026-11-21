@@ -1,7 +1,22 @@
 import { describe, expect, it } from 'vitest';
 
 import { fakeApi, status } from '../test/harness';
-import { ApiError, errorFrom, getAccessToken, refreshSession, request, setAccessToken } from './client';
+import { ApiError, errorFrom, getAccessToken, refreshSession, request, setAccessToken, socketUrl } from './client';
+
+describe('socketUrl', () => {
+  it('stays on this origin under /api by default', () => {
+    const scheme = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    expect(socketUrl('/ws/cases/c1')).toBe(`${scheme}//${window.location.host}/api/ws/cases/c1`);
+    expect(socketUrl('/ws/cases/c1', '')).toBe(`${scheme}//${window.location.host}/api/ws/cases/c1`);
+  });
+
+  it('goes straight to the API origin when one is configured', () => {
+    expect(socketUrl('/ws/cases/c1', 'https://finsaathi-api.onrender.com')).toBe(
+      'wss://finsaathi-api.onrender.com/ws/cases/c1',
+    );
+    expect(socketUrl('/ws/cases/c1', 'http://127.0.0.1:8200')).toBe('ws://127.0.0.1:8200/ws/cases/c1');
+  });
+});
 
 describe('errors', () => {
   it('reads every shape of FastAPI error', async () => {

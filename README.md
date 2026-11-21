@@ -239,7 +239,14 @@ OpenAI also answers questions the deterministic journeys don't cover (for exampl
 
 The Paytm Saathi logo is the same in Web and App views. The only exception is the Saathi tab in the app's bottom navigation, which is a raised "Saathi AI" orb (`AssistantMark`).
 
-## Deploy to Vercel
+## Deploy FinSaathi 2.0 (Render + Vercel)
+
+The 2.0 API (`services/saathi_api/Dockerfile`) runs on Render with a free PostgreSQL database (`render.yaml`
+Blueprint), and the 2.0 website (`apps/website`, Root Directory on Vercel) is served by Vercel, which proxies `/api` to
+Render (`apps/website/vercel.json`). The demo runs the API with `SAATHI_ENV=dev`. Step-by-step setup, the environment
+variables to fill in, post-deploy checks and limitations: [`docs/DEPLOY.md`](docs/DEPLOY.md).
+
+## Deploy to Vercel (v1)
 
 The repo deploys as one Vercel project: the React app is served from Vercel's CDN, and the Express API runs as a single Node.js function behind `/api/*` and `/mcp/*`.
 

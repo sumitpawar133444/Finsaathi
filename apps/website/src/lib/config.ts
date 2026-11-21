@@ -13,6 +13,12 @@ export const config = {
   /** Store links for the download buttons. Until the apps are published they point back to the download section. */
   androidUrl: (env.VITE_SAATHI_ANDROID_URL as string | undefined) || '#get',
   iosUrl: (env.VITE_SAATHI_IOS_URL as string | undefined) || '#get',
+  /**
+   * The API's own public origin, e.g. "https://finsaathi-api.onrender.com". Set it only where the /api proxy cannot
+   * carry WebSockets (Vercel rewrites): the live case timeline then connects straight to the API. Empty keeps every
+   * call, WebSockets included, on the same origin under /api.
+   */
+  apiOrigin: ((env.VITE_SAATHI_API_ORIGIN as string | undefined) ?? '').trim().replace(/\/+$/, ''),
   /** Sign out after this long with no activity in any tab (design system §9: 15 minutes). */
   idleMinutes: Number(env.VITE_SAATHI_IDLE_MINUTES) > 0 ? Number(env.VITE_SAATHI_IDLE_MINUTES) : 15,
 };

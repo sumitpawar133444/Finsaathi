@@ -2,6 +2,7 @@
 // page can never read (services/saathi_api/routers/auth.py). Every call sends X-Saathi-Client: web, which is also
 // what lets the API use that cookie.
 
+import { config } from '../lib/config';
 import type { AuthResult } from './types';
 
 export const API_BASE: string = (import.meta.env.VITE_SAATHI_API_BASE as string | undefined) ?? '/api';
@@ -237,9 +238,12 @@ export async function requestBlob(path: string, method = 'GET', options: Request
   return response.blob();
 }
 
-/** ws(s):// URL for a path on the API, following API_BASE whether it is relative or absolute. */
-export function socketUrl(path: string): string {
-  const base = new URL(API_BASE, window.location.href);
+/**
+ * ws(s):// URL for a path on the API. With `apiOrigin` (VITE_SAATHI_API_ORIGIN) it goes straight to the API, for hosts
+ * whose /api proxy cannot carry WebSockets; otherwise it follows API_BASE whether that is relative or absolute.
+ */
+export function socketUrl(path: string, apiOrigin: string = config.apiOrigin): string {
+  const base = new URL(apiOrigin || API_BASE, window.location.href);
   base.protocol = base.protocol === 'https:' ? 'wss:' : 'ws:';
   return `${base.toString().replace(/\/$/, '')}${path}`;
 }

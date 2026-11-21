@@ -21,12 +21,15 @@ ARG VITE_SAATHI_ANDROID_URL=
 ARG VITE_SAATHI_IOS_URL=
 # The public origin, e.g. https://saathi.example.in: link previews need absolute og:image and canonical URLs.
 ARG VITE_SITE_URL=
+# The API's public origin, only where the /api proxy cannot carry WebSockets (nginx here can: leave it empty).
+ARG VITE_SAATHI_API_ORIGIN=
 ENV VITE_SAATHI_DEMO_TOOLS=$VITE_SAATHI_DEMO_TOOLS \
     VITE_SAATHI_HELPLINE=$VITE_SAATHI_HELPLINE \
     VITE_SAATHI_GRIEVANCE_EMAIL=$VITE_SAATHI_GRIEVANCE_EMAIL \
     VITE_SAATHI_ANDROID_URL=$VITE_SAATHI_ANDROID_URL \
     VITE_SAATHI_IOS_URL=$VITE_SAATHI_IOS_URL \
-    VITE_SITE_URL=$VITE_SITE_URL
+    VITE_SITE_URL=$VITE_SITE_URL \
+    VITE_SAATHI_API_ORIGIN=$VITE_SAATHI_API_ORIGIN
 RUN npm run build --workspace apps/website && find apps/website/dist -name '*.map' -delete
 
 FROM nginxinc/nginx-unprivileged:1.29-alpine AS runtime
