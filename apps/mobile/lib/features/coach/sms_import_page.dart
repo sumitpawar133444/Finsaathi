@@ -8,8 +8,8 @@ import '../../widgets/common.dart';
 import 'coach_widgets.dart';
 import 'statements_page.dart' show ImportSummary;
 
-/// Sender for a pasted SMS whose block doesn't start with its DLT sender ID: the server then reads it with its
-/// generic bank templates.
+/// Sender for a pasted SMS whose block doesn't start with its DLT sender ID: the server then finds the bank from the
+/// text alone (every bank's templates, then the generic ones).
 const pastedSmsSender = 'PASTED';
 
 final _blankLine = RegExp(r'\n\s*\n');

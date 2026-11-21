@@ -14,7 +14,9 @@ For each planned category, on day d of a month of D days:
 - goal effect: the projected overspend modelled as money not put towards goals next month (a one-off in month 1,
   core/decision/scenarios.py); the goal that moves most, in whole months against the baseline;
 - the one modelled option: the category cut by `nudges.option_cut_pct` (never more than the planner's cap for it),
-  simulated with the same one-off and the freed money going to that goal first.
+  simulated with the same one-off and the freed money going to that goal first. The What if the option opens holds
+  exactly those changes (the one-off and the cut, `allocate_to` the goal), and the nudge's figures are read from
+  that What if's own simulation, so the nudge and What if always agree.
 A `goal_slip` nudge covers a goal pushed back by the overspend of several categories together when no category
 nudge names it.
 
@@ -63,7 +65,7 @@ RUPEE: Final = Decimal(1)
 CENT: Final = Decimal("0.01")
 _DIGIT: Final = re.compile(r"[0-9\u0966-\u096F]")
 _TEXT_PARTS: Final = {
-    "budget_drift": ("title", "fact", "goal", "option", "option_label"),
+    "budget_drift": ("title", "fact", "goal", "option", "option_back", "option_less", "option_label"),
     "goal_slip": ("title", "fact"),
 }
 _SEVERITY_RANK: Final = {"high": 0, "medium": 1, "low": 2}
@@ -253,12 +255,16 @@ class GoalEffect:
     delta_months: int
 
 
+OVERSPEND_LABEL: Final = "This month's overspend"
+
+
 def overspend_scenario(over: Decimal) -> engine.Scenario:
-    return engine.one_off(over, 1, label="this month's overspend")
+    return engine.one_off(over, 1, label=OVERSPEND_LABEL)
 
 
 def goal_effect(inputs: engine.PlanInputs, over: Decimal) -> GoalEffect | None:
-    """The goal pushed back most if `over` is not put towards goals next month (None when none moves)."""
+    """The goal pushed back most if `over` is not put towards goals next month (None when none moves). Less free
+    cash comes out of the last goal first (config/rules/plan.yaml allocation), as in What if."""
     if over <= 0 or not inputs.goals:
         return None
     sim = engine.simulate(inputs, [overspend_scenario(over)])
@@ -277,17 +283,22 @@ def goal_effect(inputs: engine.PlanInputs, over: Decimal) -> GoalEffect | None:
 
 @dataclass(frozen=True)
 class Option:
+    """The one modelled option, and the What if it opens (`params`, the body POST /plan/simulate takes). With a goal
+    effect the What if carries the overspend too, so what it shows is what the nudge says: the overspend alone moves
+    the goal `effect.delta_months`; with the cut and freed money going to that goal first, `goal_delta_months`."""
+
     category: str
     pct: Decimal
     saving: Decimal
     goal_id: str | None
     goal_delta_months: int | None
+    scenarios: tuple[dict[str, Any], ...] = ()
 
     def scenario_json(self) -> dict[str, Any]:
         return {"type": "category_change", "category": self.category, "pct": f"{-self.pct.normalize():f}"}
 
     def params(self) -> dict[str, Any]:
-        params: dict[str, Any] = {"scenarios": [self.scenario_json()]}
+        params: dict[str, Any] = {"scenarios": list(self.scenarios) or [self.scenario_json()]}
         if self.goal_id is not None:
             params["allocate_to"] = self.goal_id
         return params
@@ -301,8 +312,10 @@ def option_for(
     rules: DriftRules | None = None,
     plan: engine.PlanRules | None = None,
 ) -> Option | None:
-    """Cut the category by the configured share (within the planner's cap). With a goal effect: the goal's months
-    against the baseline once the cut and the overspend are both modelled, freed money going to that goal first."""
+    """Cut the category by the configured share (within the planner's cap). With a goal effect: the What if of the
+    overspend and the cut together, freed money going to that goal first, read back exactly as POST /plan/simulate
+    reads it (core/profile/plan.py parse_all, then core/decision/scenarios.py simulate); the goal's months against
+    the baseline are that simulation's."""
     config = rules or drift_rules()
     caps = plan or engine.plan_rules()
     pct = min(config.option_cut_pct, caps.cap_for(category))
@@ -312,10 +325,23 @@ def option_for(
     saving = (base * pct / 100).quantize(CENT, rounding=ROUND_HALF_UP)
     if effect is None:
         return Option(category, pct, saving, None, None)
-    cut = engine.category_change(category, -pct, 0, caps)
-    sim = engine.simulate(inputs, [overspend_scenario(over), cut], allocate_to=effect.goal_id)
+    option = Option(category, pct, saving, effect.goal_id, None)
+    scenarios = (
+        planner.scenario_json(overspend_scenario(over), inputs.today),
+        option.scenario_json(),
+    )
+    sim = what_if_of(inputs, {"scenarios": list(scenarios), "allocate_to": effect.goal_id}, caps)
     comparison = next((c for c in sim.goals if c.goal.id == effect.goal_id), None)
-    return Option(category, pct, saving, effect.goal_id, comparison.delta_months if comparison else None)
+    return Option(category, pct, saving, effect.goal_id, comparison.delta_months if comparison else None, scenarios)
+
+
+def what_if_of(
+    inputs: engine.PlanInputs, params: dict[str, Any], plan: engine.PlanRules | None = None
+) -> engine.Simulation:
+    """The simulation What if runs for a nudge's `params` (POST /plan/simulate's scenarios and allocate_to)."""
+    caps = plan or engine.plan_rules()
+    scenarios = [planner.scenario_from_dict(item, inputs.today, caps) for item in params["scenarios"]]
+    return engine.simulate(inputs, scenarios, allocate_to=params.get("allocate_to"), rules=caps)
 
 
 # --- reading the month so far ---------------------------------------------------------------------------------
@@ -533,7 +559,8 @@ def nudge_facts(nudge: Nudge, so_far: MonthSoFar, now: datetime) -> list[dict[st
                     "option_goal_delta_months",
                     "Goal months against the plan with the cut and the overspend",
                     o.goal_delta_months,
-                    "option_for (core.decision.scenarios:simulate)",
+                    "option_for (what_if_of the option's params: the overspend and the cut, "
+                    "core.decision.scenarios:simulate)",
                     now,
                 )
             )
@@ -560,6 +587,19 @@ def pct_text(value: Decimal | int | None) -> str:
 def option_label(option: Option, language: str) -> str:
     name, _ = _category_text(option.category, language)
     return nudge_text()["budget_drift"]["option_label"][language].format(category=name, cut=pct_text(option.pct))
+
+
+def _option_text(nudge: Nudge, language: str) -> str:
+    """The option, and what its What if shows for the nudge's goal: back on plan, a smaller slip, or just the name."""
+    assert nudge.option is not None
+    part, option = nudge_text()["budget_drift"], nudge.option
+    name = option_label(option, language)
+    after, effect = option.goal_delta_months, nudge.effect
+    if effect is None or after is None or after >= effect.delta_months:
+        return part["option"][language].format(option=name)
+    if after <= 0:
+        return part["option_back"][language].format(option=name, goal=effect.name)
+    return part["option_less"][language].format(option=name, months=str(after), unit=_unit(after, language))
 
 
 def nudge_texts(nudge: Nudge) -> dict[str, dict[str, str]]:
@@ -599,7 +639,7 @@ def nudge_texts(nudge: Nudge) -> dict[str, dict[str, str]]:
             title = part["title"][language].format(**goal)
             body = [part["fact"][language].format(date=when, over=format_inr(nudge.over), category_lower=lower, **goal)]
         if nudge.option is not None:
-            body.append(texts["budget_drift"]["option"][language].format(option=option_label(nudge.option, language)))
+            body.append(_option_text(nudge, language))
         out[language] = {"title": title, "body": " ".join(body)}
     return out
 

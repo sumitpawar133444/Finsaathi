@@ -176,8 +176,8 @@ def check_sms(messages: Sequence[SmsMessage]) -> None:
     if len(messages) > settings.sms_max_messages:
         raise ImportFileError(f"Send at most {settings.sms_max_messages} SMS at a time.", 422)
     for number, message in enumerate(messages, 1):
-        if not message.sender.strip() or len(message.sender) > settings.sms_max_sender_chars:
-            raise ImportFileError(f"SMS {number} needs its sender (up to {settings.sms_max_sender_chars} characters).")
+        if len(message.sender) > settings.sms_max_sender_chars:
+            raise ImportFileError(f"SMS {number}: the sender is up to {settings.sms_max_sender_chars} characters.")
         if not message.body.strip() or len(message.body) > settings.sms_max_body_chars:
             raise ImportFileError(f"SMS {number} needs its text (up to {settings.sms_max_body_chars} characters).")
 

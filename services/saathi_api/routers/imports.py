@@ -113,7 +113,9 @@ def upload(
 
 
 class SmsIn(BaseModel):
-    sender: str = Field(min_length=1, max_length=40, description="The sender ID, e.g. VM-HDFCBK")
+    sender: str = Field(
+        default="", max_length=40, description="The sender ID, e.g. VM-HDFCBK; optional (the text then names the bank)"
+    )
     body: str = Field(min_length=1, max_length=2000)
     received_at: datetime = Field(description="When the phone received it; a time without a zone is read as IST")
 

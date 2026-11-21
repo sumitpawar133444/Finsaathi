@@ -4,7 +4,7 @@
     "type": "budget_drift",
     "severity": "medium",
     "title": "Shopping is at 140% of its pace",
-    "body": "You've spent ₹3,734 on shopping by 16 Nov 2026. At your plan of ₹5,000 a month, about ₹2,667 would be normal by now. At this rate the month ends near ₹7,001, ₹2,001 over plan. If it ends that way, your Goa trip goal slips 1 month. Try 'Shopping −20%' in What if.",
+    "body": "You've spent ₹3,734 on shopping by 16 Nov 2026. At your plan of ₹5,000 a month, about ₹2,667 would be normal by now. At this rate the month ends near ₹7,001, ₹2,001 over plan. If it ends that way, your Goa trip goal slips 1 month. Try 'Shopping −20%' in What if: it brings your Goa trip goal back on plan.",
     "status": "new",
     "due_at": null,
     "created_at": "2026-11-16T03:30:00Z",
@@ -42,6 +42,13 @@
         "params": {
           "scenarios": [
             {
+              "type": "one_off",
+              "amount": "2001.00",
+              "month": "2026-12",
+              "label": "This month's overspend",
+              "direction": "expense"
+            },
+            {
               "type": "category_change",
               "category": "shopping",
               "pct": "-20"
@@ -69,6 +76,13 @@
           "params": {
             "scenarios": [
               {
+                "type": "one_off",
+                "amount": "2001.00",
+                "month": "2026-12",
+                "label": "This month's overspend",
+                "direction": "expense"
+              },
+              {
                 "type": "category_change",
                 "category": "shopping",
                 "pct": "-20"
@@ -81,15 +95,15 @@
       "text": {
         "en": {
           "title": "Shopping is at 140% of its pace",
-          "body": "You've spent ₹3,734 on shopping by 16 Nov 2026. At your plan of ₹5,000 a month, about ₹2,667 would be normal by now. At this rate the month ends near ₹7,001, ₹2,001 over plan. If it ends that way, your Goa trip goal slips 1 month. Try 'Shopping −20%' in What if."
+          "body": "You've spent ₹3,734 on shopping by 16 Nov 2026. At your plan of ₹5,000 a month, about ₹2,667 would be normal by now. At this rate the month ends near ₹7,001, ₹2,001 over plan. If it ends that way, your Goa trip goal slips 1 month. Try 'Shopping −20%' in What if: it brings your Goa trip goal back on plan."
         },
         "hi": {
           "title": "खरीदारी का ख़र्च अपनी रफ़्तार के 140% पर है",
-          "body": "16 नवंबर 2026 तक आपने खरीदारी पर ₹3,734 ख़र्च किए। महीने के ₹5,000 के प्लान के हिसाब से अभी तक लगभग ₹2,667 ठीक होता। इसी रफ़्तार से महीना लगभग ₹7,001 पर ख़त्म होगा, प्लान से ₹2,001 ज़्यादा। अगर ऐसा हुआ, तो आपका Goa trip लक्ष्य 1 महीना पीछे खिसक जाएगा। What if में 'खरीदारी −20%' आज़माएँ।"
+          "body": "16 नवंबर 2026 तक आपने खरीदारी पर ₹3,734 ख़र्च किए। महीने के ₹5,000 के प्लान के हिसाब से अभी तक लगभग ₹2,667 ठीक होता। इसी रफ़्तार से महीना लगभग ₹7,001 पर ख़त्म होगा, प्लान से ₹2,001 ज़्यादा। अगर ऐसा हुआ, तो आपका Goa trip लक्ष्य 1 महीना पीछे खिसक जाएगा। What if में 'खरीदारी −20%' आज़माएँ: इससे आपका Goa trip लक्ष्य फिर से प्लान पर आ जाता है।"
         },
         "mr": {
           "title": "खरेदी चा खर्च त्याच्या वेगाच्या 140% वर आहे",
-          "body": "16 नोव्हेंबर 2026 पर्यंत तुम्ही खरेदी वर ₹3,734 खर्च केले. महिन्याच्या ₹5,000 च्या प्लाननुसार आतापर्यंत सुमारे ₹2,667 योग्य ठरले असते. याच वेगाने महिना सुमारे ₹7,001 वर संपेल, प्लानपेक्षा ₹2,001 जास्त. असे झाले तर तुमचे Goa trip ध्येय 1 महिना पुढे ढकलले जाईल. What if मध्ये 'खरेदी −20%' करून पाहा."
+          "body": "16 नोव्हेंबर 2026 पर्यंत तुम्ही खरेदी वर ₹3,734 खर्च केले. महिन्याच्या ₹5,000 च्या प्लाननुसार आतापर्यंत सुमारे ₹2,667 योग्य ठरले असते. याच वेगाने महिना सुमारे ₹7,001 वर संपेल, प्लानपेक्षा ₹2,001 जास्त. असे झाले तर तुमचे Goa trip ध्येय 1 महिना पुढे ढकलले जाईल. What if मध्ये 'खरेदी −20%' करून पाहा: त्याने तुमचे Goa trip ध्येय पुन्हा प्लाननुसार येते."
         }
       },
       "facts": [
@@ -226,7 +240,7 @@
           "label": "Goal months against the plan with the cut and the overspend",
           "value": 0,
           "source": "saathi_calculation",
-          "source_ref": "core.signals.drift:option_for (core.decision.scenarios:simulate)",
+          "source_ref": "core.signals.drift:option_for (what_if_of the option's params: the overspend and the cut, core.decision.scenarios:simulate)",
           "observed_at": "2026-11-16T03:30:00+00:00"
         }
       ],

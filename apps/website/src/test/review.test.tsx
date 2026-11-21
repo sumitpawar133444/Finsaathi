@@ -18,6 +18,8 @@ const DRIFT = alertsCoach.find((alert) => alert.type === 'budget_drift')!;
 const READY = alertsCoach.find((alert) => alert.type === 'monthly_review_ready')!;
 const GOA = DRIFT.data.goal_effect!.goal_id;
 const SHOPPING_CUT = [{ type: 'category_change', category: 'shopping', pct: '-20' }];
+/** The nudge's What if: this month's projected overspend (a one-off next month) and the cut, as the nudge models it. */
+const NUDGE_WHAT_IF = DRIFT.data.option!.params.scenarios;
 const NARRATION_EN = reviewMonth.narration.texts.en;
 const DISCLOSURE_EN = reviewMonth.disclosure.en;
 
@@ -45,7 +47,11 @@ describe('off-plan nudges and the review alert', () => {
     expect(within(detail).getByText('Off plan')).toBeInTheDocument();
     expect(within(detail).getByText(DRIFT.body)).toBeInTheDocument();
     const tryIt = within(detail).getByRole('link', { name: 'Try it in What if' });
-    expect(tryIt).toHaveAttribute('href', planHref(SHOPPING_CUT, GOA));
+    expect(NUDGE_WHAT_IF).toEqual([
+      { type: 'one_off', amount: '2001.00', month: '2026-12', label: "This month's overspend", direction: 'expense' },
+      ...SHOPPING_CUT,
+    ]);
+    expect(tryIt).toHaveAttribute('href', planHref(NUDGE_WHAT_IF, GOA));
     expect(tryIt.getAttribute('href')).toContain(`allocate_to=${GOA}`);
     expect(within(detail).getByText('Normal by now for shopping')).toBeInTheDocument();
     expect(within(detail).getByText('core.signals.drift:pace (plan x day / days in month)')).toBeInTheDocument();
@@ -65,7 +71,7 @@ describe('off-plan nudges and the review alert', () => {
     renderAt('/app');
     const attention = (await screen.findByRole('heading', { name: 'Needs your attention' })).closest('section')!;
     await within(attention).findByText(DRIFT.title);
-    expect(within(attention).getByRole('link', { name: 'Try Shopping −20% in What if' })).toHaveAttribute('href', planHref(SHOPPING_CUT, GOA));
+    expect(within(attention).getByRole('link', { name: 'Try Shopping −20% in What if' })).toHaveAttribute('href', planHref(NUDGE_WHAT_IF, GOA));
     expect(within(attention).getByRole('link', { name: `Open the review: ${READY.title}` })).toHaveAttribute('href', '/app/reviews/2026-11');
 
     const card = screen.getByRole('region', { name: READY.title });
@@ -90,9 +96,9 @@ describe('off-plan nudges and the review alert', () => {
       'GET /plan/scenarios': savedScenarios,
       'POST /plan/simulate': simulateDining,
     });
-    renderAt(planHref(SHOPPING_CUT, GOA));
+    renderAt(planHref(NUDGE_WHAT_IF, GOA));
     expect(await screen.findByRole('region', { name: 'What this changes' })).toBeInTheDocument();
-    expect(sent(calls, 'POST', '/plan/simulate')[0].body).toEqual({ scenarios: SHOPPING_CUT, allocate_to: GOA });
+    expect(sent(calls, 'POST', '/plan/simulate')[0].body).toEqual({ scenarios: NUDGE_WHAT_IF, allocate_to: GOA });
   });
 });
 

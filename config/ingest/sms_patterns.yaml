@@ -3,12 +3,17 @@
 # A message is read in this order:
 # 1. `ignore`: OTPs, offers, declined or failed payments, bill-due and mandate reminders, balance enquiries. These
 #    move no money and are dropped, whatever amounts they mention;
-# 2. the sender's bank (its DLT header, "VM-HDFCBK" -> HDFCBK) and that bank's `templates`, first match wins;
+# 2. the sender's bank (its DLT header, "VM-HDFCBK" -> HDFCBK) and that bank's `templates`, first match wins.
+#    With no sender, or one no bank lists (a pasted SMS), every bank's templates are tried: a match from one bank
+#    only wins; when several match, the bank the body names (`cues`) wins, then the template that reads more fields,
+#    then the longer match, then the order below;
 # 3. the `generic` templates, for a bank whose wording changed: they need a debit/credit word, an amount in Rs/INR/₹
-#    and an account or card ending.
+#    and an account or card ending. Without a known sender the bank is the one the body names, if only one is named,
+#    else the bank of another SMS in the batch with the same account ending.
 # Named groups: amount (required), account (last digits), merchant or vpa, ref, balance, date. A template without a
 # date uses the day the SMS was received. `mode` is the payment rail; `account_kind: card` puts the rows in a card
-# account (a card's last digits are not the bank account's).
+# account (a card's last digits are not the bank account's). A bank's `cues` are case-insensitive regexes for its name
+# in the body ("-SBI", "HDFC Bank"); a UPI handle such as "@okhdfcbank" names the payee's bank, not the sender's.
 source: >-
   Synthetic templates written from the shape of Indian bank and UPI alert SMS (amount, account ending, merchant or
   UPI ID, reference, balance). TODO(verify): every bank's real wording and DLT sender headers against consenting
@@ -43,6 +48,7 @@ banks:
   - id: hdfc
     bank: HDFC Bank
     senders: [HDFCBK, HDFCBN]
+    cues: ['\bHDFC\s?Bank\b(?!\s+LTD)', '-HDFC\b']
     templates:
       - { type: DEBIT, mode: UPI, date_formats: ["%d/%m/%y"],
           pattern: '^Sent Rs\.?(?P<amount>{AMOUNT})\s+From HDFC Bank A/C \*(?P<account>\d{4})\s+To (?P<merchant>.+?)\s+On (?P<date>\d{2}/\d{2}/\d{2})\s+Ref (?P<ref>\d+)' }
@@ -54,6 +60,7 @@ banks:
   - id: sbi
     bank: State Bank of India
     senders: [SBIUPI, SBIINB, SBMSMS, CBSSBI, ATMSBI]
+    cues: ['\bSBI\b', '\bState\s+Bank\b']
     templates:
       - { type: DEBIT, mode: UPI, date_formats: ["%d%b%y"],
           pattern: 'A/C X(?P<account>\d{4}) debited by (?P<amount>{AMOUNT}) on date (?P<date>\d{2}[A-Za-z]{3}\d{2}) trf to (?P<merchant>.+?) Refno (?P<ref>\d+)' }
@@ -69,6 +76,7 @@ banks:
   - id: icici
     bank: ICICI Bank
     senders: [ICICIB, ICICIT]
+    cues: ['\bICICI\s?Bank\b']
     templates:
       - { type: DEBIT, mode: UPI, date_formats: ["%d-%b-%y"],
           pattern: 'ICICI Bank Acct XX(?P<account>\d{3,4}) debited for Rs\.? ?(?P<amount>{AMOUNT}) on (?P<date>\d{2}-[A-Za-z]{3}-\d{2}); (?P<merchant>.+?) credited\. UPI:(?P<ref>\d+)' }
@@ -80,6 +88,7 @@ banks:
   - id: axis
     bank: Axis Bank
     senders: [AXISBK, AXISMR]
+    cues: ['\bAxis\s?Bank\b']
     templates:
       - { type: DEBIT, date_formats: ["%d-%m-%y"],
           pattern: '^INR (?P<amount>{AMOUNT}) debited\s+A/c no\. XX(?P<account>\d{4})\s+(?P<date>\d{2}-\d{2}-\d{2}), [\d:]+(?: IST)?\s+(?P<merchant>.+?)\s+Not you\?' }
@@ -89,6 +98,7 @@ banks:
   - id: kotak
     bank: Kotak Mahindra Bank
     senders: [KOTAKB, KOTAKM]
+    cues: ['\bKotak\s+(?:Bank|Mahindra)\b']
     templates:
       - { type: DEBIT, mode: UPI, date_formats: ["%d-%m-%y"],
           pattern: '^Sent Rs\.?(?P<amount>{AMOUNT}) from Kotak Bank AC X(?P<account>\d{4}) to (?P<vpa>\S+?) on (?P<date>\d{2}-\d{2}-\d{2})\.\s?UPI Ref (?P<ref>\d+)' }
@@ -99,6 +109,7 @@ banks:
   - id: paytm
     bank: Paytm Payments Bank
     senders: [PAYTMB, IPAYTM]
+    cues: ['\bPaytm\s+Payments\s+Bank\b']
     templates:
       - { type: DEBIT, mode: UPI,
           pattern: '^Paid Rs\.?(?P<amount>{AMOUNT}) to (?P<merchant>.+?) from Paytm Payments Bank a/c XX(?P<account>\d{4})\. UPI Ref: (?P<ref>\d+)\. Updated Bal: Rs\.?(?P<balance>{AMOUNT})' }
@@ -108,6 +119,7 @@ banks:
   - id: pnb
     bank: Punjab National Bank
     senders: [PNBSMS, PNBBNK]
+    cues: ['\bPNB\b', '\bPunjab\s+National\s+Bank\b']
     templates:
       - { type: DEBIT, date_formats: ["%d-%m-%y"],
           pattern: '^A/c XX(?P<account>\d{4}) debited INR (?P<amount>{AMOUNT}) Dt (?P<date>\d{2}-\d{2}-\d{2}) [\d:]+ thru (?P<channel>[A-Z]+):?(?P<ref>\d*)\.? Bal INR (?P<balance>{AMOUNT})' }
@@ -117,6 +129,7 @@ banks:
   - id: bob
     bank: Bank of Baroda
     senders: [BOBTXN, BOBSMS]
+    cues: ['-BOB\b', '\bBank\s+of\s+Baroda\b', '\bBaroda\s+Connect\b']
     templates:
       - { type: DEBIT, mode: UPI, date_formats: ["%Y:%m:%d"],
           pattern: '^Rs\.?(?P<amount>{AMOUNT}) Dr\. from A/C X+(?P<account>\d{4}) and Cr\. to (?P<vpa>\S+?)\. Ref:(?P<ref>\d+)\. AvlBal:Rs\.?(?P<balance>{AMOUNT})\((?P<date>\d{4}:\d{2}:\d{2})' }

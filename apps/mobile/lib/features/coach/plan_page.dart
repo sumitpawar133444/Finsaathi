@@ -666,7 +666,8 @@ class _PlanPageState extends ConsumerState<PlanPage> {
     final summary = result.summary;
     final month = summary.changeMonth ?? summary.firstMonth;
     final thirty = result.thirtyDay;
-    String shortfall(PlanShortfall? value) => value == null ? l10n.coachPlanNone : formatInr(value.amount);
+    String shortfall(PlanShortfall? value) =>
+        value == null || !value.isShort ? l10n.coachPlanNone : formatInr(value.amount);
     return [
       SectionTitle(l10n.coachPlanResult),
       _Disclosure(texts: result.disclosure),

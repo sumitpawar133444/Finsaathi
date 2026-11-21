@@ -2,9 +2,9 @@
   "as_of": "2026-12-02",
   "label": "modelling",
   "disclosure": {
-    "en": "FinSaathi models scenarios from your own numbers. It is not advice and does not recommend any investment.",
-    "hi": "FinSaathi आपके अपने आंकड़ों से अनुमान दिखाता है। यह सलाह नहीं है और किसी निवेश की सिफारिश नहीं करता।",
-    "mr": "FinSaathi तुमच्याच आकड्यांवरून अंदाज दाखवते. हा सल्ला नाही आणि कोणत्याही गुंतवणुकीची शिफारस करत नाही."
+    "en": "FinSaathi educates and models scenarios; it does not recommend specific investments. Not investment advice.",
+    "hi": "FinSaathi जानकारी देता है और अनुमान दिखाता है; यह किसी ख़ास निवेश की सिफारिश नहीं करता। यह निवेश सलाह नहीं है।",
+    "mr": "FinSaathi माहिती देते आणि अंदाज दाखवते; ते कोणत्याही विशिष्ट गुंतवणुकीची शिफारस करत नाही. हा गुंतवणूक सल्ला नाही."
   },
   "horizon_months": 24,
   "scenarios": [
@@ -742,16 +742,19 @@
       "target_date": "2027-12-31",
       "contribution": "8000.00",
       "required_monthly": "7500.00",
+      "monthly_month": "2027-01",
       "baseline": {
         "months": 12,
         "expected_completion": "2027-12-02",
         "on_track": true,
+        "monthly": "8000.00",
         "monthly_at_end": "0.00"
       },
       "scenario": {
         "months": 10,
         "expected_completion": "2027-10-02",
         "on_track": true,
+        "monthly": "9200.00",
         "monthly_at_end": "0.00"
       },
       "delta_months": -2
@@ -765,16 +768,19 @@
       "target_date": "2028-12-31",
       "contribution": "15000.00",
       "required_monthly": "28400.00",
+      "monthly_month": "2027-10",
       "baseline": {
         "months": 46,
         "expected_completion": "2030-10-02",
         "on_track": false,
+        "monthly": "15000.00",
         "monthly_at_end": "15000.00"
       },
       "scenario": {
         "months": 43,
         "expected_completion": "2030-07-02",
         "on_track": false,
+        "monthly": "16200.00",
         "monthly_at_end": "16200.00"
       },
       "delta_months": -3
@@ -911,6 +917,7 @@
         }
       ],
       "shortfall": {
+        "short": true,
         "amount": "4800.00",
         "first_date": "2026-12-05",
         "lowest_date": "2026-12-06",
@@ -1041,6 +1048,7 @@
         }
       ],
       "shortfall": {
+        "short": true,
         "amount": "4640.00",
         "first_date": "2026-12-05",
         "lowest_date": "2026-12-06",
@@ -1295,11 +1303,27 @@
       "observed_at": "2026-12-02T14:00:00+00:00"
     },
     {
+      "key": "goal_784f9fcd-7238-4fb8-a266-312950a7d23a_baseline_monthly",
+      "label": "Emergency fund: put towards it in Jan 2027 (baseline)",
+      "value": "8000.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.scenarios:project#goal contributions (allocation.priority_order)",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
       "key": "goal_784f9fcd-7238-4fb8-a266-312950a7d23a_baseline_completion",
       "label": "Emergency fund: expected to finish (baseline)",
       "value": "2027-12-02",
       "source": "saathi_calculation",
       "source_ref": "core.decision.scenarios:project#goal months (core.decision.afford:months_to_finish past the horizon)",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "goal_784f9fcd-7238-4fb8-a266-312950a7d23a_scenario_monthly",
+      "label": "Emergency fund: put towards it in Jan 2027 (scenario)",
+      "value": "9200.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.scenarios:project#goal contributions (allocation.priority_order)",
       "observed_at": "2026-12-02T14:00:00+00:00"
     },
     {
@@ -1327,11 +1351,27 @@
       "observed_at": "2026-12-02T14:00:00+00:00"
     },
     {
+      "key": "goal_7b8d0016-a70c-4a75-a32c-d490ec65dc3a_baseline_monthly",
+      "label": "Car: put towards it in Oct 2027 (baseline)",
+      "value": "15000.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.scenarios:project#goal contributions (allocation.priority_order)",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
       "key": "goal_7b8d0016-a70c-4a75-a32c-d490ec65dc3a_baseline_completion",
       "label": "Car: expected to finish (baseline)",
       "value": "2030-10-02",
       "source": "saathi_calculation",
       "source_ref": "core.decision.scenarios:project#goal months (core.decision.afford:months_to_finish past the horizon)",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "goal_7b8d0016-a70c-4a75-a32c-d490ec65dc3a_scenario_monthly",
+      "label": "Car: put towards it in Oct 2027 (scenario)",
+      "value": "16200.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.scenarios:project#goal contributions (allocation.priority_order)",
       "observed_at": "2026-12-02T14:00:00+00:00"
     },
     {
@@ -1352,7 +1392,7 @@
     },
     {
       "key": "thirty_day_opening_balance",
-      "label": "Balance the 30-day view starts from",
+      "label": "Balance on 02 Dec 2026, carried forward to the 30-day view",
       "value": "11000.00",
       "source": "aa:mock",
       "source_ref": "fi_snapshot:a3c05408-3d86-4ad0-9f92-2641a45e21d9",

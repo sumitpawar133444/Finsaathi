@@ -254,7 +254,7 @@ void main() {
       expectRow(en.coachPlanFreeCash('January 2027'), '-₹1,098', '₹102');
       expectRow(en.coachPlanEmergencyMonths, '0.95', '0.97');
       expectRow(en.coachPlanShortfall, '₹4,800', '₹4,640');
-      expect(find.textContaining('It is not advice'), findsOneWidget);
+      expect(find.textContaining('Not investment advice'), findsOneWidget);
 
       await reveal(tester, goalCard('Car'));
       final car = goalCard('Car');

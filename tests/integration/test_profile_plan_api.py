@@ -577,3 +577,46 @@ def test_export_and_deletion_include_the_profile_and_plans(
     session.expire_all()
     for model in (ProfileOverride, ProfileSnapshot, BudgetPlan, PlanScenario):
         assert session.execute(select(model)).first() is None, model.__name__
+
+
+def test_priyas_30_days_start_today_and_her_goal_rows_show_monthly_money(client: TestClient) -> None:
+    """Priya on 5 Nov 2026: her HDFC balance is from 26 Oct, so the 30 days are carried forward to start today."""
+    travel("2026-11-05T09:00")
+    priya = {"X-Saathi-User": ok(client.post("/dev/seed/priya", params={"stage": "start"}))["user_id"]}
+    cut = {"type": "category_change", "category": "shopping", "pct": -20}
+    body = ok(client.post("/plan/simulate", headers=priya, json={"scenarios": [cut]}))
+    thirty = body["thirty_day"]
+    assert (body["as_of"], thirty["from"], thirty["to"], thirty["account"]["as_of"]) == (
+        "2026-11-05",
+        "2026-11-05",
+        "2026-12-04",
+        "2026-10-26",
+    )
+    days = thirty["baseline"]["days"]
+    assert (days[0]["date"], days[-1]["date"], len(days)) == ("2026-11-05", "2026-12-04", 30)
+    for side in ("baseline", "scenario"):
+        shortfall = thirty[side]["shortfall"]
+        assert (shortfall["short"], shortfall["amount"], shortfall["first_date"]) == (False, "0", None)
+        assert shortfall["lowest_date"] >= "2026-11-05"
+    # The trip is funded in March 2027, so its last month's money is 0; the row shows December's: 10,000 both ways.
+    # The 1,000 freed goes to the home down payment (high priority, first): 20,000 -> 21,000.
+    goals = {g["name"]: g for g in body["goals"]}
+    trip, home = goals["Goa trip"], goals["Home down payment"]
+    assert (trip["baseline"]["monthly_at_end"], trip["required_monthly"], trip["contribution"]) == (
+        "0.00",
+        "9800.00",
+        "10000.00",
+    )
+    assert (trip["monthly_month"], trip["baseline"]["monthly"], trip["scenario"]["monthly"]) == (
+        "2026-12",
+        "10000.00",
+        "10000.00",
+    )
+    assert (home["monthly_month"], home["baseline"]["monthly"], home["scenario"]["monthly"]) == (
+        "2026-12",
+        "20000.00",
+        "21000.00",
+    )
+    facts = assert_facts(body)
+    assert facts[f"goal_{trip['goal_id']}_baseline_monthly"]["value"] == "10000.00"
+    assert facts[f"goal_{home['goal_id']}_scenario_monthly"]["value"] == "21000.00"

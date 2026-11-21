@@ -4,7 +4,9 @@ Each message is one of:
 - ignored: OTPs, offers, declined or failed payments, reminders and mandate notices move no money (`ignore`);
 - a transaction, from its bank's templates (picked by the DLT sender header) or the generic ones: the amount, debit
   or credit, the account or card ending, the merchant or UPI ID, the reference and the balance where the SMS has
-  them. The date is the one in the SMS, else the day it was received (IST);
+  them. The date is the one in the SMS, else the day it was received (IST). Without a known sender (a pasted SMS)
+  the body alone decides: every bank's templates are tried and the most specific match wins (`best_bank_match`);
+  a generic match takes the bank the body names, else the bank of a batch SMS with the same account ending;
 - unreadable: it looks like money moved (an amount and a debit/credit word) but no template fits. Listed with the
   reason, never guessed.
 
@@ -17,7 +19,7 @@ from __future__ import annotations
 import hashlib
 import re
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime
 from decimal import Decimal
 from functools import lru_cache
@@ -58,6 +60,10 @@ class BankPatterns:
     bank: str
     senders: frozenset[str]
     templates: tuple[Template, ...]
+    cues: tuple[re.Pattern[str], ...] = ()
+
+    def named_in(self, body: str) -> bool:
+        return any(cue.search(body) for cue in self.cues)
 
 
 @dataclass(frozen=True)
@@ -69,7 +75,12 @@ class SmsRules:
 
     def bank_for(self, sender: str) -> BankPatterns | None:
         header = sender_header(sender)
-        return next((bank for bank in self.banks if header in bank.senders), None)
+        return next((bank for bank in self.banks if header and header in bank.senders), None)
+
+    def bank_named_in(self, body: str) -> BankPatterns | None:
+        """The one bank whose name the body carries; None when it names none or several."""
+        named = [bank for bank in self.banks if bank.named_in(body)]
+        return named[0] if len(named) == 1 else None
 
 
 def sender_header(sender: str) -> str:
@@ -108,6 +119,7 @@ def parse_rules(data: dict[str, Any]) -> SmsRules:
             bank=str(entry["bank"]),
             senders=frozenset(str(s).upper() for s in entry["senders"]),
             templates=_templates(entry["templates"], amount),
+            cues=tuple(re.compile(str(cue), re.IGNORECASE) for cue in entry.get("cues") or []),
         )
         for entry in data["banks"]
     )
@@ -226,18 +238,53 @@ def _read(
     )
 
 
+def best_bank_match(body: str, rules: SmsRules) -> tuple[BankPatterns, Template, re.Match[str]] | None:
+    """For an SMS without a known sender: the bank template that fits the body. Each bank offers its first matching
+    template; one bank only wins outright, else the bank the body names, then the match reading more fields, then
+    the longer match, then the file order (deterministic)."""
+    found: list[tuple[tuple[int, int, int, int], BankPatterns, Template, re.Match[str]]] = []
+    for order, bank in enumerate(rules.banks):
+        for template in bank.templates:
+            if match := template.pattern.search(body):
+                fields = sum(1 for value in match.groupdict().values() if value)
+                rank = (int(bank.named_in(body)), fields, match.end() - match.start(), -order)
+                found.append((rank, bank, template, match))
+                break
+    if not found:
+        return None
+    _, bank, template, match = max(found, key=lambda item: item[0])
+    return bank, template, match
+
+
 def read_message(number: int, message: SmsMessage, rules: SmsRules | None = None) -> SmsOutcome:
     config = rules or sms_rules()
     body = message.body.strip()
     if not body or any(pattern.search(body) for pattern in config.ignore):
         return SmsOutcome("ignored")
     bank = config.bank_for(message.sender)
+    if bank is None and (best := best_bank_match(body, config)):
+        return _read(number, message, best[1], best[2], best[0].bank, config)
+    named = bank or config.bank_named_in(body)
     for template in (*(bank.templates if bank else ()), *config.generic):
         if match := template.pattern.search(body):
-            return _read(number, message, template, match, bank.bank if bank else None, config)
+            return _read(number, message, template, match, named.bank if named else None, config)
     if _MONEY_WORDS.search(body) and _MONEY.search(body):
         return SmsOutcome("unreadable", reason="looks like a transaction, but no template matches")
     return SmsOutcome("ignored")
+
+
+def _banks_by_account(rows: list[RawTxn]) -> list[RawTxn]:
+    """A row with no bank takes the bank of the batch's other rows with the same account ending, if they agree."""
+    banks: dict[str, set[str]] = {}
+    for row in rows:
+        if row.bank and row.account_hint:
+            banks.setdefault(row.account_hint, set()).add(row.bank)
+    return [
+        replace(row, bank=next(iter(banks[row.account_hint])))
+        if row.bank is None and row.account_hint and len(banks.get(row.account_hint, ())) == 1
+        else row
+        for row in rows
+    ]
 
 
 def parse_sms(messages: Sequence[SmsMessage], rules: SmsRules | None = None) -> ParseResult:
@@ -259,6 +306,7 @@ def parse_sms(messages: Sequence[SmsMessage], rules: SmsRules | None = None) -> 
             result.unreadable.append(UnreadableRow(number, outcome.reason or "unreadable", text, f"sms={number}"))
         else:
             result.ignored += 1
+    result.rows = _banks_by_account(result.rows)
     banks = {row.bank for row in result.rows if row.bank}
     if len(banks) == 1:
         result.bank = banks.pop()

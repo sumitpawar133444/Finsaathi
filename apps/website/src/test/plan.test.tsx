@@ -163,12 +163,14 @@ describe('what if', () => {
 
     const result = await screen.findByRole('region', { name: 'What this changes' });
     expect(sent(calls, 'POST', '/plan/simulate')[0].body).toEqual({ scenarios: DINING });
-    expect(within(result).getByRole('note', { name: 'Modelling, not advice' })).toHaveTextContent('It is not advice');
+    expect(within(result).getByRole('note', { name: 'Modelling, not advice' })).toHaveTextContent('Not investment advice');
     const compare = within(result).getByRole('table', { name: 'Now and with your changes' });
     expect(within(compare).getByRole('rowheader', { name: 'Left after spending, Jan 2027' }).closest('tr')).toHaveTextContent('-₹1,098₹102+₹1,200');
     expect(within(compare).getByRole('rowheader', { name: 'Emergency fund, months (next month)' }).closest('tr')).toHaveTextContent('0.950.97+0.02');
 
-    expect(goalRow('Car')).toHaveTextContent('₹28,400₹15,000 → ₹16,200Oct 2030Jul 20303 months sooner');
+    // The money going to each goal in the month the change reaches it (the emergency fund first, then the car).
+    expect(goalRow('Car')).toHaveTextContent('₹28,400₹15,000 → ₹16,200in Oct 2027Oct 2030Jul 20303 months sooner');
+    expect(goalRow('Emergency fund')).toHaveTextContent('₹8,000 → ₹9,200in Jan 2027');
     expect(goalRow('Emergency fund')).toHaveTextContent('Dec 2027Oct 20272 months sooner');
     expect(within(result).getByRole('figure', { name: 'Goal timeline' })).toHaveTextContent('As now Oct 2030 · with changes Jul 2030 · target Dec 2028');
 
@@ -177,6 +179,29 @@ describe('what if', () => {
     expect(thirty).toHaveTextContent('Short by up to ₹4,640, from 5 Dec 2026');
     expect(within(result).getByText(/^Where these numbers come from \(\d+\)$/)).toBeInTheDocument();
     expect(within(result).getByText(/^Rules: config\/rules\/plan\.yaml/)).toBeInTheDocument();
+  });
+
+  it('says calmly when the next 30 days have no shortfall, and never shows a funded goal as ₹0 a month', async () => {
+    const clear = { short: false, amount: '0', first_date: null, lowest_date: '2026-12-03', lowest_balance: '12500.00' };
+    const run = simulateDining.thirty_day!;
+    const calm = {
+      ...simulateDining,
+      thirty_day: { ...run, baseline: { ...run.baseline, shortfall: clear }, scenario: { ...run.scenario, shortfall: clear } },
+      goals: simulateDining.goals.map((goal) =>
+        goal.name === 'Car'
+          ? { ...goal, baseline: { ...goal.baseline, monthly_at_end: '0.00' }, scenario: { ...goal.scenario, monthly_at_end: '0.00' } }
+          : goal,
+      ),
+    };
+    fakeApi({ ...COACH, 'POST /plan/simulate': calm });
+    renderAt(`/app/plan?scenarios=${encodeURIComponent(JSON.stringify(DINING))}`);
+    const result = await screen.findByRole('region', { name: 'What this changes' });
+    const thirty = within(result).getByRole('region', { name: 'The next 30 days' });
+    expect(within(thirty).getAllByText('No shortfall in the next 30 days')).toHaveLength(2);
+    expect(thirty).not.toHaveTextContent('Short by');
+    expect(thirty).not.toHaveTextContent('₹0');
+    expect(thirty.querySelector('.text-red-ink')).toBeNull();
+    expect(goalRow('Car')).toHaveTextContent('₹15,000 → ₹16,200');
   });
 
   it('models rent going up by ₹5,000 from April: the car goal moves 21 months later', async () => {
@@ -289,7 +314,7 @@ describe('what if', () => {
     renderAt(planHref(DINING), 'hi');
     expect(await screen.findByRole('heading', { level: 1, name: 'अगर ऐसा हो तो' })).toBeInTheDocument();
     const result = await screen.findByRole('region', { name: 'इससे क्या बदलता है' });
-    expect(within(result).getByRole('note', { name: 'अनुमान है, सलाह नहीं' })).toHaveTextContent('यह सलाह नहीं है');
+    expect(within(result).getByRole('note', { name: 'अनुमान है, सलाह नहीं' })).toHaveTextContent('यह निवेश सलाह नहीं है');
     expect(within(result).getAllByText('3 महीने पहले').length).toBeGreaterThan(0);
     expect(within(result).getAllByText('2 महीने पहले').length).toBeGreaterThan(0);
   });

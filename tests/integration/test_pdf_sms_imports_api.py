@@ -210,6 +210,24 @@ def test_an_sms_batch_imports_with_sms_evidence_across_accounts(
     assert again["rows"] == {"parsed": 72, "added": 0, "duplicate": 72, "unreadable": 0}
 
 
+def test_sms_pasted_without_senders_import_into_the_same_accounts(
+    client: TestClient, people: dict[str, dict[str, str]], session: Session
+) -> None:
+    baba = people["baba"]
+    bare = [{key: value for key, value in item.items() if key != "sender"} for item in sms_batch()]
+    body = created(post_sms(client, baba, bare))
+    assert body["rows"] == {"parsed": 72, "added": 72, "duplicate": 0, "unreadable": 0}
+    txns = stored(session, body["id"])
+    banks = {
+        (a.fip_name, a.masked_number)
+        for a in session.execute(select(Account).where(Account.id.in_({t.account_id for t in txns}))).scalars()
+    }
+    assert ("ICICI Bank", "CARD9001") in banks and ("HDFC Bank", "XXXX7788") in banks and len(banks) == 10
+    # The same SMS later with their senders are the same payments.
+    again = created(post_sms(client, baba, sms_batch()))
+    assert again["rows"] == {"parsed": 72, "added": 0, "duplicate": 72, "unreadable": 0}
+
+
 def test_sms_limits_and_consent(client: TestClient, people: dict[str, dict[str, str]]) -> None:
     baba = people["baba"]
     one = sms_batch()[:1]

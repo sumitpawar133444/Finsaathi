@@ -147,13 +147,64 @@ def test_the_option_cuts_within_the_cap_and_models_the_goal() -> None:
     option = drift.option_for(inputs, "shopping", D("2001"), effect)
     assert option is not None
     assert (option.pct, option.saving, option.goal_delta_months) == (D("20"), D("1000.00"), 0)
+    # The What if it opens holds this month's overspend (next month's one-off) and the cut, freed money to the trip.
     assert option.params() == {
-        "scenarios": [{"type": "category_change", "category": "shopping", "pct": "-20"}],
+        "scenarios": [
+            {
+                "type": "one_off",
+                "amount": "2001.00",
+                "month": "2026-12",
+                "label": "This month's overspend",
+                "direction": "expense",
+            },
+            {"type": "category_change", "category": "shopping", "pct": "-20"},
+        ],
         "allocate_to": "goa",
     }
     groceries = drift.option_for(inputs, "groceries", D("531"), None)
     assert groceries is not None and groceries.pct == D("10"), "the planner's 10% cap for groceries"
     assert drift.option_for(inputs, "rent", D("1000"), None) is None, "rent is never cut"
+
+
+def test_the_nudge_figures_are_the_what_ifs_own() -> None:
+    inputs = _inputs()
+    effect = drift.goal_effect(inputs, D("2001"))
+    option = drift.option_for(inputs, "shopping", D("2001"), effect)
+    assert effect is not None and option is not None
+    params = option.params()
+    # The overspend alone, as What if shows it with the cut removed: the trip one month later.
+    alone = drift.what_if_of(inputs, {"scenarios": params["scenarios"][:1]})
+    trip = next(c for c in alone.goals if c.goal.id == "goa")
+    assert (trip.delta_months, trip.baseline.completion, trip.scenario.completion) == (
+        effect.delta_months,
+        effect.baseline,
+        effect.scenario,
+    )
+    # Both, as the nudge's What if opens: back on plan, and the row's month-1 money 10,000 -> 8,999 (1,000 - 2,001).
+    both = drift.what_if_of(inputs, params)
+    trip = next(c for c in both.goals if c.goal.id == "goa")
+    assert (trip.delta_months, trip.monthly(trip.baseline), trip.monthly(trip.scenario)) == (
+        option.goal_delta_months,
+        D("10000"),
+        D("8999.00"),
+    )
+    # A cut alone (no overspend) would not move the trip, which is why the What if carries the overspend.
+    cut = drift.what_if_of(inputs, {"scenarios": params["scenarios"][1:], "allocate_to": "goa"})
+    assert next(c for c in cut.goals if c.goal.id == "goa").delta_months == 0
+
+
+def test_the_option_text_says_what_its_what_if_shows() -> None:
+    d = CategoryDrift("shopping", D("5000.00"), D("3734.00"), date(2026, 11, 16), 2)
+    effect = drift.GoalEffect("goa", "Goa trip", date(2027, 3, 16), date(2027, 5, 16), 2)
+
+    def body(after: int | None) -> str:
+        option = drift.Option("shopping", D("20"), D("1000.00"), "goa", after)
+        nudge = drift.Nudge("budget_drift", "budget_drift:shopping", d, d.over, ["pace"], effect, option, "medium")
+        return drift.nudge_texts(nudge)["en"]["body"]
+
+    assert body(0).endswith("Try 'Shopping \u221220%' in What if: it brings your Goa trip goal back on plan.")
+    assert body(1).endswith("Try 'Shopping \u221220%' in What if: the slip comes down to 1 month.")
+    assert body(2).endswith("Try 'Shopping \u221220%' in What if.")
 
 
 def test_the_option_label_in_each_language() -> None:
@@ -173,7 +224,7 @@ def test_texts_are_filled_from_the_nudge() -> None:
     assert texts["en"]["body"] == (
         "You've spent ₹3,734 on shopping by 16 Nov 2026. At your plan of ₹5,000 a month, about ₹2,667 would be "
         "normal by now. At this rate the month ends near ₹7,001, ₹2,001 over plan. If it ends that way, your Goa trip "
-        "goal slips 1 month. Try 'Shopping \u221220%' in What if."
+        "goal slips 1 month. Try 'Shopping \u221220%' in What if: it brings your Goa trip goal back on plan."
     )
     assert "खरीदारी" in texts["hi"]["title"] and "140%" in texts["hi"]["title"]
     assert "16 नोव्हेंबर 2026" in texts["mr"]["body"]

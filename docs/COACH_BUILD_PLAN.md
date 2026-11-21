@@ -253,17 +253,22 @@ About 20 working days for one developer. C2/C3 and C6/C7 can run in parallel wit
 
 ## 5. Demo story ("Priya", a synthetic persona)
 
-1. Priya uploads an HDFC PDF, an SBI CSV and pastes 20 SMS. FinSaathi reads 640 transactions, skips 38 duplicates
-   and categorises them.
-2. She fixes "BLR*FRESHMENU" to Dining and chooses "similar". 11 past transactions move, and next month's import is
-   right the first time.
-3. FinSaathi finds 7 subscriptions. Spotify's price went up, one music app duplicates another, and the gym hasn't
-   charged since August. "Still using Prime Video?" She says no and gets a cancel reminder showing ₹1,499 a year.
-4. Her profile: income ₹1,10,000; fixed costs ₹46,000; emergency fund 1.8 months against a 6-month target; goals
-   for a Goa trip (Mar 2027) and a home down payment (Dec 2029).
-5. What if: "dining −30%" brings the trip forward by 2 months. "Rent +₹5,000 from April" pushes the home goal out by
-   5 months. She saves the combined scenario.
-6. Mid-month nudge: "Shopping is 140% of pace; your trip goal slips 1 month. Try shopping −20%."
+The figures are the ones `scripts/coach_demo_run.py` checks against the synthetic data in `data/fixtures/priya`.
+
+1. Priya uploads a 12-month HDFC PDF, an SBI CSV and pastes 20 SMS (with or without their sender IDs). FinSaathi
+   adds 411 transactions, skips 9 duplicates and categorises them.
+2. She fixes "BLR*FRESHMENU" to food and chooses "similar". 12 transactions move, and the next import is right the
+   first time.
+3. FinSaathi finds 6 subscriptions. Spotify's price went up (₹119 to ₹139), two music and two video apps duplicate
+   each other, and cult.fit has stopped. "Still using Amazon Prime?" She says no and gets a cancel reminder showing
+   ₹1,548 a year.
+4. Her profile: income ₹1,10,000; fixed costs ₹47,633; emergency fund 1.87 months against a 6-month target; goals
+   for a home down payment (high priority, Dec 2029) and a Goa trip (Mar 2027).
+5. What if: "food −30%" brings the home down payment 4 months sooner. "Rent +₹5,000 from April 2027" pushes it out
+   by 19 months. She saves the combined scenario.
+6. Mid-month nudge: "Shopping is at 140% of its pace"; if the month ends that way the Goa trip (the last goal, so
+   the first to give up money) slips 1 month. "Shopping −20%" opens What if with this month's overspend and the cut,
+   and shows the trip back on plan.
 7. On 1 December, the November review: what changed, what went well, goal dates, and one scenario to try.
 8. She asks "which mutual fund should I buy?" The coach explains asset classes, models "₹5,000 a month for 5 years
    at the assumed rates in config", and names no fund.
