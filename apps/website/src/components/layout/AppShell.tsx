@@ -53,6 +53,8 @@ import {
   useCommandShortcut,
   type CommandItem,
   type NavItem,
+  type NavSection,
+  type ProfileItem,
 } from '../../ds';
 import { useI18n } from '../../i18n/I18nProvider';
 import { config } from '../../lib/config';
@@ -70,50 +72,65 @@ function useUnread() {
   return { alerts: alerts.data ?? [], fresh };
 }
 
-/** §9 sidebar and tab bar. Vault, hospitals and Scam SOS live under Help and in search. */
+/**
+ * §9 sidebar and tab bar: a short primary set, then collapsible sections. Account pages live in the user card's menu
+ * (and the profile menu, search and the tab bar's More); vault, hospitals and Scam SOS live under Help and in search.
+ */
 function useNav() {
   const { t } = useI18n();
   const { fresh } = useUnread();
   const home: NavItem = { to: '/app', label: t('navHome'), icon: House, end: true };
+  const assistant: NavItem = { to: '/app/assistant', label: t('webChatTitle'), icon: MessageCircle };
   const alerts: NavItem = { to: '/app/alerts', label: t('navAlerts'), icon: Bell, count: fresh.length };
+  const cases: NavItem = { to: '/app/cases', label: t('navCases'), icon: FolderClock };
   const family: NavItem = { to: '/app/family', label: t('navFamily'), icon: Users };
-  const back: NavItem = { to: '/app/recover', label: t('shMoneyBack'), icon: HandCoins };
-  const goals: NavItem = { to: '/app/goals', label: t('webGoalsTitle'), icon: Target };
-  const loans: NavItem = { to: '/app/loans', label: t('webLoansNav'), icon: Landmark };
-  const insights: NavItem = { to: '/app/insights', label: t('webInsightsTitle'), icon: LineChart };
-  const transactions: NavItem = { to: '/app/transactions', label: t('webCoachNavTransactions'), icon: ArrowLeftRight };
-  const statements: NavItem = { to: '/app/statements', label: t('webCoachNavStatements'), icon: FileUp };
-  const subscriptions: NavItem = { to: '/app/subscriptions', label: t('webCoachNavSubscriptions'), icon: RefreshCw };
-  const planning = {
-    label: t('webCoachNavPlanning'),
+  const sections: NavSection[] = [
+    {
+      id: 'money',
+      label: t('navSectionMoney'),
+      defaultOpen: true,
+      items: [
+        { to: '/app/insights', label: t('webInsightsTitle'), icon: LineChart },
+        { to: '/app/transactions', label: t('webCoachNavTransactions'), icon: ArrowLeftRight },
+        { to: '/app/subscriptions', label: t('webCoachNavSubscriptions'), icon: RefreshCw },
+        { to: '/app/statements', label: t('webCoachNavStatements'), icon: FileUp },
+      ],
+    },
+    {
+      id: 'plan',
+      label: t('webCoachNavPlanning'),
+      items: [
+        { to: '/app/goals', label: t('webGoalsTitle'), icon: Target },
+        { to: '/app/budget', label: t('webCoachNavBudget'), icon: PiggyBank },
+        { to: '/app/plan', label: t('webCoachNavPlan'), icon: Sparkles },
+        { to: '/app/profile-money', label: t('webCoachNavProfile'), icon: UserRound },
+        { to: '/app/reviews', label: t('webCoachNavReview'), icon: CalendarCheck },
+      ],
+    },
+    {
+      id: 'recover',
+      label: t('navSectionRecover'),
+      items: [
+        { to: '/app/loans', label: t('webLoansNav'), icon: Landmark },
+        { to: '/app/recover', label: t('shMoneyBack'), icon: HandCoins },
+      ],
+    },
+  ];
+  const account: NavSection = {
+    id: 'account',
+    label: t('shAccount'),
     items: [
-      { to: '/app/profile-money', label: t('webCoachNavProfile'), icon: UserRound },
-      { to: '/app/budget', label: t('webCoachNavBudget'), icon: PiggyBank },
-      { to: '/app/plan', label: t('webCoachNavPlan'), icon: Sparkles },
-      { to: '/app/reviews', label: t('webCoachNavReview'), icon: CalendarCheck },
-    ],
-  };
-  return {
-    sections: [planning],
-    items: [
-      home,
-      { to: '/app/cases', label: t('navCases'), icon: FolderClock },
-      alerts,
-      family,
-      back,
-      goals,
-      loans,
-      insights,
-      transactions,
-      statements,
-      subscriptions,
-    ],
-    account: [
       { to: '/app/consents', label: t('shConsents'), icon: KeyRound },
       { to: '/app/settings', label: t('navSettings'), icon: Settings },
       { to: '/app/help', label: t('shHelp'), icon: CircleHelp },
     ],
-    tabs: [home, alerts, family, back],
+  };
+  return {
+    primary: [home, assistant, alerts, cases, family],
+    sections,
+    tabs: [home, alerts, family],
+    // The tab bar's More: what the tabs and the floating SOS don't cover.
+    more: [{ id: 'primary', label: '', items: [assistant, cases] }, ...sections, account],
   };
 }
 
@@ -322,10 +339,17 @@ function Shell() {
     ];
   }, [t, cases.data, navigate, logOut]);
 
-  const user = { name: me.name || t('newUser'), detail: me.city ?? me.phone };
+  const user = { name: me.name || t('newUser'), detail: me.city ?? me.phone, phone: me.phone };
   // Money SOS starts in the Saathi chat, which hands hospital emergencies over to /app/sos.
   const sos = { to: '/app/assistant', label: t('moneySos') };
   const actingName = acting.person ? personLabel(acting.person) : t('shYou');
+  const accountItems: ProfileItem[] = [
+    { label: t('navSettings'), icon: Settings, onSelect: () => navigate('/app/settings') },
+    { label: t('shConsents'), icon: KeyRound, onSelect: () => navigate('/app/consents') },
+    { label: t('settingsLanguage'), icon: Globe, onSelect: () => navigate('/app/settings#language') },
+    { label: t('shHelpSupport'), icon: CircleHelp, onSelect: () => navigate('/app/help') },
+  ];
+  const accountMenu = { label: t('navAccountMenu', { name: user.name }), items: accountItems, onLogout: () => void logOut() };
 
   return (
     <div className="grid min-h-dvh grid-cols-[248px_minmax(0,1fr)] bg-paper text-ink max-rail:grid-cols-[72px_minmax(0,1fr)] max-tabs:grid-cols-1">
@@ -337,19 +361,11 @@ function Shell() {
       </a>
 
       {/* Sidebar: full at >1200px, the icon rail at ≤1200px, gone at ≤768px (the tab bar takes over). */}
-      <div className="sticky top-0 h-dvh max-rail:hidden">
-        <Sidebar
-          items={nav.items}
-          sections={nav.sections}
-          groupLabel={t('shAccount')}
-          groupItems={nav.account}
-          sos={sos}
-          user={user}
-          label={t('navMain')}
-        />
+      <div className="sticky top-0 z-40 h-dvh max-rail:hidden">
+        <Sidebar items={nav.primary} sections={nav.sections} sos={sos} user={user} menu={accountMenu} label={t('navMain')} />
       </div>
-      <div className="sticky top-0 hidden h-dvh max-rail:block max-tabs:hidden">
-        <Sidebar items={nav.items} sections={nav.sections} groupItems={nav.account} sos={sos} user={user} label={t('navMain')} collapsed />
+      <div className="sticky top-0 z-40 hidden h-dvh max-rail:block max-tabs:hidden">
+        <Sidebar items={nav.primary} sections={nav.sections} sos={sos} user={user} menu={accountMenu} label={t('navMain')} collapsed />
       </div>
 
       <div className="flex min-w-0 flex-col">
@@ -388,16 +404,7 @@ function Shell() {
             unread={fresh.length}
             onBell={() => setDrawer(true)}
             profile={
-              <ProfileMenu
-                user={{ name: me.name || t('newUser'), phone: me.phone }}
-                items={[
-                  { label: t('navSettings'), icon: Settings, onSelect: () => navigate('/app/settings') },
-                  { label: t('shConsents'), icon: KeyRound, onSelect: () => navigate('/app/consents') },
-                  { label: t('settingsLanguage'), icon: Globe, onSelect: () => navigate('/app/settings#language') },
-                  { label: t('shHelpSupport'), icon: CircleHelp, onSelect: () => navigate('/app/help') },
-                ]}
-                onLogout={() => void logOut()}
-              />
+              <ProfileMenu user={{ name: user.name, phone: me.phone }} items={accountItems} onLogout={() => void logOut()} />
             }
           />
         </div>
@@ -422,7 +429,7 @@ function Shell() {
       </div>
 
       <div className="fixed inset-x-0 bottom-0 z-30 hidden pb-[env(safe-area-inset-bottom)] max-tabs:block">
-        <TabBar items={nav.tabs} sos={sos} label={t('navMain')} />
+        <TabBar items={nav.tabs} sos={sos} label={t('navMain')} more={{ label: t('navMore'), sections: nav.more }} />
       </div>
 
       <CommandPalette open={palette} onClose={() => setPalette(false)} items={commands} />

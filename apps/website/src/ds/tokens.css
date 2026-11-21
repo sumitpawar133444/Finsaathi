@@ -55,6 +55,8 @@
   --color-on-night: #eaf1fb;
   --color-on-night-body: #b9cae3;
   --color-on-night-muted: #9fb2d1;
+  /* Sidebar section labels and resting icons: still 5.8:1 on night (WCAG AA). */
+  --color-on-night-faint: #7d92b5;
   /* Website surfaces that follow dark mode (§2); see .site-theme below. Night sections use night tokens. */
   --color-site-bg: #f5f7fa;
   --color-site-surface: #ffffff;
@@ -221,6 +223,23 @@ html:lang(mr) {
   padding-block: 120px;
   @media (max-width: 900px) {
     padding-block: 88px;
+  }
+}
+
+/* Scroll areas on night (the sidebar): a thin scrollbar that only shows while the pointer or focus is inside. */
+@utility scrollbar-night {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  &:hover,
+  &:focus-within {
+    scrollbar-color: rgb(255 255 255 / 0.16) transparent;
+  }
+}
+/* The icon rail is too narrow for a scrollbar; it still scrolls by wheel, touch and focus. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
 

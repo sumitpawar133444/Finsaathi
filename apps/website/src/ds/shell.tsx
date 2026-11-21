@@ -454,20 +454,37 @@ export interface ProfileItem {
   onSelect: () => void;
 }
 
+const MENU_PLACEMENT = {
+  below: 'right-0 mt-2.5 w-[280px]',
+  above: 'bottom-full left-0 mb-2 w-full min-w-[232px]',
+  right: 'bottom-0 left-full ml-5 w-[260px]',
+} as const;
+
 /**
  * ProfileMenu (§9, §10): the avatar opens a floating menu (radius 16, shadow) with the name and masked phone, the
- * account items, and Log out in red, separated.
+ * account items, and Log out in red, separated. The sidebar's user card reuses it with its own trigger and placement.
  */
 export function ProfileMenu({
   user,
   items,
   onLogout,
+  label,
+  triggerContent,
+  triggerClassName = 'rounded-full outline-3 outline-cyan-wash',
+  placement = 'below',
+  showHeader = true,
 }: {
   user: { name: string; phone: string };
   items: ProfileItem[];
   onLogout: () => void;
+  label?: string;
+  triggerContent?: ReactNode;
+  triggerClassName?: string;
+  placement?: keyof typeof MENU_PLACEMENT;
+  showHeader?: boolean;
 }) {
   const { t } = useI18n();
+  const menuLabel = label ?? t('dsProfileMenu');
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -508,33 +525,38 @@ export function ProfileMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={menuId}
-        aria-label={t('dsProfileMenu')}
+        aria-label={menuLabel}
         onClick={() => setOpen((value) => !value)}
         onKeyDown={(event) => {
-          if (event.key === 'ArrowDown') {
+          if (event.key === 'ArrowDown' || (placement !== 'below' && event.key === 'ArrowUp')) {
             event.preventDefault();
             setOpen(true);
           }
         }}
-        className="rounded-full outline-3 outline-cyan-wash"
+        className={triggerClassName}
       >
-        <Avatar name={user.name} tone="cyan" />
+        {triggerContent ?? <Avatar name={user.name} tone="cyan" />}
       </button>
       {open && (
         <div
           id={menuId}
           role="menu"
-          aria-label={t('dsProfileMenu')}
+          aria-label={menuLabel}
           onKeyDown={(event) => menuKeys(event, root.current, close)}
-          className="absolute right-0 z-40 mt-2.5 w-[280px] rounded-2xl border border-mist bg-white p-2 text-ink shadow-float"
+          className={cx(
+            'absolute z-40 rounded-2xl border border-mist bg-white p-2 text-ink shadow-float',
+            MENU_PLACEMENT[placement],
+          )}
         >
-          <div className="mb-1.5 flex items-center gap-3 border-b border-mist p-3">
-            <Avatar name={user.name} size={36} tone="cyan" />
-            <div className="min-w-0">
-              <b className="block truncate text-[14.5px]">{user.name}</b>
-              <div className="tabular text-[12.5px] font-medium text-slate">{user.phone}</div>
+          {showHeader && (
+            <div className="mb-1.5 flex items-center gap-3 border-b border-mist p-3">
+              <Avatar name={user.name} size={36} tone="cyan" />
+              <div className="min-w-0">
+                <b className="block truncate text-[14.5px]">{user.name}</b>
+                <div className="tabular text-[12.5px] font-medium text-slate">{user.phone}</div>
+              </div>
             </div>
-          </div>
+          )}
           {items.map((entry) => item(entry.label, entry.icon, entry.onSelect))}
           <div className="mt-1.5 border-t border-mist pt-1.5">{item(t('dsLogOut'), LogOut, onLogout, true)}</div>
         </div>

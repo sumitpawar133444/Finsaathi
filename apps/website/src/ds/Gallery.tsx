@@ -320,17 +320,27 @@ export function DesignGallery() {
               sos={{ to: '/design/sos', label: 'Money SOS' }}
               items={[
                 { to: '/design', label: 'Home', icon: House, end: true },
-                { to: '/design/cases', label: 'Cases', icon: FolderClock },
                 { to: '/design/alerts', label: 'Alerts', icon: Bell, count: 2 },
+                { to: '/design/cases', label: 'Cases', icon: FolderClock },
                 { to: '/design/family', label: 'Family', icon: Users },
-                { to: '/design/back', label: 'Money back', icon: HandCoins },
               ]}
-              groupLabel="Account"
-              groupItems={[
-                { to: '/design/data', label: 'Data and consents', icon: KeyRound },
-                { to: '/design/settings', label: 'Settings', icon: Settings },
-                { to: '/design/help', label: 'Help', icon: LifeBuoy },
+              sections={[
+                {
+                  id: 'gallery-recover',
+                  label: 'Borrow & recover',
+                  defaultOpen: true,
+                  items: [{ to: '/design/back', label: 'Money back', icon: HandCoins }],
+                },
               ]}
+              menu={{
+                label: 'Rahul Deshmukh, account menu',
+                items: [
+                  { label: 'Data and consents', icon: KeyRound, onSelect: () => undefined },
+                  { label: 'Settings', icon: Settings, onSelect: () => undefined },
+                  { label: 'Help', icon: LifeBuoy, onSelect: () => undefined },
+                ],
+                onLogout: () => undefined,
+              }}
               user={{ name: 'Rahul Deshmukh', detail: 'Free plan' }}
             />
           </div>

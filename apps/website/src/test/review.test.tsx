@@ -103,6 +103,7 @@ describe('monthly review', () => {
     const { router } = renderAt('/app');
     const [sidebar] = await screen.findAllByRole('navigation', { name: 'Main' });
     const planning = within(sidebar).getByRole('group', { name: 'Planning' });
+    await user.click(within(planning).getByRole('button', { name: 'Planning' }));
     expect(within(planning).getByRole('link', { name: 'Monthly review' })).toHaveAttribute('href', '/app/reviews');
 
     await user.keyboard('{Control>}k{/Control}');

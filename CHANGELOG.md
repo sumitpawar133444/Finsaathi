@@ -1,5 +1,16 @@
 # Changelog
 
+## Website: a calmer, grouped sidebar
+
+### Changed
+- **Signed-in sidebar:** a short primary set (Home, Ask Saathi, Alerts, Cases, Family), then collapsible
+  sections (Money, Planning, Borrow & recover) whose open state is remembered and which open by themselves for the
+  current page. Account pages (Settings, Data and consents, Help) moved into a menu on the user card. Money SOS is
+  a refined raised button with the red mic chip, still at the top and still opening the Saathi chat. Even 36px rows,
+  quiet count badges, a hover-only thin scrollbar and a bottom fade replace the cramped list and the native
+  scrollbar. The icon rail (≤1200px) gets floating tooltips; the tab bar (≤768px) gets a More sheet with every other
+  page, grouped the same way. Strings in en/hi/mr.
+
 ## The demo clock and sign-in; the cancel reminder for a late subscription
 
 ### Fixed
