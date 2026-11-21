@@ -27,9 +27,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PORT=8200 \
     WEB_CONCURRENCY=1 \
     MIGRATE_ON_START=false
-# Fallback only, so a bare `docker run` starts on a SQLite file the non-root user can write; a DATABASE_URL set by
-# the platform (Render, compose) replaces it.
-ENV DATABASE_URL=sqlite:////data/db/saathi2.sqlite3
+# Used only while DATABASE_URL is unset or blank, so a bare `docker run` starts on a SQLite file the non-root user can
+# write. A DATABASE_URL set by the platform (Render, compose) wins.
+ENV SAATHI_DEFAULT_DATABASE_URL=sqlite:////data/db/saathi2.sqlite3
 
 RUN useradd --create-home --uid 10001 --shell /usr/sbin/nologin saathi \
     && mkdir -p /data/objects /data/db && chown -R saathi:saathi /data

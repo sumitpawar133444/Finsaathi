@@ -1,23 +1,72 @@
 from __future__ import annotations
 
+import contextlib
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, ValidationInfo, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import make_url
+from sqlalchemy.exc import ArgumentError, NoSuchModuleError
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_SQLITE_URL = f"sqlite:///{(REPO_ROOT / 'data' / 'saathi2.sqlite3').as_posix()}"
+
+
+class DatabaseUrlError(ValueError):
+    """The configured database URL can't be used. The message never contains the password."""
+
+
+def clean_database_url(value: str) -> str:
+    """Drop surrounding whitespace and one pair of matching quotes, as pasted into a hosting dashboard."""
+    value = value.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+        value = value[1:-1].strip()
+    return value
+
+
+def to_sqlalchemy_url(value: str, variable: str = "DATABASE_URL") -> str:
+    """Normalise a database URL for SQLAlchemy, or raise DatabaseUrlError naming `variable`."""
+    url = clean_database_url(value)
+    # Plain postgresql:// would select psycopg2; this project ships psycopg 3. Some hosts hand out the older
+    # postgres:// scheme, which SQLAlchemy does not accept at all.
+    for scheme in ("postgresql://", "postgres://"):
+        if url.startswith(scheme):
+            url = "postgresql+psycopg://" + url.removeprefix(scheme)
+            break
+    try:
+        make_url(url).get_dialect()
+    except (ArgumentError, NoSuchModuleError, ValueError):
+        # `from None`: SQLAlchemy's own errors can quote parts of the URL.
+        raise DatabaseUrlError(_invalid_url_message(variable, url)) from None
+    return url
+
+
+def _invalid_url_message(variable: str, url: str) -> str:
+    scheme, separator, _ = url.partition("://")
+    if not (separator and re.fullmatch(r"[A-Za-z][A-Za-z0-9+.\-]*", scheme)):
+        scheme = "missing or unreadable"
+    host = ""
+    with contextlib.suppress(ArgumentError, ValueError):
+        host = make_url(url).host or ""
+    host_part = f', host "{host}"' if re.fullmatch(r"[A-Za-z0-9.\-]+", host) else ""
+    return (
+        f'{variable} is not a valid database URL (scheme "{scheme}"{host_part}). '
+        "Use Render's Internal Database URL without quotes, e.g. postgresql://user:***@host/db, "
+        f"or remove {variable} to use the SQLite fallback."
+    )
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=REPO_ROOT / ".env", extra="ignore", populate_by_name=True)
 
     env: Literal["dev", "test", "production"] = Field(default="dev", alias="SAATHI_ENV")
-    database_url: str = Field(
-        default=f"sqlite:///{(REPO_ROOT / 'data' / 'saathi2.sqlite3').as_posix()}",
-        alias="DATABASE_URL",
-    )
+    # Used when DATABASE_URL is unset or blank (a platform may set it to an empty value, which would otherwise win).
+    # The API image points it at /data/db, which its non-root user can write.
+    default_database_url: str = Field(default=REPO_SQLITE_URL, alias="SAATHI_DEFAULT_DATABASE_URL")
+    database_url: str = Field(default="", alias="DATABASE_URL", validate_default=True)
     # "key_id:base64-32-bytes" pairs, comma separated. The active key encrypts; every listed key can decrypt.
     encryption_keys: str = Field(default="", alias="SAATHI_ENCRYPTION_KEYS")
     encryption_active_key: str = Field(default="", alias="SAATHI_ENCRYPTION_ACTIVE_KEY")
@@ -107,6 +156,12 @@ class Settings(BaseSettings):
     def _blank_means_default(cls, value: object) -> object:
         return None if isinstance(value, str) and not value.strip() else value
 
+    @field_validator("database_url")
+    @classmethod
+    def _blank_database_url_means_default(cls, value: str, info: ValidationInfo) -> str:
+        fallback = clean_database_url(info.data.get("default_database_url", ""))
+        return clean_database_url(value) or fallback or REPO_SQLITE_URL
+
     @property
     def sign_in_limits_enabled(self) -> bool:
         return self.is_production if self.sign_in_limits is None else self.sign_in_limits
@@ -117,12 +172,7 @@ class Settings(BaseSettings):
 
     @property
     def sqlalchemy_url(self) -> str:
-        # Plain postgresql:// would select psycopg2; this project ships psycopg 3. Some hosts hand out the older
-        # postgres:// scheme, which SQLAlchemy does not accept at all.
-        for scheme in ("postgresql://", "postgres://"):
-            if self.database_url.startswith(scheme):
-                return "postgresql+psycopg://" + self.database_url.removeprefix(scheme)
-        return self.database_url
+        return to_sqlalchemy_url(self.database_url)
 
 
 @lru_cache

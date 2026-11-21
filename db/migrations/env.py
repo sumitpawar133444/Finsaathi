@@ -6,7 +6,7 @@ from alembic import context
 from sqlalchemy import Connection
 
 import db.models  # noqa: F401  (registers every table on Base.metadata)
-from core.config import get_settings
+from core.config import get_settings, to_sqlalchemy_url
 from db.base import Base
 from db.session import make_engine
 
@@ -18,7 +18,8 @@ target_metadata = Base.metadata
 
 
 def _url() -> str:
-    return config.get_main_option("sqlalchemy.url") or get_settings().sqlalchemy_url
+    explicit = config.get_main_option("sqlalchemy.url")
+    return to_sqlalchemy_url(explicit, "sqlalchemy.url") if explicit else get_settings().sqlalchemy_url
 
 
 def _configure(**kwargs: object) -> None:

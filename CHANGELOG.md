@@ -1,5 +1,27 @@
 # Changelog
 
+## Render: blank or quoted DATABASE_URL
+
+### Fixed
+- **Database URL:** a blank `DATABASE_URL` (which a platform can set, overriding the image's fallback) now means
+  "unset" and falls back to `SAATHI_DEFAULT_DATABASE_URL`. The API image sets that to the SQLite file in `/data/db`;
+  otherwise it is `data/saathi2.sqlite3`. Surrounding spaces and quotes are dropped. The API and Alembic share one
+  resolver (`core.config.to_sqlalchemy_url`), so an unusable URL fails both with a message that names the variable
+  and shows the scheme and host but never the password. `docs/DEPLOY.md` has a Troubleshooting entry for it.
+
+## The official FinSaathi logo
+
+### Changed
+- **Logo:** the official logo and app icon in `docs/Design/` (the companion S and the "finsaathi" wordmark)
+  replace the growth emblem everywhere, following the brand sheet: navy on light surfaces, reversed to white on dark
+  ones, cyan unchanged.
+  - **Website:** `DsLogo` shows the logo SVG (just the S when the sidebar is collapsed) and keeps its `tone`
+    cross-fade. An SVG favicon with PNG fallbacks, the Apple touch icon, the manifest icons and `og.png` use it.
+  - **Mobile:** the welcome screen shows the reversed logo SVG. The Android adaptive icon is the S on the icon's
+    navy (`#0A1F44`), inside the safe zone, with a monochrome layer; legacy and iOS icons, `store/icon-512.png` and
+    `store/feature-graphic.png` follow.
+  - `apps/mobile/store/render_art.py` draws all of these from the two official files.
+
 ## FinSaathi Coach: a personal finance coach with a living money model (C0–C10)
 
 Built from `docs/COACH_BUILD_PLAN.md` on branch `feature/finsaathi-coach`. Everything that was already in

@@ -9,7 +9,7 @@ production setup before submitting: the backend, SMS provider and partners you u
 |---|---|
 | `icon-512.png` | App icon (512×512) |
 | `feature-graphic.png` | Feature graphic (1024×500) |
-| `render_art.py` | Redraws both, and the older-Android launcher PNGs |
+| `render_art.py` | Redraws both from `docs/Design/`, with the launcher icons, logo SVGs and website favicons |
 
 Phone screenshots (at least 2, up to 8; 1080×1920 or similar) should come from a release build on a real phone, with
 the production API: Home, Money SOS listening, a plan, the case timeline, alerts, consents.

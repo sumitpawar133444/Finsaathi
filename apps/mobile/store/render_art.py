@@ -3,7 +3,7 @@
     python apps/mobile/store/render_art.py
 
 The sources are docs/Design/finsaathi-logo.svg (the companion S and the wordmark) and the app icon
-docs/Design/finsaathi-app-icon-1024.png: the logo's S at 3.5x, centred on a navy square with 229px corners. The
+docs/Design/finsaathi-app-icon-1024.png: the logo's S at about 3.5x, centred on a navy square with 229px corners. The
 brand sheet (docs/Design/finsaathi-brand-sheet.png) keeps navy on light surfaces and reverses it to white on dark
 ones; cyan never changes. This writes:
 
@@ -56,7 +56,7 @@ MARK = "".join(re.findall(r'<path [^>]*stroke="[^"]+"[^>]*/>', SHAPES))  # the S
 LOGO_BOX = (35, 22, 973, 196)  # the logo's ink: x 36-1007, y 23-217
 MARK_BOX = (35, 22, 116, 196)
 MARK_CENTRE = (93, 120)
-ICON_SCALE, ICON_RADIUS = 3.5, 229  # the S and the corner radius on the 1024px app icon
+ICON_SCALE, ICON_RADIUS = 3.495, 229  # the S and the corner radius on the 1024px app icon (fitted to its PNG)
 
 
 def svg(box: tuple[float, float, float, float], body: str) -> str:
@@ -72,7 +72,7 @@ def s_mark(size: float, scale: float, *, mono: bool = False) -> str:
     """The reversed S centred on a size x size canvas; `mono` makes both arcs white (Android's themed icon)."""
     body = reversed_(MARK).replace(CYAN, WHITE) if mono else reversed_(MARK)
     cx, cy = MARK_CENTRE
-    return f'<g transform="translate({size / 2} {size / 2}) scale({scale}) translate({-cx} {-cy})">{body}</g>'
+    return f'<g transform="translate({size / 2:g} {size / 2:g}) scale({scale:g}) translate({-cx} {-cy})">{body}</g>'
 
 
 def app_icon(*, rounded: bool) -> str:
@@ -98,7 +98,9 @@ SVG_FILES: dict[Path, str] = {
 
 def picture(markup: str, width: float, height: float) -> str:
     data = base64.b64encode(markup.encode()).decode()
-    return f'<img src="data:image/svg+xml;base64,{data}" alt="" style="width:{width}px;height:{height}px;display:block">'
+    return (
+        f'<img src="data:image/svg+xml;base64,{data}" alt="" style="width:{width}px;height:{height}px;display:block">'
+    )
 
 
 MIC = (

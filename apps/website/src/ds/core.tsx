@@ -12,8 +12,10 @@ import {
   type RefObject,
 } from 'react';
 
-import emblemNavy from '../assets/brand/emblem-navy.png';
-import emblemWhite from '../assets/brand/emblem-white.png';
+import logoNavy from '../assets/brand/finsaathi-logo.svg';
+import logoWhite from '../assets/brand/finsaathi-logo-white.svg';
+import markNavy from '../assets/brand/finsaathi-mark.svg';
+import markWhite from '../assets/brand/finsaathi-mark-white.svg';
 
 export const cx = clsx;
 
@@ -290,8 +292,9 @@ export function Avatar({
 }
 
 /**
- * Logo: the growth emblem and "FinSaathi" in the display face. Both emblem colours are rendered and cross-faded, so
- * a surface that changes (the site header on scroll) can switch tone with the same 250ms transition.
+ * Logo: the official FinSaathi logo, the companion S and the wordmark (docs/Design/finsaathi-logo.svg; the brand
+ * sheet reverses its navy to white on dark surfaces, cyan stays). Both colourings are rendered and cross-faded, so a
+ * surface that changes (the site header on scroll) can switch tone with the same 250ms transition.
  */
 export function DsLogo({
   className,
@@ -299,22 +302,22 @@ export function DsLogo({
   tone = 'onLight',
 }: {
   className?: string;
-  /** Just the emblem (collapsed sidebar). */
+  /** Just the S (collapsed sidebar). */
   compact?: boolean;
   /**
-   * White emblem on night surfaces, navy on light ones. `onSite` sits on the public site's surface, which follows
+   * Reversed (white) on night surfaces, navy on light ones. `onSite` sits on the public site's surface, which follows
    * the site theme (`--site-dark` in tokens.css), so it is navy in light mode and white in dark mode.
    */
   tone?: 'onDark' | 'onLight' | 'onSite';
 }) {
-  const emblem = (src: string, visibility: string | false) => (
+  const layer = (src: string, visibility: string | false) => (
     <img
       src={src}
       alt=""
-      aria-hidden
       draggable={false}
       className={cx(
-        'col-start-1 row-start-1 size-9 object-contain transition-opacity duration-[250ms]',
+        'col-start-1 row-start-1 w-auto max-w-none transition-opacity duration-[250ms]',
+        compact ? 'h-9' : 'h-8',
         visibility,
       )}
     />
@@ -322,16 +325,9 @@ export function DsLogo({
   const white = tone === 'onDark' ? false : tone === 'onSite' ? 'opacity-[var(--site-dark,0)]' : 'opacity-0';
   const navy = tone === 'onLight' ? false : tone === 'onSite' ? 'opacity-[calc(1_-_var(--site-dark,0))]' : 'opacity-0';
   return (
-    <span
-      className={cx('inline-flex items-center gap-2.5', className)}
-      role={compact ? 'img' : undefined}
-      aria-label={compact ? 'FinSaathi' : undefined}
-    >
-      <span className="grid shrink-0" aria-hidden>
-        {emblem(emblemWhite, white)}
-        {emblem(emblemNavy, navy)}
-      </span>
-      {!compact && <b className="font-display text-[23px] leading-none font-bold wdth-86">FinSaathi</b>}
+    <span className={cx('inline-grid shrink-0 align-middle', className)} role="img" aria-label="FinSaathi">
+      {layer(compact ? markWhite : logoWhite, white)}
+      {layer(compact ? markNavy : logoNavy, navy)}
     </span>
   );
 }

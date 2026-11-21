@@ -56,7 +56,7 @@ Account Aggregator, bureau and speech providers. See [Limitations](#limitations)
 | Variable | Value | Notes |
 | --- | --- | --- |
 | `SAATHI_ENV` | `dev` | Demo mode (see Limitations). |
-| `DATABASE_URL` | Render's internal Postgres URL | Blueprint: wired from `finsaathi-db`. Both `postgresql://` and `postgres://` work. |
+| `DATABASE_URL` | Render's internal Postgres URL | Blueprint: wired from `finsaathi-db`. Both `postgresql://` and `postgres://` work. No quotes. |
 | `MIGRATE_ON_START` | `true` | Safe with one instance. |
 | `WEB_CONCURRENCY` | `1` | One process: the mock AA keeps consents in memory. |
 | `FORWARDED_ALLOW_IPS` | `*` | Trust Render's proxy, so rate limits see real clients. |
@@ -84,8 +84,27 @@ python -c "import base64,os; print(base64.b64encode(os.urandom(32)).decode())"
 Run it twice: once for the `k1:` encryption key, once for the blind-index key. Keys go only into the Render
 dashboard, never into the repo.
 
-The image's fallback `DATABASE_URL` is a SQLite file in `/data/db`, used only if no database is configured. On Render,
-always use Postgres: the container disk is wiped on every deploy and restart.
+If `DATABASE_URL` is unset or blank, the image falls back to a SQLite file in `/data/db`
+(`SAATHI_DEFAULT_DATABASE_URL`). On Render, always use Postgres: the container disk is wiped on every deploy and
+restart.
+
+### Troubleshooting
+
+**`sqlalchemy.exc.ArgumentError: Could not parse SQLAlchemy URL from given URL string`** (older builds), or
+**`DATABASE_URL is not a valid database URL (scheme "...")`**, when `alembic upgrade head` runs at container start.
+`DATABASE_URL` is set on the service but isn't a usable URL. Usually it's empty, wrapped in quotes, or has the variable
+name pasted into the value. Current builds ignore surrounding spaces and quotes and treat a blank value as unset. Fix it
+under **finsaathi-api > Environment**, then redeploy:
+
+- **Set it** to the **Internal Database URL** from the `finsaathi-db` page (**Connections**), with no quotes, e.g.
+  `postgresql://saathi:<password>@dpg-xxxxxxxx-a/saathi`. Paste only the URL, not `DATABASE_URL=...`.
+- **Blueprint:** make sure `render.yaml` still links it with `fromDatabase` (`name: finsaathi-db`,
+  `property: connectionString`), and that the database exists in the same region. Then sync the Blueprint.
+- **Or remove the `DATABASE_URL` key** (don't leave it empty) to start on the SQLite fallback. On the free plan that file
+  is ephemeral: every deploy, restart and spin-down wipes it, so all accounts and cases disappear. Use it only to check
+  that the service boots.
+
+The error message shows the scheme and host but never the password.
 
 ## 2. Website on Vercel
 
