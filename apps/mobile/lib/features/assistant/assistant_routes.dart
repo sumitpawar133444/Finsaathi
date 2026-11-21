@@ -22,6 +22,7 @@ const _screens = <String, AssistantTarget>{
   'alerts': AssistantTarget('/alerts', push: false),
   'readiness': AssistantTarget('/home', push: false),
   'help': AssistantTarget('/more', push: false),
+  'subscriptions': AssistantTarget('/subscriptions', push: true),
 };
 
 /// The params each route passes on to its screen as query parameters; anything else the server sends is dropped.

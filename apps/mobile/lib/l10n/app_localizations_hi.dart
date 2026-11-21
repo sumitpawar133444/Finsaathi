@@ -1870,18 +1870,18 @@ class AppLocalizationsHi extends AppLocalizations {
   String get coachStatementsTitle => 'स्टेटमेंट';
 
   @override
-  String get coachStatementsMoreSubtitle => 'बैंक स्टेटमेंट (CSV) अपलोड करें';
+  String get coachStatementsMoreSubtitle => 'बैंक स्टेटमेंट (PDF या CSV) अपलोड करें';
 
   @override
   String get coachStatementsIntro =>
-      'अपना बैंक स्टेटमेंट CSV फ़ाइल के रूप में जोड़ें। FinSaathi आपके लेन-देन पढ़ता है, जो पहले से हैं उन्हें छोड़ देता है और उन्हें श्रेणियों में बाँटता है।';
+      'अपना बैंक स्टेटमेंट PDF या CSV फ़ाइल के रूप में जोड़ें। FinSaathi आपके लेन-देन पढ़ता है, जो पहले से हैं उन्हें छोड़ देता है और उन्हें श्रेणियों में बाँटता है।';
 
   @override
   String get coachStatementsConsent =>
       'मैं अपना ही स्टेटमेंट अपलोड कर रहा/रही हूँ; FinSaathi इसे एन्क्रिप्ट करके रखता है और इम्पोर्ट हटाने पर इसे मिटा देता है';
 
   @override
-  String get coachStatementsPick => 'CSV फ़ाइल चुनें';
+  String get coachStatementsPick => 'PDF या CSV फ़ाइल चुनें';
 
   @override
   String coachStatementsUploading(String percent) {
@@ -1893,7 +1893,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get coachStatementsWrongType =>
-      'अभी FinSaathi सिर्फ़ CSV स्टेटमेंट पढ़ सकता है। बैंक से स्टेटमेंट CSV में डाउनलोड करके फिर कोशिश करें।';
+      'FinSaathi PDF और CSV स्टेटमेंट पढ़ सकता है। बैंक से स्टेटमेंट PDF या CSV में डाउनलोड करके फिर कोशिश करें।';
 
   @override
   String get coachStatementsSummaryTitle => 'स्टेटमेंट जुड़ गया';
@@ -2086,4 +2086,225 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get coachHomeAddStatement => 'स्टेटमेंट जोड़ें';
+
+  @override
+  String get coachPdfPasswordTitle => 'इस PDF पर पासवर्ड है';
+
+  @override
+  String get coachPdfPasswordBody =>
+      'स्टेटमेंट का पासवर्ड लिखें (बैंक के ईमेल में लिखा होता है)। FinSaathi इसे सिर्फ़ यह फ़ाइल खोलने के लिए इस्तेमाल करता है और कभी सेव नहीं करता।';
+
+  @override
+  String get coachPdfPasswordWrong => 'इस पासवर्ड से फ़ाइल नहीं खुली। जाँचकर फिर कोशिश करें।';
+
+  @override
+  String get coachPdfPasswordLabel => 'PDF पासवर्ड';
+
+  @override
+  String get coachPdfPasswordOpen => 'फ़ाइल खोलें';
+
+  @override
+  String get coachImportNeedsReview => 'एक बार देख लें';
+
+  @override
+  String get coachImportNeedsReviewBody =>
+      'FinSaathi ने जो पढ़ पाया वह जोड़ दिया, पर कुछ मेल नहीं खा रहा। इन जोड़ों पर भरोसा करने से पहले जाँच लें।';
+
+  @override
+  String get coachReviewBalanceMismatch =>
+      'पढ़े गए लेन-देन स्टेटमेंट पर छपे क्लोज़िंग बैलेंस से मेल नहीं खाते। कुछ पंक्तियाँ छूट गई हो सकती हैं।';
+
+  @override
+  String get coachReviewGap => 'समझाने लायक अंतर';
+
+  @override
+  String get coachReviewScanned =>
+      'यह PDF स्कैन की हुई लगती है, इसमें पढ़ने लायक टेक्स्ट नहीं है। बैंक की अपनी PDF या CSV डाउनलोड करें।';
+
+  @override
+  String get coachReviewRowsDropped => 'कुछ सुझाई गई पंक्तियाँ छोड़ दी गईं क्योंकि उनकी रकम फ़ाइल में नहीं है।';
+
+  @override
+  String get coachImportSmsName => 'बैंक SMS';
+
+  @override
+  String coachImportUnreadableSms(String row, String reason) {
+    return 'SMS $row: $reason';
+  }
+
+  @override
+  String get coachStatementsPasteSms => 'बैंक SMS चिपकाएँ';
+
+  @override
+  String get coachSmsTitle => 'बैंक SMS चिपकाएँ';
+
+  @override
+  String get coachSmsIntro =>
+      'बैंक के लेन-देन वाले SMS कॉपी करके यहाँ चिपकाएँ, हर SMS अलग ब्लॉक में और बीच में एक खाली लाइन। आप SMS को FinSaathi पर शेयर भी कर सकते हैं।';
+
+  @override
+  String get coachSmsHint => 'SMS यहाँ चिपकाएँ';
+
+  @override
+  String coachSmsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count SMS',
+      one: '1 SMS',
+      zero: 'अभी कोई SMS नहीं',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String coachSmsTooMany(int max) {
+    return 'एक बार में ज़्यादा से ज़्यादा $max SMS।';
+  }
+
+  @override
+  String get coachSmsConsent =>
+      'ये मेरे अपने बैंक SMS हैं; FinSaathi सिर्फ़ लेन-देन पढ़ता है और इम्पोर्ट हटाने पर उन्हें मिटा देता है';
+
+  @override
+  String get coachSmsSubmit => 'ये SMS पढ़ें';
+
+  @override
+  String get coachSmsAutoNote =>
+      'FinSaathi आपका SMS इनबॉक्स खुद नहीं पढ़ता। Android पर बैंक SMS अपने-आप पढ़ने के लिए Google Play की मंज़ूरी चाहिए, इसलिए अभी उन्हें चिपकाएँ या शेयर करें।';
+
+  @override
+  String get coachSmsSummaryTitle => 'SMS पढ़े गए';
+
+  @override
+  String get coachSmsSent => 'भेजे गए SMS';
+
+  @override
+  String get coachSmsIgnored => 'छोड़े गए (OTP, ऑफ़र, असफल)';
+
+  @override
+  String get coachSmsLeftOutNote => 'OTP, ऑफ़र और असफल भुगतान लेन-देन नहीं हैं, इसलिए छोड़ दिए जाते हैं।';
+
+  @override
+  String get coachSubsTitle => 'सब्सक्रिप्शन';
+
+  @override
+  String get coachSubsMoreSubtitle => 'हर महीने या साल आप किसके लिए भुगतान करते हैं';
+
+  @override
+  String get coachSubsMonthly => 'हर महीने';
+
+  @override
+  String get coachSubsYearly => 'हर साल';
+
+  @override
+  String get coachSubsCounted => 'गिने गए सब्सक्रिप्शन';
+
+  @override
+  String get coachSubsNote =>
+      'FinSaathi आपके जुड़े खातों, स्टेटमेंट और SMS में सब्सक्रिप्शन ढूँढता है। आप इसे अब भी इस्तेमाल करते हैं या नहीं, यह वह नहीं जान सकता, इसलिए आपसे पूछता है।';
+
+  @override
+  String get coachSubsEmpty => 'अभी कोई सब्सक्रिप्शन नहीं मिला। स्टेटमेंट या बैंक SMS जोड़ें ताकि FinSaathi देख सके।';
+
+  @override
+  String coachSubsNext(String date) {
+    return 'अगला भुगतान $date को अपेक्षित';
+  }
+
+  @override
+  String coachSubsLastSeen(String date) {
+    return 'आख़िरी भुगतान $date';
+  }
+
+  @override
+  String coachSubsPriceChange(String from, String to) {
+    return 'क़ीमत $from से बढ़कर $to हुई';
+  }
+
+  @override
+  String coachSubsMissed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count अपेक्षित भुगतान नहीं आए',
+      one: '1 अपेक्षित भुगतान नहीं आया',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coachSubsCheckIn => 'अब भी इस्तेमाल करते हैं? नीचे FinSaathi को बताएँ।';
+
+  @override
+  String get coachSubsSeenOnce => 'अभी तक एक बार दिखा';
+
+  @override
+  String get coachSubsDuplicatesTitle => 'शायद आप दो बार भुगतान कर रहे हैं';
+
+  @override
+  String coachSubsDuplicate(String merchants, String yearly) {
+    return '$merchants: साथ में साल के $yearly। क्या सभी की ज़रूरत है?';
+  }
+
+  @override
+  String coachSubsAmountCadence(String amount, String cadence) {
+    return '$amount · $cadence';
+  }
+
+  @override
+  String get coachSubsCadenceMonthly => 'हर महीने';
+
+  @override
+  String get coachSubsCadenceQuarterly => 'हर 3 महीने';
+
+  @override
+  String get coachSubsCadenceAnnual => 'हर साल';
+
+  @override
+  String get coachSubsStatusActive => 'चालू';
+
+  @override
+  String get coachSubsStatusNew => 'नया';
+
+  @override
+  String get coachSubsStatusPriceChanged => 'क़ीमत बढ़ी';
+
+  @override
+  String get coachSubsStatusMissed => 'भुगतान नहीं आया';
+
+  @override
+  String get coachSubsStatusStopped => 'बंद लगता है';
+
+  @override
+  String get coachSubsStatusUnused => 'इस्तेमाल नहीं';
+
+  @override
+  String get coachSubsStatusIgnored => 'अनदेखा';
+
+  @override
+  String get coachSubsUsing => 'इस्तेमाल करता हूँ';
+
+  @override
+  String get coachSubsNotUsing => 'इस्तेमाल नहीं';
+
+  @override
+  String get coachSubsIgnore => 'अनदेखा करें';
+
+  @override
+  String get coachSubsSavedUsing => 'धन्यवाद। FinSaathi बाद में फिर पूछेगा।';
+
+  @override
+  String get coachSubsSavedNotUsing => 'ठीक है। FinSaathi आपको इसे रद्द करने की याद दिलाएगा।';
+
+  @override
+  String get coachSubsSavedIgnore => 'ठीक है। FinSaathi इसके बारे में अलर्ट नहीं भेजेगा।';
+
+  @override
+  String coachSubsRules(String source, String date) {
+    return 'सीमाएँ: $source, $date को जाँची गईं';
+  }
+
+  @override
+  String get coachSubsOpen => 'सब्सक्रिप्शन देखें';
 }

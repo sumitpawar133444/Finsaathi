@@ -8,14 +8,14 @@
     "skip": []
   },
   "account": {
-    "account_id": "c67ff059-1f78-4a0e-bb12-b22d45e1042a",
+    "account_id": "e6149aea-9cbf-40b8-ab9d-73caa791a010",
     "label": "salary account",
     "masked_number": "XXXXXXXX4521",
     "balance": "11000.00",
     "as_of": "2026-12-02"
   },
   "salary": {
-    "id": "7c48a05d-0ba4-50df-bc0a-a57f9829c8db",
+    "id": "c98b4350-b43f-590c-9c5c-f525bc3f3313",
     "label": "ACME SOFTWARE PVT LTD (synthetic)",
     "amount": "92000.00",
     "usual_date": "2026-12-07",
@@ -24,7 +24,7 @@
   "daily_spend": "400.00",
   "recurring": [
     {
-      "id": "f9442679-8c8a-51ab-9fef-fc8e723c4e11",
+      "id": "3527c8ea-e0a2-5e21-8891-71939701dea0",
       "label": "Landlord (synthetic)",
       "category": "rent",
       "kind": "bill",
@@ -34,7 +34,7 @@
       "skipped": false
     },
     {
-      "id": "220ca5ca-475b-515a-8792-5a55106d741e",
+      "id": "2facfa9b-a71b-5ff3-95a0-00bc745e5498",
       "label": "DEMO HOME FINANCE LTD (synthetic)",
       "category": "emi",
       "kind": "emi",
@@ -44,7 +44,7 @@
       "skipped": false
     },
     {
-      "id": "7c48a05d-0ba4-50df-bc0a-a57f9829c8db",
+      "id": "c98b4350-b43f-590c-9c5c-f525bc3f3313",
       "label": "ACME SOFTWARE PVT LTD (synthetic)",
       "category": "salary",
       "kind": "salary",
@@ -54,7 +54,7 @@
       "skipped": false
     },
     {
-      "id": "6d588e44-b298-5a94-9fdd-94481b62daf1",
+      "id": "9c15b07d-b969-5cff-819b-7ecded489e42",
       "label": "Self - Demo Savings Bank",
       "category": "transfer",
       "kind": "bill",
@@ -64,7 +64,7 @@
       "skipped": false
     },
     {
-      "id": "3bed5495-3d03-5373-bc4a-adc8f045b97d",
+      "id": "b61171d0-5e40-5813-b965-7ecfba265af3",
       "label": "Vasant Deshmukh",
       "category": "family",
       "kind": "bill",
@@ -74,7 +74,7 @@
       "skipped": false
     },
     {
-      "id": "4c9427a3-7754-5904-93db-c263d170babc",
+      "id": "f17f861d-1adf-55f7-ab71-01ed8b8ce159",
       "label": "Demo Mutual Fund (synthetic)",
       "category": "investment",
       "kind": "bill",
@@ -84,7 +84,7 @@
       "skipped": false
     },
     {
-      "id": "b6aa6b9a-e895-5658-bcba-76929734fb9e",
+      "id": "0a78b136-7e59-532d-950e-17592ed975fd",
       "label": "Demo Power Distribution (synthetic)",
       "category": "utilities",
       "kind": "bill",
@@ -94,7 +94,7 @@
       "skipped": false
     },
     {
-      "id": "caa8b773-6cab-5835-b4dd-e05bae9bc49c",
+      "id": "c5786a0e-4a18-566e-919d-e93c977182dd",
       "label": "Demo Fibernet (synthetic)",
       "category": "utilities",
       "kind": "bill",
@@ -104,7 +104,7 @@
       "skipped": false
     },
     {
-      "id": "ea0c8341-0df6-5b6e-ba16-94ac8713293b",
+      "id": "7bdb0c6b-17ca-58d6-b8a6-7af3526398ad",
       "label": "Demo Card Services (synthetic)",
       "category": "credit_card",
       "kind": "card",
@@ -114,7 +114,7 @@
       "skipped": false
     },
     {
-      "id": "e612bf94-4595-5e3a-bb99-34ce8e389bbe",
+      "id": "08764c62-0d42-5df0-a4a8-eafe416a7660",
       "label": "Demo Streaming (synthetic)",
       "category": "subscription",
       "kind": "bill",
@@ -140,7 +140,7 @@
       "balance": "-4400.00",
       "events": [
         {
-          "id": "220ca5ca-475b-515a-8792-5a55106d741e:2026-12-05",
+          "id": "2facfa9b-a71b-5ff3-95a0-00bc745e5498:2026-12-05",
           "label": "DEMO HOME FINANCE LTD (synthetic)",
           "kind": "emi",
           "amount": "-14200.00"
@@ -162,7 +162,7 @@
       "balance": "-8600.00",
       "events": [
         {
-          "id": "6d588e44-b298-5a94-9fdd-94481b62daf1:2026-12-08",
+          "id": "9c15b07d-b969-5cff-819b-7ecded489e42:2026-12-08",
           "label": "Self - Demo Savings Bank",
           "kind": "bill",
           "amount": "-3000.00"
@@ -174,7 +174,7 @@
       "balance": "-17000.00",
       "events": [
         {
-          "id": "3bed5495-3d03-5373-bc4a-adc8f045b97d:2026-12-09",
+          "id": "b61171d0-5e40-5813-b965-7ecfba265af3:2026-12-09",
           "label": "Vasant Deshmukh",
           "kind": "bill",
           "amount": "-8000.00"
@@ -186,7 +186,7 @@
       "balance": "-22400.00",
       "events": [
         {
-          "id": "4c9427a3-7754-5904-93db-c263d170babc:2026-12-10",
+          "id": "f17f861d-1adf-55f7-ab71-01ed8b8ce159:2026-12-10",
           "label": "Demo Mutual Fund (synthetic)",
           "kind": "bill",
           "amount": "-5000.00"
@@ -203,7 +203,7 @@
       "balance": "-25050.00",
       "events": [
         {
-          "id": "b6aa6b9a-e895-5658-bcba-76929734fb9e:2026-12-12",
+          "id": "0a78b136-7e59-532d-950e-17592ed975fd:2026-12-12",
           "label": "Demo Power Distribution (synthetic)",
           "kind": "bill",
           "amount": "-1850.00"
@@ -225,7 +225,7 @@
       "balance": "-27249.00",
       "events": [
         {
-          "id": "caa8b773-6cab-5835-b4dd-e05bae9bc49c:2026-12-15",
+          "id": "c5786a0e-4a18-566e-919d-e93c977182dd:2026-12-15",
           "label": "Demo Fibernet (synthetic)",
           "kind": "bill",
           "amount": "-999.00"
@@ -242,7 +242,7 @@
       "balance": "63951.00",
       "events": [
         {
-          "id": "7c48a05d-0ba4-50df-bc0a-a57f9829c8db:2026-12-17",
+          "id": "c98b4350-b43f-590c-9c5c-f525bc3f3313:2026-12-17",
           "label": "ACME SOFTWARE PVT LTD (synthetic)",
           "kind": "salary",
           "amount": "92000.00"
@@ -254,7 +254,7 @@
       "balance": "39551.00",
       "events": [
         {
-          "id": "ea0c8341-0df6-5b6e-ba16-94ac8713293b:2026-12-18",
+          "id": "7bdb0c6b-17ca-58d6-b8a6-7af3526398ad:2026-12-18",
           "label": "Demo Card Services (synthetic)",
           "kind": "card",
           "amount": "-24000.00"
@@ -271,7 +271,7 @@
       "balance": "38102.00",
       "events": [
         {
-          "id": "e612bf94-4595-5e3a-bb99-34ce8e389bbe:2026-12-20",
+          "id": "08764c62-0d42-5df0-a4a8-eafe416a7660:2026-12-20",
           "label": "Demo Streaming (synthetic)",
           "kind": "bill",
           "amount": "-649.00"
@@ -338,7 +338,7 @@
       "balance": "12302.00",
       "events": [
         {
-          "id": "f9442679-8c8a-51ab-9fef-fc8e723c4e11:2027-01-01",
+          "id": "3527c8ea-e0a2-5e21-8891-71939701dea0:2027-01-01",
           "label": "Landlord (synthetic)",
           "kind": "bill",
           "amount": "-21000.00"
@@ -377,7 +377,7 @@
       "lender": null
     },
     {
-      "id": "defer_bill:4c9427a3-7754-5904-93db-c263d170babc:2026-12-10",
+      "id": "defer_bill:f17f861d-1adf-55f7-ab71-01ed8b8ce159:2026-12-10",
       "kind": "defer_bill",
       "title": "Move Demo Mutual Fund (synthetic) (₹5,000) to after payday",
       "detail": "Pay the ₹5,000 due on 10 Dec 2026 on 18 Dec 2026 instead.",
@@ -392,7 +392,7 @@
       "lender": null
     },
     {
-      "id": "defer_bill:6d588e44-b298-5a94-9fdd-94481b62daf1:2026-12-08",
+      "id": "defer_bill:9c15b07d-b969-5cff-819b-7ecded489e42:2026-12-08",
       "kind": "defer_bill",
       "title": "Move Self - Demo Savings Bank (₹3,000) to after payday",
       "detail": "Pay the ₹3,000 due on 8 Dec 2026 on 18 Dec 2026 instead.",
@@ -407,7 +407,7 @@
       "lender": null
     },
     {
-      "id": "defer_bill:b6aa6b9a-e895-5658-bcba-76929734fb9e:2026-12-12",
+      "id": "defer_bill:0a78b136-7e59-532d-950e-17592ed975fd:2026-12-12",
       "kind": "defer_bill",
       "title": "Move Demo Power Distribution (synthetic) (₹1,850) to after payday",
       "detail": "Pay the ₹1,850 due on 12 Dec 2026 on 18 Dec 2026 instead.",
@@ -422,7 +422,7 @@
       "lender": null
     },
     {
-      "id": "defer_bill:caa8b773-6cab-5835-b4dd-e05bae9bc49c:2026-12-15",
+      "id": "defer_bill:c5786a0e-4a18-566e-919d-e93c977182dd:2026-12-15",
       "kind": "defer_bill",
       "title": "Move Demo Fibernet (synthetic) (₹999) to after payday",
       "detail": "Pay the ₹999 due on 15 Dec 2026 on 18 Dec 2026 instead.",
@@ -463,7 +463,7 @@
       }
     },
     {
-      "id": "shift_emi:220ca5ca-475b-515a-8792-5a55106d741e:2026-12-05",
+      "id": "shift_emi:2facfa9b-a71b-5ff3-95a0-00bc745e5498:2026-12-05",
       "kind": "shift_emi",
       "title": "Move the ₹14,200 EMI to after payday",
       "detail": "Ask DEMO HOME FINANCE LTD (synthetic) to move the EMI due on 5 Dec 2026 to 18 Dec 2026. Ask them about any fee first.",
@@ -517,7 +517,7 @@
       "label": "Balance",
       "value": "11000.00",
       "source": "aa:mock",
-      "source_ref": "fi_snapshot:f6015329-a499-4354-95d1-07003a0c316f",
+      "source_ref": "fi_snapshot:7d33bff0-eedc-48c9-bd64-9ab36b0c0550",
       "observed_at": "2026-12-02T12:45:00+00:00"
     },
     {
@@ -597,7 +597,7 @@
       "label": "Salary",
       "value": "92000.00",
       "source": "aa:mock",
-      "source_ref": "fi_snapshot:f6015329-a499-4354-95d1-07003a0c316f#SYN-SALARY-20261107",
+      "source_ref": "fi_snapshot:7d33bff0-eedc-48c9-bd64-9ab36b0c0550#SYN-SALARY-20261107",
       "observed_at": "2026-12-02T12:45:00+00:00"
     },
     {
@@ -605,7 +605,7 @@
       "label": "Salary expected (with the delay)",
       "value": "2026-12-17",
       "source": "saathi_calculation",
-      "source_ref": "recurring stream 7c48a05d-0ba4-50df-bc0a-a57f9829c8db: usually day 7, 10 days late",
+      "source_ref": "recurring stream c98b4350-b43f-590c-9c5c-f525bc3f3313: usually day 7, 10 days late",
       "observed_at": "2026-12-02T12:45:00+00:00"
     },
     {
@@ -633,7 +633,7 @@
       "observed_at": "2026-11-15"
     },
     {
-      "key": "fix_defer_bill:4c9427a3-7754-5904-93db-c263d170babc:2026-12-10_cost",
+      "key": "fix_defer_bill:f17f861d-1adf-55f7-ab71-01ed8b8ce159:2026-12-10_cost",
       "label": "Move Demo Mutual Fund (synthetic) (₹5,000) to after payday: cost",
       "value": "0",
       "source": "saathi_calculation",
@@ -641,7 +641,7 @@
       "observed_at": "2026-12-02T14:00:00+00:00"
     },
     {
-      "key": "fix_defer_bill:4c9427a3-7754-5904-93db-c263d170babc:2026-12-10_relief",
+      "key": "fix_defer_bill:f17f861d-1adf-55f7-ab71-01ed8b8ce159:2026-12-10_relief",
       "label": "Move Demo Mutual Fund (synthetic) (₹5,000) to after payday: money freed before payday",
       "value": "5000.00",
       "source": "saathi_calculation",
@@ -649,15 +649,15 @@
       "observed_at": "2026-12-02T14:00:00+00:00"
     },
     {
-      "key": "fix_defer_bill:4c9427a3-7754-5904-93db-c263d170babc:2026-12-10_bill",
+      "key": "fix_defer_bill:f17f861d-1adf-55f7-ab71-01ed8b8ce159:2026-12-10_bill",
       "label": "Move Demo Mutual Fund (synthetic) (₹5,000) to after payday: the payment",
       "value": "5000.00",
       "source": "aa:mock",
-      "source_ref": "fi_snapshot:f6015329-a499-4354-95d1-07003a0c316f#SYN-SIP-20261110",
+      "source_ref": "fi_snapshot:7d33bff0-eedc-48c9-bd64-9ab36b0c0550#SYN-SIP-20261110",
       "observed_at": "2026-12-02T12:45:00+00:00"
     },
     {
-      "key": "fix_defer_bill:6d588e44-b298-5a94-9fdd-94481b62daf1:2026-12-08_cost",
+      "key": "fix_defer_bill:9c15b07d-b969-5cff-819b-7ecded489e42:2026-12-08_cost",
       "label": "Move Self - Demo Savings Bank (₹3,000) to after payday: cost",
       "value": "0",
       "source": "saathi_calculation",
@@ -665,7 +665,7 @@
       "observed_at": "2026-12-02T14:00:00+00:00"
     },
     {
-      "key": "fix_defer_bill:6d588e44-b298-5a94-9fdd-94481b62daf1:2026-12-08_relief",
+      "key": "fix_defer_bill:9c15b07d-b969-5cff-819b-7ecded489e42:2026-12-08_relief",
       "label": "Move Self - Demo Savings Bank (₹3,000) to after payday: money freed before payday",
       "value": "3000.00",
       "source": "saathi_calculation",
@@ -673,15 +673,15 @@
       "observed_at": "2026-12-02T14:00:00+00:00"
     },
     {
-      "key": "fix_defer_bill:6d588e44-b298-5a94-9fdd-94481b62daf1:2026-12-08_bill",
+      "key": "fix_defer_bill:9c15b07d-b969-5cff-819b-7ecded489e42:2026-12-08_bill",
       "label": "Move Self - Demo Savings Bank (₹3,000) to after payday: the payment",
       "value": "3000.00",
       "source": "aa:mock",
-      "source_ref": "fi_snapshot:f6015329-a499-4354-95d1-07003a0c316f#SYN-TO_SAVINGS-20261108",
+      "source_ref": "fi_snapshot:7d33bff0-eedc-48c9-bd64-9ab36b0c0550#SYN-TO_SAVINGS-20261108",
       "observed_at": "2026-12-02T12:45:00+00:00"
     },
     {
-      "key": "fix_defer_bill:b6aa6b9a-e895-5658-bcba-76929734fb9e:2026-12-12_cost",
+      "key": "fix_defer_bill:0a78b136-7e59-532d-950e-17592ed975fd:2026-12-12_cost",
       "label": "Move Demo Power Distribution (synthetic) (₹1,850) to after payday: cost",
       "value": "0",
       "source": "saathi_calculation",
@@ -689,7 +689,7 @@
       "observed_at": "2026-12-02T14:00:00+00:00"
     },
     {
-      "key": "fix_defer_bill:b6aa6b9a-e895-5658-bcba-76929734fb9e:2026-12-12_relief",
+      "key": "fix_defer_bill:0a78b136-7e59-532d-950e-17592ed975fd:2026-12-12_relief",
       "label": "Move Demo Power Distribution (synthetic) (₹1,850) to after payday: money freed before payday",
       "value": "1850.00",
       "source": "saathi_calculation",
@@ -697,15 +697,15 @@
       "observed_at": "2026-12-02T14:00:00+00:00"
     },
     {
-      "key": "fix_defer_bill:b6aa6b9a-e895-5658-bcba-76929734fb9e:2026-12-12_bill",
+      "key": "fix_defer_bill:0a78b136-7e59-532d-950e-17592ed975fd:2026-12-12_bill",
       "label": "Move Demo Power Distribution (synthetic) (₹1,850) to after payday: the payment",
       "value": "1850.00",
       "source": "aa:mock",
-      "source_ref": "fi_snapshot:f6015329-a499-4354-95d1-07003a0c316f#SYN-ELECTRICITY-20261112",
+      "source_ref": "fi_snapshot:7d33bff0-eedc-48c9-bd64-9ab36b0c0550#SYN-ELECTRICITY-20261112",
       "observed_at": "2026-12-02T12:45:00+00:00"
     },
     {
-      "key": "fix_defer_bill:caa8b773-6cab-5835-b4dd-e05bae9bc49c:2026-12-15_cost",
+      "key": "fix_defer_bill:c5786a0e-4a18-566e-919d-e93c977182dd:2026-12-15_cost",
       "label": "Move Demo Fibernet (synthetic) (₹999) to after payday: cost",
       "value": "0",
       "source": "saathi_calculation",
@@ -713,7 +713,7 @@
       "observed_at": "2026-12-02T14:00:00+00:00"
     },
     {
-      "key": "fix_defer_bill:caa8b773-6cab-5835-b4dd-e05bae9bc49c:2026-12-15_relief",
+      "key": "fix_defer_bill:c5786a0e-4a18-566e-919d-e93c977182dd:2026-12-15_relief",
       "label": "Move Demo Fibernet (synthetic) (₹999) to after payday: money freed before payday",
       "value": "999.00",
       "source": "saathi_calculation",
@@ -721,11 +721,11 @@
       "observed_at": "2026-12-02T14:00:00+00:00"
     },
     {
-      "key": "fix_defer_bill:caa8b773-6cab-5835-b4dd-e05bae9bc49c:2026-12-15_bill",
+      "key": "fix_defer_bill:c5786a0e-4a18-566e-919d-e93c977182dd:2026-12-15_bill",
       "label": "Move Demo Fibernet (synthetic) (₹999) to after payday: the payment",
       "value": "999.00",
       "source": "aa:mock",
-      "source_ref": "fi_snapshot:f6015329-a499-4354-95d1-07003a0c316f#SYN-BROADBAND-20261115",
+      "source_ref": "fi_snapshot:7d33bff0-eedc-48c9-bd64-9ab36b0c0550#SYN-BROADBAND-20261115",
       "observed_at": "2026-12-02T12:45:00+00:00"
     },
     {
@@ -753,7 +753,7 @@
       "observed_at": "2026-11-15"
     },
     {
-      "key": "fix_shift_emi:220ca5ca-475b-515a-8792-5a55106d741e:2026-12-05_relief",
+      "key": "fix_shift_emi:2facfa9b-a71b-5ff3-95a0-00bc745e5498:2026-12-05_relief",
       "label": "Move the ₹14,200 EMI to after payday: money freed before payday",
       "value": "14200.00",
       "source": "saathi_calculation",
@@ -761,11 +761,11 @@
       "observed_at": "2026-12-02T14:00:00+00:00"
     },
     {
-      "key": "fix_shift_emi:220ca5ca-475b-515a-8792-5a55106d741e:2026-12-05_bill",
+      "key": "fix_shift_emi:2facfa9b-a71b-5ff3-95a0-00bc745e5498:2026-12-05_bill",
       "label": "Move the ₹14,200 EMI to after payday: the payment",
       "value": "14200.00",
       "source": "aa:mock",
-      "source_ref": "fi_snapshot:f6015329-a499-4354-95d1-07003a0c316f#SYN-HOME_LOAN_EMI-20261105",
+      "source_ref": "fi_snapshot:7d33bff0-eedc-48c9-bd64-9ab36b0c0550#SYN-HOME_LOAN_EMI-20261105",
       "observed_at": "2026-12-02T12:45:00+00:00"
     },
     {
@@ -789,7 +789,7 @@
       "label": "Savings balance",
       "value": "60000.00",
       "source": "aa:mock",
-      "source_ref": "fi_snapshot:62cd199a-708f-4bee-ae82-44de6ffca619",
+      "source_ref": "fi_snapshot:20158810-fe49-4ca0-904e-89ff7c345f1a",
       "observed_at": "2026-12-02T12:45:00+00:00"
     }
   ]

@@ -6,7 +6,9 @@ import 'api/models.dart';
 import 'features/alerts/alerts_page.dart';
 import 'features/assistant/assistant_page.dart';
 import 'features/coach/category_rules_page.dart';
+import 'features/coach/sms_import_page.dart';
 import 'features/coach/statements_page.dart';
+import 'features/coach/subscriptions_page.dart';
 import 'features/coach/transactions_page.dart';
 import 'features/consents/consent_webview_page.dart';
 import 'features/consents/consents_page.dart';
@@ -218,10 +220,21 @@ final routerProvider = Provider<GoRouter>((ref) {
           salaryDelayDays: int.tryParse(state.uri.queryParameters['salary_delay_days'] ?? ''),
         ),
       ),
-      // FinSaathi Coach (C1, C4): statement uploads, the transaction list with category fixes, learned rules.
-      GoRoute(path: '/statements', builder: (_, _) => const StatementsPage()),
+      // FinSaathi Coach (C1-C5): statement uploads and pasted bank SMS (?text= fills in shared text), the transaction
+      // list with category fixes, learned rules, subscriptions.
+      GoRoute(
+        path: '/statements',
+        builder: (_, _) => const StatementsPage(),
+        routes: [
+          GoRoute(
+            path: 'sms',
+            builder: (_, state) => SmsImportPage(initialText: state.uri.queryParameters['text']),
+          ),
+        ],
+      ),
       GoRoute(path: '/transactions', builder: (_, _) => const TransactionsPage()),
       GoRoute(path: '/category-rules', builder: (_, _) => const CategoryRulesPage()),
+      GoRoute(path: '/subscriptions', builder: (_, _) => const SubscriptionsPage()),
       GoRoute(
         path: '/consent-approval',
         builder: (_, state) => ConsentWebViewPage(url: state.extra! as String),

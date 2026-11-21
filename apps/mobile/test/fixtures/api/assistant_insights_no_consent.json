@@ -1,6 +1,6 @@
 {
   "conversation": {
-    "id": "3528067b-dc36-4566-a013-2dc5963e5555",
+    "id": "921d2f7f-1334-4bb6-8907-e9453bda2746",
     "title": "How much did I spend last month?",
     "intent": "cashflow",
     "created_at": "2026-12-02T14:00:00Z",
@@ -8,7 +8,7 @@
     "last_message": "दर महिन्याला तुमचे पैसे कुठे जातात हे दाखवण्यासाठी मला खर्चाच्या माहितीसाठी तुमचा बँक डेटा वाचण्याची परवानगी हवी. संमती द्या आणि मग पुन्हा विचारा."
   },
   "user": {
-    "id": "19879cd9-4f8e-4e44-89c1-325e71d5adc7",
+    "id": "c3089299-b023-4d84-bbbb-56b01ad5c9e2",
     "role": "user",
     "text": "How much did I spend last month?",
     "intent": "cashflow",
@@ -18,7 +18,7 @@
     "card": null
   },
   "reply": {
-    "id": "baf394e7-5a5a-44ec-be5b-f011cfc4580a",
+    "id": "a3daad0e-55be-446e-8394-fec15802647d",
     "role": "saathi",
     "text": "दर महिन्याला तुमचे पैसे कुठे जातात हे दाखवण्यासाठी मला खर्चाच्या माहितीसाठी तुमचा बँक डेटा वाचण्याची परवानगी हवी. संमती द्या आणि मग पुन्हा विचारा.",
     "intent": "cashflow",

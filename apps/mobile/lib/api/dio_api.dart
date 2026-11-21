@@ -475,6 +475,7 @@ class DioSaathiApi implements SaathiApi {
     List<int> bytes,
     String name, {
     required bool agree,
+    String? password,
     void Function(int sent, int total)? onProgress,
   }) async {
     final extension = name.contains('.') ? name.split('.').last.toLowerCase() : '';
@@ -489,6 +490,7 @@ class DioSaathiApi implements SaathiApi {
         data: FormData.fromMap({
           'file': MultipartFile.fromBytes(bytes, filename: name, contentType: DioMediaType.parse(contentType)),
           'agree': '$agree',
+          if (password != null && password.isNotEmpty) 'password': password,
         }),
         onSendProgress: onProgress,
       );
@@ -505,8 +507,28 @@ class DioSaathiApi implements SaathiApi {
   Future<StatementImport> getImport(String id) => _get('/imports/$id', (data) => StatementImport.fromJson(_json(data)));
 
   @override
+  Future<StatementImport> importSms(List<SmsIn> messages, {required bool agree}) => _post(
+    '/imports/sms',
+    (data) => StatementImport.fromJson(_json(data)),
+    body: {
+      'messages': [for (final message in messages) message.toJson()],
+      'agree': agree,
+    },
+  );
+
+  @override
   Future<int> deleteImport(String id) =>
       _send('DELETE', '/imports/$id', (data) => (_json(data)['deleted'] as Map?)?['transactions'] as int? ?? 0);
+
+  // --- subscriptions ---
+
+  @override
+  Future<SubscriptionRegister> subscriptions() =>
+      _get('/subscriptions', (data) => SubscriptionRegister.fromJson(_json(data)));
+
+  @override
+  Future<Subscription> subscriptionFeedback(String id, String feedback) =>
+      _send('PATCH', '/subscriptions/$id', (data) => Subscription.fromJson(_json(data)), body: {'feedback': feedback});
 
   // --- transactions and learned categories ---
 
@@ -603,12 +625,13 @@ ApiException translateError(DioException error) {
   final data = response.data;
   if (data is Map) {
     needsConsent = data['needs_consent'] as String?;
+    code = data['code'] is String ? data['code'] as String : null;
     final detail = data['detail'];
     if (detail is String) {
       message = detail;
     } else if (detail is Map) {
       message = '${detail['message'] ?? message}';
-      code = detail['code'] as String?;
+      code = detail['code'] as String? ?? code;
       retryAfter = (detail['retry_after'] as num?)?.ceil() ?? retryAfter;
       attemptsLeft = (detail['attempts_left'] as num?)?.toInt();
     } else if (detail is List && detail.isNotEmpty && detail.first is Map) {

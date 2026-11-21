@@ -23,6 +23,7 @@ import {
   Link2,
   LogOut,
   MessageCircle,
+  RefreshCw,
   Settings,
   ShieldAlert,
   Siren,
@@ -55,7 +56,7 @@ import { formatDateTime, type Locale } from '../../lib/format';
 import { ActingForProvider, ME, personId, personLabel, useActingFor } from '../../state/actingFor';
 import { useIdleSignOut } from '../../state/idle';
 import { useMe, useSession } from '../../state/session';
-import { alertLook } from '../alertLook';
+import { alertLook, useAlertText } from '../alertLook';
 
 const LANGUAGES: Record<Locale, string> = { en: 'English', hi: 'हिंदी', mr: 'मराठी' };
 
@@ -78,8 +79,21 @@ function useNav() {
   const insights: NavItem = { to: '/app/insights', label: t('webInsightsTitle'), icon: LineChart };
   const transactions: NavItem = { to: '/app/transactions', label: t('webCoachNavTransactions'), icon: ArrowLeftRight };
   const statements: NavItem = { to: '/app/statements', label: t('webCoachNavStatements'), icon: FileUp };
+  const subscriptions: NavItem = { to: '/app/subscriptions', label: t('webCoachNavSubscriptions'), icon: RefreshCw };
   return {
-    items: [home, { to: '/app/cases', label: t('navCases'), icon: FolderClock }, alerts, family, back, goals, loans, insights, transactions, statements],
+    items: [
+      home,
+      { to: '/app/cases', label: t('navCases'), icon: FolderClock },
+      alerts,
+      family,
+      back,
+      goals,
+      loans,
+      insights,
+      transactions,
+      statements,
+      subscriptions,
+    ],
     account: [
       { to: '/app/consents', label: t('shConsents'), icon: KeyRound },
       { to: '/app/settings', label: t('navSettings'), icon: Settings },
@@ -125,6 +139,7 @@ function useCrumbs(): Array<{ label: string; to?: string }> {
     [/^\/app\/insights/, t('webInsightsTitle')],
     [/^\/app\/transactions/, t('webCoachNavTransactions')],
     [/^\/app\/statements/, t('webCoachNavStatements')],
+    [/^\/app\/subscriptions/, t('webCoachNavSubscriptions')],
     [/^\/app\/consents/, t('shConsents')],
     [/^\/app\/settings/, t('navSettings')],
     [/^\/app\/help/, t('shHelpSupport')],
@@ -156,6 +171,7 @@ function DemoClock() {
 function NotificationsDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t, locale } = useI18n();
   const { alerts } = useUnread();
+  const alertText = useAlertText();
   const shown = [...alerts].sort((a, b) => Number(b.status === 'new') - Number(a.status === 'new')).slice(0, 12);
   return (
     <SideDrawer
@@ -181,7 +197,7 @@ function NotificationsDrawer({ open, onClose }: { open: boolean; onClose: () => 
                   tone={tone}
                   title={
                     <>
-                      {alert.title}
+                      {alertText(alert).title}
                       {alert.status === 'new' && <span className="sr-only"> ({t('shUnread')})</span>}
                     </>
                   }
@@ -256,6 +272,7 @@ function Shell() {
       ['/app/insights', t('webInsightsTitle'), LineChart],
       ['/app/transactions', t('webCoachNavTransactions'), ArrowLeftRight],
       ['/app/statements', t('webCoachNavStatements'), FileUp],
+      ['/app/subscriptions', t('webCoachNavSubscriptions'), RefreshCw],
       ['/app/category-rules', t('webCoachNavRules'), Tags],
       ['/app/consents', t('shConsents'), KeyRound],
       ['/app/vault', t('vaultTitle'), FolderLock],

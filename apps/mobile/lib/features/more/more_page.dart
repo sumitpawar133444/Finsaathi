@@ -107,6 +107,23 @@ class MorePage extends ConsumerWidget {
             onTap: () => context.push('/statements'),
           ),
           ListTile(
+            leading: const Icon(Icons.sms_outlined),
+            contentPadding: const EdgeInsetsDirectional.only(
+              start: SaathiSpace.l + SaathiSpace.xl,
+              end: SaathiSpace.xl,
+            ),
+            title: Text(l10n.coachStatementsPasteSms),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/statements/sms'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.subscriptions_outlined),
+            title: Text(l10n.coachSubsTitle),
+            subtitle: Text(l10n.coachSubsMoreSubtitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/subscriptions'),
+          ),
+          ListTile(
             leading: const Icon(Icons.receipt_long_outlined),
             title: Text(l10n.coachTransactionsTitle),
             subtitle: Text(l10n.coachTransactionsMoreSubtitle),

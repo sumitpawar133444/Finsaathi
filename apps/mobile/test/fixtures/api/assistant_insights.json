@@ -1,6 +1,6 @@
 {
   "conversation": {
-    "id": "fb1c3740-abd5-4193-83a4-04aec519db64",
+    "id": "a049338d-8b5e-4fcb-8457-f98583cafb25",
     "title": "How much did I spend last month?",
     "intent": "cashflow",
     "created_at": "2026-12-02T14:00:00Z",
@@ -8,7 +8,7 @@
     "last_message": "In November 2026, you earned ₹92,000 but spent ₹99,348: ₹7,348 more than came in. Spending was 14% higher than the month before. Your financial health score is 38 out of 100 (Needs attention). I noticed 4 things worth a look."
   },
   "user": {
-    "id": "1033c475-b536-4213-aa9b-a226126bddac",
+    "id": "4d5123ba-729f-43f6-a998-e2589e0c7d97",
     "role": "user",
     "text": "How much did I spend last month?",
     "intent": "cashflow",
@@ -18,7 +18,7 @@
     "card": null
   },
   "reply": {
-    "id": "9e52480d-fe5e-4ba2-8898-4b987d8a0cac",
+    "id": "b4589c78-f013-49c0-aa69-55b9ea4f3881",
     "role": "saathi",
     "text": "In November 2026, you earned ₹92,000 but spent ₹99,348: ₹7,348 more than came in. Spending was 14% higher than the month before. Your financial health score is 38 out of 100 (Needs attention). I noticed 4 things worth a look.",
     "intent": "cashflow",
@@ -209,67 +209,67 @@
         "observed_at": "2026-12-02T13:30:00+00:00"
       },
       {
-        "key": "upcoming_220ca5ca-475b-515a-8792-5a55106d741e_2026-12-05",
+        "key": "upcoming_2facfa9b-a71b-5ff3-95a0-00bc745e5498_2026-12-05",
         "label": "DEMO HOME FINANCE LTD (synthetic), expected 2026-12-05",
         "value": "14200.00",
         "source": "aa:mock",
-        "source_ref": "fi_snapshot:4ad2a853-080b-4020-97b7-9375877dfc84#SYN-HOME_LOAN_EMI-20261105",
+        "source_ref": "fi_snapshot:2f335d35-6477-4c8c-83bc-6b73622b9603#SYN-HOME_LOAN_EMI-20261105",
         "observed_at": "2026-12-02T13:30:00+00:00"
       },
       {
-        "key": "upcoming_6d588e44-b298-5a94-9fdd-94481b62daf1_2026-12-08",
+        "key": "upcoming_9c15b07d-b969-5cff-819b-7ecded489e42_2026-12-08",
         "label": "Self - Demo Savings Bank, expected 2026-12-08",
         "value": "3000.00",
         "source": "aa:mock",
-        "source_ref": "fi_snapshot:4ad2a853-080b-4020-97b7-9375877dfc84#SYN-TO_SAVINGS-20261108",
+        "source_ref": "fi_snapshot:2f335d35-6477-4c8c-83bc-6b73622b9603#SYN-TO_SAVINGS-20261108",
         "observed_at": "2026-12-02T13:30:00+00:00"
       },
       {
-        "key": "upcoming_3bed5495-3d03-5373-bc4a-adc8f045b97d_2026-12-09",
+        "key": "upcoming_b61171d0-5e40-5813-b965-7ecfba265af3_2026-12-09",
         "label": "Vasant Deshmukh, expected 2026-12-09",
         "value": "8000.00",
         "source": "aa:mock",
-        "source_ref": "fi_snapshot:4ad2a853-080b-4020-97b7-9375877dfc84#SYN-TO_BABA-20261109",
+        "source_ref": "fi_snapshot:2f335d35-6477-4c8c-83bc-6b73622b9603#SYN-TO_BABA-20261109",
         "observed_at": "2026-12-02T13:30:00+00:00"
       },
       {
-        "key": "upcoming_4c9427a3-7754-5904-93db-c263d170babc_2026-12-10",
+        "key": "upcoming_f17f861d-1adf-55f7-ab71-01ed8b8ce159_2026-12-10",
         "label": "Demo Mutual Fund (synthetic), expected 2026-12-10",
         "value": "5000.00",
         "source": "aa:mock",
-        "source_ref": "fi_snapshot:4ad2a853-080b-4020-97b7-9375877dfc84#SYN-SIP-20261110",
+        "source_ref": "fi_snapshot:2f335d35-6477-4c8c-83bc-6b73622b9603#SYN-SIP-20261110",
         "observed_at": "2026-12-02T13:30:00+00:00"
       },
       {
-        "key": "upcoming_b6aa6b9a-e895-5658-bcba-76929734fb9e_2026-12-12",
+        "key": "upcoming_0a78b136-7e59-532d-950e-17592ed975fd_2026-12-12",
         "label": "Demo Power Distribution (synthetic), expected 2026-12-12",
         "value": "1850.00",
         "source": "aa:mock",
-        "source_ref": "fi_snapshot:4ad2a853-080b-4020-97b7-9375877dfc84#SYN-ELECTRICITY-20261112",
+        "source_ref": "fi_snapshot:2f335d35-6477-4c8c-83bc-6b73622b9603#SYN-ELECTRICITY-20261112",
         "observed_at": "2026-12-02T13:30:00+00:00"
       },
       {
-        "key": "upcoming_caa8b773-6cab-5835-b4dd-e05bae9bc49c_2026-12-15",
+        "key": "upcoming_c5786a0e-4a18-566e-919d-e93c977182dd_2026-12-15",
         "label": "Demo Fibernet (synthetic), expected 2026-12-15",
         "value": "999.00",
         "source": "aa:mock",
-        "source_ref": "fi_snapshot:4ad2a853-080b-4020-97b7-9375877dfc84#SYN-BROADBAND-20261115",
+        "source_ref": "fi_snapshot:2f335d35-6477-4c8c-83bc-6b73622b9603#SYN-BROADBAND-20261115",
         "observed_at": "2026-12-02T13:30:00+00:00"
       },
       {
-        "key": "upcoming_ea0c8341-0df6-5b6e-ba16-94ac8713293b_2026-12-18",
+        "key": "upcoming_7bdb0c6b-17ca-58d6-b8a6-7af3526398ad_2026-12-18",
         "label": "Demo Card Services (synthetic), expected 2026-12-18",
         "value": "24000.00",
         "source": "aa:mock",
-        "source_ref": "fi_snapshot:4ad2a853-080b-4020-97b7-9375877dfc84#SYN-CARD_BILL-20261018",
+        "source_ref": "fi_snapshot:2f335d35-6477-4c8c-83bc-6b73622b9603#SYN-CARD_BILL-20261018",
         "observed_at": "2026-12-02T13:30:00+00:00"
       },
       {
-        "key": "upcoming_e612bf94-4595-5e3a-bb99-34ce8e389bbe_2026-12-20",
+        "key": "upcoming_08764c62-0d42-5df0-a4a8-eafe416a7660_2026-12-20",
         "label": "Demo Streaming (synthetic), expected 2026-12-20",
         "value": "649.00",
         "source": "aa:mock",
-        "source_ref": "fi_snapshot:4ad2a853-080b-4020-97b7-9375877dfc84#SYN-STREAMING-20261120",
+        "source_ref": "fi_snapshot:2f335d35-6477-4c8c-83bc-6b73622b9603#SYN-STREAMING-20261120",
         "observed_at": "2026-12-02T13:30:00+00:00"
       },
       {
@@ -281,11 +281,11 @@
         "observed_at": "2026-12-02T13:30:00+00:00"
       },
       {
-        "key": "emi_220ca5ca-475b-515a-8792-5a55106d741e",
+        "key": "emi_2facfa9b-a71b-5ff3-95a0-00bc745e5498",
         "label": "EMI to DEMO HOME FINANCE LTD (synthetic)",
         "value": "14200.00",
         "source": "aa:mock",
-        "source_ref": "fi_snapshot:4ad2a853-080b-4020-97b7-9375877dfc84#SYN-HOME_LOAN_EMI-20261105",
+        "source_ref": "fi_snapshot:2f335d35-6477-4c8c-83bc-6b73622b9603#SYN-HOME_LOAN_EMI-20261105",
         "observed_at": "2026-12-02T13:30:00+00:00"
       },
       {
@@ -325,7 +325,7 @@
         "label": "Salary",
         "value": "92000.00",
         "source": "aa:mock",
-        "source_ref": "fi_snapshot:4ad2a853-080b-4020-97b7-9375877dfc84#SYN-SALARY-20261107",
+        "source_ref": "fi_snapshot:2f335d35-6477-4c8c-83bc-6b73622b9603#SYN-SALARY-20261107",
         "observed_at": "2026-12-02T13:30:00+00:00"
       },
       {
@@ -333,7 +333,7 @@
         "label": "Next salary expected",
         "value": "2026-12-07",
         "source": "saathi_calculation",
-        "source_ref": "recurring stream 7c48a05d-0ba4-50df-bc0a-a57f9829c8db: usually day 7 of the month",
+        "source_ref": "recurring stream c98b4350-b43f-590c-9c5c-f525bc3f3313: usually day 7 of the month",
         "observed_at": "2026-12-02T13:30:00+00:00"
       },
       {
@@ -341,7 +341,7 @@
         "label": "Emergency fund: target",
         "value": "150000.00",
         "source": "user_input",
-        "source_ref": "goals/841ae89d-5429-4311-95d3-b7c61eeb055d#target_amount",
+        "source_ref": "goals/0140ab2a-fe20-4b1e-86a6-00f0960a24e0#target_amount",
         "observed_at": "2026-12-02T14:00:00+00:00"
       },
       {
@@ -349,7 +349,7 @@
         "label": "Emergency fund: saved so far",
         "value": "60000.00",
         "source": "user_input",
-        "source_ref": "goals/841ae89d-5429-4311-95d3-b7c61eeb055d#current_savings",
+        "source_ref": "goals/0140ab2a-fe20-4b1e-86a6-00f0960a24e0#current_savings",
         "observed_at": "2026-12-02T14:00:00+00:00"
       },
       {
@@ -357,7 +357,7 @@
         "label": "Balance",
         "value": "11000.00",
         "source": "aa:mock",
-        "source_ref": "fi_snapshot:4ad2a853-080b-4020-97b7-9375877dfc84",
+        "source_ref": "fi_snapshot:2f335d35-6477-4c8c-83bc-6b73622b9603",
         "observed_at": "2026-12-02T13:30:00+00:00"
       },
       {
@@ -365,7 +365,7 @@
         "label": "EMI",
         "value": "14200.00",
         "source": "aa:mock",
-        "source_ref": "fi_snapshot:4ad2a853-080b-4020-97b7-9375877dfc84#SYN-HOME_LOAN_EMI-20261105",
+        "source_ref": "fi_snapshot:2f335d35-6477-4c8c-83bc-6b73622b9603#SYN-HOME_LOAN_EMI-20261105",
         "observed_at": "2026-12-02T13:30:00+00:00"
       },
       {
@@ -373,7 +373,7 @@
         "label": "EMI due",
         "value": "2026-12-05",
         "source": "core.signals.cashflow_forecast",
-        "source_ref": "recurring stream 220ca5ca-475b-515a-8792-5a55106d741e: usually the 5th",
+        "source_ref": "recurring stream 2facfa9b-a71b-5ff3-95a0-00bc745e5498: usually the 5th",
         "observed_at": "2026-12-02T13:30:00+00:00"
       },
       {
@@ -413,7 +413,7 @@
         "label": "Salary usually on",
         "value": 7,
         "source": "aa:mock",
-        "source_ref": "fi_snapshot:4ad2a853-080b-4020-97b7-9375877dfc84#SYN-SALARY-20261107",
+        "source_ref": "fi_snapshot:2f335d35-6477-4c8c-83bc-6b73622b9603#SYN-SALARY-20261107",
         "observed_at": "2026-12-02T13:30:00+00:00"
       },
       {
@@ -421,11 +421,11 @@
         "label": "Balance available to move",
         "value": "60000.00",
         "source": "aa:mock",
-        "source_ref": "fi_snapshot:d389cfaa-4fc3-4a47-8b3c-28c2a991a060",
+        "source_ref": "fi_snapshot:78b41b50-d55d-44ba-92e5-fd2f1c01ace1",
         "observed_at": "2026-12-02T13:30:00+00:00"
       },
       {
-        "key": "policy_7b35a0e1-26ad-4d52-b90f-8dd7a0e48284_renewal",
+        "key": "policy_c36d172e-2973-49f4-a75b-92b4b71de347_renewal",
         "label": "Baba's Suraksha Health Insurance (synthetic) policy renews on",
         "value": "2027-03-15",
         "source": "vault_upload",
@@ -637,31 +637,31 @@
           "count": 8,
           "items": [
             {
-              "id": "220ca5ca-475b-515a-8792-5a55106d741e",
+              "id": "2facfa9b-a71b-5ff3-95a0-00bc745e5498",
               "label": "DEMO HOME FINANCE LTD (synthetic)",
               "category": "emi",
               "kind": "emi",
               "amount": "14200.00",
               "due_date": "2026-12-05",
-              "fact_key": "upcoming_220ca5ca-475b-515a-8792-5a55106d741e_2026-12-05"
+              "fact_key": "upcoming_2facfa9b-a71b-5ff3-95a0-00bc745e5498_2026-12-05"
             },
             {
-              "id": "6d588e44-b298-5a94-9fdd-94481b62daf1",
+              "id": "9c15b07d-b969-5cff-819b-7ecded489e42",
               "label": "Self - Demo Savings Bank",
               "category": "transfer",
               "kind": "transfer",
               "amount": "3000.00",
               "due_date": "2026-12-08",
-              "fact_key": "upcoming_6d588e44-b298-5a94-9fdd-94481b62daf1_2026-12-08"
+              "fact_key": "upcoming_9c15b07d-b969-5cff-819b-7ecded489e42_2026-12-08"
             },
             {
-              "id": "3bed5495-3d03-5373-bc4a-adc8f045b97d",
+              "id": "b61171d0-5e40-5813-b965-7ecfba265af3",
               "label": "Vasant Deshmukh",
               "category": "family",
               "kind": "family",
               "amount": "8000.00",
               "due_date": "2026-12-09",
-              "fact_key": "upcoming_3bed5495-3d03-5373-bc4a-adc8f045b97d_2026-12-09"
+              "fact_key": "upcoming_b61171d0-5e40-5813-b965-7ecfba265af3_2026-12-09"
             }
           ]
         },
@@ -678,7 +678,7 @@
             "to": "2026-11-30"
           },
           "goal": {
-            "goal_id": "841ae89d-5429-4311-95d3-b7c61eeb055d",
+            "goal_id": "0140ab2a-fe20-4b1e-86a6-00f0960a24e0",
             "name": "Emergency fund",
             "target": "150000.00",
             "saved": "60000.00"
@@ -741,14 +741,14 @@
             "detail": "₹99,348 against ₹87,348 in October 2026, mostly credit_card (+₹12,000)."
           },
           {
-            "id": "emi_due:220ca5ca-475b-515a-8792-5a55106d741e:2026-12-05",
+            "id": "emi_due:2facfa9b-a71b-5ff3-95a0-00bc745e5498:2026-12-05",
             "kind": "emi_due",
             "tone": "warn",
             "title": "EMI of ₹14,200 to DEMO HOME FINANCE LTD (synthetic) is due in 3 days",
             "detail": "Due on 5 Dec 2026."
           },
           {
-            "id": "shortfall:220ca5ca-475b-515a-8792-5a55106d741e:2026-12-05",
+            "id": "shortfall:2facfa9b-a71b-5ff3-95a0-00bc745e5498:2026-12-05",
             "kind": "shortfall",
             "tone": "alert",
             "title": "You may be ₹4,400 short for your EMI on 5 Dec 2026",

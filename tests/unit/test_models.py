@@ -53,6 +53,8 @@ def test_every_spec_table_exists() -> None:
         # FinSaathi Coach C1 and C4: statement uploads and learned category rules.
         "statement_imports",
         "user_category_rules",
+        # C5: the user's answers about their subscriptions.
+        "subscription_feedback",
     }
 
 
@@ -94,6 +96,7 @@ def test_sensitive_columns_are_encrypted_at_rest() -> None:
         "statement_imports.original_name",
         "statement_imports.errors",
         "user_category_rules.match_value",
+        "subscription_feedback.merchant",
     }
     for column_ref in encrypted:
         table, column = column_ref.split(".")

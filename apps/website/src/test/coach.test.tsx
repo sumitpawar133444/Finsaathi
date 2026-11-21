@@ -177,7 +177,7 @@ describe('transactions', () => {
     await user.click(await screen.findByRole('button', { name: `Fix category: ${FRESHMENU}` }));
     const dialog = screen.getByRole('dialog', { name: 'Fix the category' });
     expect(within(dialog).getByText('Amount')).toBeInTheDocument();
-    expect(within(dialog).getByText(/imports\/3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0#row=27/)).toBeInTheDocument();
+    expect(within(dialog).getByText(new RegExp(`imports/${IMPORT_ID}#row=27`))).toBeInTheDocument();
     expect(within(dialog).getByRole('radio', { name: /Just this one/ })).toBeChecked();
     expect(within(dialog).getByRole('button', { name: 'Apply' })).toBeDisabled();
 

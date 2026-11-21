@@ -1,0 +1,145 @@
+{
+  "id": "ae83d3f6-28be-45c2-9e3e-d24e9818a042",
+  "kind": "pdf",
+  "status": "needs_review",
+  "original_name": "hdfc_mismatch.pdf",
+  "content_type": "application/pdf",
+  "size_bytes": 2041,
+  "sha256": "4ca995e0606cf7bb1ac162773a56e25cdf6eb4af18369dd7f23b2fa88345471c",
+  "profile": "hdfc",
+  "bank": "HDFC Bank",
+  "masked_account": "XXXX6631",
+  "account_id": "bed2587d-4154-4efb-b806-a1602243d9d2",
+  "imported_at": "2026-12-25T20:00:00+00:00",
+  "period": {
+    "from": "2026-10-01",
+    "to": "2026-11-01"
+  },
+  "rows": {
+    "parsed": 6,
+    "added": 6,
+    "duplicate": 0,
+    "unreadable": 0
+  },
+  "totals": {
+    "debit": "5634.50",
+    "credit": "170000.00"
+  },
+  "closing_balance": "179365.50",
+  "consent": {
+    "id": "b275917a-74a6-406f-b758-f6115cbe6df6",
+    "purpose": "statement_import",
+    "used_by": [
+      "transactions_view",
+      "spending_insights",
+      "cashflow_what_if"
+    ],
+    "text_version": "2026-11-21",
+    "granted_at": "2026-12-25T20:00:00+00:00",
+    "revoked_at": null
+  },
+  "review": [
+    {
+      "code": "balance_mismatch",
+      "detail": "The transactions read don't add up to the closing balance printed on the statement.",
+      "opening_balance": "15000.00",
+      "credits": "170000.00",
+      "debits": "5634.50",
+      "computed_closing": "179365.50",
+      "stated_closing": "176866.50",
+      "gap": "-2499.00"
+    }
+  ],
+  "unreadable_rows": [],
+  "consent_text": "Let FinSaathi read the statement you upload to list and categorise your transactions, and to use them in your spending insights and what-ifs. The file is stored encrypted. Deleting the upload deletes the file and every transaction read from it.",
+  "facts": [
+    {
+      "key": "rows_parsed",
+      "label": "Transactions read from the file",
+      "value": 6,
+      "source": "statement_pdf",
+      "source_ref": "imports/ae83d3f6-28be-45c2-9e3e-d24e9818a042",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "key": "rows_added",
+      "label": "Transactions added",
+      "value": 6,
+      "source": "statement_pdf",
+      "source_ref": "imports/ae83d3f6-28be-45c2-9e3e-d24e9818a042",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "key": "rows_duplicate",
+      "label": "Duplicates skipped (already held)",
+      "value": 0,
+      "source": "statement_pdf",
+      "source_ref": "imports/ae83d3f6-28be-45c2-9e3e-d24e9818a042",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "key": "rows_unreadable",
+      "label": "Rows that couldn't be read",
+      "value": 0,
+      "source": "statement_pdf",
+      "source_ref": "imports/ae83d3f6-28be-45c2-9e3e-d24e9818a042",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "key": "debit_total",
+      "label": "Money out in the file",
+      "value": "5634.50",
+      "source": "statement_pdf",
+      "source_ref": "imports/ae83d3f6-28be-45c2-9e3e-d24e9818a042#totals",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "key": "credit_total",
+      "label": "Money in, in the file",
+      "value": "170000.00",
+      "source": "statement_pdf",
+      "source_ref": "imports/ae83d3f6-28be-45c2-9e3e-d24e9818a042#totals",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "key": "closing_balance",
+      "label": "Balance on the last row",
+      "value": "179365.50",
+      "source": "statement_pdf",
+      "source_ref": "imports/ae83d3f6-28be-45c2-9e3e-d24e9818a042#balance",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "key": "balance_check_opening_balance",
+      "label": "Opening balance printed on the statement",
+      "value": "15000.00",
+      "source": "statement_pdf",
+      "source_ref": "imports/ae83d3f6-28be-45c2-9e3e-d24e9818a042#balance_check",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "key": "balance_check_stated_closing",
+      "label": "Closing balance printed on the statement",
+      "value": "176866.50",
+      "source": "statement_pdf",
+      "source_ref": "imports/ae83d3f6-28be-45c2-9e3e-d24e9818a042#balance_check",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "key": "balance_check_computed_closing",
+      "label": "Closing balance from the transactions read (opening + money in - money out)",
+      "value": "179365.50",
+      "source": "statement_pdf",
+      "source_ref": "imports/ae83d3f6-28be-45c2-9e3e-d24e9818a042#balance_check",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "key": "balance_check_gap",
+      "label": "Difference to explain (printed - computed)",
+      "value": "-2499.00",
+      "source": "statement_pdf",
+      "source_ref": "imports/ae83d3f6-28be-45c2-9e3e-d24e9818a042#balance_check",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    }
+  ]
+}

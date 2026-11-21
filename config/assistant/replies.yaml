@@ -290,6 +290,19 @@ templates:
     en: "I don't name funds, shares or schemes, and I don't guess where markets will go. What I can do is explain how the main kinds of investment differ. Equity (shares) can grow the most over many years but can drop sharply along the way. Debt (deposits and bonds) is steadier and grows more slowly. Gold often holds its value when shares fall, but pays no interest. Cash in a savings account is the safest place for an emergency fund but barely keeps up with prices. The right mix depends on when you need the money and how much of a fall you can live with. Want to see what a monthly amount could add up to for one of your goals? Try a what-if."
     hi: "मैं किसी फंड, शेयर या स्कीम का नाम नहीं बताता, और बाज़ार कहाँ जाएगा इसका अंदाज़ा भी नहीं लगाता। हाँ, मैं यह समझा सकता हूँ कि निवेश के मुख्य प्रकार कैसे अलग हैं। इक्विटी (शेयर) लंबे समय में सबसे ज़्यादा बढ़ सकती है, पर बीच में तेज़ी से गिर भी सकती है। डेट (जमा और बॉन्ड) ज़्यादा स्थिर है और धीरे बढ़ता है। सोना अक्सर तब अपनी कीमत बचाए रखता है जब शेयर गिरते हैं, पर इस पर ब्याज नहीं मिलता। बचत खाते का पैसा इमरजेंसी फंड के लिए सबसे सुरक्षित है, पर महँगाई से मुश्किल से तालमेल रखता है। सही मिश्रण इस पर निर्भर है कि पैसा कब चाहिए और आप कितनी गिरावट झेल सकते हैं। देखना चाहेंगे कि हर महीने की एक रकम आपके किसी लक्ष्य के लिए कितनी जुड़ सकती है? एक what-if आज़माइए।"
     mr: "मी कोणत्याही फंड, शेअर किंवा योजनेचे नाव सांगत नाही, आणि बाजार कुठे जाईल याचा अंदाजही बांधत नाही. पण गुंतवणुकीचे मुख्य प्रकार कसे वेगळे आहेत हे मी समजावू शकतो. इक्विटी (शेअर) दीर्घ काळात सर्वात जास्त वाढू शकते, पण मध्येच झपाट्याने घसरूही शकते. डेट (ठेवी आणि बॉन्ड) अधिक स्थिर असते आणि हळू वाढते. शेअर घसरतात तेव्हा सोने अनेकदा आपली किंमत टिकवते, पण त्यावर व्याज मिळत नाही. बचत खात्यातील पैसा आपत्कालीन निधीसाठी सर्वात सुरक्षित आहे, पण महागाईशी जेमतेम बरोबरी करतो. योग्य मिश्रण पैसा कधी लागणार आणि तुम्ही किती घसरण सहन करू शकता यावर ठरते. दर महिन्याची एक रक्कम तुमच्या एखाद्या ध्येयासाठी किती जमू शकते ते पाहायचे आहे? एक what-if करून पहा."
+  # C5 (config/rules/subscriptions.yaml): "my subscriptions", "what am I paying for every month".
+  subscriptions_summary:
+    en: "I found {count} subscriptions in your accounts and statements. Together they cost {monthly} a month, {yearly} a year."
+    hi: "आपके खातों और स्टेटमेंट में मुझे {count} सब्सक्रिप्शन मिले। इनका कुल ख़र्च हर महीने {monthly} है, साल में {yearly}।"
+    mr: "तुमच्या खात्यांमध्ये आणि स्टेटमेंटमध्ये मला {count} सबस्क्रिप्शन सापडली. त्यांचा एकूण खर्च दर महिन्याला {monthly} आहे, वर्षाला {yearly}."
+  subscriptions_attention:
+    en: "{count} of them need a look: a price change, a missed charge, a duplicate or a quick \"still using it?\"."
+    hi: "इनमें से {count} पर एक नज़र डालें: क़ीमत में बदलाव, छूटा भुगतान, एक जैसे दो सब्सक्रिप्शन, या \"क्या अब भी इस्तेमाल करते हैं?\"।"
+    mr: "त्यापैकी {count} कडे एकदा पहा: किंमतीत बदल, चुकलेले पेमेंट, सारखी दोन सबस्क्रिप्शन, किंवा \"अजूनही वापरता का?\"."
+  subscriptions_none:
+    en: "I didn't find any subscriptions in the accounts and statements you've shared. Add a statement or paste your bank SMS and I'll look again."
+    hi: "आपके साझा किए खातों और स्टेटमेंट में मुझे कोई सब्सक्रिप्शन नहीं मिला। स्टेटमेंट जोड़ें या बैंक के SMS पेस्ट करें, मैं फिर से देखूँगा।"
+    mr: "तुम्ही शेअर केलेल्या खात्यांमध्ये आणि स्टेटमेंटमध्ये मला एकही सबस्क्रिप्शन सापडले नाही. स्टेटमेंट जोडा किंवा बँकेचे SMS पेस्ट करा, मी पुन्हा पाहीन."
 
 # Labels for actions that open a screen, by route (docs/V1_TO_V2_PARITY.md §7).
 actions:
@@ -309,6 +322,7 @@ actions:
   net_worth: { en: "See my net worth", hi: "मेरी नेट वर्थ देखें", mr: "माझी नेट वर्थ पहा" }
   credit: { en: "See my credit health", hi: "मेरी क्रेडिट हेल्थ देखें", mr: "माझे क्रेडिट आरोग्य पहा" }
   what_if: { en: "Open the what-if", hi: "what-if खोलें", mr: "what-if उघडा" }
+  subscriptions: { en: "See my subscriptions", hi: "मेरे सब्सक्रिप्शन देखें", mr: "माझी सबस्क्रिप्शन पहा" }
 
 # Quick replies: tapping one sends its text as the next message, which must route to `intent`.
 quick_replies:

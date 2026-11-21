@@ -80,7 +80,8 @@ def main() -> None:
         save("auth_verify", signed_in)
         save("me", ok(client.get("/me", headers=rahul)))
         save("readiness", ok(client.get("/readiness", headers=rahul)))
-        save("alerts", ok(client.get("/alerts", headers=rahul)))
+        alerts = ok(client.get("/alerts", headers=rahul))
+        save("alerts", alerts)
         save("consent_templates", ok(client.get("/aa/templates")))
         save("consents", ok(client.get("/aa/consents", headers=rahul)))
         save("family_rahul", ok(client.get("/family", headers=rahul)))
@@ -228,6 +229,34 @@ def main() -> None:
         ok(client.patch(f"/transactions/{fix}", headers=rahul, json={"category": "dining", "apply_to": "similar"}))
         save("category_rules", ok(client.get("/category-rules", headers=rahul)))
         save("categories", ok(client.get("/categories", headers=rahul)))
+
+        # FinSaathi Coach (C2, C3, C5), after everything else: an HDFC PDF statement, one whose balances don't add
+        # up, a batch of bank SMS, the subscription register they give with a "not using" answer, and the chat card.
+        # alerts.json keeps the 2 December capture and gains one alert of each subscription kind.
+        statements = REPO / "data" / "fixtures" / "statements"
+
+        def upload_pdf(name: str) -> Any:
+            body = (statements / name).read_bytes()
+            files = {"file": (name, body, "application/pdf")}
+            return ok(client.post("/imports", headers=rahul, files=files, data={"agree": "true"}))
+
+        save("import_detail_pdf", ok(client.get(f"/imports/{upload_pdf('hdfc_statement.pdf')['id']}", headers=rahul)))
+        save("import_needs_review", ok(client.get(f"/imports/{upload_pdf('hdfc_mismatch.pdf')['id']}", headers=rahul)))
+        sms_fixture = json.loads((REPO / "data" / "fixtures" / "sms" / "bank_sms.json").read_text(encoding="utf-8"))
+        batch = [{key: m[key] for key in ("sender", "body", "received_at")} for m in sms_fixture["messages"]]
+        sms = ok(client.post("/imports/sms", headers=rahul, json={"messages": batch, "agree": True}))
+        save("import_sms", ok(client.get(f"/imports/{sms['id']}", headers=rahul)))
+        ok(client.post("/dev/signals/run"))
+        register = ok(client.get("/subscriptions", headers=rahul))
+        netflix = next(item for item in register["subscriptions"] if item["merchant"] == "Netflix")
+        ok(client.patch(f"/subscriptions/{netflix['id']}", headers=rahul, json={"feedback": "not_using"}))
+        save("subscriptions", ok(client.get("/subscriptions", headers=rahul)))
+        save("assistant_subscriptions", chat("What am I paying for every month?"))
+        kinds: dict[str, Any] = {}
+        for alert in ok(client.get("/alerts", headers=rahul)):
+            if alert["type"].startswith("subscription_"):
+                kinds.setdefault(alert["type"], alert)
+        save("alerts", alerts + [kinds[kind] for kind in sorted(kinds)])
 
 
 if __name__ == "__main__":

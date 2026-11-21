@@ -8,7 +8,7 @@
   },
   "rules_source": "config/rules/credit.yaml",
   "consent": {
-    "id": "052907e9-b3cf-4882-bbd3-a93f579f152d",
+    "id": "a9c41ff9-06e7-4a89-8939-5b488f65ebb2",
     "purpose": "credit_report",
     "title": "Credit health",
     "text": "Let Saathi fetch your credit report so it can estimate your credit health, show what would move it, and count your loans and card dues in your net worth. The report is deleted when you withdraw this consent.",
@@ -99,7 +99,7 @@
     }
   ],
   "report": {
-    "id": "86e5e5aa-a74a-4c7b-a74e-7f5bc8f393a8",
+    "id": "28c91b35-7526-43c7-81e0-72f502a16942",
     "report_id": "SYN-CR-RAHUL-0001",
     "bureau": "Mock credit bureau (synthetic)",
     "provider": "mock",
@@ -245,7 +245,7 @@
       "label": "Demo Home Finance Ltd (synthetic) (home loan): outstanding",
       "value": "395800.00",
       "source": "bureau:mock",
-      "source_ref": "credit_reports/86e5e5aa-a74a-4c7b-a74e-7f5bc8f393a8#accounts/XXXXXX5521",
+      "source_ref": "credit_reports/28c91b35-7526-43c7-81e0-72f502a16942#accounts/XXXXXX5521",
       "observed_at": "2026-12-01T14:40:00+00:00"
     },
     {
@@ -253,7 +253,7 @@
       "label": "Demo Card Services (synthetic) (credit card): outstanding",
       "value": "31000.00",
       "source": "bureau:mock",
-      "source_ref": "credit_reports/86e5e5aa-a74a-4c7b-a74e-7f5bc8f393a8#accounts/XXXXXX0418",
+      "source_ref": "credit_reports/28c91b35-7526-43c7-81e0-72f502a16942#accounts/XXXXXX0418",
       "observed_at": "2026-12-01T14:40:00+00:00"
     },
     {
@@ -261,7 +261,7 @@
       "label": "Demo Card Services (synthetic): card limit",
       "value": "150000.00",
       "source": "bureau:mock",
-      "source_ref": "credit_reports/86e5e5aa-a74a-4c7b-a74e-7f5bc8f393a8#accounts/XXXXXX0418",
+      "source_ref": "credit_reports/28c91b35-7526-43c7-81e0-72f502a16942#accounts/XXXXXX0418",
       "observed_at": "2026-12-01T14:40:00+00:00"
     },
     {
@@ -269,7 +269,7 @@
       "label": "Demo Bank Platinum Card (synthetic) (credit card): outstanding",
       "value": "1500.00",
       "source": "bureau:mock",
-      "source_ref": "credit_reports/86e5e5aa-a74a-4c7b-a74e-7f5bc8f393a8#accounts/XXXXXX7702",
+      "source_ref": "credit_reports/28c91b35-7526-43c7-81e0-72f502a16942#accounts/XXXXXX7702",
       "observed_at": "2026-12-01T14:40:00+00:00"
     },
     {
@@ -277,7 +277,7 @@
       "label": "Demo Bank Platinum Card (synthetic): card limit",
       "value": "40000.00",
       "source": "bureau:mock",
-      "source_ref": "credit_reports/86e5e5aa-a74a-4c7b-a74e-7f5bc8f393a8#accounts/XXXXXX7702",
+      "source_ref": "credit_reports/28c91b35-7526-43c7-81e0-72f502a16942#accounts/XXXXXX7702",
       "observed_at": "2026-12-01T14:40:00+00:00"
     },
     {
@@ -285,7 +285,7 @@
       "label": "Demo Finance Ltd (synthetic) (personal loan): outstanding",
       "value": "0.00",
       "source": "bureau:mock",
-      "source_ref": "credit_reports/86e5e5aa-a74a-4c7b-a74e-7f5bc8f393a8#accounts/XXXXXX3310",
+      "source_ref": "credit_reports/28c91b35-7526-43c7-81e0-72f502a16942#accounts/XXXXXX3310",
       "observed_at": "2026-12-01T14:40:00+00:00"
     },
     {
@@ -293,7 +293,7 @@
       "label": "Late payments on the report",
       "value": 1,
       "source": "bureau:mock",
-      "source_ref": "credit_reports/86e5e5aa-a74a-4c7b-a74e-7f5bc8f393a8#payment_history",
+      "source_ref": "credit_reports/28c91b35-7526-43c7-81e0-72f502a16942#payment_history",
       "observed_at": "2026-12-01T14:40:00+00:00"
     },
     {
@@ -301,7 +301,7 @@
       "label": "Credit enquiries in the last 6 months",
       "value": 1,
       "source": "bureau:mock",
-      "source_ref": "credit_reports/86e5e5aa-a74a-4c7b-a74e-7f5bc8f393a8#enquiries_6m",
+      "source_ref": "credit_reports/28c91b35-7526-43c7-81e0-72f502a16942#enquiries_6m",
       "observed_at": "2026-12-01T14:40:00+00:00"
     },
     {

@@ -1,5 +1,5 @@
 {
-  "transaction_id": "68110522-d466-4a43-9af8-c9498a33647f",
+  "transaction_id": "dc73f1d5-f89f-417c-986a-2ecb8302d01a",
   "category": "dining",
   "rule": {
     "match_kind": "upi_handle",
@@ -13,7 +13,7 @@
   "kept_user_fixes": 0,
   "sample": [
     {
-      "id": "8e069eee-a06c-4bc5-9141-5e096938e9e0",
+      "id": "1584240f-d394-4195-a791-1218344dba03",
       "date": "2026-10-15",
       "amount": "540.00",
       "type": "DEBIT",
@@ -30,18 +30,18 @@
       "category_rule_id": null,
       "is_recurring": false,
       "account": {
-        "id": "47b5651e-6d4e-4eb7-b062-578ab147b467",
+        "id": "4880e783-0098-4c4b-afe2-c606c07692e8",
         "bank": "State Bank of India",
         "masked_number": "XXXX4521",
         "source": "statement"
       },
-      "import_id": "3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0",
+      "import_id": "c0cb187d-99e1-43aa-b540-e2aabeac1a09",
       "source": "statement_csv",
-      "source_ref": "imports/3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0#row=21",
+      "source_ref": "imports/c0cb187d-99e1-43aa-b540-e2aabeac1a09#row=21",
       "observed_at": "2026-12-25T20:00:00+00:00"
     },
     {
-      "id": "9a4cca77-4a2c-4a38-a684-0f6d821ee708",
+      "id": "ad33a4bb-aa5c-4726-939f-3b2eb303f1d9",
       "date": "2026-09-18",
       "amount": "389.00",
       "type": "DEBIT",
@@ -58,14 +58,14 @@
       "category_rule_id": null,
       "is_recurring": false,
       "account": {
-        "id": "47b5651e-6d4e-4eb7-b062-578ab147b467",
+        "id": "4880e783-0098-4c4b-afe2-c606c07692e8",
         "bank": "State Bank of India",
         "masked_number": "XXXX4521",
         "source": "statement"
       },
-      "import_id": "3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0",
+      "import_id": "c0cb187d-99e1-43aa-b540-e2aabeac1a09",
       "source": "statement_csv",
-      "source_ref": "imports/3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0#row=14",
+      "source_ref": "imports/c0cb187d-99e1-43aa-b540-e2aabeac1a09#row=14",
       "observed_at": "2026-12-25T20:00:00+00:00"
     }
   ]

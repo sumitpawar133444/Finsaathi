@@ -23,6 +23,8 @@ dependencies = [
   "opentelemetry-instrumentation-fastapi>=0.51b0",
   "opentelemetry-instrumentation-sqlalchemy>=0.51b0",
   "sentry-sdk>=2.20",
+  # PDF bank statements (FinSaathi Coach C2): text, word positions and tables; decrypts password-protected files.
+  "pdfplumber==0.11.11",
 ]
 
 [project.optional-dependencies]
@@ -31,6 +33,8 @@ dev = [
   "ruff>=0.6",
   "mypy>=1.11",
   "types-PyYAML>=6",
+  # Writes the synthetic statement PDFs in data/fixtures/statements (scripts/make_statement_fixtures.py).
+  "fpdf2==2.9.0",
 ]
 
 # Not an installable distribution yet: code runs from the repo with these import roots.

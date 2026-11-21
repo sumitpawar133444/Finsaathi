@@ -4,8 +4,8 @@ Deleting an account:
 - revokes every live Account Aggregator consent (the AA is told; data fetched under it, holdings included, is
   deleted) and the credit-report consent (its reports are deleted);
 - deletes the person's vault files, cases raised by or for them, their Saathi conversations, their goals, their
-  statement uploads (files, transactions and the accounts made for them), their learned category rules, and every
-  row tied to them (database cascades);
+  statement uploads (files, transactions and the accounts made for them), their learned category rules, their
+  answers about subscriptions, and every row tied to them (database cascades);
 - documents they uploaded into someone else's vault stay with that owner, re-attributed to the owner;
 - keeps the hash-chained audit log, which holds only pseudonymous ids and payload hashes, plus one entry recording
   the deletion. Nothing else about the person remains.
@@ -45,6 +45,7 @@ from db.models import (
     PolicyClause,
     ReadinessScore,
     StatementImport,
+    SubscriptionFeedback,
     TimelineEvent,
     Transaction,
     User,
@@ -300,6 +301,7 @@ def export_user_data(session: Session, user: User) -> dict[str, Any]:
                     "unreadable": i.rows_unreadable,
                 },
                 "unreadable_rows": list(i.errors or []),
+                "review": list(i.review or []),
                 "consent_id": str(i.consent_id),
                 "transactions": session.execute(
                     select(func.count()).select_from(Transaction).where(Transaction.import_id == i.id)
@@ -328,6 +330,22 @@ def export_user_data(session: Session, user: User) -> dict[str, Any]:
                 .order_by(UserCategoryRule.created_at)
             ).scalars()
         ],
+        "subscription_feedback": [
+            {
+                "subscription_id": str(f.subscription_id),
+                "merchant": f.merchant,
+                "answer": f.answer,
+                "answered_at": _iso(f.answered_at),
+                "amount": str(f.amount),
+                "cadence": f.cadence,
+                "yearly_cost": str(f.yearly_cost),
+            }
+            for f in session.execute(
+                select(SubscriptionFeedback)
+                .where(SubscriptionFeedback.user_id == user.id)
+                .order_by(SubscriptionFeedback.answered_at)
+            ).scalars()
+        ],
         "signed_in_devices": [
             {"device": s.device, "created_at": _iso(s.created_at), "ended_at": _iso(s.revoked_at)}
             for s in session.execute(select(AuthSession).where(AuthSession.user_id == user.id)).scalars()
@@ -350,6 +368,7 @@ def delete_account(session: Session, provider: AAProvider, store: ObjectStore, u
         "credit_reports_deleted": 0,
         "imports_deleted": 0,
         "category_rules_deleted": 0,
+        "subscription_feedback_deleted": 0,
     }
     for consent in session.execute(
         select(AAConsent).where(AAConsent.user_id == user.id, AAConsent.status.in_(("PENDING", "ACTIVE", "PAUSED")))
@@ -387,6 +406,12 @@ def delete_account(session: Session, provider: AAProvider, store: ObjectStore, u
     summary["category_rules_deleted"] = int(
         session.execute(
             select(func.count()).select_from(UserCategoryRule).where(UserCategoryRule.user_id == user.id)
+        ).scalar_one()
+    )
+    # Subscription answers (C5) go with the user too (database cascade).
+    summary["subscription_feedback_deleted"] = int(
+        session.execute(
+            select(func.count()).select_from(SubscriptionFeedback).where(SubscriptionFeedback.user_id == user.id)
         ).scalar_one()
     )
     session.flush()

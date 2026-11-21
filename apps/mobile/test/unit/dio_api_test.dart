@@ -365,6 +365,59 @@ void main() {
     );
   });
 
+  test('PDF password, pasted SMS and subscription answers use the C2/C3/C5 endpoints', () async {
+    await tokens.save(access: fresh, refresh: 'r1');
+    final adapter = FakeAdapter(
+      (options) => switch ((options.method, options.path)) {
+        ('POST', '/imports') when (options.data as FormData).fields.every((field) => field.key != 'password') => json({
+          'detail': 'This PDF is password-protected.',
+          'code': 'pdf_password_required',
+        }, 422),
+        ('POST', '/imports') => json(fixture('import_needs_review'), 201),
+        ('POST', '/imports/sms') => json(fixture('import_sms'), 201),
+        ('GET', '/subscriptions') => json(fixture('subscriptions')),
+        _ => json((fixtureMap('subscriptions')['subscriptions'] as List).first),
+      },
+    );
+    final client = api(adapter);
+    await expectLater(
+      client.uploadImport([1], 'hdfc.pdf', agree: true),
+      throwsA(
+        isA<ApiException>().having((error) => (error.status, error.code), 'code', (422, 'pdf_password_required')),
+      ),
+    );
+    final review = await client.uploadImport([1], 'hdfc.pdf', agree: true, password: 'RAHU0101');
+    final form = adapter.requests.last.data as FormData;
+    expect(Map.fromEntries(form.fields), {'agree': 'true', 'password': 'RAHU0101'});
+    expect(form.files.single.value.contentType.toString(), 'application/pdf');
+    expect(
+      (review.needsReview, review.review.single.code, review.review.single.gap),
+      (true, 'balance_mismatch', '-2499.00'),
+    );
+
+    final sms = await client.importSms([
+      SmsIn(sender: 'VM-HDFCBK', body: 'Rs 99 debited', receivedAt: DateTime(2026, 12, 5, 9)),
+    ], agree: true);
+    expect(adapter.requests.last.data, {
+      'messages': [
+        {'sender': 'VM-HDFCBK', 'body': 'Rs 99 debited', 'received_at': '2026-12-05T09:00:00.000'},
+      ],
+      'agree': true,
+    });
+    expect((sms.isSms, sms.rowsParsed, sms.rowsDuplicate), (true, 72, 6));
+
+    final register = await client.subscriptions();
+    expect((register.monthly, register.yearly, register.count), ('1815.00', '21780.00', 6));
+    expect(register.duplicates.single.merchants, ['Spotify', 'JioSaavn']);
+    final spotify = register.subscriptions.firstWhere((sub) => sub.merchant == 'Spotify');
+    expect((spotify.status, spotify.priceChange?.from, spotify.priceChange?.to), ('price_changed', '119.00', '139.00'));
+    expect(register.subscriptions.firstWhere((sub) => sub.merchant == 'Netflix').answer, 'not_using');
+
+    await client.subscriptionFeedback('s1', 'not_using');
+    expect((adapter.requests.last.method, adapter.requests.last.path), ('PATCH', '/subscriptions/s1'));
+    expect(adapter.requests.last.data, {'feedback': 'not_using'});
+  });
+
   test('transactions: filters become from/to/category/q; fixes and rules use the C4 endpoints', () async {
     await tokens.save(access: fresh, refresh: 'r1');
     final adapter = FakeAdapter(

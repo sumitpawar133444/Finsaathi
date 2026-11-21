@@ -129,7 +129,7 @@ class PickedDocument {
   final List<int> bytes;
 }
 
-/// A bank statement file the user chooses (CSV for now).
+/// A bank statement file the user chooses (PDF or CSV).
 abstract interface class StatementPicker {
   /// Null when the user cancels.
   Future<PickedDocument?> pick();
@@ -138,7 +138,7 @@ abstract interface class StatementPicker {
 class DeviceStatementPicker implements StatementPicker {
   @override
   Future<PickedDocument?> pick() async {
-    final file = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: const ['csv']);
+    final file = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: const ['pdf', 'csv']);
     if (file == null) return null;
     return PickedDocument(name: file.name, bytes: await file.readAsBytes());
   }

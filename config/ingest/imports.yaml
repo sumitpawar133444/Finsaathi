@@ -5,8 +5,16 @@ source: >-
 last_verified: "2026-11-21"
 
 max_bytes: 10485760
-# Kinds accepted now. PDF (C2) and SMS (C3) come later; anything else is refused with 415.
-accepted_kinds: [csv]
+# File kinds POST /imports accepts (CSV from C1, PDF from C2); anything else is refused with 415. Transaction SMS
+# (C3) come in through POST /imports/sms, limited below.
+accepted_kinds: [csv, pdf]
+
+# POST /imports/sms (C3): a batch of pasted or shared bank SMS.
+sms:
+  max_messages: 500
+  # Longer than any bank SMS (a multi-part SMS is ~1,000 characters); longer bodies are refused, not cut.
+  max_body_chars: 2000
+  max_sender_chars: 40
 
 consent:
   purpose: statement_import

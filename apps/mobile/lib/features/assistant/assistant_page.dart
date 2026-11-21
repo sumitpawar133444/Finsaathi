@@ -14,6 +14,7 @@ import '../../state/settings.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common.dart';
 import '../../widgets/voice.dart';
+import '../coach/subscriptions_page.dart' show subscriptionStatus;
 import '../goals/goals_page.dart' show goalTypeIcon;
 import '../loans/afford_page.dart' show GoalImpactLine, VerdictBanner, scenarioTitle;
 import '../loans/loan_widgets.dart' show CompactQuote, LoanDisclaimer, loanCategoryLabel, moneyRange;
@@ -469,6 +470,10 @@ class _SaathiMessage extends StatelessWidget {
         if (goalDraft != null) ...[const SizedBox(height: SaathiSpace.s), _GoalDraftCardView(draft: goalDraft)],
         if (afford != null) ...[const SizedBox(height: SaathiSpace.s), _AffordCardView(card: afford)],
         if (loanCompare != null) ...[const SizedBox(height: SaathiSpace.s), _LoanCompareCardView(card: loanCompare)],
+        if (message.card?.subscriptions case final register?) ...[
+          const SizedBox(height: SaathiSpace.s),
+          _SubscriptionsCardView(register: register),
+        ],
         if (message.card case final card? when _moneyCards.contains(card.type)) ...[
           const SizedBox(height: SaathiSpace.s),
           _MoneyPictureCardView(card: card),
@@ -772,6 +777,38 @@ class _LoanCompareCardView extends StatelessWidget {
           for (final quote in card.quotes.take(3)) CompactQuote(quote: quote),
           const SizedBox(height: SaathiSpace.m),
           LoanDisclaimer(card.disclaimer),
+        ],
+      ),
+    );
+  }
+}
+
+/// The subscription register in brief: the server's monthly and yearly totals and the first few subscriptions with
+/// their status. The reply's open button leads to the full list; the figures' sources are the message's facts.
+class _SubscriptionsCardView extends StatelessWidget {
+  const _SubscriptionsCardView({required this.register});
+
+  final SubscriptionRegister register;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return SaathiCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.subscriptions_outlined, color: SaathiColors.cyanDark),
+              const SizedBox(width: SaathiSpace.s),
+              Expanded(child: Text(l10n.coachSubsTitle, style: Theme.of(context).textTheme.titleMedium)),
+            ],
+          ),
+          if (register.monthly case final monthly?) _CardLine(label: l10n.coachSubsMonthly, value: formatInr(monthly)),
+          if (register.yearly case final yearly?) _CardLine(label: l10n.coachSubsYearly, value: formatInr(yearly)),
+          const Divider(),
+          for (final sub in register.subscriptions.take(4))
+            _CardLine(label: '${sub.merchant} · ${subscriptionStatus(l10n, sub).$1}', value: formatInr(sub.amount)),
         ],
       ),
     );

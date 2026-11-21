@@ -1,6 +1,6 @@
 {
   "conversation": {
-    "id": "a3d12553-122a-4256-8872-c8410dbc1f84",
+    "id": "5a13b008-1a9e-4ea2-987c-41fececafb00",
     "title": "I want to save 10 lakh for a car by December 2028",
     "intent": "goal",
     "created_at": "2026-12-02T14:00:00Z",
@@ -8,7 +8,7 @@
     "last_message": "Goal noted: ₹10,00,000 for the car by December 2028. To get there, set aside about ₹41,700 a month until December 2028. Tap Create this goal to save it and track your progress."
   },
   "user": {
-    "id": "45becee6-137f-475e-bad5-75d56360f29f",
+    "id": "a8b93b13-2309-4c44-ad12-ef53f33efe85",
     "role": "user",
     "text": "I want to save 10 lakh for a car by December 2028",
     "intent": "goal",
@@ -18,7 +18,7 @@
     "card": null
   },
   "reply": {
-    "id": "8c53702f-3161-411c-8f2e-961e4abb1601",
+    "id": "9df15581-2734-4bba-be91-f4d6267b43d2",
     "role": "saathi",
     "text": "Goal noted: ₹10,00,000 for the car by December 2028. To get there, set aside about ₹41,700 a month until December 2028. Tap Create this goal to save it and track your progress.",
     "intent": "goal",
@@ -29,7 +29,7 @@
         "label": "Amount to save",
         "value": "1000000.00",
         "source": "user_message",
-        "source_ref": "conversation_messages/45becee6-137f-475e-bad5-75d56360f29f#chars=15-22",
+        "source_ref": "conversation_messages/a8b93b13-2309-4c44-ad12-ef53f33efe85#chars=15-22",
         "observed_at": "2026-12-02T14:00:00+00:00"
       },
       {
@@ -37,7 +37,7 @@
         "label": "Target month",
         "value": "2028-12",
         "source": "user_message",
-        "source_ref": "conversation_messages/45becee6-137f-475e-bad5-75d56360f29f: 'December 2028'",
+        "source_ref": "conversation_messages/a8b93b13-2309-4c44-ad12-ef53f33efe85: 'December 2028'",
         "observed_at": "2026-12-02T14:00:00+00:00"
       },
       {

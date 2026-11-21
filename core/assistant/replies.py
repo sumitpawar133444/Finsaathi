@@ -41,9 +41,13 @@ ROUTES: Final = (
     "net_worth",
     "credit",
     "what_if",
+    "subscriptions",
 )
 TEMPLATE_KEYS: Final = frozenset(
     {
+        "subscriptions_summary",
+        "subscriptions_attention",
+        "subscriptions_none",
         "insights_summary",
         "insights_overspent",
         "insights_change_up",

@@ -53,6 +53,20 @@ void main() {
     expect(emi.title, 'EMI on 5th may bounce — move ₹4,400 from savings?');
     expect(emi.facts.firstWhere((fact) => fact.key == 'shortfall').value, '4400.00');
     expect(emi.suggestions.first.amount, '4400.00');
+    expect((emi.isSubscription, emi.subscriptionId, emi.titleIn('hi')), (false, null, emi.title));
+  });
+
+  test('subscription alerts carry the subscription, answers and their text in each language', () {
+    final alerts = fixtureList('alerts').map(SaathiAlert.fromJson).toList();
+    expect(alerts.where((alert) => alert.isSubscription), hasLength(7));
+    final checkIn = alerts.firstWhere((alert) => alert.type == 'subscription_check_in');
+    expect(checkIn.subscriptionId, '64ca0919-00e3-576b-8a7c-3336c49f013a');
+    expect(checkIn.titleIn('mr'), 'तुम्ही अजूनही Google One वापरता का?');
+    expect(checkIn.suggestions.map((s) => s.answer), ['using', 'not_using', 'ignore']);
+    expect(checkIn.suggestions.first.textIn('hi'), 'हाँ, मैं इसे इस्तेमाल करता हूँ');
+    final duplicate = alerts.firstWhere((alert) => alert.type == 'subscription_duplicate');
+    expect(duplicate.subscriptionId, isNull);
+    expect(duplicate.suggestions, isEmpty);
   });
 
   test('family: Rahul can act for Baba; Baba sees Rahul with three scopes', () {

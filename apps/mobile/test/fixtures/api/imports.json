@@ -1,7 +1,7 @@
 {
   "imports": [
     {
-      "id": "3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0",
+      "id": "c0cb187d-99e1-43aa-b540-e2aabeac1a09",
       "kind": "csv",
       "status": "completed",
       "original_name": "sbi_statement.csv",
@@ -11,7 +11,7 @@
       "profile": "sbi",
       "bank": "State Bank of India",
       "masked_account": "XXXX4521",
-      "account_id": "47b5651e-6d4e-4eb7-b062-578ab147b467",
+      "account_id": "4880e783-0098-4c4b-afe2-c606c07692e8",
       "imported_at": "2026-12-25T20:00:00+00:00",
       "period": {
         "from": "2026-09-01",
@@ -29,7 +29,7 @@
       },
       "closing_balance": "245812.50",
       "consent": {
-        "id": "73a8aa66-f1ee-4d74-a8e7-a296fd307bcb",
+        "id": "3fbe3475-1f65-4f14-9c87-9d12f478803c",
         "purpose": "statement_import",
         "used_by": [
           "transactions_view",
@@ -55,7 +55,8 @@
   "limits": {
     "max_bytes": 10485760,
     "kinds": [
-      "csv"
+      "csv",
+      "pdf"
     ]
   },
   "profiles": [
@@ -83,5 +84,35 @@
       "id": "generic",
       "bank": null
     }
-  ]
+  ],
+  "pdf_profiles": [
+    {
+      "id": "sbi",
+      "bank": "State Bank of India"
+    },
+    {
+      "id": "hdfc",
+      "bank": "HDFC Bank"
+    },
+    {
+      "id": "icici",
+      "bank": "ICICI Bank"
+    },
+    {
+      "id": "axis",
+      "bank": "Axis Bank"
+    },
+    {
+      "id": "kotak",
+      "bank": "Kotak Mahindra Bank"
+    },
+    {
+      "id": "generic",
+      "bank": null
+    }
+  ],
+  "sms": {
+    "max_messages": 500,
+    "max_body_chars": 2000
+  }
 }

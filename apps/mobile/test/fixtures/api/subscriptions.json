@@ -1,0 +1,669 @@
+{
+  "as_of": "2026-12-26",
+  "has_data": true,
+  "subscriptions": [
+    {
+      "id": "89cf968e-d634-58f9-8c99-5653c54c8a9d",
+      "merchant": "cult.fit",
+      "merchant_key": "cultfit",
+      "category": "fitness",
+      "txn_category": "other",
+      "account": {
+        "id": "d1a16568-9a9d-415e-937b-5a4d081fa884",
+        "bank": "Paytm Payments Bank",
+        "masked_number": "XXXX2210"
+      },
+      "amount": "1499.00",
+      "usual_amount": "1499.00",
+      "cadence": "monthly",
+      "cadence_confirmed": true,
+      "next_expected": "2026-10-03",
+      "first_seen": "2026-06-03",
+      "last_seen": "2026-09-03",
+      "charges": 4,
+      "status": "stopped",
+      "new": false,
+      "yearly_cost": "17988.00",
+      "counted_in_totals": false,
+      "price_change": null,
+      "missed_charges": 3,
+      "check_in": null,
+      "duplicate_of": [],
+      "feedback": null,
+      "facts": [
+        {
+          "key": "amount",
+          "label": "Charged on 3 Sep 2026",
+          "value": "1499.00",
+          "date": "2026-09-03",
+          "source": "sms",
+          "source_ref": "imports/6d36e645-2287-4c22-83e8-2fcde106d19c#sms=13",
+          "observed_at": "2026-12-25T20:00:00+00:00"
+        },
+        {
+          "key": "first_charge",
+          "label": "First charged on 3 Jun 2026",
+          "value": "1499.00",
+          "date": "2026-06-03",
+          "source": "sms",
+          "source_ref": "imports/6d36e645-2287-4c22-83e8-2fcde106d19c#sms=1",
+          "observed_at": "2026-12-25T20:00:00+00:00"
+        },
+        {
+          "key": "usual_amount",
+          "label": "Usual charge",
+          "value": "1499.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "median of the recurring charges",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "yearly_cost",
+          "label": "Cost a year",
+          "value": "17988.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "amount x 12 (monthly)",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "next_expected",
+          "label": "Next charge expected",
+          "value": "2026-10-03",
+          "source": "core.signals.subscriptions",
+          "source_ref": "last charge + monthly",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "missed_charges",
+          "label": "Expected charges that didn't come",
+          "value": 3,
+          "source": "core.signals.subscriptions",
+          "source_ref": "expected dates + grace days (config/rules/subscriptions.yaml) passed",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        }
+      ]
+    },
+    {
+      "id": "c4d3eac4-e750-52cc-ba0d-c47fcd75a050",
+      "merchant": "Demo Streaming (synthetic)",
+      "merchant_key": "streaming",
+      "category": "video",
+      "txn_category": "subscription",
+      "account": {
+        "id": "b2a319bb-29c9-4bf4-9a16-8284729269ce",
+        "bank": "Demo Salary Bank (synthetic)",
+        "masked_number": "XXXXXXXX4521"
+      },
+      "amount": "649.00",
+      "usual_amount": "649.00",
+      "cadence": "monthly",
+      "cadence_confirmed": true,
+      "next_expected": "2026-12-20",
+      "first_seen": "2025-12-20",
+      "last_seen": "2026-11-20",
+      "charges": 12,
+      "status": "active",
+      "new": false,
+      "yearly_cost": "7788.00",
+      "counted_in_totals": true,
+      "price_change": null,
+      "missed_charges": 0,
+      "check_in": null,
+      "duplicate_of": [],
+      "feedback": null,
+      "facts": [
+        {
+          "key": "amount",
+          "label": "Charged on 20 Nov 2026",
+          "value": "649.00",
+          "date": "2026-11-20",
+          "source": "aa:mock",
+          "source_ref": "fi_snapshot:0a1134fa-3406-4251-989f-2e2333aadf95#SYN-STREAMING-20261120",
+          "observed_at": "2026-12-02T13:30:00+00:00"
+        },
+        {
+          "key": "first_charge",
+          "label": "First charged on 20 Dec 2025",
+          "value": "649.00",
+          "date": "2025-12-20",
+          "source": "aa:mock",
+          "source_ref": "fi_snapshot:0a1134fa-3406-4251-989f-2e2333aadf95#SYN-STREAMING-20251220",
+          "observed_at": "2026-12-02T13:30:00+00:00"
+        },
+        {
+          "key": "usual_amount",
+          "label": "Usual charge",
+          "value": "649.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "median of the recurring charges",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "yearly_cost",
+          "label": "Cost a year",
+          "value": "7788.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "amount x 12 (monthly)",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "next_expected",
+          "label": "Next charge expected",
+          "value": "2026-12-20",
+          "source": "core.signals.subscriptions",
+          "source_ref": "last charge + monthly",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        }
+      ]
+    },
+    {
+      "id": "509f2b27-9427-50be-8589-15311cfc37b8",
+      "merchant": "Netflix",
+      "merchant_key": "netflix",
+      "category": "video",
+      "txn_category": "subscription",
+      "account": {
+        "id": "a2b8be9b-3a71-4f58-8def-27cb13e7d8ca",
+        "bank": "HDFC Bank",
+        "masked_number": "XXXX7788"
+      },
+      "amount": "649.00",
+      "usual_amount": "649.00",
+      "cadence": "monthly",
+      "cadence_confirmed": true,
+      "next_expected": "2027-01-20",
+      "first_seen": "2026-10-20",
+      "last_seen": "2026-12-20",
+      "charges": 3,
+      "status": "marked_unused",
+      "new": false,
+      "yearly_cost": "7788.00",
+      "counted_in_totals": true,
+      "price_change": null,
+      "missed_charges": 0,
+      "check_in": null,
+      "duplicate_of": [],
+      "feedback": {
+        "answer": "not_using",
+        "answered_at": "2026-12-25T20:00:00+00:00"
+      },
+      "facts": [
+        {
+          "key": "amount",
+          "label": "Charged on 20 Dec 2026",
+          "value": "649.00",
+          "date": "2026-12-20",
+          "source": "sms",
+          "source_ref": "imports/6d36e645-2287-4c22-83e8-2fcde106d19c#sms=98",
+          "observed_at": "2026-12-25T20:00:00+00:00"
+        },
+        {
+          "key": "first_charge",
+          "label": "First charged on 20 Oct 2026",
+          "value": "649.00",
+          "date": "2026-10-20",
+          "source": "sms",
+          "source_ref": "imports/6d36e645-2287-4c22-83e8-2fcde106d19c#sms=35",
+          "observed_at": "2026-12-25T20:00:00+00:00"
+        },
+        {
+          "key": "usual_amount",
+          "label": "Usual charge",
+          "value": "649.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "median of the recurring charges",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "yearly_cost",
+          "label": "Cost a year",
+          "value": "7788.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "amount x 12 (monthly)",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "next_expected",
+          "label": "Next charge expected",
+          "value": "2027-01-20",
+          "source": "core.signals.subscriptions",
+          "source_ref": "last charge + monthly",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        }
+      ]
+    },
+    {
+      "id": "9673e6ab-dc02-5c74-847a-496af31e5a34",
+      "merchant": "Audible",
+      "merchant_key": "audible",
+      "category": "books",
+      "txn_category": "other",
+      "account": {
+        "id": "04e26d32-6766-4b9d-993c-7dc6c1bbb916",
+        "bank": "Axis Bank",
+        "masked_number": "XXXX3344"
+      },
+      "amount": "199.00",
+      "usual_amount": "199.00",
+      "cadence": "monthly",
+      "cadence_confirmed": false,
+      "next_expected": "2027-01-02",
+      "first_seen": "2026-12-02",
+      "last_seen": "2026-12-02",
+      "charges": 1,
+      "status": "active",
+      "new": true,
+      "yearly_cost": "2388.00",
+      "counted_in_totals": false,
+      "price_change": null,
+      "missed_charges": 0,
+      "check_in": null,
+      "duplicate_of": [],
+      "feedback": null,
+      "facts": [
+        {
+          "key": "amount",
+          "label": "Charged on 2 Dec 2026",
+          "value": "199.00",
+          "date": "2026-12-02",
+          "source": "sms",
+          "source_ref": "imports/6d36e645-2287-4c22-83e8-2fcde106d19c#sms=80",
+          "observed_at": "2026-12-25T20:00:00+00:00"
+        },
+        {
+          "key": "yearly_cost",
+          "label": "Cost a year",
+          "value": "2388.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "amount x 12 (monthly)",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "next_expected",
+          "label": "Next charge expected",
+          "value": "2027-01-02",
+          "source": "core.signals.subscriptions",
+          "source_ref": "last charge + monthly",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        }
+      ]
+    },
+    {
+      "id": "f59dbf09-998c-515e-91a2-cdc772bd065f",
+      "merchant": "Epaper Subscription",
+      "merchant_key": "EPAPER SUBSCRIPTION OKHDFCBANK",
+      "category": "other",
+      "txn_category": "subscription",
+      "account": {
+        "id": "bda0f3a8-ce78-41a7-847e-2016956218ab",
+        "bank": "Bank of Baroda",
+        "masked_number": "XXXX7120"
+      },
+      "amount": "149.00",
+      "usual_amount": "149.00",
+      "cadence": "monthly",
+      "cadence_confirmed": true,
+      "next_expected": "2026-12-09",
+      "first_seen": "2026-07-09",
+      "last_seen": "2026-11-09",
+      "charges": 5,
+      "status": "missed",
+      "new": false,
+      "yearly_cost": "1788.00",
+      "counted_in_totals": true,
+      "price_change": null,
+      "missed_charges": 1,
+      "check_in": null,
+      "duplicate_of": [],
+      "feedback": null,
+      "facts": [
+        {
+          "key": "amount",
+          "label": "Charged on 9 Nov 2026",
+          "value": "149.00",
+          "date": "2026-11-09",
+          "source": "sms",
+          "source_ref": "imports/6d36e645-2287-4c22-83e8-2fcde106d19c#sms=49",
+          "observed_at": "2026-12-25T20:00:00+00:00"
+        },
+        {
+          "key": "first_charge",
+          "label": "First charged on 9 Jul 2026",
+          "value": "149.00",
+          "date": "2026-07-09",
+          "source": "sms",
+          "source_ref": "imports/6d36e645-2287-4c22-83e8-2fcde106d19c#sms=5",
+          "observed_at": "2026-12-25T20:00:00+00:00"
+        },
+        {
+          "key": "usual_amount",
+          "label": "Usual charge",
+          "value": "149.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "median of the recurring charges",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "yearly_cost",
+          "label": "Cost a year",
+          "value": "1788.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "amount x 12 (monthly)",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "next_expected",
+          "label": "Next charge expected",
+          "value": "2026-12-09",
+          "source": "core.signals.subscriptions",
+          "source_ref": "last charge + monthly",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "missed_charges",
+          "label": "Expected charges that didn't come",
+          "value": 1,
+          "source": "core.signals.subscriptions",
+          "source_ref": "expected dates + grace days (config/rules/subscriptions.yaml) passed",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        }
+      ]
+    },
+    {
+      "id": "4e6e4827-2a07-5f82-8ece-88a2f2268ed8",
+      "merchant": "Spotify",
+      "merchant_key": "spotify",
+      "category": "music",
+      "txn_category": "subscription",
+      "account": {
+        "id": "3edcc938-9a22-4bd6-b916-717a3bb4d0f7",
+        "bank": "Kotak Mahindra Bank",
+        "masked_number": "XXXX9012"
+      },
+      "amount": "139.00",
+      "usual_amount": "119.00",
+      "cadence": "monthly",
+      "cadence_confirmed": true,
+      "next_expected": "2027-01-12",
+      "first_seen": "2026-06-12",
+      "last_seen": "2026-12-12",
+      "charges": 7,
+      "status": "price_changed",
+      "new": false,
+      "yearly_cost": "1668.00",
+      "counted_in_totals": true,
+      "price_change": {
+        "from": "119.00",
+        "to": "139.00",
+        "extra": "20.00"
+      },
+      "missed_charges": 0,
+      "check_in": null,
+      "duplicate_of": [
+        "25551f1a-5a2b-59f1-9228-863d68003ba2"
+      ],
+      "feedback": null,
+      "facts": [
+        {
+          "key": "amount",
+          "label": "Charged on 12 Dec 2026",
+          "value": "139.00",
+          "date": "2026-12-12",
+          "source": "sms",
+          "source_ref": "imports/6d36e645-2287-4c22-83e8-2fcde106d19c#sms=94",
+          "observed_at": "2026-12-25T20:00:00+00:00"
+        },
+        {
+          "key": "first_charge",
+          "label": "First charged on 12 Jun 2026",
+          "value": "119.00",
+          "date": "2026-06-12",
+          "source": "sms",
+          "source_ref": "imports/6d36e645-2287-4c22-83e8-2fcde106d19c#sms=2",
+          "observed_at": "2026-12-25T20:00:00+00:00"
+        },
+        {
+          "key": "usual_amount",
+          "label": "Usual charge",
+          "value": "119.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "median of the recurring charges",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "yearly_cost",
+          "label": "Cost a year",
+          "value": "1668.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "amount x 12 (monthly)",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "next_expected",
+          "label": "Next charge expected",
+          "value": "2027-01-12",
+          "source": "core.signals.subscriptions",
+          "source_ref": "last charge + monthly",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "price_from",
+          "label": "Price before",
+          "value": "119.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "median of the earlier charges",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "price_extra",
+          "label": "Price rise",
+          "value": "20.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "latest charge - price before",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        }
+      ]
+    },
+    {
+      "id": "64ca0919-00e3-576b-8a7c-3336c49f013a",
+      "merchant": "Google One",
+      "merchant_key": "google_one",
+      "category": "cloud",
+      "txn_category": "other",
+      "account": {
+        "id": "4880e783-0098-4c4b-afe2-c606c07692e8",
+        "bank": "State Bank of India",
+        "masked_number": "XXXX4521"
+      },
+      "amount": "130.00",
+      "usual_amount": "130.00",
+      "cadence": "monthly",
+      "cadence_confirmed": true,
+      "next_expected": "2027-01-24",
+      "first_seen": "2026-09-24",
+      "last_seen": "2026-12-24",
+      "charges": 4,
+      "status": "active",
+      "new": false,
+      "yearly_cost": "1560.00",
+      "counted_in_totals": true,
+      "price_change": null,
+      "missed_charges": 0,
+      "check_in": {
+        "key": "3m",
+        "reason": "3_months",
+        "due_on": "2026-12-24"
+      },
+      "duplicate_of": [],
+      "feedback": null,
+      "facts": [
+        {
+          "key": "amount",
+          "label": "Charged on 24 Dec 2026",
+          "value": "130.00",
+          "date": "2026-12-24",
+          "source": "sms",
+          "source_ref": "imports/6d36e645-2287-4c22-83e8-2fcde106d19c#sms=101",
+          "observed_at": "2026-12-25T20:00:00+00:00"
+        },
+        {
+          "key": "first_charge",
+          "label": "First charged on 24 Sep 2026",
+          "value": "130.00",
+          "date": "2026-09-24",
+          "source": "sms",
+          "source_ref": "imports/6d36e645-2287-4c22-83e8-2fcde106d19c#sms=19",
+          "observed_at": "2026-12-25T20:00:00+00:00"
+        },
+        {
+          "key": "usual_amount",
+          "label": "Usual charge",
+          "value": "130.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "median of the recurring charges",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "yearly_cost",
+          "label": "Cost a year",
+          "value": "1560.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "amount x 12 (monthly)",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "next_expected",
+          "label": "Next charge expected",
+          "value": "2027-01-24",
+          "source": "core.signals.subscriptions",
+          "source_ref": "last charge + monthly",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        }
+      ]
+    },
+    {
+      "id": "25551f1a-5a2b-59f1-9228-863d68003ba2",
+      "merchant": "JioSaavn",
+      "merchant_key": "jiosaavn",
+      "category": "music",
+      "txn_category": "other",
+      "account": {
+        "id": "a2b8be9b-3a71-4f58-8def-27cb13e7d8ca",
+        "bank": "HDFC Bank",
+        "masked_number": "XXXX7788"
+      },
+      "amount": "99.00",
+      "usual_amount": "99.00",
+      "cadence": "monthly",
+      "cadence_confirmed": true,
+      "next_expected": "2027-01-05",
+      "first_seen": "2026-07-05",
+      "last_seen": "2026-12-05",
+      "charges": 6,
+      "status": "active",
+      "new": false,
+      "yearly_cost": "1188.00",
+      "counted_in_totals": true,
+      "price_change": null,
+      "missed_charges": 0,
+      "check_in": null,
+      "duplicate_of": [
+        "4e6e4827-2a07-5f82-8ece-88a2f2268ed8"
+      ],
+      "feedback": null,
+      "facts": [
+        {
+          "key": "amount",
+          "label": "Charged on 5 Dec 2026",
+          "value": "99.00",
+          "date": "2026-12-05",
+          "source": "sms",
+          "source_ref": "imports/6d36e645-2287-4c22-83e8-2fcde106d19c#sms=85",
+          "observed_at": "2026-12-25T20:00:00+00:00"
+        },
+        {
+          "key": "first_charge",
+          "label": "First charged on 5 Jul 2026",
+          "value": "99.00",
+          "date": "2026-07-05",
+          "source": "sms",
+          "source_ref": "imports/6d36e645-2287-4c22-83e8-2fcde106d19c#sms=4",
+          "observed_at": "2026-12-25T20:00:00+00:00"
+        },
+        {
+          "key": "usual_amount",
+          "label": "Usual charge",
+          "value": "99.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "median of the recurring charges",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "yearly_cost",
+          "label": "Cost a year",
+          "value": "1188.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "amount x 12 (monthly)",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "next_expected",
+          "label": "Next charge expected",
+          "value": "2027-01-05",
+          "source": "core.signals.subscriptions",
+          "source_ref": "last charge + monthly",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        }
+      ]
+    }
+  ],
+  "duplicates": [
+    {
+      "kind": "music",
+      "ids": [
+        "4e6e4827-2a07-5f82-8ece-88a2f2268ed8",
+        "25551f1a-5a2b-59f1-9228-863d68003ba2"
+      ],
+      "merchants": [
+        "Spotify",
+        "JioSaavn"
+      ],
+      "yearly": "2856.00"
+    }
+  ],
+  "totals": {
+    "count": 6,
+    "monthly": "1815.00",
+    "yearly": "21780.00"
+  },
+  "facts": [
+    {
+      "key": "count",
+      "label": "Subscriptions counted",
+      "value": 6,
+      "source": "core.signals.subscriptions",
+      "source_ref": "known cadence, not stopped",
+      "observed_at": "2026-12-26T00:00:00+05:30"
+    },
+    {
+      "key": "yearly_total",
+      "label": "Subscriptions a year",
+      "value": "21780.00",
+      "source": "core.signals.subscriptions",
+      "source_ref": "sum of each subscription's latest price x charges a year",
+      "observed_at": "2026-12-26T00:00:00+05:30"
+    },
+    {
+      "key": "monthly_total",
+      "label": "Subscriptions a month",
+      "value": "1815.00",
+      "source": "core.signals.subscriptions",
+      "source_ref": "yearly total / 12",
+      "observed_at": "2026-12-26T00:00:00+05:30"
+    }
+  ],
+  "rules": {
+    "source": "config/rules/subscriptions.yaml",
+    "last_verified": "2026-11-21"
+  }
+}

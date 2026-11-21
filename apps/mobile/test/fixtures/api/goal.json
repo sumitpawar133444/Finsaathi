@@ -1,5 +1,5 @@
 {
-  "id": "841ae89d-5429-4311-95d3-b7c61eeb055d",
+  "id": "0140ab2a-fe20-4b1e-86a6-00f0960a24e0",
   "name": "Emergency fund",
   "type": "emergency_fund",
   "target_amount": "150000.00",
@@ -22,7 +22,7 @@
       "label": "Target",
       "value": "150000.00",
       "source": "user_input",
-      "source_ref": "goals/841ae89d-5429-4311-95d3-b7c61eeb055d#target_amount",
+      "source_ref": "goals/0140ab2a-fe20-4b1e-86a6-00f0960a24e0#target_amount",
       "observed_at": "2026-09-05T14:30:00+00:00"
     },
     {
@@ -30,7 +30,7 @@
       "label": "Target date",
       "value": "2027-12-31",
       "source": "user_input",
-      "source_ref": "goals/841ae89d-5429-4311-95d3-b7c61eeb055d#target_date",
+      "source_ref": "goals/0140ab2a-fe20-4b1e-86a6-00f0960a24e0#target_date",
       "observed_at": "2026-09-05T14:30:00+00:00"
     },
     {
@@ -38,7 +38,7 @@
       "label": "Saved so far",
       "value": "60000.00",
       "source": "user_input",
-      "source_ref": "goals/841ae89d-5429-4311-95d3-b7c61eeb055d#current_savings",
+      "source_ref": "goals/0140ab2a-fe20-4b1e-86a6-00f0960a24e0#current_savings",
       "observed_at": "2026-09-05T14:30:00+00:00"
     },
     {
@@ -46,7 +46,7 @@
       "label": "You put aside each month",
       "value": "8000.00",
       "source": "user_input",
-      "source_ref": "goals/841ae89d-5429-4311-95d3-b7c61eeb055d#monthly_contribution",
+      "source_ref": "goals/0140ab2a-fe20-4b1e-86a6-00f0960a24e0#monthly_contribution",
       "observed_at": "2026-09-05T14:30:00+00:00"
     },
     {

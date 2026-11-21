@@ -461,24 +461,61 @@ class FakeSaathiApi implements SaathiApi {
   /// Makes the next uploads fail while set, e.g. with the server's 413 or 415.
   ApiException? uploadError;
 
+  /// The server's answer to the next uploads, e.g. 'import_detail_pdf' or 'import_needs_review'.
+  String uploadFixture = 'import_detail';
+
+  /// Replaces the upload answer outright (wins over [uploadFixture]), e.g. a fixture changed to a scanned PDF.
+  Json? uploadJson;
+
+  /// When set, a PDF opens only with this password: without it (or with another) the server's 422
+  /// `pdf_password_required`.
+  String? pdfPassword;
+
+  /// Every password sent with an upload, in order (null: none).
+  final uploadPasswords = <String?>[];
+
+  /// Every SMS batch sent, in order.
+  final smsBatches = <List<SmsIn>>[];
+
+  void _added(Json detail) => importRows = [
+    detail,
+    for (final row in importRows)
+      if (row['id'] != detail['id']) row,
+  ];
+
   @override
   Future<StatementImport> uploadImport(
     List<int> bytes,
     String name, {
     required bool agree,
+    String? password,
     void Function(int sent, int total)? onProgress,
   }) async {
     _record('uploadImport', {'name': name, 'bytes': bytes.length, 'agree': agree});
+    uploadPasswords.add(password);
     if (!agree) throw const ApiException('Agree to the statement upload consent first.', status: 422);
     if (uploadError != null) throw uploadError!;
+    if (pdfPassword != null && name.toLowerCase().endsWith('.pdf') && password != pdfPassword) {
+      throw const ApiException(
+        "This PDF is password-protected: send the statement's password.",
+        status: 422,
+        code: 'pdf_password_required',
+      );
+    }
     onProgress?.call(bytes.length ~/ 2, bytes.length);
     onProgress?.call(bytes.length, bytes.length);
-    final detail = fixtureMap('import_detail');
-    importRows = [
-      detail,
-      for (final row in importRows)
-        if (row['id'] != detail['id']) row,
-    ];
+    final detail = uploadJson ?? fixtureMap(uploadFixture);
+    _added(detail);
+    return StatementImport.fromJson(detail);
+  }
+
+  @override
+  Future<StatementImport> importSms(List<SmsIn> messages, {required bool agree}) async {
+    _record('importSms', {'messages': messages.length, 'agree': agree});
+    smsBatches.add(messages);
+    if (!agree) throw const ApiException('Agree to the statement upload consent first.', status: 422);
+    final detail = fixtureMap('import_sms');
+    _added(detail);
     return StatementImport.fromJson(detail);
   }
 
@@ -488,6 +525,10 @@ class FakeSaathiApi implements SaathiApi {
   @override
   Future<StatementImport> getImport(String id) async {
     _record('getImport', id);
+    for (final name in ['import_detail', 'import_detail_pdf', 'import_needs_review', 'import_sms']) {
+      final detail = fixtureMap(name);
+      if (detail['id'] == id) return StatementImport.fromJson(detail);
+    }
     return StatementImport.fromJson(fixtureMap('import_detail'));
   }
 
@@ -500,6 +541,36 @@ class FakeSaathiApi implements SaathiApi {
         if (other['id'] != id) other,
     ];
     return (row['rows'] as Map)['added'] as int;
+  }
+
+  // --- subscriptions ---
+
+  /// The register as GET /subscriptions returned it; answers change it like the server would.
+  Json subscriptionRegister = fixtureMap('subscriptions');
+
+  @override
+  Future<SubscriptionRegister> subscriptions() async => SubscriptionRegister.fromJson(subscriptionRegister);
+
+  @override
+  Future<Subscription> subscriptionFeedback(String id, String feedback) async {
+    _record('subscriptionFeedback', {'id': id, 'feedback': feedback});
+    final rows = fixtureMaps(subscriptionRegister['subscriptions']);
+    final row = rows.firstWhere((row) => row['id'] == id);
+    final updated = {
+      ...row,
+      'feedback': {'answer': feedback, 'answered_at': '2026-12-26T10:00:00+00:00'},
+      'check_in': null,
+      'status': switch (feedback) {
+        'not_using' => 'marked_unused',
+        'ignore' => 'paused_by_user',
+        _ => row['status'] == 'marked_unused' || row['status'] == 'paused_by_user' ? 'active' : row['status'],
+      },
+    };
+    subscriptionRegister = {
+      ...subscriptionRegister,
+      'subscriptions': [for (final other in rows) other['id'] == id ? updated : other],
+    };
+    return Subscription.fromJson(updated);
   }
 
   // --- transactions and learned categories ---
@@ -594,6 +665,7 @@ class FakeSaathiApi implements SaathiApi {
     'What is my credit score?': 'assistant_credit',
     'What if my salary is late by 10 days?': 'assistant_what_if',
     'Which mutual fund should I buy?': 'assistant_investment_advice',
+    'What am I paying for every month?': 'assistant_subscriptions',
   };
 
   /// Every message sent, in order: (text, conversation id).

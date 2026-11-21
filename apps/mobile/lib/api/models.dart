@@ -208,15 +208,33 @@ class AlertFact {
   final Evidence evidence;
 }
 
-class AlertSuggestion {
-  const AlertSuggestion({required this.kind, required this.text, this.amount});
+Map<String, String> _texts(Object? value) => {
+  for (final MapEntry(:key, :value) in _map(value).entries)
+    if (value is String) key: value,
+};
 
-  factory AlertSuggestion.fromJson(Json json) =>
-      AlertSuggestion(kind: json['kind'] as String, text: json['text'] as String, amount: _string(json['amount']));
+class AlertSuggestion {
+  const AlertSuggestion({required this.kind, required this.text, this.amount, this.answer, this.texts = const {}});
+
+  factory AlertSuggestion.fromJson(Json json) => AlertSuggestion(
+    kind: json['kind'] as String,
+    text: json['text'] as String,
+    amount: _string(json['amount']),
+    answer: _string(json['answer']),
+    texts: _texts(json['texts']),
+  );
 
   final String kind;
   final String text;
   final String? amount;
+
+  /// For subscription "feedback" suggestions: the answer to send ("using", "not_using" or "ignore").
+  final String? answer;
+
+  /// The text in each language the server wrote it in.
+  final Map<String, String> texts;
+
+  String textIn(String locale) => texts[locale] ?? text;
 }
 
 class SaathiAlert {
@@ -232,12 +250,16 @@ class SaathiAlert {
     this.dueAt,
     this.createdAt,
     this.kind,
+    this.subscriptionId,
+    this.texts = const {},
   });
 
   factory SaathiAlert.fromJson(Json json) {
     final data = _map(json['data']);
     return SaathiAlert(
       kind: data['kind'] as String?,
+      subscriptionId: _string(data['subscription_id']),
+      texts: {for (final MapEntry(:key, :value) in _map(data['text']).entries) key: _texts(value)},
       id: json['id'] as String,
       type: json['type'] as String,
       severity: json['severity'] as String,
@@ -265,7 +287,19 @@ class SaathiAlert {
   /// For fraud alerts: "payments" or "collect_request".
   final String? kind;
 
+  /// For subscription alerts about one subscription (not duplicates, which name several).
+  final String? subscriptionId;
+
+  /// Title and body by language, when the server wrote them in several ("en", "hi", "mr").
+  final Map<String, Map<String, String>> texts;
+
   bool get offersScamSos => suggestions.any((suggestion) => suggestion.kind == 'scam_sos');
+
+  /// One of the subscription kinds (Coach C5): price change, missed, stopped, duplicate, check-in, new, cancel.
+  bool get isSubscription => type.startsWith('subscription_');
+
+  String titleIn(String locale) => texts[locale]?['title'] ?? title;
+  String bodyIn(String locale) => texts[locale]?['body'] ?? body;
 }
 
 // --- consents -------------------------------------------------------------------------------------------------
@@ -2042,6 +2076,7 @@ class ChatCard {
   NetWorth? get netWorth => type == 'net_worth' ? NetWorth.fromJson(data) : null;
   CreditHealth? get credit => type == 'credit' ? CreditHealth.fromJson(data) : null;
   WhatIfResult? get whatIf => type == 'what_if' ? WhatIfResult.fromJson(data) : null;
+  SubscriptionRegister? get subscriptions => type == 'subscriptions' ? SubscriptionRegister.fromJson(data) : null;
 }
 
 class ChatMessage {
@@ -2556,6 +2591,20 @@ class UnreadableRow {
   final int? row;
 }
 
+/// Why the server wants the user to check an upload (status `needs_review`): "balance_mismatch" (the rows read
+/// don't add up to the printed closing balance; [gap] is the server's difference, also among the upload's facts),
+/// "scanned_pdf_ocr_unavailable" or "llm_rows_dropped".
+class ImportReview {
+  const ImportReview({required this.code, required this.detail, this.gap});
+
+  factory ImportReview.fromJson(Json json) =>
+      ImportReview(code: _string(json['code']) ?? '', detail: _string(json['detail']) ?? '', gap: _string(json['gap']));
+
+  final String code;
+  final String detail;
+  final String? gap;
+}
+
 /// One statement upload: the counts are the server's, with a fact for each in [facts] (detail views only).
 class StatementImport {
   const StatementImport({
@@ -2567,12 +2616,14 @@ class StatementImport {
     required this.rowsAdded,
     required this.rowsDuplicate,
     required this.rowsUnreadable,
+    this.rowsIgnored,
     this.bank,
     this.maskedAccount,
     this.importedAt,
     this.periodFrom,
     this.periodTo,
     this.unreadableRows = const [],
+    this.review = const [],
     this.facts = const [],
   });
 
@@ -2593,13 +2644,19 @@ class StatementImport {
       rowsAdded: _int(rows['added']) ?? 0,
       rowsDuplicate: _int(rows['duplicate']) ?? 0,
       rowsUnreadable: _int(rows['unreadable']) ?? 0,
+      rowsIgnored: rows['ignored'] == null ? null : _int(rows['ignored']),
       unreadableRows: _maps(json['unreadable_rows']).map(UnreadableRow.fromJson).toList(),
+      review: _maps(json['review']).map(ImportReview.fromJson).toList(),
       facts: _facts(json['facts']),
     );
   }
 
   final String id;
+
+  /// "csv", "pdf" or "sms".
   final String kind;
+
+  /// "completed" or "needs_review" (see [review]).
   final String status;
   final String originalName;
   final String? bank;
@@ -2611,13 +2668,26 @@ class StatementImport {
   final int rowsAdded;
   final int rowsDuplicate;
   final int rowsUnreadable;
+
+  /// Messages or lines that weren't transactions (OTPs, offers, totals), when the server reports them.
+  final int? rowsIgnored;
   final List<UnreadableRow> unreadableRows;
+  final List<ImportReview> review;
   final List<ChatFact> facts;
+
+  bool get needsReview => status == 'needs_review';
+  bool get isSms => kind == 'sms';
 }
 
-/// GET /imports: the uploads, the consent wording to show before uploading, and the size limit.
+/// GET /imports: the uploads, the consent wording to show before uploading, and the limits.
 class ImportList {
-  const ImportList({required this.imports, required this.consentText, this.consentTitle, this.maxBytes});
+  const ImportList({
+    required this.imports,
+    required this.consentText,
+    this.consentTitle,
+    this.maxBytes,
+    this.smsMaxMessages,
+  });
 
   factory ImportList.fromJson(Json json) {
     final consent = _map(json['consent']);
@@ -2626,6 +2696,7 @@ class ImportList {
       consentTitle: _string(consent['title']),
       consentText: _string(consent['text']) ?? '',
       maxBytes: _int(_map(json['limits'])['max_bytes']),
+      smsMaxMessages: _int(_map(json['sms'])['max_messages']),
     );
   }
 
@@ -2633,6 +2704,202 @@ class ImportList {
   final String? consentTitle;
   final String consentText;
   final int? maxBytes;
+
+  /// How many SMS one POST /imports/sms takes.
+  final int? smsMaxMessages;
+}
+
+/// One pasted or shared bank SMS for POST /imports/sms. A [receivedAt] without a zone is read as IST.
+class SmsIn {
+  const SmsIn({required this.sender, required this.body, required this.receivedAt});
+
+  final String sender;
+  final String body;
+  final DateTime receivedAt;
+
+  Json toJson() => {'sender': sender, 'body': body, 'received_at': receivedAt.toIso8601String()};
+}
+
+// --- FinSaathi Coach: subscriptions (C5) ----------------------------------------------------------------------
+
+/// The latest price against the usual one, as the server worked it out.
+class PriceChange {
+  const PriceChange({required this.from, required this.to, required this.extra});
+
+  factory PriceChange.fromJson(Json json) => PriceChange(
+    from: _string(json['from']) ?? '0',
+    to: _string(json['to']) ?? '0',
+    extra: _string(json['extra']) ?? '0',
+  );
+
+  final String from;
+  final String to;
+  final String extra;
+}
+
+/// A "still using it?" question that is due: [reason] e.g. "3_months" or "annual_renewal".
+class SubscriptionCheckIn {
+  const SubscriptionCheckIn({required this.key, required this.reason, this.dueOn});
+
+  factory SubscriptionCheckIn.fromJson(Json json) => SubscriptionCheckIn(
+    key: _string(json['key']) ?? '',
+    reason: _string(json['reason']) ?? '',
+    dueOn: _string(json['due_on']),
+  );
+
+  final String key;
+  final String reason;
+  final String? dueOn;
+}
+
+/// One subscription in the register (GET /subscriptions), with a fact for each figure.
+class Subscription {
+  const Subscription({
+    required this.id,
+    required this.merchant,
+    required this.category,
+    required this.amount,
+    required this.cadence,
+    required this.status,
+    required this.facts,
+    this.cadenceConfirmed = true,
+    this.isNew = false,
+    this.usualAmount,
+    this.yearlyCost,
+    this.nextExpected,
+    this.firstSeen,
+    this.lastSeen,
+    this.charges,
+    this.missedCharges = 0,
+    this.priceChange,
+    this.checkIn,
+    this.duplicateOf = const [],
+    this.answer,
+    this.bank,
+    this.maskedNumber,
+  });
+
+  factory Subscription.fromJson(Json json) {
+    final account = _map(json['account']);
+    return Subscription(
+      id: '${json['id']}',
+      merchant: _string(json['merchant']) ?? '',
+      category: _string(json['category']) ?? 'other',
+      amount: _string(json['amount']) ?? '0',
+      usualAmount: _string(json['usual_amount']),
+      cadence: _string(json['cadence']) ?? 'monthly',
+      cadenceConfirmed: json['cadence_confirmed'] as bool? ?? true,
+      nextExpected: _string(json['next_expected']),
+      firstSeen: _string(json['first_seen']),
+      lastSeen: _string(json['last_seen']),
+      charges: _int(json['charges']),
+      status: _string(json['status']) ?? 'active',
+      isNew: json['new'] as bool? ?? false,
+      yearlyCost: _string(json['yearly_cost']),
+      priceChange: json['price_change'] is Map ? PriceChange.fromJson(_map(json['price_change'])) : null,
+      missedCharges: _int(json['missed_charges']) ?? 0,
+      checkIn: json['check_in'] is Map ? SubscriptionCheckIn.fromJson(_map(json['check_in'])) : null,
+      duplicateOf: _strings(json['duplicate_of']),
+      answer: _string(_map(json['feedback'])['answer']),
+      bank: _string(account['bank']),
+      maskedNumber: _string(account['masked_number']),
+      facts: _facts(json['facts']),
+    );
+  }
+
+  final String id;
+  final String merchant;
+  final String category;
+  final String amount;
+  final String? usualAmount;
+
+  /// "monthly", "quarterly" or "annual".
+  final String cadence;
+
+  /// False while only one charge has been seen (a new subscription).
+  final bool cadenceConfirmed;
+  final String? nextExpected;
+  final String? firstSeen;
+  final String? lastSeen;
+  final int? charges;
+
+  /// "active", "price_changed", "missed", "stopped", "marked_unused" or "paused_by_user".
+  final String status;
+  final bool isNew;
+  final String? yearlyCost;
+  final PriceChange? priceChange;
+  final int missedCharges;
+  final SubscriptionCheckIn? checkIn;
+  final List<String> duplicateOf;
+
+  /// The user's answer: "using", "not_using" or "ignore".
+  final String? answer;
+  final String? bank;
+  final String? maskedNumber;
+  final List<ChatFact> facts;
+}
+
+/// Subscriptions of the same kind the user may not need both of, with the server's yearly cost together.
+class SubscriptionDuplicate {
+  const SubscriptionDuplicate({required this.kind, required this.ids, required this.merchants, this.yearly});
+
+  factory SubscriptionDuplicate.fromJson(Json json) => SubscriptionDuplicate(
+    kind: _string(json['kind']) ?? '',
+    ids: _strings(json['ids']),
+    merchants: _strings(json['merchants']),
+    yearly: _string(json['yearly']),
+  );
+
+  final String kind;
+  final List<String> ids;
+  final List<String> merchants;
+  final String? yearly;
+}
+
+/// GET /subscriptions (and the chat card of type "subscriptions"): the register and the server's totals.
+class SubscriptionRegister {
+  const SubscriptionRegister({
+    required this.subscriptions,
+    required this.duplicates,
+    required this.facts,
+    this.hasData = true,
+    this.asOf,
+    this.count,
+    this.monthly,
+    this.yearly,
+    this.rulesSource,
+    this.rulesLastVerified,
+  });
+
+  factory SubscriptionRegister.fromJson(Json json) {
+    final totals = _map(json['totals']);
+    final rules = _map(json['rules']);
+    return SubscriptionRegister(
+      asOf: _string(json['as_of']),
+      hasData: json['has_data'] as bool? ?? true,
+      subscriptions: _maps(json['subscriptions']).map(Subscription.fromJson).toList(),
+      duplicates: _maps(json['duplicates']).map(SubscriptionDuplicate.fromJson).toList(),
+      count: _int(totals['count']),
+      monthly: _string(totals['monthly']),
+      yearly: _string(totals['yearly']),
+      facts: _facts(json['facts']),
+      rulesSource: _string(rules['source']),
+      rulesLastVerified: _string(rules['last_verified']),
+    );
+  }
+
+  final String? asOf;
+
+  /// False when there are no accounts or uploads to look in yet.
+  final bool hasData;
+  final List<Subscription> subscriptions;
+  final List<SubscriptionDuplicate> duplicates;
+  final int? count;
+  final String? monthly;
+  final String? yearly;
+  final List<ChatFact> facts;
+  final String? rulesSource;
+  final String? rulesLastVerified;
 }
 
 /// One of the user's transactions. [categorySource] is "rules", "fallback", "user" (fixed by hand) or "learned"

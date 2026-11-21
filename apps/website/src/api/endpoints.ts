@@ -48,7 +48,11 @@ import type {
   SaathiAlert,
   ScamSosResult,
   SimilarPreview,
+  SmsIn,
   StatementImportDetail,
+  Subscription,
+  SubscriptionFeedback,
+  SubscriptionList,
   Transcript,
   TxnPage,
   TxnQuery,
@@ -170,13 +174,23 @@ export const api = {
   // --- statement uploads (Coach C1). `agree`: the user ticked the consent wording from GET /imports ---
   imports: () => request<ImportList>('GET', '/imports'),
   importDetail: (id: string) => request<StatementImportDetail>('GET', `/imports/${id}`),
-  uploadStatement(file: File, onProgress?: (share: number) => void) {
+  /** CSV or PDF. `password` opens a protected PDF; it is sent once with this upload and never kept (Coach C2). */
+  uploadStatement(file: File, onProgress?: (share: number) => void, password?: string) {
     const form = new FormData();
     form.append('file', file, file.name);
     form.append('agree', 'true');
+    if (password) form.append('password', password);
     return requestUpload<StatementImportDetail>('/imports', form, onProgress);
   },
+  /** Pasted bank SMS as one upload (Coach C3); the user ticked the same consent wording. */
+  importSms: (messages: SmsIn[]) =>
+    request<StatementImportDetail>('POST', '/imports/sms', { body: { messages, agree: true } }),
   deleteImport: (id: string) => request<ImportDeleted>('DELETE', `/imports/${id}`),
+
+  // --- subscriptions (Coach C5) ---
+  subscriptions: () => request<SubscriptionList>('GET', '/subscriptions'),
+  subscriptionFeedback: (id: string, feedback: SubscriptionFeedback) =>
+    request<Subscription>('PATCH', `/subscriptions/${id}`, { body: { feedback } }),
 
   // --- transactions and learned categories (Coach C4) ---
   transactions: (query: TxnQuery = {}) =>

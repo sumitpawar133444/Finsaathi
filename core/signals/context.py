@@ -172,10 +172,12 @@ def statement_consent_for(session: Session, user_id: uuid.UUID, purposes: Collec
     return found[0].consent_id if found else None
 
 
-def load_finance(session: Session, user_id: uuid.UUID, purpose: str | Collection[str] | None = None) -> UserFinance:
-    """The user's accounts and transactions. With a purpose (or several), only data fetched under a consent given
-    for one of them: AA accounts under an AA consent whose template allows it, and transactions from statement
-    uploads whose own consent allows it (C1)."""
+def finance_rows(
+    session: Session, user_id: uuid.UUID, purpose: str | Collection[str] | None = None
+) -> tuple[Sequence[Account], Sequence[Transaction]]:
+    """The user's accounts and their transactions (by date). With a purpose (or several), only data fetched under a
+    consent given for one of them: AA accounts under an AA consent whose template allows it, and transactions from
+    statement uploads whose own consent allows it (C1; an SMS batch can put rows in several accounts, C3)."""
     query = select(Account).where(Account.user_id == user_id)
     imports: list[uuid.UUID] = []
     if purpose is not None:
@@ -184,7 +186,8 @@ def load_finance(session: Session, user_id: uuid.UUID, purpose: str | Collection
         imports = import_ids_for(session, user_id, purposes)
         if imports:
             uploaded = select(StatementImport.account_id).where(StatementImport.id.in_(imports))
-            query = query.where(or_(Account.consent_id.in_(allowed), Account.id.in_(uploaded)))
+            filled = select(Transaction.account_id).where(Transaction.import_id.in_(imports))
+            query = query.where(or_(Account.consent_id.in_(allowed), Account.id.in_(uploaded), Account.id.in_(filled)))
         else:
             query = query.where(Account.consent_id.in_(allowed))
     accounts = session.execute(query).scalars().all()
@@ -193,6 +196,12 @@ def load_finance(session: Session, user_id: uuid.UUID, purpose: str | Collection
     if imports:
         txn_query = txn_query.where(or_(Transaction.import_id.is_(None), Transaction.import_id.in_(imports)))
     rows = session.execute(txn_query.order_by(Transaction.txn_date)).scalars().all() if account_ids else []
+    return accounts, rows
+
+
+def load_finance(session: Session, user_id: uuid.UUID, purpose: str | Collection[str] | None = None) -> UserFinance:
+    """The user's accounts and transactions as frozen views, under `purpose` like finance_rows."""
+    accounts, rows = finance_rows(session, user_id, purpose)
     views = tuple(
         AccountView(
             id=account.id,

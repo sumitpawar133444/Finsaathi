@@ -14,6 +14,8 @@ Each message is routed to an intent (core/assistant/intents.py) and answered fro
   create it; "show my goals" gets a summary of the saved goals instead (M10);
 - protection, specialist, greeting: fixed replies;
 - investment_advice ("which fund should I buy"): how asset classes differ and a what-if, never a product (C0);
+- subscriptions ("my subscriptions", "what am I paying for every month"): the subscription register with its monthly
+  and yearly totals and a `subscriptions` card (C5);
 - general: a short educational LLM answer, kept only if it passes core/assistant/guard.py; otherwise (and with no
   real LLM configured) a safe template with quick replies. An answer (or question) naming a security gets the
   investment_advice education instead.
@@ -63,6 +65,7 @@ from core.loans.catalogue import Category
 from core.loans.service import AFFORD_TEMPLATE, AffordRequest, Given
 from core.money import format_inr
 from core.recover import money_owed
+from core.signals import subscriptions
 from core.signals.cashflow_forecast import ENGINE, Projection, predict_emi_risks, project_balances
 from core.signals.context import consents_for, load_finance
 from core.signals.health import RULES_SOURCE as HEALTH_SOURCE
@@ -1258,6 +1261,69 @@ def _investment_advice(turn: Turn, rejected: list[str] | None = None) -> Reply:
     return Reply(_say(turn, "investment_advice"), actions=[_open(turn, "goals", label=label)], meta=meta)
 
 
+_CARD_SUBSCRIPTION_KEYS: Final = (
+    "id",
+    "merchant",
+    "category",
+    "amount",
+    "cadence",
+    "cadence_confirmed",
+    "status",
+    "new",
+    "next_expected",
+    "yearly_cost",
+    "price_change",
+    "check_in",
+    "duplicate_of",
+)
+
+
+def _subscriptions(turn: Turn) -> Reply:
+    """'My subscriptions', 'what am I paying for every month': the register (core/signals/subscriptions.py) from the
+    accounts and uploads the user consented to, with the totals as facts."""
+    register, has_data = subscriptions.load_register(turn.session, turn.user, turn.now)
+    view = subscriptions.register_view(register, has_data)
+    actions = [_open(turn, "subscriptions")]
+    card_data = {
+        "as_of": view["as_of"],
+        "totals": view["totals"],
+        "subscriptions": [{key: item[key] for key in _CARD_SUBSCRIPTION_KEYS} for item in view["subscriptions"]],
+        "duplicates": view["duplicates"],
+    }
+    card = {"type": "subscriptions", "data": card_data}
+    meta: dict[str, Any] = {"has_data": has_data, "count": len(register.subscriptions)}
+    if not register.subscriptions:
+        return Reply(_say(turn, "subscriptions_none"), actions=actions, card=card, meta=meta)
+    facts = list(view["facts"])
+    parts = [
+        _say(
+            turn,
+            "subscriptions_summary",
+            count=str(len(register.counted)),
+            monthly=format_inr(register.monthly_total),
+            yearly=format_inr(register.yearly_total),
+        )
+    ]
+    attention = [
+        sub
+        for sub in register.subscriptions
+        if sub.status in ("price_changed", "missed", "stopped") or sub.check_in or sub.new or sub.duplicate_of
+    ]
+    if attention:
+        parts.append(_say(turn, "subscriptions_attention", count=str(len(attention))))
+        facts.append(
+            fact(
+                "attention_count",
+                "Subscriptions that need a look",
+                len(attention),
+                source=subscriptions.ENGINE,
+                source_ref="price changed, missed, stopped, new, duplicate or a check-in due",
+                observed_at=turn.now,
+            )
+        )
+    return Reply(" ".join(parts), facts, actions, card, meta)
+
+
 def _general(turn: Turn) -> Reply:
     problems: list[str] = []
     answer = ""
@@ -1303,6 +1369,7 @@ HANDLERS: Final[dict[Intent, Callable[[Turn], Reply]]] = {
     Intent.NET_WORTH: _net_worth,
     Intent.CREDIT: _credit,
     Intent.INVESTMENT_ADVICE: _investment_advice,
+    Intent.SUBSCRIPTIONS: _subscriptions,
     Intent.GOAL: _goal,
     Intent.PROTECTION: _protection,
     Intent.SPECIALIST: _specialist,

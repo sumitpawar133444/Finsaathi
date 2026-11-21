@@ -17,12 +17,12 @@ describe('app shell', () => {
     fakeApi(SIGNED_IN);
     renderAt('/app');
     const [sidebar] = await screen.findAllByRole('navigation', { name: 'Main' });
-    // "Alerts3": the unread count sits in the link.
+    // "Alerts10": the unread count sits in the link.
     await waitFor(() =>
       expect(within(sidebar).getAllByRole('link').map((link) => link.textContent)).toEqual([
         'Home',
         'Cases',
-        'Alerts3',
+        'Alerts10',
         'Family',
         'Money back',
         'Goals',
@@ -30,6 +30,7 @@ describe('app shell', () => {
         'Insights',
         'Transactions',
         'Statements',
+        'Subscriptions',
         'Data and consents',
         'Settings',
         'Help',
@@ -39,6 +40,7 @@ describe('app shell', () => {
     expect(within(sidebar).getByRole('link', { name: 'Compare loans' })).toHaveAttribute('href', '/app/loans');
     expect(within(sidebar).getByRole('link', { name: 'Transactions' })).toHaveAttribute('href', '/app/transactions');
     expect(within(sidebar).getByRole('link', { name: 'Statements' })).toHaveAttribute('href', '/app/statements');
+    expect(within(sidebar).getByRole('link', { name: 'Subscriptions' })).toHaveAttribute('href', '/app/subscriptions');
     expect(screen.getAllByRole('link', { name: 'Money SOS' })[0]).toHaveAttribute('href', '/app/assistant');
     expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent('Home');
   });
@@ -123,7 +125,7 @@ describe('app shell', () => {
     fakeApi(SIGNED_IN);
     const user = userEvent.setup();
     renderAt('/app');
-    await user.click(await screen.findByRole('button', { name: 'Notifications, 3 unread' }));
+    await user.click(await screen.findByRole('button', { name: 'Notifications, 10 unread' }));
     const drawer = screen.getByRole('dialog', { name: 'Notifications' });
     expect(within(drawer).getByRole('link', { name: /EMI on 5th may bounce/ })).toHaveAttribute('href', expect.stringMatching(/^\/app\/alerts\?id=/));
     expect(within(drawer).getByRole('link', { name: 'All alerts' })).toHaveAttribute('href', '/app/alerts');

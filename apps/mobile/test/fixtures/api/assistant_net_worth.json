@@ -1,6 +1,6 @@
 {
   "conversation": {
-    "id": "ba7619c1-5b2b-44ce-8555-405f4d8695d7",
+    "id": "8b7aa725-6afd-42c9-950c-173ba5f8fa84",
     "title": "What is my net worth?",
     "intent": "net_worth",
     "created_at": "2026-12-02T14:00:00Z",
@@ -8,7 +8,7 @@
     "last_message": "You own ₹5,02,750 and owe ₹4,28,300, so your net worth is ₹74,450. Of what you own, ₹1,76,400 is in bank accounts and fixed deposits."
   },
   "user": {
-    "id": "56a656af-7c8f-4b02-adad-4b2c65681af4",
+    "id": "9f1d267a-4d1a-4d7b-b527-2bf9405a6cb0",
     "role": "user",
     "text": "What is my net worth?",
     "intent": "net_worth",
@@ -18,7 +18,7 @@
     "card": null
   },
   "reply": {
-    "id": "88f7e43b-a4ee-4981-bfb0-176bc002ee85",
+    "id": "5f76a840-c103-456d-ba9a-e4cfc6566c8c",
     "role": "saathi",
     "text": "You own ₹5,02,750 and owe ₹4,28,300, so your net worth is ₹74,450. Of what you own, ₹1,76,400 is in bank accounts and fixed deposits.",
     "intent": "net_worth",
@@ -29,7 +29,7 @@
         "label": "Savings XXXXXXXX7710 (Demo Savings Bank (synthetic))",
         "value": "60000.00",
         "source": "aa:mock",
-        "source_ref": "fi_snapshot:de72f2fa-d9a0-450c-a74c-f81301671398",
+        "source_ref": "fi_snapshot:74404bfb-4798-4330-b53a-72c6989557ad",
         "observed_at": "2026-12-02T13:30:00+00:00"
       },
       {
@@ -37,7 +37,7 @@
         "label": "Savings XXXXXXXX4521 (Demo Salary Bank (synthetic))",
         "value": "11000.00",
         "source": "aa:mock",
-        "source_ref": "fi_snapshot:8dec111b-a677-44c5-9567-eace88168cff",
+        "source_ref": "fi_snapshot:3beed51e-30c6-48e5-b531-86047fc4a9e3",
         "observed_at": "2026-12-02T13:30:00+00:00"
       },
       {
@@ -45,7 +45,7 @@
         "label": "Fixed deposit (synthetic) (Demo Savings Bank (synthetic))",
         "value": "105400.00",
         "source": "aa:mock",
-        "source_ref": "fi_snapshot:b136dc5c-bc3f-44c2-bd50-48fec08c38cf",
+        "source_ref": "fi_snapshot:c9bbcf27-13a3-460c-a05b-f3a272f508f5",
         "observed_at": "2026-12-02T13:30:00+00:00"
       },
       {
@@ -53,7 +53,7 @@
         "label": "Demo Flexi Cap Fund - Direct Growth (synthetic) (Demo Registrar and Transfer Agent (synthetic))",
         "value": "248600.00",
         "source": "aa:mock",
-        "source_ref": "fi_snapshot:9ed92fa9-7461-43ba-9a11-e1b71f65e2d0",
+        "source_ref": "fi_snapshot:bed10759-0f4a-4fcc-9920-825f30903565",
         "observed_at": "2026-12-02T13:30:00+00:00"
       },
       {
@@ -61,7 +61,7 @@
         "label": "Demo Infra Ltd (synthetic) (Demo Depository (synthetic))",
         "value": "22800.00",
         "source": "aa:mock",
-        "source_ref": "fi_snapshot:7c576fd7-d967-4da3-add1-c470a3dc5915",
+        "source_ref": "fi_snapshot:e9267b34-cac2-40e4-a9ec-591e21a1937b",
         "observed_at": "2026-12-02T13:30:00+00:00"
       },
       {
@@ -69,7 +69,7 @@
         "label": "Demo Foods Ltd (synthetic) (Demo Depository (synthetic))",
         "value": "13750.00",
         "source": "aa:mock",
-        "source_ref": "fi_snapshot:714f8b5e-c943-4966-821a-e0fce40bad19",
+        "source_ref": "fi_snapshot:16762db6-dfa9-4c04-a401-ed5e054f0ff6",
         "observed_at": "2026-12-02T13:30:00+00:00"
       },
       {
@@ -77,7 +77,7 @@
         "label": "Demo Gold Fund of Fund - Direct Growth (synthetic) (Demo Registrar and Transfer Agent (synthetic))",
         "value": "41200.00",
         "source": "aa:mock",
-        "source_ref": "fi_snapshot:025c73c6-a9e2-40f4-afea-ad0ee85eabb3",
+        "source_ref": "fi_snapshot:bff13b4a-a4ff-446b-8c02-1874dde0a2cb",
         "observed_at": "2026-12-02T13:30:00+00:00"
       },
       {
@@ -141,7 +141,7 @@
         "label": "Demo Home Finance Ltd (synthetic): outstanding",
         "value": "395800.00",
         "source": "bureau:mock",
-        "source_ref": "credit_reports/86e5e5aa-a74a-4c7b-a74e-7f5bc8f393a8#accounts/XXXXXX5521",
+        "source_ref": "credit_reports/28c91b35-7526-43c7-81e0-72f502a16942#accounts/XXXXXX5521",
         "observed_at": "2026-12-01T14:40:00+00:00"
       },
       {
@@ -149,7 +149,7 @@
         "label": "Demo Card Services (synthetic): outstanding",
         "value": "31000.00",
         "source": "bureau:mock",
-        "source_ref": "credit_reports/86e5e5aa-a74a-4c7b-a74e-7f5bc8f393a8#accounts/XXXXXX0418",
+        "source_ref": "credit_reports/28c91b35-7526-43c7-81e0-72f502a16942#accounts/XXXXXX0418",
         "observed_at": "2026-12-01T14:40:00+00:00"
       },
       {
@@ -157,7 +157,7 @@
         "label": "Demo Bank Platinum Card (synthetic): outstanding",
         "value": "1500.00",
         "source": "bureau:mock",
-        "source_ref": "credit_reports/86e5e5aa-a74a-4c7b-a74e-7f5bc8f393a8#accounts/XXXXXX7702",
+        "source_ref": "credit_reports/28c91b35-7526-43c7-81e0-72f502a16942#accounts/XXXXXX7702",
         "observed_at": "2026-12-01T14:40:00+00:00"
       },
       {

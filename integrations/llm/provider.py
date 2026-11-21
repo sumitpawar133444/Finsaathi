@@ -2,7 +2,8 @@
 
 Two tasks so far:
 - `locate`: find fields in a document and return each with its character span, so Saathi can check the value is
-  really there (`core.recover.extraction` rejects anything else);
+  really there (`core.recover.extraction` rejects anything else; `statement_rows` finds a PDF statement page's rows
+  for `core.ingest.pdf_parser`, which drops any row whose amount isn't verbatim in the page);
 - `draft`: write prose from supplied facts, citing them as [F<n>] (`core.recover.drafting` rejects any sentence
   whose numbers are not in its cited facts). `assistant_general` drafts a short chat answer to a general money
   question (`core.assistant.guard` rejects any number the user did not write).
@@ -44,10 +45,37 @@ _LETTER_PATTERNS = {
 }
 
 
+_STATEMENT_ROW = re.compile(
+    r"^(?P<date>\d{1,2}[/-]\d{1,2}[/-]\d{2,4})\s+(?P<narration>.+?)\s+(?P<amount>\d[\d,]*\.\d{2})\s*(?P<side>Dr|Cr)\b"
+    r"(?:\s+(?P<balance>\d[\d,]*\.\d{2}))?",
+    re.IGNORECASE,
+)
+
+
+def _statement_rows(text: str) -> list[dict[str, Any]]:
+    """Lines like "05/11/2026 UPI SWIGGY 450.00 Dr 12,000.00", each field as a span of `text`."""
+    rows, offset = [], 0
+    for line in text.splitlines(keepends=True):
+        if match := _STATEMENT_ROW.match(line):
+            row: dict[str, Any] = {"type": "DEBIT" if match.group("side").lower() == "dr" else "CREDIT"}
+            for key in ("date", "narration", "amount", "balance"):
+                found = match.group(key)
+                row[key] = (
+                    {"value": found, "start": offset + match.start(key), "end": offset + match.end(key)}
+                    if found
+                    else None
+                )
+            rows.append(row)
+        offset += len(line)
+    return rows
+
+
 class MockLLMProvider:
     name = "mock"
 
     def locate(self, task: str, text: str) -> dict[str, Any]:
+        if task == "statement_rows":
+            return {"rows": _statement_rows(text)}
         if task != "settlement_letter":
             raise LLMError(f"mock LLM cannot locate fields for {task!r}")
         found: dict[str, Any] = {

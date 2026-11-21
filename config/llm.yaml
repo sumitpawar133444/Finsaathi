@@ -33,6 +33,15 @@ tasks:
     cache: false
     max_output_tokens: 300
 
+  # PDF statement pages with text but no readable table (core/ingest/pdf_parser.py, C2): the model only returns
+  # where each row's date, narration, amount and balance are (character spans); any amount not verbatim in the page
+  # text drops its row, and the numbers are read by Saathi's own code. The mock locates "date ... amount Dr/Cr"
+  # lines. TODO(verify): OCR of scanned statements behind the same check.
+  statement_rows:
+    chain: ["openai:gpt-4o-mini", "mock"]
+    cache: true
+    max_output_tokens: 800
+
 cache:
   ttl_seconds: 3600
   max_entries: 256

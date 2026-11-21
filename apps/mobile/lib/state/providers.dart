@@ -129,6 +129,10 @@ final conversationsProvider = FutureProvider.autoDispose<List<ConversationSummar
 
 final importsProvider = FutureProvider.autoDispose<ImportList>((ref) => ref.watch(apiProvider).imports());
 
+final subscriptionsProvider = FutureProvider.autoDispose<SubscriptionRegister>(
+  (ref) => ref.watch(apiProvider).subscriptions(),
+);
+
 final categoriesProvider = FutureProvider.autoDispose<List<TxnCategory>>((ref) => ref.watch(apiProvider).categories());
 
 final categoryRulesProvider = FutureProvider.autoDispose<List<CategoryRule>>(

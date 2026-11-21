@@ -1,0 +1,156 @@
+# The subscription register and its alerts (docs/COACH_BUILD_PLAN.md C5). Read by core/signals/subscriptions.py.
+source: >-
+  FinSaathi product rules for subscriptions (docs/COACH_BUILD_PLAN.md C5). Cadence detection reuses the recurring
+  rules (config/rules/recurring.yaml: amount within 10%, day of month within 3 days); price changes reuse the
+  bill-shock check (config/rules/bill_shock.yaml) with a tighter band for fixed-price subscriptions; new
+  subscriptions reuse its new-subscription window. The band, grace days and check-in months are Saathi's own
+  settings, not regulatory numbers. The merchant list is synthetic-data driven: TODO(verify) narration spellings
+  against real statements and SMS.
+last_verified: "2026-11-21"
+
+# Debits in these categories (config/rules/categories.yaml) are subscription candidates, and so are debits whose
+# narration or merchant matches one of `merchants` below.
+categories: [subscription]
+
+# How often a subscription charges. `months` between charges; detection uses the recurring rules with these gaps and
+# occurrence counts (an annual plan needs two renewals on record to be known as annual).
+cadences:
+  monthly: { months: 1, min_gap_days: 20, max_gap_days: 40, min_occurrences: 3 }
+  quarterly: { months: 3, min_gap_days: 80, max_gap_days: 100, min_occurrences: 2 }
+  annual: { months: 12, min_gap_days: 350, max_gap_days: 380, min_occurrences: 2 }
+
+# A fixed-price subscription whose latest charge is at least `ratio` times the median of the `history_occurrences`
+# charges before it, and at least `min_increase` more, within the last `recent_days`: its price went up.
+price_change:
+  ratio: "1.05"
+  min_increase: "10"
+  history_occurrences: 3
+  recent_days: 45
+
+# No charge by the expected date + `grace_days`: missed. `stopped_after` expected charges missed in a row: stopped.
+# Only judged while the data covers that day (a live Account Aggregator link, or uploads that reach it).
+missed:
+  grace_days: 7
+  stopped_after: 2
+
+# "Still using it?" (bank data can't show use, so the user is asked): when a subscription reaches each of `months`
+# since its first charge, and `before_annual_renewal_days` before an annual renewal. A check-in stays open for
+# `window_days`; an answer given since then closes it.
+check_in:
+  months: [3, 6]
+  window_days: 30
+  before_annual_renewal_days: 15
+
+# A subscription first charged within this many days is new (bill_shock.yaml's window by default).
+new_within_days: 45
+
+# Two or more live subscriptions of the same kind are a possible duplicate, except these kinds.
+duplicate_exempt_kinds: [other]
+
+# Recognised merchants: `id` groups every spelling of one service across sources (an SMS and a statement name it
+# differently); `kind` is what duplicates compare; `label` is shown (null: the merchant as the bank wrote it).
+merchants:
+  - { id: netflix, label: Netflix, kind: video, pattern: 'NETFLIX' }
+  - { id: prime_video, label: Amazon Prime, kind: video, pattern: 'PRIME\s?VIDEO|AMAZON\s?PRIME' }
+  - { id: hotstar, label: Disney+ Hotstar, kind: video, pattern: 'HOTSTAR' }
+  - { id: youtube_premium, label: YouTube Premium, kind: video, pattern: 'YOUTUBE\s?PREMIUM' }
+  - { id: sonyliv, label: SonyLIV, kind: video, pattern: 'SONY\s?LIV' }
+  - { id: zee5, label: ZEE5, kind: video, pattern: '\bZEE\s?5\b' }
+  - { id: spotify, label: Spotify, kind: music, pattern: 'SPOTIFY' }
+  - { id: jiosaavn, label: JioSaavn, kind: music, pattern: 'SAAVN' }
+  - { id: gaana, label: Gaana, kind: music, pattern: '\bGAANA\b' }
+  - { id: youtube_music, label: YouTube Music, kind: music, pattern: 'YOUTUBE\s?MUSIC' }
+  - { id: google_one, label: Google One, kind: cloud, pattern: 'GOOGLE\s?ONE|GOOGLE\s?STORAGE' }
+  - { id: icloud, label: iCloud+, kind: cloud, pattern: 'ICLOUD' }
+  - { id: audible, label: Audible, kind: books, pattern: 'AUDIBLE' }
+  - { id: kindle_unlimited, label: Kindle Unlimited, kind: books, pattern: 'KINDLE\s?UNLIMITED' }
+  - { id: cultfit, label: cult.fit, kind: fitness, pattern: 'CULT\s?\.?\s?FIT|CURE\s?FIT' }
+  - { id: gym, label: null, kind: fitness, pattern: '\bGYM\b' }
+  - { id: streaming, label: null, kind: video, pattern: '\bSTREAMING\b' }
+
+# Words for kinds and cadences inside alert text, in English, Hindi and Marathi.
+kinds:
+  video: { en: video streaming, hi: वीडियो स्ट्रीमिंग, mr: व्हिडिओ स्ट्रीमिंग }
+  music: { en: music, hi: म्यूज़िक, mr: संगीत }
+  cloud: { en: cloud storage, hi: क्लाउड स्टोरेज, mr: क्लाउड स्टोरेज }
+  books: { en: audiobook and e-book, hi: ऑडियोबुक और ई-बुक, mr: ऑडिओबुक आणि ई-बुक }
+  fitness: { en: fitness, hi: फ़िटनेस, mr: फिटनेस }
+  other: { en: other, hi: अन्य, mr: इतर }
+cadence_words:
+  monthly: { en: a month, hi: हर महीने, mr: दर महिन्याला }
+  quarterly: { en: a quarter, hi: हर तिमाही, mr: दर तिमाहीला }
+  annual: { en: a year, hi: हर साल, mr: दर वर्षी }
+
+# What an alert offers (its suggestions): the three answers to "still using it?", and how to cancel.
+suggestions:
+  using: { en: "I still use it", hi: "हाँ, मैं इसे इस्तेमाल करता हूँ", mr: "हो, मी हे वापरतो" }
+  not_using: { en: "I don't use it: remind me to cancel", hi: "मैं इसे इस्तेमाल नहीं करता: रद्द करने की याद दिलाएँ", mr: "मी हे वापरत नाही: रद्द करण्याची आठवण करा" }
+  ignore: { en: "Stop alerts about it", hi: "इसके बारे में अलर्ट बंद करें", mr: "याबद्दलचे अलर्ट बंद करा" }
+  cancel: { en: "Cancel it in the merchant's app, or stop the mandate with your bank", hi: "इसे मर्चेंट के ऐप में रद्द करें, या बैंक से मैंडेट बंद कराएँ", mr: "ते मर्चंटच्या ॲपमध्ये रद्द करा, किंवा बँकेकडून मँडेट बंद करा" }
+
+# Alert text per kind, in English, Hindi and Marathi. Placeholders are filled from computed facts only; the text has
+# no digits of its own (AGENTS rule 2). The English text is the alert's title and body.
+alert_text:
+  subscription_price_change:
+    title:
+      en: "{merchant} went up from {old} to {new}"
+      hi: "{merchant} की क़ीमत {old} से बढ़कर {new} हो गई"
+      mr: "{merchant} ची किंमत {old} वरून {new} झाली"
+    body:
+      en: "{merchant} charged {new} on {date}, {extra} more than the usual {old}. That is {yearly_extra} more a year."
+      hi: "{merchant} ने {date} को {new} काटे, सामान्य {old} से {extra} ज़्यादा। यानी साल में {yearly_extra} ज़्यादा।"
+      mr: "{merchant} ने {date} रोजी {new} कापले, नेहमीच्या {old} पेक्षा {extra} जास्त. म्हणजे वर्षाला {yearly_extra} जास्त."
+  subscription_missed:
+    title:
+      en: "{merchant} didn't charge around {expected}"
+      hi: "{merchant} का भुगतान {expected} के आसपास नहीं कटा"
+      mr: "{merchant} चे पैसे {expected} च्या सुमारास कापले गेले नाहीत"
+    body:
+      en: "Your {amount} {merchant} payment was expected around {expected} and hasn't come. If you cancelled it, there's nothing to do; if not, check its payment method."
+      hi: "आपका {amount} का {merchant} भुगतान {expected} के आसपास आना था, पर नहीं आया। अगर आपने इसे बंद किया है तो कुछ करने की ज़रूरत नहीं; नहीं तो भुगतान का तरीका जाँच लें।"
+      mr: "तुमचे {amount} चे {merchant} पेमेंट {expected} च्या सुमारास अपेक्षित होते, पण आले नाही. तुम्ही ते बंद केले असेल तर काही करायची गरज नाही; नसेल तर पेमेंटची पद्धत तपासा."
+  subscription_stopped:
+    title:
+      en: "{merchant} seems to have stopped"
+      hi: "{merchant} बंद हो गया लगता है"
+      mr: "{merchant} बंद झाले असे दिसते"
+    body:
+      en: "No {merchant} charge since {last}: {cycles} expected payments of {amount} didn't come. Saathi has left it out of your totals."
+      hi: "{last} के बाद {merchant} का कोई भुगतान नहीं: {amount} के {cycles} अपेक्षित भुगतान नहीं आए। Saathi ने इसे आपके कुल से हटा दिया है।"
+      mr: "{last} नंतर {merchant} चे एकही पेमेंट नाही: {amount} ची {cycles} अपेक्षित पेमेंट्स आली नाहीत. Saathi ने ते तुमच्या एकूण रकमेतून वगळले आहे."
+  subscription_duplicate:
+    title:
+      en: "You pay for {count} {kind} subscriptions"
+      hi: "आप {count} {kind} सब्सक्रिप्शन के पैसे दे रहे हैं"
+      mr: "तुम्ही {count} {kind} सबस्क्रिप्शनचे पैसे देत आहात"
+    body:
+      en: "{names} together cost {yearly} a year. Do you need all of them?"
+      hi: "{names} मिलाकर साल में {yearly} के हैं। क्या आपको सभी चाहिए?"
+      mr: "{names} मिळून वर्षाला {yearly} होतात. तुम्हाला सगळी हवी आहेत का?"
+  subscription_check_in:
+    title:
+      en: "Still using {merchant}?"
+      hi: "क्या आप अब भी {merchant} इस्तेमाल करते हैं?"
+      mr: "तुम्ही अजूनही {merchant} वापरता का?"
+    body:
+      en: "You've paid {merchant} {amount} {cadence} since {first}: {yearly} a year. Bank data can't show whether you use it, so tell Saathi."
+      hi: "आप {first} से {merchant} को {cadence} {amount} दे रहे हैं: साल में {yearly}। बैंक का डेटा यह नहीं बता सकता कि आप इसे इस्तेमाल करते हैं या नहीं, इसलिए Saathi को बताएँ।"
+      mr: "तुम्ही {first} पासून {merchant} ला {cadence} {amount} देत आहात: वर्षाला {yearly}. तुम्ही ते वापरता का हे बँकेच्या डेटावरून कळत नाही, म्हणून Saathi ला सांगा."
+  subscription_new:
+    title:
+      en: "New subscription: {merchant}, {amount}"
+      hi: "नया सब्सक्रिप्शन: {merchant}, {amount}"
+      mr: "नवीन सबस्क्रिप्शन: {merchant}, {amount}"
+    body:
+      en: "{merchant} first charged you {amount} on {first}. If you didn't sign up for it, cancel it."
+      hi: "{merchant} ने पहली बार {first} को {amount} काटे। अगर आपने इसके लिए साइन अप नहीं किया, तो इसे रद्द करें।"
+      mr: "{merchant} ने पहिल्यांदा {first} रोजी {amount} कापले. तुम्ही यासाठी साइन अप केले नसेल तर ते रद्द करा."
+  subscription_cancel_reminder:
+    title:
+      en: "Cancel {merchant} to save {yearly} a year"
+      hi: "{merchant} रद्द करें और साल में {yearly} बचाएँ"
+      mr: "{merchant} रद्द करा आणि वर्षाला {yearly} वाचवा"
+    body:
+      en: "You said you don't use {merchant}. It costs {amount} {cadence}, {yearly} a year. Cancel it in the merchant's app or stop the mandate with your bank; this reminder goes once the charges stop."
+      hi: "आपने बताया कि आप {merchant} इस्तेमाल नहीं करते। इसका ख़र्च {cadence} {amount} है, साल में {yearly}। इसे मर्चेंट के ऐप में रद्द करें या बैंक से मैंडेट बंद कराएँ; भुगतान रुकते ही यह रिमाइंडर हट जाएगा।"
+      mr: "तुम्ही सांगितले की तुम्ही {merchant} वापरत नाही. त्याचा खर्च {cadence} {amount} आहे, वर्षाला {yearly}. ते मर्चंटच्या ॲपमध्ये रद्द करा किंवा बँकेकडून मँडेट बंद करा; पेमेंट थांबताच हा रिमाइंडर जाईल."

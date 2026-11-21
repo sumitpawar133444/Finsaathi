@@ -38,7 +38,7 @@ class AlertTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(alert.title, style: const TextStyle(fontWeight: FontWeight.w600)),
+                Text(alert.titleIn(context.localeName), style: const TextStyle(fontWeight: FontWeight.w600)),
                 if (alert.dueAt != null)
                   Text(
                     context.l10n.dueBy(formatDate(alert.dueAt!, context.localeName)),
@@ -93,12 +93,14 @@ class AlertDetailPage extends ConsumerStatefulWidget {
 class _AlertDetailPageState extends ConsumerState<AlertDetailPage> {
   bool _busy = false;
 
-  Future<void> _update(Future<SaathiAlert> Function() call) async {
+  Future<void> _update(Future<void> Function() call, {String? done}) async {
     setState(() => _busy = true);
     try {
       await call();
       ref.invalidate(alertsProvider);
-      if (mounted) context.pop();
+      if (!mounted) return;
+      if (done != null) showMessage(context, done);
+      context.pop();
     } on ApiException catch (error) {
       if (mounted) showMessage(context, messageFor(context, error));
     } finally {
@@ -119,23 +121,68 @@ class _AlertDetailPageState extends ConsumerState<AlertDetailPage> {
           builder: (alerts) {
             final alert = alerts.where((item) => item.id == widget.alertId).firstOrNull;
             if (alert == null) return ErrorPanel(message: l10n.errorGeneric);
+            final locale = context.localeName;
+            final subscriptionId = alert.subscriptionId;
+            final answers = [
+              if (alert.isSubscription && subscriptionId != null)
+                for (final suggestion in alert.suggestions)
+                  if (suggestion.answer case final answer?) (suggestion, answer),
+            ];
+            final steps = [
+              for (final suggestion in alert.suggestions)
+                if (!answers.any((item) => item.$1 == suggestion)) suggestion,
+            ];
             return ListView(
               padding: const EdgeInsets.all(SaathiSpace.l),
               children: [
                 Text(
-                  alert.title,
+                  alert.titleIn(locale),
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(color: severityColor(alert.severity)),
                 ),
                 const SizedBox(height: SaathiSpace.m),
-                Text(alert.body),
-                if (alert.suggestions.isNotEmpty) ...[
+                Text(alert.bodyIn(locale)),
+                if (steps.isNotEmpty) ...[
                   SectionTitle(l10n.whatYouCanDo),
-                  for (final suggestion in alert.suggestions)
+                  for (final suggestion in steps)
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.check_circle_outline, color: SaathiColors.cyanDark),
-                      title: Text(suggestion.text),
+                      title: Text(suggestion.textIn(locale)),
                     ),
+                ],
+                if (answers.isNotEmpty && subscriptionId != null) ...[
+                  SectionTitle(l10n.coachSubsCheckIn),
+                  for (final (suggestion, answer) in answers)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: SaathiSpace.s),
+                      child: OutlinedButton(
+                        onPressed: _busy
+                            ? null
+                            : () => _update(
+                                () async {
+                                  await api.subscriptionFeedback(subscriptionId, answer);
+                                  ref.invalidate(subscriptionsProvider);
+                                },
+                                done: switch (answer) {
+                                  'not_using' => l10n.coachSubsSavedNotUsing,
+                                  'ignore' => l10n.coachSubsSavedIgnore,
+                                  _ => l10n.coachSubsSavedUsing,
+                                },
+                              ),
+                        child: Text(suggestion.textIn(locale), textAlign: TextAlign.center),
+                      ),
+                    ),
+                ],
+                if (alert.isSubscription) ...[
+                  const SizedBox(height: SaathiSpace.s),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton.icon(
+                      onPressed: () => context.push('/subscriptions'),
+                      icon: const Icon(Icons.subscriptions_outlined),
+                      label: Text(l10n.coachSubsOpen),
+                    ),
+                  ),
                 ],
                 if (alert.facts.isNotEmpty) ...[
                   SectionTitle(l10n.evidence),

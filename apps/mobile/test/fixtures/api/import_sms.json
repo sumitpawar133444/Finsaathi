@@ -1,0 +1,102 @@
+{
+  "id": "6d36e645-2287-4c22-83e8-2fcde106d19c",
+  "kind": "sms",
+  "status": "completed",
+  "original_name": null,
+  "content_type": "application/json",
+  "size_bytes": 20945,
+  "sha256": "29ac0176460f84c7b669a3d1e712b302de5f4d4af952f743a598f50fde8138c7",
+  "profile": "sms",
+  "bank": null,
+  "masked_account": "XXXX7788",
+  "account_id": "a2b8be9b-3a71-4f58-8def-27cb13e7d8ca",
+  "imported_at": "2026-12-25T20:00:00+00:00",
+  "period": {
+    "from": "2026-06-03",
+    "to": "2026-12-24"
+  },
+  "rows": {
+    "parsed": 72,
+    "added": 66,
+    "duplicate": 6,
+    "unreadable": 0
+  },
+  "totals": {
+    "debit": "70492.40",
+    "credit": "797499.00"
+  },
+  "closing_balance": "330112.60",
+  "consent": {
+    "id": "bcc40424-7627-46b6-968f-a49d317b8513",
+    "purpose": "statement_import",
+    "used_by": [
+      "transactions_view",
+      "spending_insights",
+      "cashflow_what_if"
+    ],
+    "text_version": "2026-11-21",
+    "granted_at": "2026-12-25T20:00:00+00:00",
+    "revoked_at": null
+  },
+  "review": [],
+  "unreadable_rows": [],
+  "consent_text": "Let FinSaathi read the statement you upload to list and categorise your transactions, and to use them in your spending insights and what-ifs. The file is stored encrypted. Deleting the upload deletes the file and every transaction read from it.",
+  "facts": [
+    {
+      "key": "rows_parsed",
+      "label": "Transactions read from the file",
+      "value": 72,
+      "source": "sms",
+      "source_ref": "imports/6d36e645-2287-4c22-83e8-2fcde106d19c",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "key": "rows_added",
+      "label": "Transactions added",
+      "value": 66,
+      "source": "sms",
+      "source_ref": "imports/6d36e645-2287-4c22-83e8-2fcde106d19c",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "key": "rows_duplicate",
+      "label": "Duplicates skipped (already held)",
+      "value": 6,
+      "source": "sms",
+      "source_ref": "imports/6d36e645-2287-4c22-83e8-2fcde106d19c",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "key": "rows_unreadable",
+      "label": "Rows that couldn't be read",
+      "value": 0,
+      "source": "sms",
+      "source_ref": "imports/6d36e645-2287-4c22-83e8-2fcde106d19c",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "key": "debit_total",
+      "label": "Money out in the file",
+      "value": "70492.40",
+      "source": "sms",
+      "source_ref": "imports/6d36e645-2287-4c22-83e8-2fcde106d19c#totals",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "key": "credit_total",
+      "label": "Money in, in the file",
+      "value": "797499.00",
+      "source": "sms",
+      "source_ref": "imports/6d36e645-2287-4c22-83e8-2fcde106d19c#totals",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "key": "closing_balance",
+      "label": "Balance on the last row",
+      "value": "330112.60",
+      "source": "sms",
+      "source_ref": "imports/6d36e645-2287-4c22-83e8-2fcde106d19c#balance",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    }
+  ]
+}

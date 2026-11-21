@@ -1,0 +1,117 @@
+# PDF statement layouts (docs/COACH_BUILD_PLAN.md C2). Read by core/ingest/pdf_parser.py.
+#
+# A PDF statement is read page by page:
+# 1. a ruled table whose header row has a date and amount columns is read cell by cell (pdfplumber tables);
+# 2. otherwise the words on the page are grouped into lines, the header line is found, and every word below it is
+#    put in the column whose header it sits under (by position);
+# 3. pages with text but no transaction table can go to the LLM row locator (`llm_fallback`), which only says where
+#    rows are: every amount it returns must appear verbatim in the page text, else the row is dropped.
+# The first profile whose `signature` phrase is on the first page and whose header is found wins, else `generic`.
+# Header labels are compared after normalising like CSV headers ("Withdrawal Amt." -> "withdrawal amt"). Amounts,
+# Dr/Cr markers, opening/closing balance lines, footers and the account number use config/ingest/csv_profiles.yaml.
+source: >-
+  Written from how these banks' e-statements (net-banking "download as PDF") are commonly laid out. TODO(verify):
+  every bank's exact header labels, column order, date formats and summary block against real statements
+  (anonymised layouts only, never real statements in the repo, AGENTS rule 9). The fixtures in
+  data/fixtures/statements/*.pdf are synthetic, written by scripts/make_statement_fixtures.py.
+last_verified: "2026-11-21"
+
+# Words whose tops are within this many points are one line.
+line_tolerance: 3
+# On the header line, words closer than this many points are one column label ("Value Date"); a wider gap starts
+# the next column.
+cell_gap: 6
+# Pages with fewer extractable characters than this have no text layer (a scan or a photo).
+min_text_chars: 20
+# Pages with text but no transaction table go to the LLM row locator (task `statement_rows`, config/llm.yaml).
+llm_fallback: true
+# Opening and closing balance as printed (above or below the table, or as a table row). The first amount after the
+# label is taken; a trailing Dr makes it negative (an overdrawn account).
+opening_balance: ['\b(?:opening|brought\s+forward|b/f)\s*(?:bal(?:ance)?)?\b']
+closing_balance: ['\b(?:closing|carried\s+forward|c/f)\s*(?:bal(?:ance)?)?\b']
+# A statement whose computed closing balance differs from the printed one by more than this needs review.
+reconcile_tolerance: "0.00"
+
+profiles:
+  - id: sbi
+    bank: State Bank of India
+    # TODO(verify): "Txn Date | Value Date | Description | Ref No./Cheque No. | Debit | Credit | Balance".
+    signature: [state bank of india]
+    columns:
+      date: [txn date]
+      value_date: [value date]
+      narration: [description]
+      reference: [ref no cheque no, ref no]
+      debit: [debit]
+      credit: [credit]
+      balance: [balance]
+    date_formats: ["%d %b %Y", "%d-%b-%Y", "%d/%m/%Y", "%d-%m-%Y", "%d %b %y"]
+
+  - id: hdfc
+    bank: HDFC Bank
+    # TODO(verify): "Date | Narration | Chq./Ref.No. | Value Dt | Withdrawal Amt. | Deposit Amt. | Closing Balance".
+    signature: [hdfc bank]
+    columns:
+      date: [date]
+      value_date: [value dt]
+      narration: [narration]
+      reference: [chq ref no]
+      debit: [withdrawal amt]
+      credit: [deposit amt]
+      balance: [closing balance]
+    date_formats: ["%d/%m/%y", "%d/%m/%Y", "%d-%m-%Y", "%d-%m-%y"]
+
+  - id: icici
+    bank: ICICI Bank
+    # TODO(verify): "Date | Particulars | Chq.No. | Withdrawals | Deposits | Balance" (the e-statement, not the CSV).
+    signature: [icici bank]
+    columns:
+      date: [date, transaction date]
+      narration: [particulars, transaction remarks]
+      reference: [chq no, cheque number]
+      debit: [withdrawals, withdrawal amount inr]
+      credit: [deposits, deposit amount inr]
+      balance: [balance, balance inr]
+    date_formats: ["%d-%m-%Y", "%d/%m/%Y", "%d-%b-%Y", "%d/%m/%y"]
+
+  - id: axis
+    bank: Axis Bank
+    # TODO(verify): "Tran Date | Chq No | Particulars | Debit | Credit | Balance | Init. Br".
+    signature: [axis bank]
+    columns:
+      date: [tran date]
+      reference: [chq no, chqno]
+      narration: [particulars]
+      debit: [debit, dr]
+      credit: [credit, cr]
+      balance: [balance, bal]
+    date_formats: ["%d-%m-%Y", "%d/%m/%Y", "%d-%m-%y"]
+
+  - id: kotak
+    bank: Kotak Mahindra Bank
+    # TODO(verify): "Date | Narration | Chq/Ref No | Withdrawal (Dr) | Deposit (Cr) | Balance".
+    signature: [kotak mahindra bank]
+    columns:
+      date: [date]
+      narration: [narration, description]
+      reference: [chq ref no]
+      debit: [withdrawal dr, withdrawal]
+      credit: [deposit cr, deposit]
+      balance: [balance]
+    date_formats: ["%d-%m-%Y", "%d/%m/%Y", "%d %b %Y", "%d-%b-%Y"]
+
+  # Any other layout with a date, a description and amounts.
+  - id: generic
+    bank: null
+    signature: []
+    columns:
+      date: [date, txn date, transaction date, tran date, posting date, value date]
+      narration: [description, narration, particulars, details, transaction details, remarks]
+      reference: [reference, ref no, reference no, cheque no, chq no, chq ref no, utr]
+      debit: [debit, withdrawal, withdrawals, debit amount, withdrawal amount, withdrawal amt, dr, paid out]
+      credit: [credit, deposit, deposits, credit amount, deposit amount, deposit amt, cr, paid in]
+      amount: [amount, transaction amount, amount inr, amt]
+      type: [type, dr cr, cr dr, debit credit]
+      balance: [balance, closing balance, running balance, available balance, balance inr, bal]
+    date_formats: ["%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y", "%d/%m/%y", "%d-%m-%y", "%d %b %Y", "%d-%b-%Y", "%d %b %y",
+                   "%d-%b-%y", "%d %B %Y", "%Y-%m-%d"]

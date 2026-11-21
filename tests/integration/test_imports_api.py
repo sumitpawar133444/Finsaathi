@@ -128,7 +128,7 @@ def test_list_and_detail(client: TestClient, people: dict[str, dict[str, str]]) 
     listing = client.get("/imports", headers=people["baba"]).json()
     assert [item["id"] for item in listing["imports"]] == [body["id"]]
     assert listing["consent"]["purpose"] == "statement_import"
-    assert listing["limits"] == {"max_bytes": 10485760, "kinds": ["csv"]}
+    assert listing["limits"] == {"max_bytes": 10485760, "kinds": ["csv", "pdf"]}
     assert {p["id"] for p in listing["profiles"]} >= {"sbi", "hdfc", "icici", "axis", "kotak", "generic"}
     detail = client.get(f"/imports/{body['id']}", headers=people["baba"]).json()
     assert detail["unreadable_rows"] == [

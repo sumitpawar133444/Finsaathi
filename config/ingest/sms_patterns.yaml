@@ -1,0 +1,141 @@
+# Transaction SMS templates (docs/COACH_BUILD_PLAN.md C3). Read by core/ingest/sms_parser.py.
+#
+# A message is read in this order:
+# 1. `ignore`: OTPs, offers, declined or failed payments, bill-due and mandate reminders, balance enquiries. These
+#    move no money and are dropped, whatever amounts they mention;
+# 2. the sender's bank (its DLT header, "VM-HDFCBK" -> HDFCBK) and that bank's `templates`, first match wins;
+# 3. the `generic` templates, for a bank whose wording changed: they need a debit/credit word, an amount in Rs/INR/₹
+#    and an account or card ending.
+# Named groups: amount (required), account (last digits), merchant or vpa, ref, balance, date. A template without a
+# date uses the day the SMS was received. `mode` is the payment rail; `account_kind: card` puts the rows in a card
+# account (a card's last digits are not the bank account's).
+source: >-
+  Synthetic templates written from the shape of Indian bank and UPI alert SMS (amount, account ending, merchant or
+  UPI ID, reference, balance). TODO(verify): every bank's real wording and DLT sender headers against consenting
+  users' anonymised samples before launch (never real SMS in the repo, AGENTS rule 9). Fixture SMS in
+  data/fixtures/sms/bank_sms.json are synthetic, written by scripts/make_statement_fixtures.py.
+last_verified: "2026-11-21"
+
+# Case-insensitive regexes over the whole body. Any match: not a transaction.
+ignore:
+  - '\botp\b'
+  - '\bone[\s-]time\s+password\b'
+  - '\bverification\s+code\b'
+  - '\bdo\s+not\s+share\b'
+  - '\bdeclined\b'
+  - '\b(?:has\s+)?failed\b'
+  - '\bunsuccessful\b'
+  - '\bwill\s+be\s+(?:debited|deducted|charged)\b'
+  - '\bis\s+due\b|\bdue\s+(?:on|by|date)\b'
+  - '\bpre[\s-]?approved\b'
+  - '\b(?:apply|shop|recharge)\s+(?:now|on|your)\b'
+  - '\bcashback\s+(?:of|up\s+to|upto)\b'
+  - '\bwin\b'
+  - '\bt\s?&\s?c\b'
+  - '\boffer\b'
+  - '\brequested\s+(?:money|rs|inr)\b|\bcollect\s+request\b'
+  - '^(?:avl|available)\s+bal'
+
+# Accepted amount wording, reused below as {AMOUNT}: "1,10,000.00", "450.0", "1299".
+amount: '\d[\d,]*(?:\.\d{1,2})?'
+
+banks:
+  - id: hdfc
+    bank: HDFC Bank
+    senders: [HDFCBK, HDFCBN]
+    templates:
+      - { type: DEBIT, mode: UPI, date_formats: ["%d/%m/%y"],
+          pattern: '^Sent Rs\.?(?P<amount>{AMOUNT})\s+From HDFC Bank A/C \*(?P<account>\d{4})\s+To (?P<merchant>.+?)\s+On (?P<date>\d{2}/\d{2}/\d{2})\s+Ref (?P<ref>\d+)' }
+      - { type: DEBIT, mode: CARD, account_kind: card, date_formats: ["%Y-%m-%d"],
+          pattern: '^Spent Rs\.?(?P<amount>{AMOUNT}) On HDFC Bank Card (?P<account>\d{4}) At (?P<merchant>.+?) On (?P<date>\d{4}-\d{2}-\d{2})' }
+      - { type: CREDIT, mode: NEFT, date_formats: ["%d-%b-%y"],
+          pattern: '^Update! INR (?P<amount>{AMOUNT}) deposited in HDFC Bank A/c XX(?P<account>\d{4}) on (?P<date>\d{2}-[A-Z]{3}-\d{2}) for (?P<merchant>.+?)\.\s?Avl bal INR (?P<balance>{AMOUNT})' }
+
+  - id: sbi
+    bank: State Bank of India
+    senders: [SBIUPI, SBIINB, SBMSMS, CBSSBI, ATMSBI]
+    templates:
+      - { type: DEBIT, mode: UPI, date_formats: ["%d%b%y"],
+          pattern: 'A/C X(?P<account>\d{4}) debited by (?P<amount>{AMOUNT}) on date (?P<date>\d{2}[A-Za-z]{3}\d{2}) trf to (?P<merchant>.+?) Refno (?P<ref>\d+)' }
+      - { type: CREDIT, mode: UPI, date_formats: ["%d%b%y"],
+          pattern: 'A/cX(?P<account>\d{4}) credited by Rs\.?(?P<amount>{AMOUNT}) on (?P<date>\d{2}[A-Za-z]{3}\d{2}) by (?P<merchant>.+?) \(Ref no (?P<ref>\d+)\)' }
+      - { type: CREDIT, mode: NEFT, date_formats: ["%d/%m/%y"],
+          pattern: 'Your A/C X+(?P<account>\d{4}) Credited INR (?P<amount>{AMOUNT}) on (?P<date>\d{2}/\d{2}/\d{2}) -Deposit by transfer from (?P<merchant>.+?)\.\s?Avl Bal INR (?P<balance>{AMOUNT})' }
+      - { type: DEBIT, mode: ATM, date_formats: ["%d%b%y"],
+          pattern: 'Rs\.?(?P<amount>{AMOUNT}) withdrawn at (?P<merchant>.+?) from A/cX(?P<account>\d{4}) on (?P<date>\d{2}[A-Za-z]{3}\d{2}) Transaction Number (?P<ref>\d+)\. Available Balance Rs\.?(?P<balance>{AMOUNT})' }
+      - { type: DEBIT, mode: NACH, date_formats: ["%d/%m/%y"],
+          pattern: 'Your A/C X+(?P<account>\d{4}) has a debit by NACH of Rs\.? ?(?P<amount>{AMOUNT}) on (?P<date>\d{2}/\d{2}/\d{2}) towards (?P<merchant>.+?)\.\s?Avl Bal Rs\.? ?(?P<balance>{AMOUNT})' }
+
+  - id: icici
+    bank: ICICI Bank
+    senders: [ICICIB, ICICIT]
+    templates:
+      - { type: DEBIT, mode: UPI, date_formats: ["%d-%b-%y"],
+          pattern: 'ICICI Bank Acct XX(?P<account>\d{3,4}) debited for Rs\.? ?(?P<amount>{AMOUNT}) on (?P<date>\d{2}-[A-Za-z]{3}-\d{2}); (?P<merchant>.+?) credited\. UPI:(?P<ref>\d+)' }
+      - { type: CREDIT, mode: UPI, date_formats: ["%d-%b-%y"],
+          pattern: 'Acct XX(?P<account>\d{3,4}) is credited with Rs\.? ?(?P<amount>{AMOUNT}) on (?P<date>\d{2}-[A-Za-z]{3}-\d{2}) from (?P<merchant>.+?)\. UPI:(?P<ref>\d+)' }
+      - { type: DEBIT, mode: CARD, account_kind: card, date_formats: ["%d-%b-%y"],
+          pattern: '^INR (?P<amount>{AMOUNT}) spent using ICICI Bank Card XX(?P<account>\d{4}) on (?P<date>\d{2}-[A-Za-z]{3}-\d{2}) on (?P<merchant>.+?)\. Avl Limit' }
+
+  - id: axis
+    bank: Axis Bank
+    senders: [AXISBK, AXISMR]
+    templates:
+      - { type: DEBIT, date_formats: ["%d-%m-%y"],
+          pattern: '^INR (?P<amount>{AMOUNT}) debited\s+A/c no\. XX(?P<account>\d{4})\s+(?P<date>\d{2}-\d{2}-\d{2}), [\d:]+(?: IST)?\s+(?P<merchant>.+?)\s+Not you\?' }
+      - { type: CREDIT, date_formats: ["%d-%m-%y"],
+          pattern: '^INR (?P<amount>{AMOUNT}) credited\s+A/c no\. XX(?P<account>\d{4})\s+(?P<date>\d{2}-\d{2}-\d{2}), [\d:]+(?: IST)?\s+(?P<merchant>.+?)\s+Avl Bal-INR (?P<balance>{AMOUNT})' }
+
+  - id: kotak
+    bank: Kotak Mahindra Bank
+    senders: [KOTAKB, KOTAKM]
+    templates:
+      - { type: DEBIT, mode: UPI, date_formats: ["%d-%m-%y"],
+          pattern: '^Sent Rs\.?(?P<amount>{AMOUNT}) from Kotak Bank AC X(?P<account>\d{4}) to (?P<vpa>\S+?) on (?P<date>\d{2}-\d{2}-\d{2})\.\s?UPI Ref (?P<ref>\d+)' }
+      - { type: CREDIT, mode: UPI, date_formats: ["%d-%m-%y"],
+          pattern: '^Received Rs\.?(?P<amount>{AMOUNT}) in your Kotak Bank AC X(?P<account>\d{4}) from (?P<merchant>.+?) on (?P<date>\d{2}-\d{2}-\d{2})\.\s?UPI Ref:?\s?(?P<ref>\d+)' }
+
+  # A payments bank, as its UPI app's alerts read.
+  - id: paytm
+    bank: Paytm Payments Bank
+    senders: [PAYTMB, IPAYTM]
+    templates:
+      - { type: DEBIT, mode: UPI,
+          pattern: '^Paid Rs\.?(?P<amount>{AMOUNT}) to (?P<merchant>.+?) from Paytm Payments Bank a/c XX(?P<account>\d{4})\. UPI Ref: (?P<ref>\d+)\. Updated Bal: Rs\.?(?P<balance>{AMOUNT})' }
+      - { type: CREDIT, mode: UPI,
+          pattern: '^Received Rs\.?(?P<amount>{AMOUNT}) from (?P<merchant>.+?) in your Paytm Payments Bank a/c XX(?P<account>\d{4})\. UPI Ref: (?P<ref>\d+)\. Updated Bal: Rs\.?(?P<balance>{AMOUNT})' }
+
+  - id: pnb
+    bank: Punjab National Bank
+    senders: [PNBSMS, PNBBNK]
+    templates:
+      - { type: DEBIT, date_formats: ["%d-%m-%y"],
+          pattern: '^A/c XX(?P<account>\d{4}) debited INR (?P<amount>{AMOUNT}) Dt (?P<date>\d{2}-\d{2}-\d{2}) [\d:]+ thru (?P<channel>[A-Z]+):?(?P<ref>\d*)\.? Bal INR (?P<balance>{AMOUNT})' }
+      - { type: CREDIT, date_formats: ["%d-%m-%y"],
+          pattern: '^A/c XX(?P<account>\d{4}) credited INR (?P<amount>{AMOUNT}) Dt (?P<date>\d{2}-\d{2}-\d{2}) [\d:]+ thru (?P<channel>[A-Z]+):?(?P<ref>\d*)\.? Bal INR (?P<balance>{AMOUNT})' }
+
+  - id: bob
+    bank: Bank of Baroda
+    senders: [BOBTXN, BOBSMS]
+    templates:
+      - { type: DEBIT, mode: UPI, date_formats: ["%Y:%m:%d"],
+          pattern: '^Rs\.?(?P<amount>{AMOUNT}) Dr\. from A/C X+(?P<account>\d{4}) and Cr\. to (?P<vpa>\S+?)\. Ref:(?P<ref>\d+)\. AvlBal:Rs\.?(?P<balance>{AMOUNT})\((?P<date>\d{4}:\d{2}:\d{2})' }
+      - { type: CREDIT, date_formats: ["%d-%m-%y"],
+          pattern: '^Rs\.?(?P<amount>{AMOUNT}) Credited to A/c \.+(?P<account>\d{4}) thru (?P<channel>\w+) UTR (?P<ref>\w+) by (?P<merchant>.+?) on (?P<date>\d{2}-\d{2}-\d{2})\. Total Bal:Rs\.?(?P<balance>{AMOUNT})' }
+
+# Any sender, when no bank template matched (wording changes). Debit/credit word, amount and account are needed.
+generic:
+  - { type: DEBIT, date_formats: ["%d-%m-%y", "%d/%m/%y", "%d-%m-%Y", "%d/%m/%Y", "%d-%b-%y", "%d%b%y"],
+      pattern: '(?:Rs\.?|INR|₹)\s?(?P<amount>{AMOUNT})\s.*?\b(?:debited|spent|paid|sent|withdrawn)\b.*?\b(?:a/c|acct|account|card)\b\D{0,12}(?P<account>\d{3,4})\b' }
+  - { type: DEBIT, date_formats: ["%d-%m-%y", "%d/%m/%y", "%d-%m-%Y", "%d/%m/%Y", "%d-%b-%y", "%d%b%y"],
+      pattern: '\b(?:a/c|acct|account|card)\b\D{0,12}(?P<account>\d{3,4})\b.*?\b(?:debited|spent|withdrawn)\b.*?(?:Rs\.?|INR|₹)\s?(?P<amount>{AMOUNT})' }
+  - { type: CREDIT, date_formats: ["%d-%m-%y", "%d/%m/%y", "%d-%m-%Y", "%d/%m/%Y", "%d-%b-%y", "%d%b%y"],
+      pattern: '(?:Rs\.?|INR|₹)\s?(?P<amount>{AMOUNT})\s.*?\b(?:credited|received|deposited)\b.*?\b(?:a/c|acct|account)\b\D{0,12}(?P<account>\d{3,4})\b' }
+  - { type: CREDIT, date_formats: ["%d-%m-%y", "%d/%m/%y", "%d-%m-%Y", "%d/%m/%Y", "%d-%b-%y", "%d%b%y"],
+      pattern: '\b(?:a/c|acct|account)\b\D{0,12}(?P<account>\d{3,4})\b.*?\b(?:credited|deposited)\b.*?(?:Rs\.?|INR|₹)\s?(?P<amount>{AMOUNT})' }
+# Pulled out of a generic match when the template has no group for them.
+generic_fields:
+  ref: '\b(?:ref(?:\s?no)?|refno|utr|rrn|upi(?:\s?ref)?)\b\s?[:.]?\s?(?P<ref>\d{6,})'
+  balance: '\b(?:avl\.?\s?bal(?:ance)?|available\s+balance|bal)\b\s?[:.-]?\s?(?:Rs\.?|INR|₹)?\s?(?P<balance>{AMOUNT})'
+  date: '\b(?P<date>\d{2}[-/]\d{2}[-/]\d{2,4}|\d{2}-[A-Za-z]{3}-\d{2}|\d{2}[A-Za-z]{3}\d{2})\b'
+  merchant: '\b(?:at|to|towards|from|by)\s+(?P<merchant>[A-Za-z][A-Za-z0-9 .&*@_-]{2,40}?)(?=\s+(?:on|via|ref|upi|thru|for)\b|[.;,]|$)'

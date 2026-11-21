@@ -1,6 +1,6 @@
 {
   "conversation": {
-    "id": "f439d5ac-deb2-4c1f-9f13-cf08a0026b9a",
+    "id": "2d6ac6d8-71bb-4a82-841a-1939652b5ba3",
     "title": "Which mutual fund should I buy?",
     "intent": "investment_advice",
     "created_at": "2026-12-25T20:00:00Z",
@@ -8,7 +8,7 @@
     "last_message": "I don't name funds, shares or schemes, and I don't guess where markets will go. What I can do is explain how the main kinds of investment differ. Equity (shares) can grow the most over many years but can drop sharply along the way. Debt (deposits and bonds) is steadier and grows more slowly. Gold often holds its value when shares fall, but pays no interest. Cash in a savings account is the safest place for an emergency fund but barely keeps up with prices. The right mix depends on when you need the money and how much of a fall you can live with. Want to see what a monthly amount could add up to for one of your goals? Try a what-if."
   },
   "user": {
-    "id": "93382348-3144-495f-8259-c98e213ee72b",
+    "id": "b3dbf899-e2ae-43fa-9beb-114512422157",
     "role": "user",
     "text": "Which mutual fund should I buy?",
     "intent": "investment_advice",
@@ -18,7 +18,7 @@
     "card": null
   },
   "reply": {
-    "id": "9e74f8bd-cf80-479e-aee0-fdc54a241b27",
+    "id": "7c558eb7-f541-4cb5-a2fe-2ad86e11f473",
     "role": "saathi",
     "text": "I don't name funds, shares or schemes, and I don't guess where markets will go. What I can do is explain how the main kinds of investment differ. Equity (shares) can grow the most over many years but can drop sharply along the way. Debt (deposits and bonds) is steadier and grows more slowly. Gold often holds its value when shares fall, but pays no interest. Cash in a savings account is the safest place for an emergency fund but barely keeps up with prices. The right mix depends on when you need the money and how much of a fall you can live with. Want to see what a monthly amount could add up to for one of your goals? Try a what-if.",
     "intent": "investment_advice",

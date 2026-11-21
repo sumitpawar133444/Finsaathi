@@ -16,7 +16,9 @@ from core.credit.service import consent_settings
 from core.decision.afford import afford_rules
 from core.decision.credit import credit_rules
 from core.ingest.csv_parser import csv_rules
+from core.ingest.pdf_parser import pdf_rules
 from core.ingest.service import import_settings
+from core.ingest.sms_parser import sms_rules
 from core.loans.catalogue import load_catalogue
 from core.observability.errors import configure_sentry
 from core.observability.logging import configure_logging
@@ -24,6 +26,7 @@ from core.observability.tracing import configure_tracing
 from core.security.rate_limit import RateLimited
 from core.signals.health import health_rules
 from core.signals.insights import insights_rules
+from core.signals.subscriptions import subscription_rules
 from core.signals.what_if import forecast_rules
 from db.schema_check import ensure_migrated
 from db.session import get_engine
@@ -53,6 +56,7 @@ from saathi_api.routers import (
     money_owed,
     readiness,
     speech,
+    subscriptions,
     transactions,
     vault,
 )
@@ -76,6 +80,10 @@ def create_app() -> FastAPI:
     securities_policy()
     csv_rules()
     import_settings()
+    # And for PDF and SMS statements and the subscription register (C2, C3, C5).
+    pdf_rules()
+    sms_rules()
+    subscription_rules()
     # And for SPEECH_PROVIDER=sarvam without its key.
     check_speech_settings(settings)
     configure_logging(settings.log_level, settings.log_format)
@@ -132,6 +140,7 @@ def create_app() -> FastAPI:
     app.include_router(credit.router)
     app.include_router(imports.router)
     app.include_router(transactions.router)
+    app.include_router(subscriptions.router)
     if not settings.is_production:
         app.include_router(dev.router)
         if settings.aa_provider == "mock":

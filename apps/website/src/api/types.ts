@@ -87,7 +87,11 @@ export interface AlertFact extends Evidence {
 export interface AlertSuggestion {
   kind: string;
   text: string;
-  amount: string | null;
+  amount?: string | null;
+  /** The same suggestion in each language (subscription alerts). */
+  texts?: Partial<Record<'en' | 'hi' | 'mr', string>>;
+  /** `feedback` suggestions: the answer to send to PATCH /subscriptions/{id}. */
+  answer?: SubscriptionFeedback;
 }
 
 export interface SaathiAlert {
@@ -104,6 +108,8 @@ export interface SaathiAlert {
     suggestions?: AlertSuggestion[];
     kind?: string;
     portal?: string;
+    /** The title and body in each language (subscription alerts). */
+    text?: Partial<Record<'en' | 'hi' | 'mr', { title: string; body: string }>>;
     [key: string]: unknown;
   };
 }
@@ -445,7 +451,8 @@ export type AssistantRoute =
   | 'what_if'
   | 'transactions'
   | 'statements'
-  | 'category_rules';
+  | 'category_rules'
+  | 'subscriptions';
 
 export interface ChatFact extends Evidence {
   key: string;
@@ -524,7 +531,8 @@ export type ChatCard =
   | { type: 'insights'; data: InsightsCardData }
   | { type: 'net_worth'; data: NetWorthCardData }
   | { type: 'credit'; data: CreditCardData }
-  | { type: 'what_if'; data: WhatIfCardData };
+  | { type: 'what_if'; data: WhatIfCardData }
+  | { type: 'subscriptions'; data: SubscriptionsCardData };
 
 export interface ChatMessage {
   id: string;
@@ -1264,9 +1272,20 @@ export interface UnreadableRow {
   text: string | null;
 }
 
-/** GET /imports/{id} and the 201 of POST /imports: the summary with a fact for every number. */
+/**
+ * Why an upload needs a look (status `needs_review`), e.g. `balance_mismatch` (the PDF's transactions don't add up to
+ * its printed balances; the figures are also facts) or a scan with no text. `detail` is the server's own words.
+ */
+export interface ImportReview {
+  code: string;
+  detail: string;
+  [key: string]: unknown;
+}
+
+/** GET /imports/{id} and the 201 of POST /imports and POST /imports/sms: the summary with a fact for every number. */
 export interface StatementImportDetail extends StatementImport {
   unreadable_rows: UnreadableRow[];
+  review?: ImportReview[];
   consent_text: string | null;
   facts: MoneyFact[];
 }
@@ -1276,6 +1295,116 @@ export interface ImportList {
   consent: ImportConsentTerms;
   limits: { max_bytes: number; kinds: string[] };
   profiles: Array<{ id: string; bank: string | null }>;
+  pdf_profiles?: Array<{ id: string; bank: string | null }>;
+  sms?: { max_messages: number; max_body_chars: number };
+}
+
+/** One pasted bank SMS for POST /imports/sms. `received_at` is ISO 8601; a time without a zone is read as IST. */
+export interface SmsIn {
+  sender: string;
+  body: string;
+  received_at: string;
+}
+
+// --- subscriptions (FinSaathi Coach C5) --------------------------------------------------------------------------
+
+export type SubscriptionFeedback = 'using' | 'not_using' | 'ignore';
+
+export type SubscriptionStatus =
+  | 'active'
+  | 'price_changed'
+  | 'missed'
+  | 'stopped'
+  | 'paused_by_user'
+  | 'marked_unused'
+  | (string & {});
+
+export interface SubscriptionPriceChange {
+  from: string;
+  to: string;
+  extra: string;
+}
+
+export interface SubscriptionCheckIn {
+  key: string;
+  reason: string;
+  due_on: string;
+}
+
+export interface Subscription {
+  id: string;
+  merchant: string;
+  merchant_key: string;
+  category: string;
+  txn_category: string | null;
+  account: { id: string; bank: string | null; masked_number: string | null } | null;
+  amount: string;
+  usual_amount: string | null;
+  cadence: 'monthly' | 'quarterly' | 'annual' | (string & {});
+  cadence_confirmed: boolean;
+  next_expected: string | null;
+  first_seen: string;
+  last_seen: string;
+  charges: number;
+  status: SubscriptionStatus;
+  new: boolean;
+  yearly_cost: string | null;
+  counted_in_totals: boolean;
+  price_change: SubscriptionPriceChange | null;
+  missed_charges: number;
+  check_in: SubscriptionCheckIn | null;
+  duplicate_of: string[];
+  feedback: { answer: SubscriptionFeedback; answered_at: string } | null;
+  facts: MoneyFact[];
+}
+
+export interface SubscriptionDuplicate {
+  kind: string;
+  ids: string[];
+  merchants: string[];
+  yearly: string;
+}
+
+export interface SubscriptionTotals {
+  count: number;
+  monthly: string;
+  yearly: string;
+}
+
+/** GET /subscriptions: the register, duplicates and the totals, every figure computed by the server. */
+export interface SubscriptionList {
+  as_of: string;
+  has_data: boolean;
+  subscriptions: Subscription[];
+  duplicates: SubscriptionDuplicate[];
+  totals: SubscriptionTotals;
+  facts: MoneyFact[];
+  rules: { source: string; last_verified: string } | null;
+}
+
+/** The chat's compact register (card `subscriptions`); its facts are on the message. */
+export interface SubscriptionsCardData {
+  as_of: string;
+  totals: SubscriptionTotals;
+  subscriptions: Array<
+    Pick<
+      Subscription,
+      | 'id'
+      | 'merchant'
+      | 'category'
+      | 'amount'
+      | 'cadence'
+      | 'cadence_confirmed'
+      | 'status'
+      | 'new'
+      | 'next_expected'
+      | 'yearly_cost'
+      | 'price_change'
+      | 'check_in'
+      | 'duplicate_of'
+    >
+  >;
+  duplicates: SubscriptionDuplicate[];
 }
 
 export interface ImportDeleted {

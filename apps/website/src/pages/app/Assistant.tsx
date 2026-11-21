@@ -21,6 +21,7 @@ import type {
   LoanCompareCardData,
   NetWorthCardData,
   ReadinessCardData,
+  SubscriptionsCardData,
   WhatIfCardData,
 } from '../../api/types';
 import { FactList, Linkified } from '../../components/domain';
@@ -37,6 +38,7 @@ import {
   useRange,
   useScenarioTitle,
 } from '../../components/loanLook';
+import { SUBSCRIPTION_TONE, useSubscriptionWords } from '../../components/subscriptionLook';
 import { ErrorState, Skeleton, errorMessage, useTitle } from '../../components/ui';
 import { useVoice } from '../../components/useVoice';
 import {
@@ -382,6 +384,8 @@ function ChatCardView({ card }: { card: ChatCard }) {
       return <CreditCard data={card.data} />;
     case 'what_if':
       return <WhatIfCard data={card.data} />;
+    case 'subscriptions':
+      return <SubscriptionsCard data={card.data} />;
     default:
       return null;
   }
@@ -625,6 +629,45 @@ function WhatIfCard({ data }: { data: WhatIfCardData }) {
       )}
       {data.cheapest_plan?.cost != null && <Figure label={t('webInsightsPlanCost')} amount={data.cheapest_plan.cost} />}
     </MoneyCard>
+  );
+}
+
+/** Coach C5 in the chat: the server's totals and each subscription's price and status. */
+function SubscriptionsCard({ data }: { data: SubscriptionsCardData }) {
+  const { t } = useI18n();
+  const words = useSubscriptionWords();
+  return (
+    <Panel
+      aria-label={t('webCoachSubsCardTitle')}
+      title={t('webCoachSubsCardTitle')}
+      action={
+        <Link to="/app/subscriptions" className="text-app-label font-semibold whitespace-nowrap text-cyan-ink hover:underline">
+          {t('webCoachSubsOpen')}
+        </Link>
+      }
+      className="w-full max-w-[560px]"
+    >
+      <dl className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-3">
+        <Figure label={t('webCoachSubsMonthly')} amount={data.totals.monthly} />
+        <Figure label={t('webCoachSubsYearly')} amount={data.totals.yearly} />
+        <TextFigure label={t('webCoachSubsCount')} value={String(data.totals.count)} />
+      </dl>
+      {data.subscriptions.length > 0 && (
+        <ul aria-label={t('webCoachSubsListTitle')} className="mt-3 text-sm">
+          {data.subscriptions.map((sub) => (
+            <li key={sub.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-mist py-2 last:border-b-0">
+              <span className="min-w-0 flex-1 font-semibold break-words">{sub.merchant}</span>
+              <span className="tabular whitespace-nowrap">
+                {t('webCoachSubsAmount', { amount: formatInr(sub.amount), cadence: words.cadence(sub.cadence) })}
+              </span>
+              <StatusPill tone={SUBSCRIPTION_TONE[sub.status] ?? 'slate'} className="h-6 px-2 text-[11.5px]">
+                {sub.new ? t('webCoachSubsNew') : words.status(sub.status)}
+              </StatusPill>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
   );
 }
 

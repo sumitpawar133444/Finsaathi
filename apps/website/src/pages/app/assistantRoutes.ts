@@ -46,6 +46,7 @@ const PATHS: Partial<Record<AssistantRoute, (params: Params) => string>> = {
   transactions: (params) => withQuery('/app/transactions', params, ['month', 'category', 'q']),
   statements: () => '/app/statements',
   category_rules: () => '/app/category-rules',
+  subscriptions: () => '/app/subscriptions',
 };
 
 /** The page an "open" action goes to, or null when the website has no screen for it (the button is not shown). */

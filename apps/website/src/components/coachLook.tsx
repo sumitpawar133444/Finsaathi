@@ -46,7 +46,7 @@ export function TxnAmount({ txn, className }: { txn: Pick<Txn, 'amount' | 'type'
 
 /** Everything that reads transactions, after an upload, a delete or a category fix. */
 export function refreshMoneyViews(client: QueryClient): void {
-  for (const key of ['imports', 'import', 'transactions', 'transactions-similar', 'categories', 'category-rules', 'insights', 'what-if', 'cashflow']) {
+  for (const key of ['imports', 'import', 'transactions', 'transactions-similar', 'categories', 'category-rules', 'insights', 'what-if', 'cashflow', 'subscriptions']) {
     void client.invalidateQueries({ queryKey: [key] });
   }
 }

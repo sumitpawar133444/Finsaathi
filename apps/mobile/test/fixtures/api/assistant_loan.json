@@ -1,6 +1,6 @@
 {
   "conversation": {
-    "id": "f47e200a-c960-4cd6-9681-b225e2a93897",
+    "id": "3fd6341a-8c2a-42c2-81f7-17d980d0745a",
     "title": "I need a car loan of 6.4 lakh",
     "intent": "loan",
     "created_at": "2026-12-02T14:00:00Z",
@@ -8,7 +8,7 @@
     "last_message": "For a car loan of ₹6,40,000 over 60 months, State Bank of India costs the least even at its highest published rate: ₹13,146 to ₹13,441 a month. These rates are indicative; you apply on the lender's own site."
   },
   "user": {
-    "id": "470e18ab-2678-4c8d-8998-364d8cedf1a3",
+    "id": "7bcacce0-8133-4ede-8569-9dfcbae8d34e",
     "role": "user",
     "text": "I need a car loan of 6.4 lakh",
     "intent": "loan",
@@ -18,7 +18,7 @@
     "card": null
   },
   "reply": {
-    "id": "44ba4792-bb1d-4e04-9d6f-e70cf2bb6dfd",
+    "id": "550ec884-de34-494d-b7bc-35f655ed6ec9",
     "role": "saathi",
     "text": "For a car loan of ₹6,40,000 over 60 months, State Bank of India costs the least even at its highest published rate: ₹13,146 to ₹13,441 a month. These rates are indicative; you apply on the lender's own site.",
     "intent": "loan",
@@ -29,7 +29,7 @@
         "label": "Amount to borrow",
         "value": "640000.00",
         "source": "user_message",
-        "source_ref": "conversation_messages/470e18ab-2678-4c8d-8998-364d8cedf1a3#chars=21-29",
+        "source_ref": "conversation_messages/7bcacce0-8133-4ede-8569-9dfcbae8d34e#chars=21-29",
         "observed_at": "2026-12-02T14:00:00+00:00"
       },
       {

@@ -33,6 +33,7 @@ class Intent(StrEnum):
     NET_WORTH = "net_worth"
     CREDIT = "credit"
     INVESTMENT_ADVICE = "investment_advice"
+    SUBSCRIPTIONS = "subscriptions"
     GOAL = "goal"
     PROTECTION = "protection"
     SPECIALIST = "specialist"

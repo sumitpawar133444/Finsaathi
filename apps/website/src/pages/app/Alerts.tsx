@@ -4,9 +4,12 @@ import { useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
 import { api } from '../../api/endpoints';
-import type { SaathiAlert } from '../../api/types';
+import type { SaathiAlert, SubscriptionFeedback } from '../../api/types';
+import { isSubscriptionAlert, useAlertKind, useAlertText } from '../../components/alertLook';
 import { FactList, Linkified, SectionTitle, StatusBadge, useLabel } from '../../components/domain';
 import { useToast } from '../../components/feedback';
+import { moneyFactFormat } from '../../components/moneyLook';
+import { SubscriptionFeedbackButtons } from '../../components/subscriptionLook';
 import { Badge, Button, Card, EmptyState, ErrorState, LinkButton, PageHeader, SkeletonCards, cn, errorMessage, severityTone, useTitle } from '../../components/ui';
 import { useI18n } from '../../i18n/I18nProvider';
 import { formatDate } from '../../lib/format';
@@ -14,6 +17,8 @@ import { formatDate } from '../../lib/format';
 function AlertDetail({ alert, onBack }: { alert: SaathiAlert; onBack: () => void }) {
   const { t, locale } = useI18n();
   const label = useLabel();
+  const kind = useAlertKind();
+  const text = useAlertText()(alert);
   const notify = useToast();
   const queryClient = useQueryClient();
   const update = (next: SaathiAlert) =>
@@ -35,7 +40,15 @@ function AlertDetail({ alert, onBack }: { alert: SaathiAlert; onBack: () => void
     },
     onError: (error) => notify(errorMessage(error, t('errorGeneric')), 'bad'),
   });
-  const suggestions = alert.data.suggestions ?? [];
+  const subscription = isSubscriptionAlert(alert);
+  const all = alert.data.suggestions ?? [];
+  const answers = subscription ? all.filter((suggestion) => suggestion.kind === 'feedback' && suggestion.answer) : [];
+  const suggestions = all.filter((suggestion) => !answers.includes(suggestion));
+  const subscriptionId = typeof alert.data.subscription_id === 'string' ? alert.data.subscription_id : null;
+  const merchant = typeof alert.data.merchant === 'string' ? alert.data.merchant : text.title;
+  const answerLabels = Object.fromEntries(
+    answers.map((suggestion) => [suggestion.answer, suggestion.texts?.[locale] ?? suggestion.text]),
+  ) as Partial<Record<SubscriptionFeedback, string>>;
   const facts = alert.data.facts ?? [];
 
   return (
@@ -46,16 +59,19 @@ function AlertDetail({ alert, onBack }: { alert: SaathiAlert; onBack: () => void
       </button>
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone={severityTone(alert.severity)}>{label('severity_', alert.severity)}</Badge>
-        <span className="text-sm text-muted">{label('alert_', alert.type)}</span>
+        <span className="text-sm text-muted">{kind(alert.type)}</span>
         <StatusBadge status={alert.status} />
       </div>
-      <h2 className="mt-3 text-2xl font-bold">{alert.title}</h2>
-      <p className="mt-2 text-muted">{alert.body}</p>
+      <h2 className="mt-3 text-2xl font-bold">{text.title}</h2>
+      <p className="mt-2 text-muted">{text.body}</p>
       {alert.due_at && <p className="mt-2 text-sm font-semibold">{t('dueBy', { date: formatDate(alert.due_at, locale) })}</p>}
 
-      {(suggestions.length > 0 || alert.data.portal) && (
+      {(suggestions.length > 0 || alert.data.portal || answers.length > 0) && (
         <div className="mt-6">
           <SectionTitle>{t('whatYouCanDo')}</SectionTitle>
+          {answers.length > 0 && subscriptionId && (
+            <SubscriptionFeedbackButtons id={subscriptionId} merchant={merchant} labels={answerLabels} className="mb-3 flex flex-wrap gap-2" />
+          )}
           <ul className="space-y-2">
             {suggestions.map((suggestion, i) => (
               <li key={i} className="flex items-start gap-3 rounded-xl bg-card p-3">
@@ -64,7 +80,7 @@ function AlertDetail({ alert, onBack }: { alert: SaathiAlert; onBack: () => void
                 ) : (
                   <Lightbulb className="mt-0.5 size-5 shrink-0 text-amber" aria-hidden />
                 )}
-                <span className="flex-1">{suggestion.text}</span>
+                <span className="flex-1">{suggestion.texts?.[locale] ?? suggestion.text}</span>
                 {suggestion.kind === 'scam_sos' && (
                   <LinkButton to="/app/scam" size="sm" variant="sos">
                     {t('scamSos')}
@@ -91,11 +107,16 @@ function AlertDetail({ alert, onBack }: { alert: SaathiAlert; onBack: () => void
           {t('moneyOwedTab')}
         </LinkButton>
       )}
+      {subscription && (
+        <LinkButton to="/app/subscriptions" variant="secondary" className="mt-4">
+          {t('webCoachSeeSubscriptions')}
+        </LinkButton>
+      )}
 
       {facts.length > 0 && (
         <div className="mt-6">
           <SectionTitle>{t('evidence')}</SectionTitle>
-          <FactList facts={facts} />
+          <FactList facts={facts} format={subscription ? moneyFactFormat : undefined} />
         </div>
       )}
 
@@ -118,6 +139,7 @@ function AlertDetail({ alert, onBack }: { alert: SaathiAlert; onBack: () => void
 export function Alerts() {
   const { t, locale } = useI18n();
   useTitle(t('alertsTitle'));
+  const alertText = useAlertText();
   const [params, setParams] = useSearchParams();
   const alerts = useQuery({ queryKey: ['alerts'], queryFn: api.alerts });
   const filter = params.get('filter') ?? 'all';
@@ -196,7 +218,7 @@ export function Alerts() {
                       )}
                     />
                     <span className="min-w-0 flex-1">
-                      <span className={cn('block', alert.status === 'new' ? 'font-bold' : 'font-semibold')}>{alert.title}</span>
+                      <span className={cn('block', alert.status === 'new' ? 'font-bold' : 'font-semibold')}>{alertText(alert).title}</span>
                       {alert.due_at && <span className="text-xs text-muted">{t('dueBy', { date: formatDate(alert.due_at, locale) })}</span>}
                     </span>
                     <ChevronRight className="mt-1 size-4 shrink-0 text-muted lg:hidden" aria-hidden />

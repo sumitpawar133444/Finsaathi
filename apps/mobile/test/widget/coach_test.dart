@@ -71,7 +71,7 @@ void main() {
       await tapVisible(tester, find.text(en.evidenceTitle));
       expect(find.text('Money out in the file'), findsOneWidget);
       expect(find.text('₹1,30,486.50'), findsOneWidget);
-      expect(find.textContaining('statement_csv · imports/3d30d41c'), findsWidgets);
+      expect(find.textContaining('statement_csv · imports/c0cb187d'), findsWidgets);
       expect(tester.takeException(), isNull);
 
       await tapVisible(tester, find.text(en.coachViewTransactions));
@@ -113,7 +113,7 @@ void main() {
       await tapVisible(tester, find.byTooltip(en.coachImportDelete));
       await tester.tap(find.widgetWithText(FilledButton, en.coachImportDelete));
       await tester.pumpAndSettle();
-      expect(harness.api.calls['deleteImport'], '3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0');
+      expect(harness.api.calls['deleteImport'], 'c0cb187d-99e1-43aa-b540-e2aabeac1a09');
       expect(find.text(en.coachImportDeleted(19)), findsOneWidget);
       expect(find.text(en.coachImportsEmpty), findsOneWidget);
     });
@@ -160,7 +160,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(en.coachFixTitle), findsOneWidget);
       expect(
-        find.textContaining('statement_csv · imports/3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0#row=27'),
+        find.textContaining('statement_csv · imports/c0cb187d-99e1-43aa-b540-e2aabeac1a09#row=27'),
         findsOneWidget,
       );
       final apply = find.widgetWithText(FilledButton, en.coachFixApply);
@@ -171,7 +171,7 @@ void main() {
       await tester.tap(apply);
       await tester.pumpAndSettle();
       expect(harness.api.calls['recategorise'], {
-        'id': '68110522-d466-4a43-9af8-c9498a33647f',
+        'id': 'dc73f1d5-f89f-417c-986a-2ecb8302d01a',
         'category': 'dining',
         'apply_to': 'this',
       });
@@ -192,7 +192,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(harness.api.calls['similarTransactions'], {
-        'id': '68110522-d466-4a43-9af8-c9498a33647f',
+        'id': 'dc73f1d5-f89f-417c-986a-2ecb8302d01a',
         'category': 'dining',
       });
       expect(find.text(en.coachFixPreviewTitle(2)), findsOneWidget);
@@ -205,7 +205,7 @@ void main() {
       await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text(en.coachFixApply)));
       await tester.pumpAndSettle();
       expect(harness.api.calls['recategorise'], {
-        'id': '68110522-d466-4a43-9af8-c9498a33647f',
+        'id': 'dc73f1d5-f89f-417c-986a-2ecb8302d01a',
         'category': 'dining',
         'apply_to': 'similar',
       });
@@ -241,7 +241,7 @@ void main() {
     expect(find.text(en.coachRuleDeleteConfirm(2)), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, en.coachRuleDelete));
     await tester.pumpAndSettle();
-    expect(harness.api.calls['deleteCategoryRule'], 'ebdf2909-5702-49c5-9b9d-e796417dee14');
+    expect(harness.api.calls['deleteCategoryRule'], '8d5a4ff5-4c15-4765-8015-1800cd869262');
     expect(find.text(en.coachRuleDeleted(2)), findsOneWidget);
     expect(find.text(en.coachRulesEmpty), findsOneWidget);
   });

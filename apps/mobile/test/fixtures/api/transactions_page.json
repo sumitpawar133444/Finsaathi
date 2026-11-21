@@ -1,7 +1,7 @@
 {
   "items": [
     {
-      "id": "16dd72e0-9c3e-46b2-8efb-d06e4bdf30c4",
+      "id": "d465cc1b-c3da-4a16-8a81-9256185342c5",
       "date": "2026-11-22",
       "amount": "1299.00",
       "type": "CREDIT",
@@ -18,18 +18,18 @@
       "category_rule_id": null,
       "is_recurring": false,
       "account": {
-        "id": "47b5651e-6d4e-4eb7-b062-578ab147b467",
+        "id": "4880e783-0098-4c4b-afe2-c606c07692e8",
         "bank": "State Bank of India",
         "masked_number": "XXXX4521",
         "source": "statement"
       },
-      "import_id": "3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0",
+      "import_id": "c0cb187d-99e1-43aa-b540-e2aabeac1a09",
       "source": "statement_csv",
-      "source_ref": "imports/3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0#row=29",
+      "source_ref": "imports/c0cb187d-99e1-43aa-b540-e2aabeac1a09#row=29",
       "observed_at": "2026-12-25T20:00:00+00:00"
     },
     {
-      "id": "68110522-d466-4a43-9af8-c9498a33647f",
+      "id": "dc73f1d5-f89f-417c-986a-2ecb8302d01a",
       "date": "2026-11-14",
       "amount": "420.00",
       "type": "DEBIT",
@@ -46,18 +46,18 @@
       "category_rule_id": null,
       "is_recurring": false,
       "account": {
-        "id": "47b5651e-6d4e-4eb7-b062-578ab147b467",
+        "id": "4880e783-0098-4c4b-afe2-c606c07692e8",
         "bank": "State Bank of India",
         "masked_number": "XXXX4521",
         "source": "statement"
       },
-      "import_id": "3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0",
+      "import_id": "c0cb187d-99e1-43aa-b540-e2aabeac1a09",
       "source": "statement_csv",
-      "source_ref": "imports/3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0#row=27",
+      "source_ref": "imports/c0cb187d-99e1-43aa-b540-e2aabeac1a09#row=27",
       "observed_at": "2026-12-25T20:00:00+00:00"
     },
     {
-      "id": "e94c726c-cf84-4cdd-8192-05b3b5a2834a",
+      "id": "8a6d52fc-b3b5-4e13-a4b3-32013360b24d",
       "date": "2026-11-10",
       "amount": "14200.00",
       "type": "DEBIT",
@@ -74,18 +74,18 @@
       "category_rule_id": null,
       "is_recurring": true,
       "account": {
-        "id": "47b5651e-6d4e-4eb7-b062-578ab147b467",
+        "id": "4880e783-0098-4c4b-afe2-c606c07692e8",
         "bank": "State Bank of India",
         "masked_number": "XXXX4521",
         "source": "statement"
       },
-      "import_id": "3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0",
+      "import_id": "c0cb187d-99e1-43aa-b540-e2aabeac1a09",
       "source": "statement_csv",
-      "source_ref": "imports/3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0#row=26",
+      "source_ref": "imports/c0cb187d-99e1-43aa-b540-e2aabeac1a09#row=26",
       "observed_at": "2026-12-25T20:00:00+00:00"
     },
     {
-      "id": "ce44be01-9868-4675-b984-51aa947c7f14",
+      "id": "b02a1b76-494e-4fd4-b69d-686a804fb599",
       "date": "2026-11-07",
       "amount": "385.00",
       "type": "DEBIT",
@@ -102,18 +102,18 @@
       "category_rule_id": null,
       "is_recurring": false,
       "account": {
-        "id": "47b5651e-6d4e-4eb7-b062-578ab147b467",
+        "id": "4880e783-0098-4c4b-afe2-c606c07692e8",
         "bank": "State Bank of India",
         "masked_number": "XXXX4521",
         "source": "statement"
       },
-      "import_id": "3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0",
+      "import_id": "c0cb187d-99e1-43aa-b540-e2aabeac1a09",
       "source": "statement_csv",
-      "source_ref": "imports/3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0#row=25",
+      "source_ref": "imports/c0cb187d-99e1-43aa-b540-e2aabeac1a09#row=25",
       "observed_at": "2026-12-25T20:00:00+00:00"
     },
     {
-      "id": "fe301c0a-456f-4837-9384-8321dfea29bc",
+      "id": "8e4093ae-2df9-40f8-9106-dc5782b3a9c3",
       "date": "2026-11-03",
       "amount": "25000.00",
       "type": "DEBIT",
@@ -130,18 +130,18 @@
       "category_rule_id": null,
       "is_recurring": true,
       "account": {
-        "id": "47b5651e-6d4e-4eb7-b062-578ab147b467",
+        "id": "4880e783-0098-4c4b-afe2-c606c07692e8",
         "bank": "State Bank of India",
         "masked_number": "XXXX4521",
         "source": "statement"
       },
-      "import_id": "3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0",
+      "import_id": "c0cb187d-99e1-43aa-b540-e2aabeac1a09",
       "source": "statement_csv",
-      "source_ref": "imports/3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0#row=24",
+      "source_ref": "imports/c0cb187d-99e1-43aa-b540-e2aabeac1a09#row=24",
       "observed_at": "2026-12-25T20:00:00+00:00"
     },
     {
-      "id": "2f3a6ced-7f39-4ac8-8d03-ad45af71c6ed",
+      "id": "a36a7395-a3ec-4f38-bd96-9699c807d9f9",
       "date": "2026-11-01",
       "amount": "110000.00",
       "type": "CREDIT",
@@ -158,18 +158,18 @@
       "category_rule_id": null,
       "is_recurring": true,
       "account": {
-        "id": "47b5651e-6d4e-4eb7-b062-578ab147b467",
+        "id": "4880e783-0098-4c4b-afe2-c606c07692e8",
         "bank": "State Bank of India",
         "masked_number": "XXXX4521",
         "source": "statement"
       },
-      "import_id": "3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0",
+      "import_id": "c0cb187d-99e1-43aa-b540-e2aabeac1a09",
       "source": "statement_csv",
-      "source_ref": "imports/3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0#row=23",
+      "source_ref": "imports/c0cb187d-99e1-43aa-b540-e2aabeac1a09#row=23",
       "observed_at": "2026-12-25T20:00:00+00:00"
     },
     {
-      "id": "17e475b3-8371-42b5-981d-23758ca92a29",
+      "id": "79631710-c8e9-4bd0-bbab-f35e22eeb116",
       "date": "2026-10-20",
       "amount": "1840.00",
       "type": "DEBIT",
@@ -186,18 +186,18 @@
       "category_rule_id": null,
       "is_recurring": false,
       "account": {
-        "id": "47b5651e-6d4e-4eb7-b062-578ab147b467",
+        "id": "4880e783-0098-4c4b-afe2-c606c07692e8",
         "bank": "State Bank of India",
         "masked_number": "XXXX4521",
         "source": "statement"
       },
-      "import_id": "3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0",
+      "import_id": "c0cb187d-99e1-43aa-b540-e2aabeac1a09",
       "source": "statement_csv",
-      "source_ref": "imports/3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0#row=22",
+      "source_ref": "imports/c0cb187d-99e1-43aa-b540-e2aabeac1a09#row=22",
       "observed_at": "2026-12-25T20:00:00+00:00"
     },
     {
-      "id": "8e069eee-a06c-4bc5-9141-5e096938e9e0",
+      "id": "1584240f-d394-4195-a791-1218344dba03",
       "date": "2026-10-15",
       "amount": "540.00",
       "type": "DEBIT",
@@ -214,18 +214,18 @@
       "category_rule_id": null,
       "is_recurring": false,
       "account": {
-        "id": "47b5651e-6d4e-4eb7-b062-578ab147b467",
+        "id": "4880e783-0098-4c4b-afe2-c606c07692e8",
         "bank": "State Bank of India",
         "masked_number": "XXXX4521",
         "source": "statement"
       },
-      "import_id": "3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0",
+      "import_id": "c0cb187d-99e1-43aa-b540-e2aabeac1a09",
       "source": "statement_csv",
-      "source_ref": "imports/3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0#row=21",
+      "source_ref": "imports/c0cb187d-99e1-43aa-b540-e2aabeac1a09#row=21",
       "observed_at": "2026-12-25T20:00:00+00:00"
     },
     {
-      "id": "89c431a9-0681-49bf-a1c6-e7b6c144aaad",
+      "id": "675a4eeb-3841-41ce-b169-1d9362ee6ba0",
       "date": "2026-10-10",
       "amount": "14200.00",
       "type": "DEBIT",
@@ -242,18 +242,18 @@
       "category_rule_id": null,
       "is_recurring": true,
       "account": {
-        "id": "47b5651e-6d4e-4eb7-b062-578ab147b467",
+        "id": "4880e783-0098-4c4b-afe2-c606c07692e8",
         "bank": "State Bank of India",
         "masked_number": "XXXX4521",
         "source": "statement"
       },
-      "import_id": "3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0",
+      "import_id": "c0cb187d-99e1-43aa-b540-e2aabeac1a09",
       "source": "statement_csv",
-      "source_ref": "imports/3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0#row=20",
+      "source_ref": "imports/c0cb187d-99e1-43aa-b540-e2aabeac1a09#row=20",
       "observed_at": "2026-12-25T20:00:00+00:00"
     },
     {
-      "id": "6d3f3f8e-1dd4-45c3-a258-8dec74f618a7",
+      "id": "39ea132b-f0df-42f3-a786-ba3100771548",
       "date": "2026-10-06",
       "amount": "612.00",
       "type": "DEBIT",
@@ -270,14 +270,14 @@
       "category_rule_id": null,
       "is_recurring": false,
       "account": {
-        "id": "47b5651e-6d4e-4eb7-b062-578ab147b467",
+        "id": "4880e783-0098-4c4b-afe2-c606c07692e8",
         "bank": "State Bank of India",
         "masked_number": "XXXX4521",
         "source": "statement"
       },
-      "import_id": "3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0",
+      "import_id": "c0cb187d-99e1-43aa-b540-e2aabeac1a09",
       "source": "statement_csv",
-      "source_ref": "imports/3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0#row=19",
+      "source_ref": "imports/c0cb187d-99e1-43aa-b540-e2aabeac1a09#row=19",
       "observed_at": "2026-12-25T20:00:00+00:00"
     }
   ],

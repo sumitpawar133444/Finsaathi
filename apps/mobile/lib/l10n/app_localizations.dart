@@ -3402,13 +3402,13 @@ abstract class AppLocalizations {
   /// No description provided for @coachStatementsMoreSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Upload a bank statement (CSV)'**
+  /// **'Upload a bank statement (PDF or CSV)'**
   String get coachStatementsMoreSubtitle;
 
   /// No description provided for @coachStatementsIntro.
   ///
   /// In en, this message translates to:
-  /// **'Add a bank statement as a CSV file. FinSaathi reads your transactions, skips any it already has and sorts them into categories.'**
+  /// **'Add a bank statement as a PDF or CSV file. FinSaathi reads your transactions, skips any it already has and sorts them into categories.'**
   String get coachStatementsIntro;
 
   /// No description provided for @coachStatementsConsent.
@@ -3420,7 +3420,7 @@ abstract class AppLocalizations {
   /// No description provided for @coachStatementsPick.
   ///
   /// In en, this message translates to:
-  /// **'Choose a CSV file'**
+  /// **'Choose a PDF or CSV file'**
   String get coachStatementsPick;
 
   /// No description provided for @coachStatementsUploading.
@@ -3438,7 +3438,7 @@ abstract class AppLocalizations {
   /// No description provided for @coachStatementsWrongType.
   ///
   /// In en, this message translates to:
-  /// **'FinSaathi can only read CSV statements for now. Download your statement as CSV from your bank and try again.'**
+  /// **'FinSaathi can read PDF and CSV statements. Download your statement as PDF or CSV from your bank and try again.'**
   String get coachStatementsWrongType;
 
   /// No description provided for @coachStatementsSummaryTitle.
@@ -3710,6 +3710,366 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a statement'**
   String get coachHomeAddStatement;
+
+  /// No description provided for @coachPdfPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF has a password'**
+  String get coachPdfPasswordTitle;
+
+  /// No description provided for @coachPdfPasswordBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the statement\'s password (your bank\'s email says what it is). FinSaathi uses it only to open this file and never saves it.'**
+  String get coachPdfPasswordBody;
+
+  /// No description provided for @coachPdfPasswordWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'That password didn\'t open the file. Check it and try again.'**
+  String get coachPdfPasswordWrong;
+
+  /// No description provided for @coachPdfPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF password'**
+  String get coachPdfPasswordLabel;
+
+  /// No description provided for @coachPdfPasswordOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open file'**
+  String get coachPdfPasswordOpen;
+
+  /// No description provided for @coachImportNeedsReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a look'**
+  String get coachImportNeedsReview;
+
+  /// No description provided for @coachImportNeedsReviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'FinSaathi added what it could read, but something doesn\'t match. Check before relying on these totals.'**
+  String get coachImportNeedsReviewBody;
+
+  /// No description provided for @coachReviewBalanceMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The transactions read don\'t add up to the closing balance printed on the statement. Some rows may be missing.'**
+  String get coachReviewBalanceMismatch;
+
+  /// No description provided for @coachReviewGap.
+  ///
+  /// In en, this message translates to:
+  /// **'Difference to explain'**
+  String get coachReviewGap;
+
+  /// No description provided for @coachReviewScanned.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF looks scanned, so it has no text to read. Download the bank\'s own PDF or a CSV instead.'**
+  String get coachReviewScanned;
+
+  /// No description provided for @coachReviewRowsDropped.
+  ///
+  /// In en, this message translates to:
+  /// **'Some suggested rows were left out because their amounts aren\'t in the file.'**
+  String get coachReviewRowsDropped;
+
+  /// No description provided for @coachImportSmsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank SMS'**
+  String get coachImportSmsName;
+
+  /// No description provided for @coachImportUnreadableSms.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS {row}: {reason}'**
+  String coachImportUnreadableSms(String row, String reason);
+
+  /// No description provided for @coachStatementsPasteSms.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste bank SMS'**
+  String get coachStatementsPasteSms;
+
+  /// No description provided for @coachSmsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste bank SMS'**
+  String get coachSmsTitle;
+
+  /// No description provided for @coachSmsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy your bank\'s transaction SMS and paste them here, one SMS per block with an empty line between them. You can also share an SMS to FinSaathi.'**
+  String get coachSmsIntro;
+
+  /// No description provided for @coachSmsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste SMS here'**
+  String get coachSmsHint;
+
+  /// No description provided for @coachSmsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No SMS yet} =1{1 SMS} other{{count} SMS}}'**
+  String coachSmsCount(int count);
+
+  /// No description provided for @coachSmsTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {max} SMS at a time.'**
+  String coachSmsTooMany(int max);
+
+  /// No description provided for @coachSmsConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'These are my own bank SMS; FinSaathi reads only the transactions and deletes them when I delete the import'**
+  String get coachSmsConsent;
+
+  /// No description provided for @coachSmsSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Read these SMS'**
+  String get coachSmsSubmit;
+
+  /// No description provided for @coachSmsAutoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'FinSaathi doesn\'t read your SMS inbox by itself. Reading bank SMS automatically on Android needs Google Play approval, so for now paste or share them.'**
+  String get coachSmsAutoNote;
+
+  /// No description provided for @coachSmsSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS read'**
+  String get coachSmsSummaryTitle;
+
+  /// No description provided for @coachSmsSent.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS sent'**
+  String get coachSmsSent;
+
+  /// No description provided for @coachSmsIgnored.
+  ///
+  /// In en, this message translates to:
+  /// **'Left out (OTPs, offers, declined)'**
+  String get coachSmsIgnored;
+
+  /// No description provided for @coachSmsLeftOutNote.
+  ///
+  /// In en, this message translates to:
+  /// **'OTPs, offers and declined payments aren\'t transactions, so they are left out.'**
+  String get coachSmsLeftOutNote;
+
+  /// No description provided for @coachSubsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions'**
+  String get coachSubsTitle;
+
+  /// No description provided for @coachSubsMoreSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What you pay for every month or year'**
+  String get coachSubsMoreSubtitle;
+
+  /// No description provided for @coachSubsMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'A month'**
+  String get coachSubsMonthly;
+
+  /// No description provided for @coachSubsYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'A year'**
+  String get coachSubsYearly;
+
+  /// No description provided for @coachSubsCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions counted'**
+  String get coachSubsCounted;
+
+  /// No description provided for @coachSubsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'FinSaathi finds subscriptions in your linked accounts, statements and SMS. It can\'t tell whether you still use one, so it asks you.'**
+  String get coachSubsNote;
+
+  /// No description provided for @coachSubsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No subscriptions found yet. Add a statement or bank SMS so FinSaathi can look.'**
+  String get coachSubsEmpty;
+
+  /// No description provided for @coachSubsNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next charge expected {date}'**
+  String coachSubsNext(String date);
+
+  /// No description provided for @coachSubsLastSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Last charged {date}'**
+  String coachSubsLastSeen(String date);
+
+  /// No description provided for @coachSubsPriceChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Price went up from {from} to {to}'**
+  String coachSubsPriceChange(String from, String to);
+
+  /// No description provided for @coachSubsMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 expected charge didn\'t come} other{{count} expected charges didn\'t come}}'**
+  String coachSubsMissed(int count);
+
+  /// No description provided for @coachSubsCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Still using it? Tell FinSaathi below.'**
+  String get coachSubsCheckIn;
+
+  /// No description provided for @coachSubsSeenOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Seen once so far'**
+  String get coachSubsSeenOnce;
+
+  /// No description provided for @coachSubsDuplicatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You may be paying twice'**
+  String get coachSubsDuplicatesTitle;
+
+  /// No description provided for @coachSubsDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'{merchants}: {yearly} a year together. Do you need all of them?'**
+  String coachSubsDuplicate(String merchants, String yearly);
+
+  /// No description provided for @coachSubsAmountCadence.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} · {cadence}'**
+  String coachSubsAmountCadence(String amount, String cadence);
+
+  /// No description provided for @coachSubsCadenceMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get coachSubsCadenceMonthly;
+
+  /// No description provided for @coachSubsCadenceQuarterly.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 3 months'**
+  String get coachSubsCadenceQuarterly;
+
+  /// No description provided for @coachSubsCadenceAnnual.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get coachSubsCadenceAnnual;
+
+  /// No description provided for @coachSubsStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get coachSubsStatusActive;
+
+  /// No description provided for @coachSubsStatusNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get coachSubsStatusNew;
+
+  /// No description provided for @coachSubsStatusPriceChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Price went up'**
+  String get coachSubsStatusPriceChanged;
+
+  /// No description provided for @coachSubsStatusMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed a charge'**
+  String get coachSubsStatusMissed;
+
+  /// No description provided for @coachSubsStatusStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Seems stopped'**
+  String get coachSubsStatusStopped;
+
+  /// No description provided for @coachSubsStatusUnused.
+  ///
+  /// In en, this message translates to:
+  /// **'Not using'**
+  String get coachSubsStatusUnused;
+
+  /// No description provided for @coachSubsStatusIgnored.
+  ///
+  /// In en, this message translates to:
+  /// **'Ignored'**
+  String get coachSubsStatusIgnored;
+
+  /// No description provided for @coachSubsUsing.
+  ///
+  /// In en, this message translates to:
+  /// **'Still using'**
+  String get coachSubsUsing;
+
+  /// No description provided for @coachSubsNotUsing.
+  ///
+  /// In en, this message translates to:
+  /// **'Not using'**
+  String get coachSubsNotUsing;
+
+  /// No description provided for @coachSubsIgnore.
+  ///
+  /// In en, this message translates to:
+  /// **'Ignore'**
+  String get coachSubsIgnore;
+
+  /// No description provided for @coachSubsSavedUsing.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks. FinSaathi will check again later.'**
+  String get coachSubsSavedUsing;
+
+  /// No description provided for @coachSubsSavedNotUsing.
+  ///
+  /// In en, this message translates to:
+  /// **'Noted. FinSaathi will remind you to cancel it.'**
+  String get coachSubsSavedNotUsing;
+
+  /// No description provided for @coachSubsSavedIgnore.
+  ///
+  /// In en, this message translates to:
+  /// **'OK. FinSaathi won\'t alert you about it.'**
+  String get coachSubsSavedIgnore;
+
+  /// No description provided for @coachSubsRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Thresholds: {source}, checked {date}'**
+  String coachSubsRules(String source, String date);
+
+  /// No description provided for @coachSubsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'See subscriptions'**
+  String get coachSubsOpen;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

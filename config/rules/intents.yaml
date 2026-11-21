@@ -111,6 +111,22 @@ intents:
       - '\b(buy|sell|invest\w*)\b.{0,30}\b(stocks?|shares|mutual\s+funds?|index\s+funds?|etfs?|ipos?|nfos?|crypto\w*|bitcoin)\b'
       - '\bshould\s+i\s+(buy|sell|hold|exit)\b.{0,30}\b(stocks?|shares?|funds?|etfs?|units)\b'
 
+  # C5 (added 2026-11-21, config/rules/subscriptions.yaml). Above cashflow and afford: "what am I paying for every
+  # month" asks for the subscription register, not a balance or a purchase.
+  - name: subscriptions
+    priority: 58
+    keywords:
+      en: [my subscriptions, subscriptions, subscription, what am i paying for every month, what do i pay every month,
+           paying every month, recurring payments, recurring charges, autopay, auto debit, auto-debit, still using,
+           cancel netflix, cancel spotify, ott subscriptions]
+      hinglish: [mere subscriptions, mera subscription, har mahine kya katta, har mahine kitna katta, har mahine kya kat,
+                 har mahine kitna kat, subscription kitne]
+      hi: [सब्सक्रिप्शन, हर महीने क्या कटता, हर महीने कितना कटता, हर महीने क्या कट, ऑटो पे, ऑटोपे]
+      mr: [सबस्क्रिप्शन, दर महिन्याला काय कापले, दर महिन्याला किती कापले, दरमहा काय कापले, ऑटो पे]
+    patterns:
+      - '\bwhat\s+(am\s+i|do\s+i|i\s+am)\s+pay(ing)?\s+(for\s+)?(every|each|a|per)\s+month\b'
+      - '\b(monthly|recurring)\s+(subscriptions?|charges|debits)\b'
+
   # M12. Above goal: "meri bachat kitni hai" asks what is saved, not about a goal ("बचत" is a goal keyword).
   - name: net_worth
     priority: 66

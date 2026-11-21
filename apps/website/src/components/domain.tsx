@@ -38,6 +38,7 @@ const SOURCE_KEYS: Array<[RegExp, string]> = [
   [/^vault/, 'source_vault'],
   [/^document:/, 'source_document'],
   [/^statement_/, 'webCoachSourceStatement'],
+  [/^sms$/, 'webCoachSourceSms'],
 ];
 
 export function useSourceName() {

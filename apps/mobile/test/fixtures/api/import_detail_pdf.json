@@ -1,0 +1,102 @@
+{
+  "id": "e26c827a-ad36-40d3-8648-f27678b422c8",
+  "kind": "pdf",
+  "status": "completed",
+  "original_name": "hdfc_statement.pdf",
+  "content_type": "application/pdf",
+  "size_bytes": 2363,
+  "sha256": "9f56b2276ec572fb3782f9209af93265d1ccf051db124c3a6e7c5c3c720ef479",
+  "profile": "hdfc",
+  "bank": "HDFC Bank",
+  "masked_account": "XXXX6630",
+  "account_id": "e33e08c7-8d21-4a79-8459-d3185014f007",
+  "imported_at": "2026-12-25T20:00:00+00:00",
+  "period": {
+    "from": "2026-10-01",
+    "to": "2026-11-26"
+  },
+  "rows": {
+    "parsed": 10,
+    "added": 10,
+    "duplicate": 0,
+    "unreadable": 0
+  },
+  "totals": {
+    "debit": "15071.10",
+    "credit": "170000.00"
+  },
+  "closing_balance": "169928.90",
+  "consent": {
+    "id": "15d513c4-cdc5-4a80-ae4e-f3c11a1a5bd9",
+    "purpose": "statement_import",
+    "used_by": [
+      "transactions_view",
+      "spending_insights",
+      "cashflow_what_if"
+    ],
+    "text_version": "2026-11-21",
+    "granted_at": "2026-12-25T20:00:00+00:00",
+    "revoked_at": null
+  },
+  "review": [],
+  "unreadable_rows": [],
+  "consent_text": "Let FinSaathi read the statement you upload to list and categorise your transactions, and to use them in your spending insights and what-ifs. The file is stored encrypted. Deleting the upload deletes the file and every transaction read from it.",
+  "facts": [
+    {
+      "key": "rows_parsed",
+      "label": "Transactions read from the file",
+      "value": 10,
+      "source": "statement_pdf",
+      "source_ref": "imports/e26c827a-ad36-40d3-8648-f27678b422c8",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "key": "rows_added",
+      "label": "Transactions added",
+      "value": 10,
+      "source": "statement_pdf",
+      "source_ref": "imports/e26c827a-ad36-40d3-8648-f27678b422c8",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "key": "rows_duplicate",
+      "label": "Duplicates skipped (already held)",
+      "value": 0,
+      "source": "statement_pdf",
+      "source_ref": "imports/e26c827a-ad36-40d3-8648-f27678b422c8",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "key": "rows_unreadable",
+      "label": "Rows that couldn't be read",
+      "value": 0,
+      "source": "statement_pdf",
+      "source_ref": "imports/e26c827a-ad36-40d3-8648-f27678b422c8",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "key": "debit_total",
+      "label": "Money out in the file",
+      "value": "15071.10",
+      "source": "statement_pdf",
+      "source_ref": "imports/e26c827a-ad36-40d3-8648-f27678b422c8#totals",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "key": "credit_total",
+      "label": "Money in, in the file",
+      "value": "170000.00",
+      "source": "statement_pdf",
+      "source_ref": "imports/e26c827a-ad36-40d3-8648-f27678b422c8#totals",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "key": "closing_balance",
+      "label": "Balance on the last row",
+      "value": "169928.90",
+      "source": "statement_pdf",
+      "source_ref": "imports/e26c827a-ad36-40d3-8648-f27678b422c8#balance",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    }
+  ]
+}

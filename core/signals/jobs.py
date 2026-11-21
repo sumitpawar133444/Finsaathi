@@ -39,9 +39,19 @@ from core.signals.coverage_gap import benchmark_for, find_coverage_gaps, gap_tit
 from core.signals.fraud import FlaggedPayment, clock_text, fraud_reasons, total_of
 from core.signals.readiness import ReadinessResult, compute_readiness
 from core.signals.renewal_guard import notice_text, renewal_notice
+from core.signals.subscriptions import ALERT_TYPES as SUBSCRIPTION_ALERT_TYPES
+from core.signals.subscriptions import drafts_for as subscription_drafts
 from db.models import ReadinessScore, User
 
-ALERT_TYPES = ("emi_bounce", "coverage_gap", "renewal", "bill_shock", "new_subscription", "fraud")
+ALERT_TYPES = (
+    "emi_bounce",
+    "coverage_gap",
+    "renewal",
+    "bill_shock",
+    "new_subscription",
+    "fraud",
+    *SUBSCRIPTION_ALERT_TYPES,
+)
 
 
 @dataclass
@@ -102,6 +112,7 @@ def signals_for_user(session: Session, user: User, now: datetime, gateway: ToolG
         *_policy_alerts(session, user, now),
         *_bill_alerts(session, user, now),
         *_fraud_alerts(session, gateway or default_gateway(), user, now),
+        *subscription_drafts(session, user, now),
     ]
     return UserSignals(readiness=readiness, alerts=sync_alerts(session, user.id, ALERT_TYPES, drafts))
 

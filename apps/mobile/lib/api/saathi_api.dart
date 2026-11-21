@@ -126,19 +126,31 @@ abstract interface class SaathiApi {
   /// [skip]: recurring payment ids to leave out.
   Future<WhatIfResult> whatIf({int salaryDelayDays = 0, List<String> skip = const []});
 
-  // Statement uploads (Coach C1). [agree]: the user read the consent wording and agrees to the upload.
-  /// Throws an [ApiException] with status 413 (too big), 415 (not a CSV) or 422 (nothing readable, or no consent).
+  // Statement uploads (Coach C1-C3). [agree]: the user read the consent wording and agrees to the upload.
+  /// Throws an [ApiException] with status 413 (too big), 415 (not a CSV or PDF) or 422 (nothing readable, no
+  /// consent, or code "pdf_password_required" when a protected PDF's [password] is missing or wrong). The password
+  /// is sent once with the file and never kept.
   Future<StatementImport> uploadImport(
     List<int> bytes,
     String name, {
     required bool agree,
+    String? password,
     void Function(int sent, int total)? onProgress,
   });
+
+  /// Pasted or shared bank SMS as one upload of kind "sms" (POST /imports/sms).
+  Future<StatementImport> importSms(List<SmsIn> messages, {required bool agree});
   Future<ImportList> imports();
   Future<StatementImport> getImport(String id);
 
   /// Deletes the upload, its file and its transactions; returns how many transactions went.
   Future<int> deleteImport(String id);
+
+  // Subscriptions (Coach C5)
+  Future<SubscriptionRegister> subscriptions();
+
+  /// The user's answer to "still using it?": [feedback] is "using", "not_using" or "ignore".
+  Future<Subscription> subscriptionFeedback(String id, String feedback);
 
   // Transactions and learned categories (Coach C4)
   Future<TxnPage> transactions({TxnFilter filter = const TxnFilter(), int page = 1});

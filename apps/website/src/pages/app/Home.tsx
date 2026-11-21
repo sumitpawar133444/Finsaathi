@@ -9,11 +9,12 @@ import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 
 import { api } from '../../api/endpoints';
-import type { AccountCashflow, CaseView, Consent, FamilyOverview } from '../../api/types';
-import { alertLook } from '../../components/alertLook';
+import type { AccountCashflow, CaseView, Consent, FamilyOverview, SubscriptionFeedback } from '../../api/types';
+import { alertLook, isSubscriptionAlert, useAlertKind, useAlertText } from '../../components/alertLook';
 import { BalanceChart, useShortDay, type ChartMarker } from '../../components/BalanceChart';
 import { useLabel } from '../../components/domain';
 import { activeByPriority, GOALS_KEY, goalIcon, GoalProgress } from '../../components/goalLook';
+import { SubscriptionFeedbackButtons } from '../../components/subscriptionLook';
 import { ErrorState, Skeleton, useTitle } from '../../components/ui';
 import { Avatar, IconTile, Panel, ReadinessRing, SetupChecklist, StatusPill, cx, dsButton, ic, icSm } from '../../ds';
 import { useI18n } from '../../i18n/I18nProvider';
@@ -442,8 +443,9 @@ function useNow(): number {
 }
 
 function AttentionPanel() {
-  const { t } = useI18n();
-  const label = useLabel();
+  const { t, locale } = useI18n();
+  const kind = useAlertKind();
+  const alertText = useAlertText();
   const now = useNow();
   const daysUntil = (when: string) => Math.ceil((new Date(when).getTime() - now) / 86_400_000);
   const alerts = useQuery({ queryKey: ['alerts'], queryFn: api.alerts });
@@ -468,20 +470,44 @@ function AttentionPanel() {
           {top.map((alert, index) => {
             const { Icon, tone } = alertLook(alert);
             const ahead = alert.due_at ? daysUntil(alert.due_at) : null;
+            const text = alertText(alert);
+            const subscription = isSubscriptionAlert(alert);
+            const suggestions = subscription ? (alert.data.suggestions ?? []) : [];
+            const tips = suggestions.filter((suggestion) => suggestion.kind !== 'feedback');
+            const answers = Object.fromEntries(
+              suggestions
+                .filter((suggestion) => suggestion.kind === 'feedback' && suggestion.answer)
+                .map((suggestion) => [suggestion.answer, suggestion.texts?.[locale] ?? suggestion.text]),
+            ) as Partial<Record<SubscriptionFeedback, string>>;
+            const subscriptionId = typeof alert.data.subscription_id === 'string' ? alert.data.subscription_id : null;
             return (
               <li key={alert.id} className="flex items-center gap-3.5 border-t border-mist py-3 first:border-t-0 max-tabs:flex-wrap">
                 <IconTile tone={tone} size={36}>
                   <Icon {...icSm} />
                 </IconTile>
                 <div className="min-w-0 flex-1 max-tabs:basis-[calc(100%-52px)]">
-                  <b className="block text-[14.5px]">{alert.title}</b>
-                  <span className="line-clamp-1 text-app-label text-slate">{alert.body}</span>
+                  <b className="block text-[14.5px]">{text.title}</b>
+                  <span className="line-clamp-1 text-app-label text-slate">{text.body}</span>
+                  {tips.map((tip, i) => (
+                    <span key={i} className="block text-app-label text-slate">
+                      {tip.texts?.[locale] ?? tip.text}
+                    </span>
+                  ))}
+                  {subscriptionId && Object.keys(answers).length > 0 && (
+                    <SubscriptionFeedbackButtons
+                      id={subscriptionId}
+                      merchant={typeof alert.data.merchant === 'string' ? alert.data.merchant : text.title}
+                      labels={answers}
+                      className="mt-2 flex flex-wrap gap-1.5"
+                    />
+                  )}
                 </div>
                 <span className="w-28 shrink-0 text-sm text-slate max-tabs:hidden">
-                  {ahead !== null && ahead > 0 ? t('dashDaysAhead', { count: ahead }) : label('alert_', alert.type)}
+                  {ahead !== null && ahead > 0 ? t('dashDaysAhead', { count: ahead }) : kind(alert.type)}
                 </span>
                 <Link
-                  to={`/app/alerts?id=${alert.id}`}
+                  to={subscription ? '/app/subscriptions' : `/app/alerts?id=${alert.id}`}
+                  aria-label={subscription ? t('webCoachReviewSubscriptionsFor', { title: text.title }) : undefined}
                   className={dsButton(
                     // The most urgent item gets the one primary button (v1 web/dashboard).
                     index === 0 ? 'ink' : 'ghost',

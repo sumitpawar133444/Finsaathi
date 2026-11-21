@@ -71,6 +71,8 @@ IMPORT_KINDS: Final = ("csv", "pdf", "sms")
 IMPORT_STATUSES: Final = ("completed", "needs_review", "failed")
 # How a learned category rule recognises a transaction (C4).
 RULE_MATCH_KINDS: Final = ("counterparty", "narration_contains", "upi_handle")
+# The user's answer to "still using it?" for a subscription (C5).
+SUBSCRIPTION_ANSWERS: Final = ("using", "not_using", "ignore")
 
 
 def _user_fk(ondelete: str = "CASCADE") -> ForeignKey:
@@ -683,6 +685,9 @@ class StatementImport(RecordMixin, Base):
         EncryptedJSON("statement_imports.errors"), nullable=False, default=list
     )
     imported_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
+    # Why the upload has status "needs_review" (C2): a failed balance check with the gap, a scan without text.
+    # Codes and amounts only, no narrations.
+    review: Mapped[list[dict[str, Any]]] = mapped_column(JSONType, nullable=False, default=list)
 
 
 class UserCategoryRule(RecordMixin, Base):
@@ -710,6 +715,33 @@ class UserCategoryRule(RecordMixin, Base):
     created_from_txn: Mapped[uuid.UUID | None] = mapped_column(Uuid)
     hits: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     disabled_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+# --- Subscriptions (FinSaathi Coach C5) -----------------------------------------------------------------------
+
+
+class SubscriptionFeedback(RecordMixin, Base):
+    """The user's answer about one subscription in their register (core/signals/subscriptions.py): still using it,
+    not using it (Saathi keeps a cancel reminder with the yearly cost), or ignore (no more alerts about it). The
+    register itself is recomputed from transactions; only answers are stored. One row per subscription, updated
+    when the user answers again; each answer is audited."""
+
+    __tablename__ = "subscription_feedback"
+    __table_args__ = (
+        one_of("answer", SUBSCRIPTION_ANSWERS),
+        UniqueConstraint("user_id", "subscription_id"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, _user_fk(), nullable=False, index=True)
+    # The register's stable id for the subscription (from the user, the account and the merchant).
+    subscription_id: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False)
+    answer: Mapped[str] = mapped_column(String(10), nullable=False)
+    answered_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
+    # What the subscription was when the user answered, so the cancel reminder survives the charges stopping.
+    merchant: Mapped[str] = mapped_column(EncryptedString("subscription_feedback.merchant"), nullable=False)
+    amount: Mapped[Decimal] = mapped_column(Money(), nullable=False)
+    cadence: Mapped[str] = mapped_column(String(10), nullable=False)
+    yearly_cost: Mapped[Decimal] = mapped_column(Money(), nullable=False)
 
 
 # --- Audit ledger ---------------------------------------------------------------------------------------------

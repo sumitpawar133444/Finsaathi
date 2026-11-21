@@ -5,17 +5,19 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
-from typing import Literal
+from typing import Any, Literal
 
 TxnType = Literal["DEBIT", "CREDIT"]
 
 
 class ImportFileError(Exception):
-    """An upload Saathi can't take: the HTTP status says why (413 too big, 415 wrong type, 422 unreadable)."""
+    """An upload Saathi can't take: the HTTP status says why (413 too big, 415 wrong type, 422 unreadable). `code`
+    names the cases an app handles on its own (`pdf_password_required`: ask for the PDF's password)."""
 
-    def __init__(self, message: str, status: int = 422) -> None:
+    def __init__(self, message: str, status: int = 422, code: str | None = None) -> None:
         super().__init__(message)
         self.status = status
+        self.code = code
 
 
 @dataclass(frozen=True)
@@ -23,7 +25,8 @@ class RawTxn:
     """One transaction as read from a statement, before categories and duplicates are worked out.
 
     `row` is the 1-based line of the file it came from; the service turns it into the source_ref
-    `imports/<id>#row=<n>`.
+    `imports/<id>#row=<n>`. Parsers that know a finer place set `locator` instead ("page=2&line=14" for a PDF,
+    "sms=7" for the 7th SMS of a batch), giving `imports/<id>#<locator>`.
     """
 
     row: int
@@ -36,8 +39,11 @@ class RawTxn:
     reference: str | None = None
     value_date: date | None = None
     account_hint: str | None = None
-    # Statements don't state a counterparty separately; only the narration has it.
+    # Statements don't state a counterparty separately; only the narration has it. SMS name the merchant or UPI ID.
     counterparty: str | None = None
+    locator: str | None = None
+    # The bank the row's account is with, when one upload spans several (an SMS batch); else the upload's bank.
+    bank: str | None = None
 
 
 @dataclass(frozen=True)
@@ -45,9 +51,13 @@ class UnreadableRow:
     row: int
     reason: str
     text: str
+    locator: str | None = None
 
     def as_dict(self) -> dict[str, object]:
-        return {"row": self.row, "reason": self.reason, "text": self.text}
+        found: dict[str, object] = {"row": self.row, "reason": self.reason, "text": self.text}
+        if self.locator:
+            found["where"] = self.locator
+        return found
 
 
 @dataclass
@@ -63,6 +73,13 @@ class ParseResult:
     header_row: int = 0
     delimiter: str = ","
     encoding: str = "utf-8"
+    # Printed on the statement (PDF): the balance before the first and after the last transaction.
+    opening_balance: Decimal | None = None
+    stated_closing_balance: Decimal | None = None
+    # Why the import needs a person to look at it (a balance check that failed, a scan with no text): each entry has
+    # a `code`, a `detail` and the numbers behind it.
+    review: list[dict[str, Any]] = field(default_factory=list)
+    pages: int = 0
 
     @property
     def debit_total(self) -> Decimal:
@@ -78,6 +95,6 @@ class ParseResult:
         (oldest first, or newest first when the statement runs backwards)."""
         with_balance = [row for row in self.rows if row.balance is not None]
         if not with_balance:
-            return None
+            return self.stated_closing_balance
         backwards = with_balance[0].txn_date > with_balance[-1].txn_date
         return max(with_balance, key=lambda row: (row.txn_date, -row.row if backwards else row.row)).balance

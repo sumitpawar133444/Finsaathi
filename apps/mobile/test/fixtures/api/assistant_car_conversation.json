@@ -1,5 +1,5 @@
 {
-  "id": "48a385ab-a54e-459c-b686-6c18bd33b748",
+  "id": "c0196bcd-9b19-43bc-96cb-11149241c4c3",
   "title": "I want to buy a car",
   "intent": "afford",
   "created_at": "2026-12-02T14:00:00Z",
@@ -7,7 +7,7 @@
   "last_message": "Not now: paying ₹8,00,000 for the car would eat into your emergency savings, and no loan passes the safety checks at the lenders' highest published rates. Let's first free up some cash each month.",
   "messages": [
     {
-      "id": "8fa39331-32ef-424e-a26a-dc3eda7f05ba",
+      "id": "1dcbac80-dcd0-4e0c-bdf5-08ef5fa43523",
       "role": "user",
       "text": "I want to buy a car",
       "intent": "afford",
@@ -17,7 +17,7 @@
       "card": null
     },
     {
-      "id": "bbbb4a4e-f98d-475c-a150-a7a5e54442ea",
+      "id": "7c2a7d68-c491-4aaf-9487-6b9ed494abfc",
       "role": "saathi",
       "text": "Sure. Roughly how much will the car cost? A rough figure is fine.",
       "intent": "afford",
@@ -27,7 +27,7 @@
       "card": null
     },
     {
-      "id": "1958579b-19a2-4567-8aba-54f43506eeed",
+      "id": "8acd4a35-6dd1-45d6-9538-73631961e495",
       "role": "user",
       "text": "8 lakh",
       "intent": "afford",
@@ -37,7 +37,7 @@
       "card": null
     },
     {
-      "id": "c1d907cc-3c34-4076-bebf-7c0862ec5a5e",
+      "id": "ee292971-4e05-459b-a0c6-5b3b8e70ad4d",
       "role": "saathi",
       "text": "Not now: paying ₹8,00,000 for the car would eat into your emergency savings, and no loan passes the safety checks at the lenders' highest published rates. Let's first free up some cash each month.",
       "intent": "afford",
@@ -48,7 +48,7 @@
           "label": "Price",
           "value": "800000.00",
           "source": "user_message",
-          "source_ref": "conversation_messages/1958579b-19a2-4567-8aba-54f43506eeed#chars=0-6",
+          "source_ref": "conversation_messages/8acd4a35-6dd1-45d6-9538-73631961e495#chars=0-6",
           "observed_at": "2026-12-02T14:00:00+00:00"
         },
         {
