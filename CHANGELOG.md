@@ -1,5 +1,19 @@
 # Changelog
 
+## Live sign-in on the SQLite demo deployment
+
+### Fixed
+- **Sign-in failed with a 500 while demo data loaded:** on SQLite (the Render demo), "Load the Priya demo data" held
+  the database's only write lock for over a minute while it parsed her 12-month PDF, and every code request in that
+  time failed after Python's 5 s lock wait. The seed now parses her statements before its first write (and once per
+  process), SQLite waits up to 30 s for the lock and runs in WAL mode, a still-locked database answers `503`
+  `{code: "busy"}` with `Retry-After` instead of a bare 500, and a second seed while one runs gets `409`
+  `seed_running` at once.
+- **Cold starts on the website:** the login page wakes the API (`GET /health`) as it opens, retries sign-in calls
+  on a 502/504 or a `busy`/platform 503, says the server is waking up after 6 s, and says it is starting up or busy
+  instead of "Something went wrong" if it stays down. The demo-data buttons show that loading is in progress and
+  hold sign-in until it finishes.
+
 ## Website: a calmer, grouped sidebar
 
 ### Changed

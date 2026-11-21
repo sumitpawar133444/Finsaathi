@@ -1,14 +1,20 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import authVerify from '../../../mobile/test/fixtures/api/auth_verify.json';
 import me from '../../../mobile/test/fixtures/api/me.json';
-import { safeNext } from '../pages/public/Login';
+import { safeNext, WAKING_HINT_MS } from '../pages/public/Login';
 import { fakeApi, renderAt, SIGNED_IN, status } from './harness';
 
 const SENT = { sent_to: '+91 ••••• 0101', expires_at: '2026-12-02T14:05:00Z', resend_after_seconds: 30 };
 const VERIFIED = { ...authVerify, refresh_token: null };
+
+/** What the proxy (no body) or the API (`busy`) answers while the server wakes; Retry-After 0 keeps tests fast. */
+function unavailable(code: number, body?: unknown): Response {
+  const headers = { 'Retry-After': '0', 'content-type': body === undefined ? 'text/plain' : 'application/json' };
+  return new Response(body === undefined ? 'Bad Gateway' : JSON.stringify(body), { status: code, headers });
+}
 
 function signedOut(extra: Record<string, unknown> = {}) {
   return fakeApi({ ...SIGNED_IN, 'POST /auth/refresh': status(401), 'POST /auth/otp/request': SENT, ...extra });
@@ -175,6 +181,72 @@ describe('log in', () => {
     expect(await screen.findByRole('heading', { name: 'Log in to FinSaathi' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/login');
     expect(router.state.location.search).toBe(`?next=${encodeURIComponent('/app/family')}`);
+  });
+
+  it('rides out a cold start: tries again on a 502 and a busy 503, then asks for the code', async () => {
+    let n = 0;
+    const calls = signedOut({
+      'POST /auth/otp/request': () => (++n === 1 ? unavailable(502) : n === 2 ? unavailable(503, { detail: { code: 'busy' } }) : SENT),
+    });
+    const user = userEvent.setup();
+    renderAt('/login');
+    await askForCode(user);
+    expect(calls.filter((call) => call.path === '/auth/otp/request')).toHaveLength(3);
+    expect(calls.some((call) => call.method === 'GET' && call.path === '/health')).toBe(true);
+  });
+
+  it('says the server is starting up, not "something went wrong", when it stays unavailable', async () => {
+    const calls = signedOut({ 'POST /auth/otp/request': () => unavailable(503) });
+    const user = userEvent.setup();
+    renderAt('/login');
+    await user.type(await screen.findByRole('textbox', { name: 'Mobile number' }), '0000000301');
+    await user.click(screen.getByRole('button', { name: 'Send code' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent("Saathi's server is starting up or busy. Wait a minute, then try again.");
+    expect(calls.filter((call) => call.path === '/auth/otp/request')).toHaveLength(4);
+    expect(screen.getByRole('button', { name: 'Send code' })).toBeEnabled();
+  });
+
+  it('says the server is waking up while the first answer is slow', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      let answer: (value: unknown) => void = () => undefined;
+      signedOut({ 'POST /auth/otp/request': () => new Promise((resolve) => (answer = resolve)) });
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      renderAt('/login');
+      await user.type(await screen.findByRole('textbox', { name: 'Mobile number' }), '0000000301');
+      await user.click(screen.getByRole('button', { name: 'Send code' }));
+      expect(screen.queryByText(/Waking up Saathi's server/)).not.toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(WAKING_HINT_MS));
+      expect(await screen.findByText(/Waking up Saathi's server/)).toBeInTheDocument();
+      answer(SENT);
+      expect(await screen.findByRole('heading', { name: 'Enter the code' })).toBeInTheDocument();
+      expect(screen.queryByText(/Waking up Saathi's server/)).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('holds sign-in while the demo data loads, and says so if it is already loading', async () => {
+    let finish: (value: unknown) => void = () => undefined;
+    let seeds = 0;
+    signedOut({
+      'POST /dev/seed/priya': () =>
+        ++seeds === 1 ? new Promise((resolve) => (finish = resolve)) : status(409, { detail: { code: 'seed_running', message: 'Loading.' } }),
+    });
+    const user = userEvent.setup();
+    renderAt('/login');
+    await user.click(await screen.findByRole('button', { name: 'Load the Priya demo data' }));
+    expect(await screen.findByText(/Loading the demo data/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Send code' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Load the Priya demo data' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Load the Rahul demo data' })).toBeDisabled();
+    finish({});
+    expect(await screen.findByText(/Priya's demo data loaded/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Send code' })).toBeEnabled();
+
+    // Another tab already started a seed.
+    await user.click(screen.getByRole('button', { name: 'Load the Priya demo data' }));
+    expect(await screen.findByText('The demo data is already loading. Wait for it to finish, then sign in.')).toBeInTheDocument();
   });
 
   it('works in Hindi', async () => {
