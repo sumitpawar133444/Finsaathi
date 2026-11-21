@@ -1,0 +1,310 @@
+[
+  {
+    "id": "031f57cb-3b9f-44d7-94af-4b2285dea515",
+    "type": "budget_drift",
+    "severity": "medium",
+    "title": "Shopping is at 140% of its pace",
+    "body": "You've spent ₹3,734 on shopping by 16 Nov 2026. At your plan of ₹5,000 a month, about ₹2,667 would be normal by now. At this rate the month ends near ₹7,001, ₹2,001 over plan. If it ends that way, your Goa trip goal slips 1 month. Try 'Shopping −20%' in What if.",
+    "status": "new",
+    "due_at": null,
+    "created_at": "2026-11-16T03:30:00Z",
+    "updated_at": "2026-11-16T03:30:00Z",
+    "data": {
+      "kind": "budget_drift",
+      "category": "shopping",
+      "reasons": [
+        "pace",
+        "projected",
+        "goal_slip"
+      ],
+      "as_of": "2026-11-16",
+      "spent": "3734.00",
+      "plan": "5000.00",
+      "pace": "2667.00",
+      "pace_pct": 140,
+      "projected": "7001.00",
+      "projected_over": "2001.00",
+      "modelled_over": "2001.00",
+      "goal_effect": {
+        "goal_id": "92c53ac8-0ef3-44bf-94d1-7865f3eff2b0",
+        "name": "Goa trip",
+        "delta_months": 1,
+        "baseline_completion": "2027-03-16",
+        "scenario_completion": "2027-04-16"
+      },
+      "option": {
+        "category": "shopping",
+        "pct": "-20",
+        "saving": "1000.00",
+        "goal_id": "92c53ac8-0ef3-44bf-94d1-7865f3eff2b0",
+        "goal_delta_months": 0,
+        "route": "plan",
+        "params": {
+          "scenarios": [
+            {
+              "type": "category_change",
+              "category": "shopping",
+              "pct": "-20"
+            }
+          ],
+          "allocate_to": "92c53ac8-0ef3-44bf-94d1-7865f3eff2b0"
+        },
+        "label": "Shopping −20%",
+        "labels": {
+          "en": "Shopping −20%",
+          "hi": "खरीदारी −20%",
+          "mr": "खरेदी −20%"
+        }
+      },
+      "suggestions": [
+        {
+          "kind": "open",
+          "text": "Shopping −20%",
+          "texts": {
+            "en": "Shopping −20%",
+            "hi": "खरीदारी −20%",
+            "mr": "खरेदी −20%"
+          },
+          "route": "plan",
+          "params": {
+            "scenarios": [
+              {
+                "type": "category_change",
+                "category": "shopping",
+                "pct": "-20"
+              }
+            ],
+            "allocate_to": "92c53ac8-0ef3-44bf-94d1-7865f3eff2b0"
+          }
+        }
+      ],
+      "text": {
+        "en": {
+          "title": "Shopping is at 140% of its pace",
+          "body": "You've spent ₹3,734 on shopping by 16 Nov 2026. At your plan of ₹5,000 a month, about ₹2,667 would be normal by now. At this rate the month ends near ₹7,001, ₹2,001 over plan. If it ends that way, your Goa trip goal slips 1 month. Try 'Shopping −20%' in What if."
+        },
+        "hi": {
+          "title": "खरीदारी का ख़र्च अपनी रफ़्तार के 140% पर है",
+          "body": "16 नवंबर 2026 तक आपने खरीदारी पर ₹3,734 ख़र्च किए। महीने के ₹5,000 के प्लान के हिसाब से अभी तक लगभग ₹2,667 ठीक होता। इसी रफ़्तार से महीना लगभग ₹7,001 पर ख़त्म होगा, प्लान से ₹2,001 ज़्यादा। अगर ऐसा हुआ, तो आपका Goa trip लक्ष्य 1 महीना पीछे खिसक जाएगा। What if में 'खरीदारी −20%' आज़माएँ।"
+        },
+        "mr": {
+          "title": "खरेदी चा खर्च त्याच्या वेगाच्या 140% वर आहे",
+          "body": "16 नोव्हेंबर 2026 पर्यंत तुम्ही खरेदी वर ₹3,734 खर्च केले. महिन्याच्या ₹5,000 च्या प्लाननुसार आतापर्यंत सुमारे ₹2,667 योग्य ठरले असते. याच वेगाने महिना सुमारे ₹7,001 वर संपेल, प्लानपेक्षा ₹2,001 जास्त. असे झाले तर तुमचे Goa trip ध्येय 1 महिना पुढे ढकलले जाईल. What if मध्ये 'खरेदी −20%' करून पाहा."
+        }
+      },
+      "facts": [
+        {
+          "key": "spent",
+          "label": "Spent on shopping this month so far",
+          "value": "3734.00",
+          "source": "sms",
+          "source_ref": "transactions 2026-11-01..2026-11-16 (2 debits in shopping)",
+          "observed_at": "2026-11-16T03:30:00+00:00"
+        },
+        {
+          "key": "pace",
+          "label": "Normal by now for shopping",
+          "value": "2667.00",
+          "source": "saathi_calculation",
+          "source_ref": "core.signals.drift:pace (plan x day / days in month)",
+          "observed_at": "2026-11-16T03:30:00+00:00"
+        },
+        {
+          "key": "pace_pct",
+          "label": "shopping: spent against the pace (%)",
+          "value": 140,
+          "source": "saathi_calculation",
+          "source_ref": "core.signals.drift:pace_pct (spent/pace x 100)",
+          "observed_at": "2026-11-16T03:30:00+00:00"
+        },
+        {
+          "key": "projected",
+          "label": "shopping: month end at this rate",
+          "value": "7001.00",
+          "source": "saathi_calculation",
+          "source_ref": "core.signals.drift:projected (spent x D / day)",
+          "observed_at": "2026-11-16T03:30:00+00:00"
+        },
+        {
+          "key": "projected_over",
+          "label": "shopping: projected over plan",
+          "value": "2001.00",
+          "source": "saathi_calculation",
+          "source_ref": "core.signals.drift:over (projected - plan)",
+          "observed_at": "2026-11-16T03:30:00+00:00"
+        },
+        {
+          "key": "plan",
+          "label": "Plan for shopping this month",
+          "value": "5000.00",
+          "source": "user_input",
+          "source_ref": "budget_plans/shopping",
+          "observed_at": "2026-11-05T03:30:00+00:00"
+        },
+        {
+          "key": "as_of",
+          "label": "Spending counted up to",
+          "value": "2026-11-16",
+          "source": "saathi_calculation",
+          "source_ref": "core.signals.drift:month_so_far (today)",
+          "observed_at": "2026-11-16T03:30:00+00:00"
+        },
+        {
+          "key": "day",
+          "label": "Day of the month",
+          "value": 16,
+          "source": "saathi_calculation",
+          "source_ref": "core.signals.drift:measure (today)",
+          "observed_at": "2026-11-16T03:30:00+00:00"
+        },
+        {
+          "key": "days_in_month",
+          "label": "Days in the month",
+          "value": 30,
+          "source": "saathi_calculation",
+          "source_ref": "core.signals.drift:measure (calendar)",
+          "observed_at": "2026-11-16T03:30:00+00:00"
+        },
+        {
+          "key": "threshold_pace_pct",
+          "label": "Off plan from this share of the pace (%)",
+          "value": "120",
+          "source": "saathi_config",
+          "source_ref": "config/rules/budget.yaml:drift.pace_pct",
+          "observed_at": "2026-11-21"
+        },
+        {
+          "key": "threshold_projected_over",
+          "label": "Off plan from this projected overspend",
+          "value": "1000",
+          "source": "saathi_config",
+          "source_ref": "config/rules/budget.yaml:drift.projected_over",
+          "observed_at": "2026-11-21"
+        },
+        {
+          "key": "goal_delta_months",
+          "label": "Goa trip: months later",
+          "value": 1,
+          "source": "saathi_calculation",
+          "source_ref": "core.signals.drift:goal_effect (the projected overspend as a one-off next month, core.decision.scenarios:simulate)",
+          "observed_at": "2026-11-16T03:30:00+00:00"
+        },
+        {
+          "key": "goal_baseline_completion",
+          "label": "Goa trip: expected to finish (plan)",
+          "value": "2027-03-16",
+          "source": "saathi_calculation",
+          "source_ref": "core.signals.drift:goal_effect (the projected overspend as a one-off next month, core.decision.scenarios:simulate)",
+          "observed_at": "2026-11-16T03:30:00+00:00"
+        },
+        {
+          "key": "goal_scenario_completion",
+          "label": "Goa trip: expected to finish (with the overspend)",
+          "value": "2027-04-16",
+          "source": "saathi_calculation",
+          "source_ref": "core.signals.drift:goal_effect (the projected overspend as a one-off next month, core.decision.scenarios:simulate)",
+          "observed_at": "2026-11-16T03:30:00+00:00"
+        },
+        {
+          "key": "option_cut_pct",
+          "label": "Modelled cut (%)",
+          "value": "20",
+          "source": "saathi_config",
+          "source_ref": "config/rules/budget.yaml:nudges.option_cut_pct",
+          "observed_at": "2026-11-21"
+        },
+        {
+          "key": "option_saving",
+          "label": "Freed a month by the cut",
+          "value": "1000.00",
+          "source": "saathi_calculation",
+          "source_ref": "core.signals.drift:option_for (plan x cut)",
+          "observed_at": "2026-11-16T03:30:00+00:00"
+        },
+        {
+          "key": "option_goal_delta_months",
+          "label": "Goal months against the plan with the cut and the overspend",
+          "value": 0,
+          "source": "saathi_calculation",
+          "source_ref": "core.signals.drift:option_for (core.decision.scenarios:simulate)",
+          "observed_at": "2026-11-16T03:30:00+00:00"
+        }
+      ],
+      "rules": {
+        "source": "config/rules/budget.yaml",
+        "text": "config/coach/nudges.yaml",
+        "last_verified": "2026-11-21"
+      }
+    }
+  },
+  {
+    "id": "b0bb6507-d6d0-459a-b48b-561c50d38aa3",
+    "type": "monthly_review_ready",
+    "severity": "low",
+    "title": "Your November 2026 review is ready",
+    "body": "In November 2026, money in was ₹1,10,000 and spending was ₹68,552. See what changed, what went well and one scenario to try.",
+    "status": "new",
+    "due_at": null,
+    "created_at": "2026-12-01T03:30:00Z",
+    "updated_at": "2026-12-01T03:30:00Z",
+    "data": {
+      "month": "2026-11",
+      "income": "110000.00",
+      "spending": "68552.00",
+      "route": "reviews",
+      "params": {
+        "month": "2026-11"
+      },
+      "suggestions": [
+        {
+          "kind": "open",
+          "text": "Your November 2026 review is ready",
+          "route": "reviews",
+          "params": {
+            "month": "2026-11"
+          }
+        }
+      ],
+      "text": {
+        "en": {
+          "title": "Your November 2026 review is ready",
+          "body": "In November 2026, money in was ₹1,10,000 and spending was ₹68,552. See what changed, what went well and one scenario to try."
+        },
+        "hi": {
+          "title": "आपकी नवंबर 2026 की समीक्षा तैयार है",
+          "body": "नवंबर 2026 में आमदनी ₹1,10,000 और ख़र्च ₹68,552 रहा। देखें क्या बदला, क्या अच्छा रहा और आज़माने के लिए एक अनुमान।"
+        },
+        "mr": {
+          "title": "तुमचा नोव्हेंबर 2026 चा आढावा तयार आहे",
+          "body": "नोव्हेंबर 2026 मध्ये उत्पन्न ₹1,10,000 आणि खर्च ₹68,552 होता. काय बदलले, काय चांगले झाले आणि करून पाहण्यासाठी एक अंदाज पाहा."
+        }
+      },
+      "facts": [
+        {
+          "key": "month",
+          "label": "Month reviewed",
+          "value": "2026-11",
+          "source": "saathi_calculation",
+          "source_ref": "core.review.monthly:ready_drafts (last month)",
+          "observed_at": "2026-12-01T03:30:00+00:00"
+        },
+        {
+          "key": "income",
+          "label": "Money in",
+          "value": "110000.00",
+          "source": "sms, statement_pdf",
+          "source_ref": "transactions 2026-11-01..2026-11-30 (39 transactions)",
+          "observed_at": "2026-12-01T03:30:00+00:00"
+        },
+        {
+          "key": "spending",
+          "label": "Spending",
+          "value": "68552.00",
+          "source": "sms, statement_pdf",
+          "source_ref": "transactions 2026-11-01..2026-11-30 (39 transactions)",
+          "observed_at": "2026-12-01T03:30:00+00:00"
+        }
+      ]
+    }
+  }
+]

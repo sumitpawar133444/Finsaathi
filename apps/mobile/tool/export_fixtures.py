@@ -7,6 +7,13 @@ test. Run from the repo root after changing a response shape:
     .venv/bin/python apps/mobile/tool/export_fixtures.py          (macOS/Linux)
 
 Everything runs in-process against a throwaway SQLite database with synthetic data only.
+
+Ids in the captures are random, so a full run rewrites every file. To add new captures without touching the
+existing ones, name them:
+
+    .venv/Scripts/python apps/mobile/tool/export_fixtures.py --only alerts_coach,reviews,review_month
+
+(--only writes just those files; the whole scenario still runs, so each capture sees the same state.)
 """
 
 from __future__ import annotations
@@ -43,9 +50,23 @@ from fastapi.testclient import TestClient  # noqa: E402
 from saathi_api.main import create_app  # noqa: E402
 
 SOS_TEXT = "Baba ko hospital le gaye, surgery hai. Deposit maang rahe hain."
+# The FinSaathi Coach C8-C10 captures (Priya's nudges, her monthly review, the disclosure on an investment answer).
+COACH_C8_C10 = ("alerts_coach", "reviews", "review_month", "assistant_investment_disclosure")
+
+
+def _only(argv: list[str]) -> frozenset[str] | None:
+    if "--only" not in argv:
+        return None
+    names = argv[argv.index("--only") + 1].split(",")
+    return frozenset(name.strip() for name in names if name.strip())
+
+
+ONLY = _only(sys.argv)
 
 
 def save(name: str, body: Any) -> None:
+    if ONLY is not None and name not in ONLY:
+        return
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / f"{name}.json").write_text(json.dumps(body, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"wrote {name}.json")
@@ -278,6 +299,38 @@ def main() -> None:
             if alert["type"].startswith("subscription_"):
                 kinds.setdefault(alert["type"], alert)
         save("alerts", alerts + [kinds[kind] for kind in sorted(kinds)])
+
+        # FinSaathi Coach (C8, C9, C10), after everything else, for the synthetic persona Priya: the mid-month
+        # off-plan nudge, the "review is ready" alert on 1 Dec, the review list and her November review, and an
+        # investment answer with the disclosure. Rahul's captures above don't change.
+        priya_dir = REPO / "data" / "fixtures" / "priya"
+        travel("2026-11-05T09:00")
+        priya = {"X-Saathi-User": ok(client.post("/dev/seed/priya", params={"stage": "start"}))["user_id"]}
+        travel("2026-11-16T09:00")
+        mid = json.loads((priya_dir / "sms_mid_november.json").read_text(encoding="utf-8"))["messages"]
+        batch = [{key: m[key] for key in ("sender", "body", "received_at")} for m in mid]
+        ok(client.post("/imports/sms", headers=priya, json={"messages": batch, "agree": True}))
+        ok(client.post("/dev/signals/run"))
+        coach_alerts = [a for a in ok(client.get("/alerts", headers=priya)) if a["type"] in ("budget_drift", "goal_slip")]
+        travel("2026-12-01T09:00")
+        november = (priya_dir / "hdfc_november.pdf").read_bytes()
+        ok(
+            client.post(
+                "/imports",
+                headers=priya,
+                files={"file": ("hdfc_november.pdf", november, "application/pdf")},
+                data={"agree": "true"},
+            )
+        )
+        ok(client.post("/dev/signals/run"))
+        coach_alerts += [a for a in ok(client.get("/alerts", headers=priya)) if a["type"] == "monthly_review_ready"]
+        save("alerts_coach", coach_alerts)
+        save("reviews", ok(client.get("/reviews", headers=priya)))
+        save("review_month", ok(client.get("/reviews/2026-11", headers=priya)))
+        save(
+            "assistant_investment_disclosure",
+            ok(client.post("/assistant/messages", headers=priya, json={"text": "Which mutual fund should I buy?"})),
+        )
 
 
 if __name__ == "__main__":

@@ -123,7 +123,7 @@ class FixedLine:
 
     @property
     def label(self) -> str:
-        return self.stream.counterparty or self.category.replace("_", " ")
+        return self.stream.payee or self.category.replace("_", " ")
 
 
 @dataclass(frozen=True)

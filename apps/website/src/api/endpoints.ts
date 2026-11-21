@@ -38,6 +38,7 @@ import type {
   LoanCompareQuery,
   LoanComparison,
   Me,
+  MonthlyReview,
   MoneyOwed,
   MoneyProfile,
   NeedsConsent,
@@ -51,6 +52,7 @@ import type {
   ProfilePatch,
   Readiness,
   Recategorised,
+  ReviewMonths,
   RuleDeleted,
   SaathiAlert,
   SavedScenario,
@@ -241,6 +243,12 @@ export const api = {
       request<OnTrackPlan>('POST', `/plan/goals/${goalId}/on-track`, { body: categories?.length ? { categories } : {} }),
     ),
 
+  // --- the monthly review (Coach C9) ---
+  reviews: () => request<ReviewMonths>('GET', '/reviews'),
+  review: (month: string, lang: string) => request<MonthlyReview>('GET', `/reviews/${month}`, { query: { lang } }),
+  /** The review as one self-contained HTML page for Print / Save as PDF; fetched with the token, shown from a Blob. */
+  reviewPrint: (month: string, lang: string) => requestBlob(`/reviews/${month}/print`, 'GET', { query: { lang } }),
+
   // --- transactions and learned categories (Coach C4) ---
   transactions: (query: TxnQuery = {}) =>
     request<TxnPage>('GET', '/transactions', {
@@ -335,6 +343,8 @@ export const api = {
   // --- demo tools (not mounted in production) ---
   devClock: () => request<DevClock>('GET', '/dev/clock', { auth: false }),
   seedDemo: () => request<{ users: Record<string, string> }>('POST', '/dev/seed/rahul', { auth: false }),
+  seedPriya: (stage: 'none' | 'start' | 'mid_month' | 'month_end' = 'mid_month') =>
+    request<unknown>('POST', '/dev/seed/priya', { query: { stage }, auth: false }),
   timeTravel: (date: string) =>
     request<DevClock>('POST', '/dev/time-travel', { query: { date, freeze: false }, auth: false }),
   runSignals: () => request<unknown>('POST', '/dev/signals/run', { auth: false }),

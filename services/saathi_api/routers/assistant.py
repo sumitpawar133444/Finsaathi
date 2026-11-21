@@ -10,7 +10,7 @@ from datetime import datetime
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Response
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, SerializerFunctionWrapHandler, field_validator, model_serializer
 from sqlalchemy.orm import Session
 
 from core.assistant import service
@@ -117,6 +117,16 @@ class MessageOut(BaseModel):
     facts: list[FactOut]
     actions: list[ActionOut]
     card: CardOut | None
+    disclosure: dict[str, str] | None = Field(
+        default=None, description="Only on investment answers and modelled scenarios: not advice (en, hi, mr)"
+    )
+
+    @model_serializer(mode="wrap")
+    def _without_empty_disclosure(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        if data.get("disclosure") is None:
+            data.pop("disclosure", None)
+        return data
 
 
 class ConversationSummary(BaseModel):

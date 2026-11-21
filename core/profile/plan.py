@@ -7,7 +7,8 @@ scenarios (months as YYYY-MM), and attaches a fact to every number (AGENTS rule 
 - `user_input` for each scenario value the user gave (`request#scenarios[i].<field>`);
 - `saathi_calculation` for what the simulator worked out; `saathi_config` for config/rules/plan.yaml.
 The 30-day day-by-day view needs the what-if consent's data (core/signals/what_if.py); without it, `thirty_day` is
-null and `needs` says so. Every result is labelled modelling, with the disclosure from config: never advice.
+null and `needs` says so. Every result is labelled modelling, with the coach disclosure (config/coach/policy.yaml):
+never advice.
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ from typing import Any, Final
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from core.assistant.guard import coach_disclosure
 from core.decision import scenarios as engine
 from core.decision.goals import add_months
 from core.gateway.audit import append_audit
@@ -599,7 +601,7 @@ def _thirty_day(
 
 
 def disclosure() -> dict[str, str]:
-    return dict(engine.plan_rules().disclosure)
+    return dict(coach_disclosure())
 
 
 def simulate_view(

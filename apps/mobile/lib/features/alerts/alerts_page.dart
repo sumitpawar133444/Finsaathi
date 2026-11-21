@@ -8,6 +8,7 @@ import '../../core/secure_screen.dart';
 import '../../state/providers.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common.dart';
+import '../assistant/assistant_routes.dart';
 
 Color severityColor(String severity) => switch (severity) {
   'high' => SaathiColors.red,
@@ -93,6 +94,13 @@ class AlertDetailPage extends ConsumerStatefulWidget {
 class _AlertDetailPageState extends ConsumerState<AlertDetailPage> {
   bool _busy = false;
 
+  static AssistantTarget? _targetOf(AlertSuggestion suggestion, String locale) {
+    if (suggestion.kind != 'open' || suggestion.route == null) return null;
+    return targetFor(
+      ChatAction(kind: 'open', label: suggestion.textIn(locale), route: suggestion.route, params: suggestion.params),
+    );
+  }
+
   Future<void> _update(Future<void> Function() call, {String? done}) async {
     setState(() => _busy = true);
     try {
@@ -128,9 +136,15 @@ class _AlertDetailPageState extends ConsumerState<AlertDetailPage> {
                 for (final suggestion in alert.suggestions)
                   if (suggestion.answer case final answer?) (suggestion, answer),
             ];
+            // Coach nudges and reviews: "open" suggestions lead to What if (filled in) or the review, as in chat.
+            final opens = [
+              for (final suggestion in alert.suggestions)
+                if (_targetOf(suggestion, locale) case final target?) (suggestion, target),
+            ];
             final steps = [
               for (final suggestion in alert.suggestions)
-                if (!answers.any((item) => item.$1 == suggestion)) suggestion,
+                if (!answers.any((item) => item.$1 == suggestion) && !opens.any((item) => item.$1 == suggestion))
+                  suggestion,
             ];
             return ListView(
               padding: const EdgeInsets.all(SaathiSpace.l),
@@ -148,6 +162,21 @@ class _AlertDetailPageState extends ConsumerState<AlertDetailPage> {
                       contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.check_circle_outline, color: SaathiColors.cyanDark),
                       title: Text(suggestion.textIn(locale)),
+                    ),
+                ],
+                if (opens.isNotEmpty) ...[
+                  if (steps.isEmpty) SectionTitle(l10n.whatYouCanDo),
+                  for (final (suggestion, target) in opens)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: SaathiSpace.s),
+                      child: OutlinedButton.icon(
+                        onPressed: () => target.push ? context.push(target.location) : context.go(target.location),
+                        icon: Icon(target.location.startsWith('/reviews') ? Icons.event_note_outlined : Icons.tune),
+                        label: Text(
+                          target.location.startsWith('/reviews') ? l10n.coachReviewOpen : suggestion.textIn(locale),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
                     ),
                 ],
                 if (answers.isNotEmpty && subscriptionId != null) ...[

@@ -19,6 +19,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from core.clock import IST
+from core.signals.payee import payee_from_narration
 from db.models import (
     AAConsent,
     Account,
@@ -84,6 +85,12 @@ class Stream:
     occurrences: int
     counterparty: str | None
     evidence: Evidence
+    # The latest narration, for a readable name when there's no counterparty (statement uploads). Display only.
+    narration: str | None = None
+
+    @property
+    def payee(self) -> str | None:
+        return self.counterparty or payee_from_narration(self.narration)
 
 
 @dataclass(frozen=True)
@@ -252,6 +259,7 @@ def _streams(rows: Sequence[Transaction]) -> list[Stream]:
                 occurrences=len(members),
                 counterparty=latest.counterparty,
                 evidence=Evidence(latest.source, latest.source_ref, latest.observed_at),
+                narration=latest.narration,
             )
         )
     return sorted(streams, key=lambda stream: (stream.account_id, stream.day, stream.type))

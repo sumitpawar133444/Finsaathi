@@ -41,7 +41,7 @@ from sqlalchemy.orm import Session
 from core.assistant.amounts import parse_amounts
 from core.assistant.goal_types import FALLBACK as FALLBACK_GOAL_TYPE
 from core.assistant.goal_types import asks_about_goals, goal_type_of
-from core.assistant.guard import POLICY_SOURCE, check_general_answer, find_securities
+from core.assistant.guard import POLICY_SOURCE, check_general_answer, coach_disclosure, find_securities
 from core.assistant.intents import SLOT_INTENTS, Intent, IntentMatch, match
 from core.assistant.language import LANGUAGE_NAMES, reply_language
 from core.assistant.phrases import asks_about_spending
@@ -135,9 +135,14 @@ class Reply:
     actions: list[dict[str, Any]] = field(default_factory=list)
     card: dict[str, Any] | None = None
     meta: dict[str, Any] = field(default_factory=dict)
+    # The coach disclosure (config/coach/policy.yaml), on investment answers and modelled scenarios (C10).
+    disclosure: dict[str, str] | None = None
 
     def payload(self) -> dict[str, Any]:
-        return {"facts": self.facts, "actions": self.actions, "card": self.card, "meta": self.meta}
+        body = {"facts": self.facts, "actions": self.actions, "card": self.card, "meta": self.meta}
+        if self.disclosure is not None:
+            body["disclosure"] = self.disclosure
+        return body
 
 
 @dataclass(frozen=True)
@@ -1266,7 +1271,12 @@ def _investment_advice(turn: Turn, rejected: list[str] | None = None) -> Reply:
     meta: dict[str, Any] = {"answered_by": "template", "policy": POLICY_SOURCE}
     if rejected:
         meta["rejected"] = rejected
-    return Reply(_say(turn, "investment_advice"), actions=[_open(turn, "goals", label=label)], meta=meta)
+    return Reply(
+        _say(turn, "investment_advice"),
+        actions=[_open(turn, "goals", label=label)],
+        meta=meta,
+        disclosure=coach_disclosure(),
+    )
 
 
 _CARD_SUBSCRIPTION_KEYS: Final = (
@@ -1424,7 +1434,7 @@ def _scenario(turn: Turn) -> Reply:
     card = {"type": "scenario", "data": plan.card_data(view)}
     action = _open(turn, "plan", {"scenarios": view["scenarios"]})
     meta = {"scenario": draft.scenario["type"], "label": view["label"], "goals_moved": len(moved)}
-    return Reply(" ".join(parts), facts, [action], card, meta)
+    return Reply(" ".join(parts), facts, [action], card, meta, disclosure=view["disclosure"])
 
 
 def _general(turn: Turn) -> Reply:
@@ -1641,7 +1651,7 @@ def handle_message(
 
 def message_view(message: ConversationMessage) -> dict[str, Any]:
     payload = message.payload or {}
-    return {
+    view = {
         "id": message.id,
         "role": message.role,
         "text": message.text,
@@ -1651,6 +1661,9 @@ def message_view(message: ConversationMessage) -> dict[str, Any]:
         "actions": list(payload.get("actions") or []),
         "card": payload.get("card"),
     }
+    if payload.get("disclosure"):
+        view["disclosure"] = payload["disclosure"]
+    return view
 
 
 def summary_view(session: Session, conversation: Conversation) -> dict[str, Any]:

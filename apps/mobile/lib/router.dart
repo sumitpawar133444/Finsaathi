@@ -9,6 +9,7 @@ import 'features/coach/budget_page.dart';
 import 'features/coach/category_rules_page.dart';
 import 'features/coach/money_profile_page.dart';
 import 'features/coach/plan_page.dart';
+import 'features/coach/review_page.dart';
 import 'features/coach/sms_import_page.dart';
 import 'features/coach/statements_page.dart';
 import 'features/coach/subscriptions_page.dart';
@@ -252,6 +253,17 @@ final routerProvider = Provider<GoRouter>((ref) {
             goalId: params['goal'],
           );
         },
+      ),
+      // Coach C9: the monthly review, from More, Home's "review is ready" card, the alert and chat.
+      GoRoute(
+        path: '/reviews',
+        builder: (_, _) => const ReviewsPage(),
+        routes: [
+          GoRoute(
+            path: ':month',
+            builder: (_, state) => ReviewPage(month: state.pathParameters['month']!),
+          ),
+        ],
       ),
       GoRoute(
         path: '/consent-approval',

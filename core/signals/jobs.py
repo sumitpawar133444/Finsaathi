@@ -1,4 +1,5 @@
-"""The daily signals job: consent hygiene, readiness scores, alerts and the monthly profile snapshot for every user.
+"""The daily signals job: consent hygiene, readiness scores, alerts (with the coach's off-plan nudges and the monthly
+review-ready alert) and the monthly profile snapshot for every user.
 
 Run by the API's scheduler once per (fixture) day, and on demand via POST /dev/signals/run.
 """
@@ -22,6 +23,8 @@ from core.money import format_day, format_inr
 from core.orchestrator.scam_sos import scan_user
 from core.profile.service import ensure_monthly_snapshot
 from core.recover.reminders import run_recover
+from core.review import monthly as monthly_review
+from core.signals import drift
 from core.signals.alerts import AlertDraft, SyncResult, sync_alerts
 from core.signals.bill_shock import (
     bill_shock_rules,
@@ -52,6 +55,8 @@ ALERT_TYPES = (
     "new_subscription",
     "fraud",
     *SUBSCRIPTION_ALERT_TYPES,
+    *drift.ALERT_TYPES,
+    *monthly_review.ALERT_TYPES,
 )
 
 
@@ -116,6 +121,9 @@ def signals_for_user(session: Session, user: User, now: datetime, gateway: ToolG
         *_bill_alerts(session, user, now),
         *_fraud_alerts(session, gateway or default_gateway(), user, now),
         *subscription_drafts(session, user, now),
+        # Off-plan nudges (C8) and "your review is ready" on the 1st (C9).
+        *drift.drafts_for(session, user, now),
+        *monthly_review.ready_drafts(session, user, now),
     ]
     return UserSignals(readiness=readiness, alerts=sync_alerts(session, user.id, ALERT_TYPES, drafts))
 

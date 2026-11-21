@@ -52,6 +52,9 @@ class Harness {
   /// Web pages the app asked to open outside itself, and whether opening works.
   final opened = <Uri>[];
   bool linksOpen = true;
+
+  /// Debug and demo builds show the seed, sign-in and time-travel tools; clear for a release build.
+  bool demoTools = true;
   late ProviderContainer container;
 
   GoRouter get router => container.read(routerProvider);
@@ -77,7 +80,7 @@ class Harness {
         retry: (_, _) => null,
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
-          configProvider.overrideWithValue(const AppConfig(apiBaseUrl: 'http://test', demoTools: true)),
+          configProvider.overrideWithValue(AppConfig(apiBaseUrl: 'http://test', demoTools: demoTools)),
           apiProvider.overrideWithValue(api),
           secureStoreProvider.overrideWithValue(secure),
           biometricsProvider.overrideWithValue(biometrics),

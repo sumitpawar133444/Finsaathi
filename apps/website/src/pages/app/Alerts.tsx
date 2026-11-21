@@ -5,10 +5,10 @@ import { Link, useSearchParams } from 'react-router';
 
 import { api } from '../../api/endpoints';
 import type { SaathiAlert, SubscriptionFeedback } from '../../api/types';
-import { isSubscriptionAlert, useAlertKind, useAlertText } from '../../components/alertLook';
+import { isNudgeAlert, isSubscriptionAlert, reviewMonth, suggestionPath, useAlertKind, useAlertText } from '../../components/alertLook';
 import { FactList, Linkified, SectionTitle, StatusBadge, useLabel } from '../../components/domain';
 import { useToast } from '../../components/feedback';
-import { moneyFactFormat } from '../../components/moneyLook';
+import { moneyFactFormat, planFactFormat } from '../../components/moneyLook';
 import { SubscriptionFeedbackButtons } from '../../components/subscriptionLook';
 import { Badge, Button, Card, EmptyState, ErrorState, LinkButton, PageHeader, SkeletonCards, cn, errorMessage, severityTone, useTitle } from '../../components/ui';
 import { useI18n } from '../../i18n/I18nProvider';
@@ -41,9 +41,11 @@ function AlertDetail({ alert, onBack }: { alert: SaathiAlert; onBack: () => void
     onError: (error) => notify(errorMessage(error, t('errorGeneric')), 'bad'),
   });
   const subscription = isSubscriptionAlert(alert);
+  const month = reviewMonth(alert);
   const all = alert.data.suggestions ?? [];
   const answers = subscription ? all.filter((suggestion) => suggestion.kind === 'feedback' && suggestion.answer) : [];
-  const suggestions = all.filter((suggestion) => !answers.includes(suggestion));
+  // The review alert's one suggestion is its own title; the button below opens the review.
+  const suggestions = all.filter((suggestion) => !answers.includes(suggestion) && !(month && suggestion.route === 'reviews'));
   const subscriptionId = typeof alert.data.subscription_id === 'string' ? alert.data.subscription_id : null;
   const merchant = typeof alert.data.merchant === 'string' ? alert.data.merchant : text.title;
   const answerLabels = Object.fromEntries(
@@ -86,6 +88,11 @@ function AlertDetail({ alert, onBack }: { alert: SaathiAlert; onBack: () => void
                     {t('scamSos')}
                   </LinkButton>
                 )}
+                {suggestion.route === 'plan' && suggestionPath(suggestion) && (
+                  <LinkButton to={suggestionPath(suggestion)!} size="sm" variant="secondary">
+                    {t('webCoachNudgeTryIt')}
+                  </LinkButton>
+                )}
               </li>
             ))}
             {alert.data.portal && (
@@ -112,11 +119,19 @@ function AlertDetail({ alert, onBack }: { alert: SaathiAlert; onBack: () => void
           {t('webCoachSeeSubscriptions')}
         </LinkButton>
       )}
+      {month && (
+        <LinkButton to={`/app/reviews/${month}`} variant="secondary" className="mt-4">
+          {t('webCoachMonthlyOpen')}
+        </LinkButton>
+      )}
 
       {facts.length > 0 && (
         <div className="mt-6">
           <SectionTitle>{t('evidence')}</SectionTitle>
-          <FactList facts={facts} format={subscription ? moneyFactFormat : undefined} />
+          <FactList
+            facts={facts}
+            format={isNudgeAlert(alert) || month ? planFactFormat : subscription ? moneyFactFormat : undefined}
+          />
         </div>
       )}
 

@@ -1,0 +1,110 @@
+{
+  "note": "Synthetic SMS Priya pastes on 16 Nov 2026 (scripts/make_priya_fixtures.py).",
+  "messages": [
+    {
+      "sender": "VM-HDFCBK",
+      "body": "Sent Rs.350.00\nFrom HDFC Bank A/C *4417\nTo SWIGGY\nOn 06/11/26\nRef 631000000601\nNot You?\nCall 18002586161/SMS BLOCK UPI to 7308080808",
+      "received_at": "2026-11-06T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "350.00",
+        "date": "2026-11-06",
+        "account": "4417"
+      }
+    },
+    {
+      "sender": "VM-HDFCBK",
+      "body": "Sent Rs.2,185.00\nFrom HDFC Bank A/C *4417\nTo MYNTRA DESIGNS\nOn 08/11/26\nRef 631200000801\nNot You?\nCall 18002586161/SMS BLOCK UPI to 7308080808",
+      "received_at": "2026-11-08T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "2185.00",
+        "date": "2026-11-08",
+        "account": "4417"
+      }
+    },
+    {
+      "sender": "VM-HDFCBK",
+      "body": "Sent Rs.310.00\nFrom HDFC Bank A/C *4417\nTo UBER INDIA\nOn 08/11/26\nRef 631200000802\nNot You?\nCall 18002586161/SMS BLOCK UPI to 7308080808",
+      "received_at": "2026-11-08T20:40:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "310.00",
+        "date": "2026-11-08",
+        "account": "4417"
+      }
+    },
+    {
+      "sender": "VM-HDFCBK",
+      "body": "Sent Rs.400.00\nFrom HDFC Bank A/C *4417\nTo ZOMATO\nOn 09/11/26\nRef 631300000901\nNot You?\nCall 18002586161/SMS BLOCK UPI to 7308080808",
+      "received_at": "2026-11-09T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "400.00",
+        "date": "2026-11-09",
+        "account": "4417"
+      }
+    },
+    {
+      "sender": "VM-HDFCBK",
+      "body": "Sent Rs.1,549.00\nFrom HDFC Bank A/C *4417\nTo AMAZON PAY\nOn 12/11/26\nRef 631600001201\nNot You?\nCall 18002586161/SMS BLOCK UPI to 7308080808",
+      "received_at": "2026-11-12T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "1549.00",
+        "date": "2026-11-12",
+        "account": "4417"
+      }
+    },
+    {
+      "sender": "VM-HDFCBK",
+      "body": "Sent Rs.1,900.00\nFrom HDFC Bank A/C *4417\nTo BIGBASKET GROCERY\nOn 13/11/26\nRef 631700001301\nNot You?\nCall 18002586161/SMS BLOCK UPI to 7308080808",
+      "received_at": "2026-11-13T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "1900.00",
+        "date": "2026-11-13",
+        "account": "4417"
+      }
+    },
+    {
+      "sender": "VM-HDFCBK",
+      "body": "Sent Rs.420.00\nFrom HDFC Bank A/C *4417\nTo OLA CABS\nOn 14/11/26\nRef 631800001401\nNot You?\nCall 18002586161/SMS BLOCK UPI to 7308080808",
+      "received_at": "2026-11-14T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "420.00",
+        "date": "2026-11-14",
+        "account": "4417"
+      }
+    },
+    {
+      "sender": "AD-SBIUPI",
+      "body": "Dear UPI user A/C X5520 debited by 460 on date 09Nov26 trf to BLR FRESHMENU Refno 631309110901. If not u? call 1800111109. -SBI",
+      "received_at": "2026-11-09T13:05:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "460.00",
+        "date": "2026-11-09",
+        "account": "5520"
+      }
+    },
+    {
+      "sender": "AD-SBIUPI",
+      "body": "Dear UPI user A/C X5520 debited by 280 on date 11Nov26 trf to THIRD WAVE CAFE Refno 631511111101. If not u? call 1800111109. -SBI",
+      "received_at": "2026-11-11T13:05:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "280.00",
+        "date": "2026-11-11",
+        "account": "5520"
+      }
+    },
+    {
+      "sender": "VM-HDFCBK",
+      "body": "551203 is the OTP for txn of INR 1,549.00 at AMAZON on HDFC Bank card ending 5678. Do not share OTP for security reasons",
+      "received_at": "2026-11-12T11:58:00+05:30",
+      "expected": null
+    }
+  ]
+}

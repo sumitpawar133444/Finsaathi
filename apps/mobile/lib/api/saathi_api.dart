@@ -187,6 +187,12 @@ abstract interface class SaathiApi {
   /// The cheapest category cuts (within the server's caps) that bring the goal back on track.
   Future<OnTrackPlan> goalOnTrack(String goalId);
 
+  // Monthly review (Coach C9)
+  Future<ReviewList> reviews();
+
+  /// [month] as YYYY-MM; [language] (en, hi or mr) for the narration. 404 for a month without a review.
+  Future<MonthlyReview> review(String month, {String? language});
+
   // Saathi chat
   /// Sends [text]; without [conversationId] a new conversation starts.
   Future<SendResult> sendMessage(String text, {String? conversationId});
@@ -199,6 +205,9 @@ abstract interface class SaathiApi {
 
   // Demo tools (dev builds of the API only)
   Future<void> seedRahul();
+
+  /// The coach persona Priya (docs/COACH_BUILD_PLAN.md §5); [stage] is none, start, mid_month or month_end.
+  Future<void> seedPriya({String stage = 'mid_month'});
   Future<DevClock> timeTravel(String target);
   Future<void> runSignals();
 }

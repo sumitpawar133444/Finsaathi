@@ -21,6 +21,9 @@ const _steps = 4;
 /// Rahul's synthetic number in data/fixtures/rahul/scenario.json (+91 0..., which no real phone can have).
 const rahulDemoPhone = '0000000101';
 
+/// Priya's synthetic number, the coach persona of POST /dev/seed/priya (README).
+const priyaDemoPhone = '0000000301';
+
 class SplashPage extends StatelessWidget {
   const SplashPage({super.key});
 
@@ -407,16 +410,14 @@ class _PhonePageState extends ConsumerState<PhonePage> {
     }
   }
 
-  /// Demo builds: load the synthetic Rahul scenario (it replaces any earlier copy) and fill in his number.
-  Future<void> _loadDemo() async {
+  /// Demo builds: load a synthetic scenario (it replaces any earlier copy) and fill in the persona's number.
+  Future<void> _loadDemo(Future<void> Function() seed, String phone) async {
     setState(() => _busy = true);
     try {
-      await ref.read(apiProvider).seedRahul();
-      setState(() {
-        _digits = rahulDemoPhone;
-        _fieldKey = UniqueKey();
-      });
-      if (mounted) showMessage(context, context.l10n.demoDone);
+      await seed();
+      if (!mounted) return;
+      _fill(phone);
+      showMessage(context, context.l10n.demoDone);
     } on ApiException catch (error) {
       if (mounted) showMessage(context, messageFor(context, error));
     } finally {
@@ -424,9 +425,15 @@ class _PhonePageState extends ConsumerState<PhonePage> {
     }
   }
 
+  void _fill(String phone) => setState(() {
+    _digits = phone;
+    _fieldKey = UniqueKey();
+  });
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final api = ref.read(apiProvider);
     return _Step(
       step: 2,
       title: l10n.phoneTitle,
@@ -434,8 +441,26 @@ class _PhonePageState extends ConsumerState<PhonePage> {
       onBack: () => context.go(ref.read(settingsProvider).languageChosen ? '/onboarding/language' : '/welcome'),
       actions: [
         SaathiButton(label: l10n.sendCode, onPressed: _busy ? null : _send),
-        if (ref.watch(configProvider).demoTools)
-          TextButton(onPressed: _busy ? null : _loadDemo, child: Text(l10n.seedRahul)),
+        if (ref.watch(configProvider).demoTools) ...[
+          TextButton(
+            onPressed: _busy ? null : () => _loadDemo(api.seedRahul, rahulDemoPhone),
+            child: Text(l10n.seedRahul),
+          ),
+          TextButton(
+            onPressed: _busy ? null : () => _loadDemo(api.seedPriya, priyaDemoPhone),
+            child: Text(l10n.coachSeedPriya),
+          ),
+          // Quick sign-in: Priya's number, then the code (123456 outside production).
+          TextButton(
+            onPressed: _busy
+                ? null
+                : () {
+                    _fill(priyaDemoPhone);
+                    _send();
+                  },
+            child: Text(l10n.coachSignInPriya),
+          ),
+        ],
       ],
       children: [
         PhoneField(

@@ -77,6 +77,8 @@ SUBSCRIPTION_ANSWERS: Final = ("using", "not_using", "ignore")
 PROFILE_OVERRIDE_KEYS: Final = ("income", "rent", "emergency_fund_target_months")
 SNAPSHOT_REASONS: Final = ("monthly", "import", "edit")
 BUDGET_SOURCES: Final = ("user", "seed")
+# Off-plan nudges (C8): a category over its pace, or a goal pushed back by this month's spending.
+NUDGE_KINDS: Final = ("budget_drift", "goal_slip")
 
 
 def _user_fk(ondelete: str = "CASCADE") -> ForeignKey:
@@ -818,6 +820,25 @@ class PlanScenario(RecordMixin, Base):
     )
     # The goal freed money goes to first, when the user chose one (no FK: a deleted goal leaves the scenario as is).
     allocate_to: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+
+
+class NudgeLog(RecordMixin, Base):
+    """When the coach nudged the user about a category or a goal (C8, core/signals/drift.py), so the limit of one
+    nudge per key per `nudges.per_key_days` (config/rules/budget.yaml) holds even after the alert itself is gone.
+    No amounts are kept: the alert holds those."""
+
+    __tablename__ = "nudge_log"
+    __table_args__ = (
+        one_of("kind", NUDGE_KINDS),
+        Index("ix_nudge_log_user_key", "user_id", "key"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, _user_fk(), nullable=False)
+    kind: Mapped[str] = mapped_column(String(40), nullable=False)
+    # "budget_drift:shopping", "goal_slip:<goal id>".
+    key: Mapped[str] = mapped_column(String(120), nullable=False)
+    sent_on: Mapped[date] = mapped_column(Date, nullable=False)
+    alert_key: Mapped[str] = mapped_column(String(200), nullable=False)
 
 
 # --- Audit ledger ---------------------------------------------------------------------------------------------

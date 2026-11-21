@@ -117,8 +117,11 @@ class EvidenceRow {
 
   factory EvidenceRow.fromAlertFact(AlertFact fact) {
     final value = fact.value;
+    // Percentages and month counts (the coach nudges' thresholds) are not rupees.
+    final rupees = !RegExp(r'(_pct|months)$').hasMatch(fact.key);
     final shown =
-        fact.text ?? (value is String && RegExp(r'^\d+(\.\d+)?$').hasMatch(value) ? formatInr(value) : '$value');
+        fact.text ??
+        (rupees && value is String && RegExp(r'^\d+(\.\d+)?$').hasMatch(value) ? formatInr(value) : '$value');
     return EvidenceRow(label: fact.label, value: shown, evidence: fact.evidence);
   }
 

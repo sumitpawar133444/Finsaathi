@@ -192,7 +192,7 @@ function ProfileView({ data, onEdit }: { data: MoneyProfile; onEdit: () => void 
             data.debts.emis.length > 0 && (
               <ul className="mt-3 grid gap-1 text-sm">
                 {data.debts.emis.map((emi) => (
-                  <li key={emi.id}>{t('webCoachProfileEmiLine', { lender: emi.lender, amount: formatInr(emi.amount) })}</li>
+                  <li key={emi.id}>{t('webCoachProfileEmiLine', { lender: emi.lender ?? t('webCoachProfileEmiNoLender'), amount: formatInr(emi.amount) })}</li>
                 ))}
               </ul>
             )

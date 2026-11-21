@@ -1,7 +1,8 @@
 # FinSaathi: v1 features, v2 coverage and the plan to merge them
 
 Status, 15 Nov 2026: **M9, M10, M11, M12 (API) and M15 (voice) are done** (see CHANGELOG.md). M12's app screens,
-M13, M14, M16 and M17 are next. Sources:
+M13, M14, M16 and M17 are next. Status, 21 Nov 2026: **FinSaathi Coach C0-C10 are done in the Python API**
+(docs/COACH_BUILD_PLAN.md; the C8-C10 API is at the end of this file). Sources:
 - v1: the Node API in `services/api`, the web app in `apps/web`, the playbooks in `playbooks/*.yaml` and the
   fixtures in `data/fixtures`;
 - v2: the Python API in `services/saathi_api` and `core/`, the Flutter app in `apps/mobile`, and the website in
@@ -412,3 +413,47 @@ fetches; a hand fix is never overridden.
   only the transactions it set are categorised again (`category_rule.deleted`).
 - Export (`GET /me/export`) adds `statement_imports` and `category_rules`; account deletion deletes upload files and
   reports `imports_deleted` and `category_rules_deleted`.
+
+### FinSaathi Coach: off-plan nudges, the monthly review and the guardrail red team (C8, C9, C10)
+
+**Off-plan nudges (C8).** `core/signals/drift.py`, thresholds and the nudge policy in `config/rules/budget.yaml`
+(`drift`, `nudges`), text in `config/coach/nudges.yaml`. Per planned category: pace = plan x day / days in month,
+projected = spent x days / day; off plan from day 8 at 120% of pace, a projected overspend of ₹1,000, or a goal
+pushed back a month (the overspend as a one-off next month, `core/decision/scenarios.py`). The daily job raises:
+- `budget_drift` `{data: {kind, category, reasons, as_of, spent, plan, pace, pace_pct, projected, projected_over,
+  modelled_over, goal_effect: {goal_id, name, delta_months, baseline_completion, scenario_completion} | null,
+  option: {category, pct, saving, goal_id, goal_delta_months, route: "plan", params: {scenarios, allocate_to?}, label,
+  labels} | null, suggestions, text: {en, hi, mr: {title, body}}, facts, rules}}`;
+- `goal_slip` (same data): several categories together push a goal back and no category nudge names it.
+Policy: one nudge per category or goal in 7 days (kept in `nudge_log`, migration 0015, in export and deletion as
+`nudges` / `nudges_deleted`), none between 21:00 and 08:00 IST, at most 3 new a run; severity high / medium / low.
+Push notifications are not built (FCM, `TODO(verify)`); nudges are in-app alerts.
+
+**Monthly review (C9).** `core/review/monthly.py`, text in `config/coach/review.yaml`.
+- `GET /reviews` → `{as_of, months: [{month: "YYYY-MM", label: {en, hi, mr}}], needs}`: months that have ended and
+  hold data, newest first (up to 12).
+- `GET /reviews/{yyyy-mm}?lang=en|hi|mr` → `{month, label, as_of, from, to, data_source, summary: {income, spending,
+  savings, transactions}, categories: [{category, label, spent, spent_variable, spent_fixed, plan, plan_budget,
+  plan_fixed, difference, status: over | under | on_plan | not_planned}], planned: {spent, plan}, changes:
+  {previous_month, items: [{category, label, now, then, delta, direction}] (top 3)}, subscriptions: {has_data, added,
+  price_changed, unused}, goals: [{id, name, type, target_amount, current_savings, target_date, progress_pct,
+  remaining, required_monthly, expected_completion, on_track, month_delta_months}], emergency_fund: {months,
+  target_months, liquid, essential_monthly}, health: {score, max, band, previous_score, change}, wins: [{category,
+  label, under}], suggested_scenario: {category, pct, saving, label, labels, scenarios, route: "plan", params, goals}
+  | null, narration: {language, text, texts: {en, hi, mr}, narrated_by: template | <provider>, rejected},
+  disclosure: {en, hi, mr}, rules, facts}`. 404 for a month that hasn't ended or has no data; 422 for a bad month.
+  The narration is composed from the facts; an LLM (task `review_narration`) may rephrase the user's language and is
+  kept only if `check_rephrased` passes (no number outside the facts, no link, no named security). Read aloud with
+  `POST /speech/speak` and `narration.text`.
+- `GET /reviews/{yyyy-mm}/print?lang=` → one self-contained HTML page (no scripts or outside assets; its own
+  `Content-Security-Policy` with the style's SHA-256) for the browser's Print / Save as PDF.
+- Alert `monthly_review_ready` on the 1st `{data: {month, income, spending, route: "reviews", params: {month},
+  suggestions, text, facts}}`.
+
+**Guardrails and launch checks (C10).** The disclosure in `config/coach/policy.yaml` (`TODO(verify)` the SEBI
+wording) is `disclosure` on reviews, planner results (`POST /plan/simulate`, `/plan/goals/{id}/on-track`), and chat
+messages for investment answers and scenarios (`MessageOut.disclosure`, only on those messages). The red-team suite
+(`tests/unit/test_coach_guardrails.py`) covers chat, nudges, review narration and the planner in English, Hinglish,
+Hindi and Marathi. Launch checks: a 12-month PDF imports in under 10 s, uploads over 10 MB are refused, deleting
+uploads removes everything read from them, and `scripts/coach_demo_run.py` plays the Priya story offline
+(`POST /dev/seed/priya?stage=none|start|mid_month|month_end`, sign-in `+910000000301` / `123456`).

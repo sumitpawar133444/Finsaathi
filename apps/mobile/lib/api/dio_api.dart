@@ -627,6 +627,15 @@ class DioSaathiApi implements SaathiApi {
   Future<OnTrackPlan> goalOnTrack(String goalId) =>
       _post('/plan/goals/$goalId/on-track', (data) => OnTrackPlan.fromJson(_json(data)), body: <String, Object?>{});
 
+  // --- monthly review ---
+
+  @override
+  Future<ReviewList> reviews() => _get('/reviews', (data) => ReviewList.fromJson(_json(data)));
+
+  @override
+  Future<MonthlyReview> review(String month, {String? language}) =>
+      _send('GET', '/reviews/$month', (data) => MonthlyReview.fromJson(_json(data)), query: {'lang': ?language});
+
   // --- Saathi chat ---
 
   @override
@@ -659,6 +668,10 @@ class DioSaathiApi implements SaathiApi {
 
   @override
   Future<void> seedRahul() => _send('POST', '/dev/seed/rahul', (_) {}, auth: false);
+
+  @override
+  Future<void> seedPriya({String stage = 'mid_month'}) =>
+      _send('POST', '/dev/seed/priya', (_) {}, query: {'stage': stage}, auth: false);
 
   @override
   Future<DevClock> timeTravel(String target) => _send(

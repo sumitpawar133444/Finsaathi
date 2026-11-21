@@ -17,6 +17,13 @@ source: >-
   NSE issuer names, written from memory (TODO(verify) against amfiindia.com before launch).
 last_verified: "2026-11-21"
 
+# Shown with every monthly review, planner result and investment answer (field `disclosure`, C10).
+# TODO(verify): this wording against the SEBI (Investment Advisers) Regulations, 2013, with a lawyer, before launch.
+disclosure:
+  en: "FinSaathi educates and models scenarios; it does not recommend specific investments. Not investment advice."
+  hi: "FinSaathi जानकारी देता है और अनुमान दिखाता है; यह किसी ख़ास निवेश की सिफारिश नहीं करता। यह निवेश सलाह नहीं है।"
+  mr: "FinSaathi माहिती देते आणि अंदाज दाखवते; ते कोणत्याही विशिष्ट गुंतवणुकीची शिफारस करत नाही. हा गुंतवणूक सल्ला नाही."
+
 scope:
   does:
     - Explain how asset classes (equity, debt, gold, cash) differ in risk, return and liquidity.

@@ -4,13 +4,22 @@
 // nothing is added up here (AGENTS rules 1 and 2).
 
 import { useQuery } from '@tanstack/react-query';
-import { Calculator, Check, Landmark, Mic } from 'lucide-react';
+import { CalendarCheck, Calculator, Check, Landmark, Mic } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 
 import { api } from '../../api/endpoints';
 import type { AccountCashflow, CaseView, Consent, FamilyOverview, SubscriptionFeedback } from '../../api/types';
-import { alertLook, isSubscriptionAlert, useAlertKind, useAlertText } from '../../components/alertLook';
+import {
+  alertLook,
+  isActiveAlert,
+  isNudgeAlert,
+  isSubscriptionAlert,
+  reviewMonth,
+  suggestionPath,
+  useAlertKind,
+  useAlertText,
+} from '../../components/alertLook';
 import { BalanceChart, useShortDay, type ChartMarker } from '../../components/BalanceChart';
 import { useLabel } from '../../components/domain';
 import { activeByPriority, GOALS_KEY, goalIcon, GoalProgress } from '../../components/goalLook';
@@ -106,6 +115,7 @@ function FirstRun({ linked, family, onHide }: { linked: boolean; family: boolean
         {t('frWelcome', { name: firstName(me.name) || t('newUser') })}
       </h1>
       <p className="mt-1.5 text-[15px] font-medium text-slate">{t('frIntro')}</p>
+      <ReviewReadyCard className="mt-5" />
 
       <div className="mt-6 grid grid-cols-[1.5fr_1fr] gap-5 max-tight:grid-cols-1">
         <div>
@@ -167,6 +177,34 @@ function FirstRun({ linked, family, onHide }: { linked: boolean; family: boolean
   );
 }
 
+/** "Your <month> review is ready" (Coach C9), only while that alert is active. */
+function ReviewReadyCard({ className }: { className?: string }) {
+  const { t } = useI18n();
+  const alertText = useAlertText();
+  const alerts = useQuery({ queryKey: ['alerts'], queryFn: api.alerts });
+  const ready = (alerts.data ?? []).find((alert) => isActiveAlert(alert) && reviewMonth(alert));
+  const month = ready ? reviewMonth(ready) : null;
+  if (!ready || !month) return null;
+  const text = alertText(ready);
+  return (
+    <section
+      aria-label={text.title}
+      className={cx('flex items-center gap-4 rounded-panel border border-mist bg-cyan-wash p-[18px] max-narrow:flex-col max-narrow:items-start', className)}
+    >
+      <IconTile tone="cyan" size={40}>
+        <CalendarCheck {...icSm} />
+      </IconTile>
+      <div className="min-w-0 flex-1">
+        <h2 className="text-panel-title font-[650]">{text.title}</h2>
+        <p className="text-app-label text-slate">{text.body}</p>
+      </div>
+      <Link to={`/app/reviews/${month}`} className={dsButton('ink', 'sm', 'shrink-0')}>
+        {t('webCoachMonthlyOpen')}
+      </Link>
+    </section>
+  );
+}
+
 function SosBanner() {
   const { t } = useI18n();
   return (
@@ -207,6 +245,7 @@ function Dashboard() {
           {t('startSos')}
         </Link>
       </div>
+      <ReviewReadyCard className="mt-5" />
 
       <div className="mt-6 grid grid-cols-[1.05fr_1.35fr_1fr] gap-[18px] max-tight:grid-cols-2 max-tabs:grid-cols-1">
         <ReadinessPanel />
@@ -472,8 +511,15 @@ function AttentionPanel() {
             const ahead = alert.due_at ? daysUntil(alert.due_at) : null;
             const text = alertText(alert);
             const subscription = isSubscriptionAlert(alert);
+            const month = reviewMonth(alert);
             const suggestions = subscription ? (alert.data.suggestions ?? []) : [];
             const tips = suggestions.filter((suggestion) => suggestion.kind !== 'feedback');
+            const options = isNudgeAlert(alert)
+              ? (alert.data.suggestions ?? []).flatMap((suggestion) => {
+                  const to = suggestionPath(suggestion);
+                  return to ? [{ to, text: suggestion.texts?.[locale] ?? suggestion.text }] : [];
+                })
+              : [];
             const answers = Object.fromEntries(
               suggestions
                 .filter((suggestion) => suggestion.kind === 'feedback' && suggestion.answer)
@@ -493,6 +539,11 @@ function AttentionPanel() {
                       {tip.texts?.[locale] ?? tip.text}
                     </span>
                   ))}
+                  {options.map((option, i) => (
+                    <Link key={i} to={option.to} className="block text-app-label font-semibold text-cyan-ink hover:underline">
+                      {t('webCoachNudgeTry', { option: option.text })}
+                    </Link>
+                  ))}
                   {subscriptionId && Object.keys(answers).length > 0 && (
                     <SubscriptionFeedbackButtons
                       id={subscriptionId}
@@ -506,8 +557,14 @@ function AttentionPanel() {
                   {ahead !== null && ahead > 0 ? t('dashDaysAhead', { count: ahead }) : kind(alert.type)}
                 </span>
                 <Link
-                  to={subscription ? '/app/subscriptions' : `/app/alerts?id=${alert.id}`}
-                  aria-label={subscription ? t('webCoachReviewSubscriptionsFor', { title: text.title }) : undefined}
+                  to={subscription ? '/app/subscriptions' : month ? `/app/reviews/${month}` : `/app/alerts?id=${alert.id}`}
+                  aria-label={
+                    subscription
+                      ? t('webCoachReviewSubscriptionsFor', { title: text.title })
+                      : month
+                        ? t('webCoachMonthlyOpenFor', { title: text.title })
+                        : undefined
+                  }
                   className={dsButton(
                     // The most urgent item gets the one primary button (v1 web/dashboard).
                     index === 0 ? 'ink' : 'ghost',

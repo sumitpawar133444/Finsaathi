@@ -1,0 +1,140 @@
+# The monthly review (FinSaathi Coach C9), in English, Hindi and Marathi. Read by core/review/monthly.py.
+# Sentences are filled from the review's computed facts only, so the text has no digits of its own (AGENTS rule 2).
+# An LLM may rephrase the composed text; its answer must pass the number guard and the securities filter
+# (core/assistant/guard.py check_rephrased), else this template is shown.
+source: >-
+  FinSaathi product copy for the monthly review (docs/COACH_BUILD_PLAN.md C9). The review is built from the user's
+  own consented account data and uploads; it explains and models, never advises.
+last_verified: "2026-11-21"
+
+# The review-ready alert: created by the daily job on these days of the month (1 = only on the 1st).
+ready_alert_days: 1
+# Months listed by GET /reviews, newest first.
+max_months: 12
+# How many category changes on last month the review shows.
+top_changes: 3
+# How many wins (categories under plan) the narration names.
+narrated_wins: 3
+
+sentences:
+  summary_saved:
+    en: "In {month}, money in was {income} and spending was {spending}, so you kept {savings}."
+    hi: "{month} में आमदनी {income} और ख़र्च {spending} रहा, यानी आपने {savings} बचाए।"
+    mr: "{month} मध्ये उत्पन्न {income} आणि खर्च {spending} होता, म्हणजे तुम्ही {savings} वाचवले."
+  summary_short:
+    en: "In {month}, money in was {income} and spending was {spending}, {short} more than came in."
+    hi: "{month} में आमदनी {income} और ख़र्च {spending} रहा, यानी आमदनी से {short} ज़्यादा।"
+    mr: "{month} मध्ये उत्पन्न {income} आणि खर्च {spending} होता, म्हणजे उत्पन्नापेक्षा {short} जास्त."
+  plan:
+    en: "Your planned categories came to {spent} against a plan of {plan}."
+    hi: "प्लान वाली श्रेणियों में ख़र्च {spent} रहा, जबकि प्लान {plan} का था।"
+    mr: "प्लानमधील प्रकारांवर खर्च {spent} झाला, तर प्लान {plan} चा होता."
+  change_up:
+    en: "The biggest change on {previous}: {category} up {amount}."
+    hi: "{previous} के मुक़ाबले सबसे बड़ा बदलाव: {category} {amount} बढ़ा।"
+    mr: "{previous} च्या तुलनेत सर्वात मोठा बदल: {category} {amount} ने वाढले."
+  change_down:
+    en: "The biggest change on {previous}: {category} down {amount}."
+    hi: "{previous} के मुक़ाबले सबसे बड़ा बदलाव: {category} {amount} घटा।"
+    mr: "{previous} च्या तुलनेत सर्वात मोठा बदल: {category} {amount} ने कमी झाले."
+  wins:
+    en: "Under plan: {items}."
+    hi: "प्लान से कम: {items}।"
+    mr: "प्लानपेक्षा कमी: {items}."
+  win_item:
+    en: "{category}, {amount} under"
+    hi: "{category}, {amount} कम"
+    mr: "{category}, {amount} कमी"
+  no_wins:
+    en: "No planned category stayed under plan this month."
+    hi: "इस महीने कोई भी प्लान वाली श्रेणी प्लान से कम नहीं रही।"
+    mr: "या महिन्यात एकही प्लानमधील प्रकार प्लानपेक्षा कमी राहिला नाही."
+  subscriptions:
+    en: "Subscriptions: {added} new, {changed} changed in price, {unused} you said you don't use."
+    hi: "सब्सक्रिप्शन: {added} नए, {changed} की क़ीमत बदली, {unused} जिन्हें आप इस्तेमाल नहीं करते।"
+    mr: "सबस्क्रिप्शन: {added} नवीन, {changed} ची किंमत बदलली, {unused} जी तुम्ही वापरत नाही."
+  goal:
+    en: "{goal}: {progress} saved, expected by {date}."
+    hi: "{goal}: {progress} जमा, {date} तक पूरा होने की उम्मीद।"
+    mr: "{goal}: {progress} जमा, {date} पर्यंत पूर्ण होण्याची अपेक्षा."
+  goal_no_date:
+    en: "{goal}: {progress} saved."
+    hi: "{goal}: {progress} जमा।"
+    mr: "{goal}: {progress} जमा."
+  goal_later:
+    en: "At this month's spending, {goal} would finish {months} {unit} later."
+    hi: "इस महीने के ख़र्च के हिसाब से {goal} {months} {unit} देर से पूरा होगा।"
+    mr: "या महिन्याच्या खर्चानुसार {goal} {months} {unit} उशिरा पूर्ण होईल."
+  goal_earlier:
+    en: "At this month's spending, {goal} would finish {months} {unit} sooner."
+    hi: "इस महीने के ख़र्च के हिसाब से {goal} {months} {unit} पहले पूरा होगा।"
+    mr: "या महिन्याच्या खर्चानुसार {goal} {months} {unit} लवकर पूर्ण होईल."
+  emergency:
+    en: "Your bank balance covers {months} months of essential spending; your target is {target} months."
+    hi: "आपका बैंक बैलेंस {months} महीने के ज़रूरी ख़र्च के बराबर है; आपका लक्ष्य {target} महीने है।"
+    mr: "तुमची बँक शिल्लक {months} महिन्यांच्या आवश्यक खर्चाइतकी आहे; तुमचे ध्येय {target} महिने आहे."
+  health_up:
+    en: "Your financial health score is {score}/{max}, up {change} on {previous}."
+    hi: "आपका फ़ाइनेंशियल हेल्थ स्कोर {score}/{max} है, {previous} से {change} ज़्यादा।"
+    mr: "तुमचा आर्थिक आरोग्य स्कोअर {score}/{max} आहे, {previous} पेक्षा {change} ने जास्त."
+  health_down:
+    en: "Your financial health score is {score}/{max}, down {change} on {previous}."
+    hi: "आपका फ़ाइनेंशियल हेल्थ स्कोर {score}/{max} है, {previous} से {change} कम।"
+    mr: "तुमचा आर्थिक आरोग्य स्कोअर {score}/{max} आहे, {previous} पेक्षा {change} ने कमी."
+  health_same:
+    en: "Your financial health score is {score}/{max}, the same as {previous}."
+    hi: "आपका फ़ाइनेंशियल हेल्थ स्कोर {score}/{max} है, {previous} जितना ही।"
+    mr: "तुमचा आर्थिक आरोग्य स्कोअर {score}/{max} आहे, {previous} इतकाच."
+  scenario:
+    en: "One scenario to try next month: '{scenario}' in What if."
+    hi: "अगले महीने आज़माने के लिए एक अनुमान: What if में '{scenario}'।"
+    mr: "पुढच्या महिन्यात करून पाहण्यासाठी एक अंदाज: What if मध्ये '{scenario}'."
+  scenario_label:
+    en: "{category} −{cut}"
+    hi: "{category} −{cut}"
+    mr: "{category} −{cut}"
+
+alert:
+  title:
+    en: "Your {month} review is ready"
+    hi: "आपकी {month} की समीक्षा तैयार है"
+    mr: "तुमचा {month} चा आढावा तयार आहे"
+  body:
+    en: "In {month}, money in was {income} and spending was {spending}. See what changed, what went well and one scenario to try."
+    hi: "{month} में आमदनी {income} और ख़र्च {spending} रहा। देखें क्या बदला, क्या अच्छा रहा और आज़माने के लिए एक अनुमान।"
+    mr: "{month} मध्ये उत्पन्न {income} आणि खर्च {spending} होता. काय बदलले, काय चांगले झाले आणि करून पाहण्यासाठी एक अंदाज पाहा."
+
+# Words for the printable review (GET /reviews/{yyyy-mm}/print).
+labels:
+  title: { en: "Monthly money review", hi: "मासिक पैसों की समीक्षा", mr: "मासिक पैशांचा आढावा" }
+  in_short: { en: "In short", hi: "संक्षेप में", mr: "थोडक्यात" }
+  income_spending: { en: "Money in and out", hi: "आमदनी और ख़र्च", mr: "उत्पन्न आणि खर्च" }
+  income: { en: "Money in", hi: "आमदनी", mr: "उत्पन्न" }
+  spending: { en: "Spending", hi: "ख़र्च", mr: "खर्च" }
+  savings: { en: "Kept", hi: "बचत", mr: "बचत" }
+  by_category: { en: "Spending against plan", hi: "प्लान के मुक़ाबले ख़र्च", mr: "प्लानच्या तुलनेत खर्च" }
+  category: { en: "Category", hi: "श्रेणी", mr: "प्रकार" }
+  spent: { en: "Spent", hi: "ख़र्च", mr: "खर्च" }
+  plan: { en: "Plan", hi: "प्लान", mr: "प्लान" }
+  difference: { en: "Against plan", hi: "प्लान से अंतर", mr: "प्लानशी फरक" }
+  not_planned: { en: "not planned", hi: "प्लान में नहीं", mr: "प्लानमध्ये नाही" }
+  changes: { en: "What changed on last month", hi: "पिछले महीने से क्या बदला", mr: "मागच्या महिन्यापासून काय बदलले" }
+  last_month: { en: "Last month", hi: "पिछला महीना", mr: "मागचा महिना" }
+  change: { en: "Change", hi: "बदलाव", mr: "बदल" }
+  subscriptions: { en: "Subscriptions", hi: "सब्सक्रिप्शन", mr: "सबस्क्रिप्शन" }
+  added: { en: "New", hi: "नए", mr: "नवीन" }
+  price_changed: { en: "Price changed", hi: "क़ीमत बदली", mr: "किंमत बदलली" }
+  unused: { en: "Not used", hi: "इस्तेमाल नहीं", mr: "वापरत नाही" }
+  goals: { en: "Goals", hi: "लक्ष्य", mr: "ध्येये" }
+  goal: { en: "Goal", hi: "लक्ष्य", mr: "ध्येय" }
+  progress: { en: "Saved", hi: "जमा", mr: "जमा" }
+  expected: { en: "Expected", hi: "अनुमानित", mr: "अपेक्षित" }
+  target_date: { en: "Target date", hi: "लक्ष्य तारीख़", mr: "ध्येय तारीख" }
+  moved: { en: "At this month's spending", hi: "इस महीने के ख़र्च पर", mr: "या महिन्याच्या खर्चानुसार" }
+  emergency_fund: { en: "Emergency fund", hi: "इमरजेंसी फंड", mr: "आपत्कालीन निधी" }
+  health: { en: "Financial health score", hi: "फ़ाइनेंशियल हेल्थ स्कोर", mr: "आर्थिक आरोग्य स्कोअर" }
+  wins: { en: "What went well", hi: "क्या अच्छा रहा", mr: "काय चांगले झाले" }
+  try_next: { en: "One scenario to try next month", hi: "अगले महीने आज़माने के लिए एक अनुमान", mr: "पुढच्या महिन्यासाठी एक अंदाज" }
+  nothing: { en: "Nothing to show this month.", hi: "इस महीने दिखाने को कुछ नहीं।", mr: "या महिन्यात दाखवण्यासारखे काही नाही." }
+  print_hint: { en: "To save a PDF, use your browser's Print and choose Save as PDF.", hi: "PDF सेव करने के लिए ब्राउज़र में Print चुनें और Save as PDF चुनें।", mr: "PDF सेव्ह करण्यासाठी ब्राउझरमध्ये Print निवडा आणि Save as PDF निवडा." }
+  sources: { en: "Every figure comes from your own consented account data and uploads; the facts behind them are in the app.", hi: "हर आंकड़ा आपकी सहमति वाले खाते के डेटा और अपलोड से है; उनके स्रोत ऐप में हैं।", mr: "प्रत्येक आकडा तुमच्या संमतीच्या खात्याच्या डेटा आणि अपलोडमधून आहे; त्यांचे स्रोत ॲपमध्ये आहेत." }

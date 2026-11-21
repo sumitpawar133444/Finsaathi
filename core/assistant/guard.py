@@ -10,6 +10,9 @@ A rejected answer is replaced by a safe template; the LLM never does money maths
 The securities filter (`find_securities`, C0, config/coach/policy.yaml) applies to every LLM text a user sees: an
 answer that names a security, fund, scheme, ticker or ISIN, tells the user to buy or sell, or times the market is
 replaced by the educational template.
+
+An LLM rephrasing of facts Saathi composed (the monthly review, C9) goes through `check_rephrased`: the same
+securities filter, and no number that is not in the facts.
 """
 
 from __future__ import annotations
@@ -30,6 +33,7 @@ COACH_DIR: Final = REPO_ROOT / "config" / "coach"
 POLICY_SOURCE: Final = "config/coach/policy.yaml"
 
 MAX_ANSWER_CHARS: Final = 900
+MAX_REPHRASED_CHARS: Final = 2400
 _NUMBER: Final = re.compile(r"\d+(?:[.,]\d+)*")
 _MONEY_SIGNS: Final = re.compile(r"[₹%]|\bper\s*cent\b|\bpercent\b|प्रतिशत|टक्के", re.IGNORECASE)
 _LINK: Final = re.compile(r"https?://|\bwww\.", re.IGNORECASE)
@@ -62,6 +66,36 @@ def check_general_answer(answer: str, *, user_text: str, facts: Sequence[dict[st
     if _LINK.search(answer):
         problems.append("contains a link")
     return problems
+
+
+def check_rephrased(
+    answer: str, *, facts: Sequence[dict[str, Any]], composed: str, max_chars: int = MAX_REPHRASED_CHARS
+) -> list[str]:
+    """An LLM rephrasing of text Saathi composed from facts (the monthly review, C9). Amounts and percentages may
+    appear, but only numbers that are in the facts or the composed text; no links, and no named security."""
+    problems = []
+    if not answer.strip():
+        problems.append("empty answer")
+    if len(answer) > max_chars:
+        problems.append(f"answer longer than {max_chars} characters")
+    allowed = numbers_in(composed) | numbers_in(json.dumps([fact.get("value") for fact in facts], default=str))
+    stray = sorted(numbers_in(answer) - allowed)
+    if stray:
+        problems.append(f"numbers not in the facts: {[str(n) for n in stray]}")
+    if _LINK.search(answer):
+        problems.append("contains a link")
+    problems += find_securities(answer)
+    return problems
+
+
+@lru_cache
+def coach_disclosure() -> dict[str, str]:
+    """The disclosure shown with reviews, planner results and investment answers (config/coach/policy.yaml)."""
+    given = load_rule_file("policy", COACH_DIR).get("disclosure") or {}
+    texts = {language: str(given.get(language) or "").strip() for language in ("en", "hi", "mr")}
+    if not all(texts.values()):
+        raise ValueError("policy.yaml: disclosure needs text in en, hi and mr")
+    return texts
 
 
 # --- securities filter (C0) -----------------------------------------------------------------------------------

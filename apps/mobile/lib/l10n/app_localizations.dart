@@ -4215,6 +4215,12 @@ abstract class AppLocalizations {
   /// **'EMIs a month'**
   String get coachProfileEmis;
 
+  /// No description provided for @coachProfileEmiNoLender.
+  ///
+  /// In en, this message translates to:
+  /// **'A loan EMI'**
+  String get coachProfileEmiNoLender;
+
   /// No description provided for @coachProfileOutstanding.
   ///
   /// In en, this message translates to:
@@ -4910,6 +4916,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount} a month'**
   String coachPlanDescNewAmount(String amount);
+
+  /// No description provided for @coachReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly review'**
+  String get coachReviewTitle;
+
+  /// No description provided for @coachReviewMoreSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What changed, what went well and one scenario to try'**
+  String get coachReviewMoreSubtitle;
+
+  /// No description provided for @coachReviewEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No month to review yet. A review appears once a month with account data has ended.'**
+  String get coachReviewEmpty;
+
+  /// No description provided for @coachReviewReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {month} review is ready'**
+  String coachReviewReady(String month);
+
+  /// No description provided for @coachReviewReadyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'See what changed, what went well and one scenario to try.'**
+  String get coachReviewReadyBody;
+
+  /// No description provided for @coachReviewOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the review'**
+  String get coachReviewOpen;
+
+  /// No description provided for @coachReviewAsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Made on {date}'**
+  String coachReviewAsOf(String date);
+
+  /// No description provided for @coachReviewInShort.
+  ///
+  /// In en, this message translates to:
+  /// **'In short'**
+  String get coachReviewInShort;
+
+  /// No description provided for @coachReviewMoneyIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Money in'**
+  String get coachReviewMoneyIn;
+
+  /// No description provided for @coachReviewSpending.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending'**
+  String get coachReviewSpending;
+
+  /// No description provided for @coachReviewKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept'**
+  String get coachReviewKept;
+
+  /// No description provided for @coachReviewPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending against plan'**
+  String get coachReviewPlanTitle;
+
+  /// No description provided for @coachReviewPlanAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan: {amount}'**
+  String coachReviewPlanAmount(String amount);
+
+  /// No description provided for @coachReviewPlannedTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'All planned categories'**
+  String get coachReviewPlannedTotal;
+
+  /// No description provided for @coachReviewOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Over plan'**
+  String get coachReviewOver;
+
+  /// No description provided for @coachReviewUnder.
+  ///
+  /// In en, this message translates to:
+  /// **'Under plan'**
+  String get coachReviewUnder;
+
+  /// No description provided for @coachReviewOnPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'On plan'**
+  String get coachReviewOnPlan;
+
+  /// No description provided for @coachReviewChangesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Top changes'**
+  String get coachReviewChangesTitle;
+
+  /// No description provided for @coachReviewComparedWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Compared with {month}'**
+  String coachReviewComparedWith(String month);
+
+  /// No description provided for @coachReviewNoChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'No big changes on last month.'**
+  String get coachReviewNoChanges;
+
+  /// No description provided for @coachReviewSubsCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{added} new, {changed} changed in price, {unused} you don\'t use'**
+  String coachReviewSubsCounts(int added, int changed, int unused);
+
+  /// No description provided for @coachReviewSubsNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No subscriptions found in this month\'s data.'**
+  String get coachReviewSubsNoData;
+
+  /// No description provided for @coachReviewGoalSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct}% saved'**
+  String coachReviewGoalSaved(int pct);
+
+  /// No description provided for @coachReviewGoalThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month moved the date'**
+  String get coachReviewGoalThisMonth;
+
+  /// No description provided for @coachReviewHealthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial health score'**
+  String get coachReviewHealthTitle;
+
+  /// No description provided for @coachReviewHealthSame.
+  ///
+  /// In en, this message translates to:
+  /// **'The same as last month'**
+  String get coachReviewHealthSame;
+
+  /// No description provided for @coachReviewHealthChange.
+  ///
+  /// In en, this message translates to:
+  /// **'{change} on last month'**
+  String coachReviewHealthChange(String change);
+
+  /// No description provided for @coachReviewWinsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What went well'**
+  String get coachReviewWinsTitle;
+
+  /// No description provided for @coachReviewWinLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} under plan'**
+  String coachReviewWinLine(String amount);
+
+  /// No description provided for @coachReviewNoWins.
+  ///
+  /// In en, this message translates to:
+  /// **'No category came in under plan this month.'**
+  String get coachReviewNoWins;
+
+  /// No description provided for @coachReviewScenarioTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One scenario to try'**
+  String get coachReviewScenarioTitle;
+
+  /// No description provided for @coachReviewScenarioSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Frees {amount} a month'**
+  String coachReviewScenarioSaving(String amount);
+
+  /// No description provided for @coachReviewTryInPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Try it in What if'**
+  String get coachReviewTryInPlan;
+
+  /// No description provided for @coachSeedPriya.
+  ///
+  /// In en, this message translates to:
+  /// **'Load the Priya demo data'**
+  String get coachSeedPriya;
+
+  /// No description provided for @coachSignInPriya.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in as Priya'**
+  String get coachSignInPriya;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

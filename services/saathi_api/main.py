@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from core.assistant.guard import securities_policy
+from core.assistant.guard import coach_disclosure, securities_policy
 from core.assistant.intents import intent_rules
 from core.assistant.replies import load_replies
 from core.config import get_settings
@@ -25,7 +25,9 @@ from core.loans.catalogue import load_catalogue
 from core.observability.errors import configure_sentry
 from core.observability.logging import configure_logging
 from core.observability.tracing import configure_tracing
+from core.review.monthly import review_text
 from core.security.rate_limit import RateLimited
+from core.signals.drift import drift_rules, nudge_text
 from core.signals.health import health_rules
 from core.signals.insights import insights_rules
 from core.signals.profile import profile_rules
@@ -60,6 +62,7 @@ from saathi_api.routers import (
     plan,
     profile,
     readiness,
+    reviews,
     speech,
     subscriptions,
     transactions,
@@ -93,6 +96,11 @@ def create_app() -> FastAPI:
     profile_rules()
     budget_rules()
     plan_rules()
+    # And for off-plan nudges, the monthly review and the coach disclosure (C8, C9, C10).
+    drift_rules()
+    nudge_text()
+    review_text()
+    coach_disclosure()
     # And for SPEECH_PROVIDER=sarvam without its key.
     check_speech_settings(settings)
     configure_logging(settings.log_level, settings.log_format)
@@ -152,6 +160,7 @@ def create_app() -> FastAPI:
     app.include_router(subscriptions.router)
     app.include_router(profile.router)
     app.include_router(plan.router)
+    app.include_router(reviews.router)
     if not settings.is_production:
         app.include_router(dev.router)
         if settings.aa_provider == "mock":

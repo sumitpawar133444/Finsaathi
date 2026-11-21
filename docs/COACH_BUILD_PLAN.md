@@ -1,6 +1,8 @@
 # FinSaathi Coach: build plan for the "personal finance coach with a living money model" brief
 
-Status: plan, 21 Nov 2026. It builds on FinSaathi 2.0 (Python API in `services/saathi_api` and `core/`, Flutter app
+Status, 21 Nov 2026: **C0-C10 are done in the Python API** (services/saathi_api, core/; C8 off-plan nudges, C9 the
+monthly review, C10 the red-team suite, the disclosure and the launch checks, with the Priya persona of section 5 in
+data/fixtures/priya and POST /dev/seed/priya). The app and website screens for C8-C9 are next. It builds on FinSaathi 2.0 (Python API in `services/saathi_api` and `core/`, Flutter app
 in `apps/mobile`, website in `apps/website`). AGENTS.md still applies: deterministic money maths, a source on every
 number, rules in config, consent first, nothing ranked by commission.
 

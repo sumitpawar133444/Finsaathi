@@ -1,5 +1,62 @@
 # Changelog
 
+## FinSaathi Coach: a personal finance coach with a living money model (C0–C10)
+
+Built from `docs/COACH_BUILD_PLAN.md` on branch `feature/finsaathi-coach`. Everything that was already in
+FinSaathi works as before.
+
+### Added
+- **Guardrails (C0, C10).**
+  - A securities filter checks every answer the LLM writes for users: tickers, ISINs, scheme and fund names, and
+    buy or sell phrasing.
+  - A new `investment_advice` intent answers with education only, and adversarial prompts in English, Hindi,
+    Marathi and Hinglish are tested.
+  - A disclosure appears on investment answers, the planner and reviews (`config/coach/policy.yaml`; SEBI
+    wording `TODO(verify)`).
+- **Statement imports (C1–C3).**
+  - **Formats:** bank CSVs (SBI, HDFC, ICICI, Axis, Kotak and a generic layout) and PDF statements (balance
+    reconciliation, password-protected files, a review status when totals don't match). Bank SMS can be pasted
+    in a batch.
+  - **Safety:** each upload has its own consent and an encrypted copy of the file; deleting it removes its
+    transactions.
+  - **No double counting:** duplicates are removed across sources.
+  - **Endpoints:** `/imports`, `/imports/sms`, `/transactions`.
+- **Learning categories (C4).** Fix a category for one transaction or for all similar ones, with a preview first.
+  The rule is learned and applies to future imports, and deleting it undoes only its own changes
+  (`/category-rules`).
+- **Subscriptions (C5).** A subscription register with alerts for price changes, missed and stopped charges, new
+  and duplicate subscriptions, and a "still using it?" check-in that can turn into a cancel reminder
+  (`/subscriptions`).
+- **Living profile and budget (C6).**
+  - **Profile:** income, fixed costs, variable spending, emergency fund, debts, goals and net worth, each with
+    its source.
+  - **Overrides:** the user can correct income, rent and the emergency-fund target.
+  - **History:** monthly snapshots with "what changed".
+  - **Budget:** an editable budget plan (`/profile`, `/budget`).
+- **Goal planner and what-ifs (C7).**
+  - **Scenarios that combine:** cut a category, change a fixed cost, income or a goal contribution, add a
+    one-off expense, or pause a subscription.
+  - **Results:** goal dates compared with today's plan.
+  - **Saved scenarios** and a "get back on track" planner, labelled as modelling (`/plan/*`).
+  - **Chat** understands "what if I cut dining out by 30%".
+- **Nudges (C8).** `budget_drift` and `goal_slip` alerts, sent at most once a week per category or goal and
+  never during quiet hours, each with a prefilled scenario.
+- **Monthly review (C9).** Spending against plan, top changes, subscriptions, goals, emergency fund, health score,
+  wins and one scenario to try. It can be read aloud and printed or saved as a PDF, and a "review ready" alert
+  arrives on the 1st (`/reviews`).
+- **Priya demo.** `POST /dev/seed/priya` and sign-in `+910000000301` / `123456`. `scripts/coach_demo_run.py`
+  runs the whole story offline and is part of the test suite.
+- **Apps.** Mobile and website screens for Statements, Transactions, Learned rules, Subscriptions, Money profile,
+  Budget, What if and Monthly review, with Priya in the demo tools.
+- **Readable payees.** Payee names are read from statement narrations for display (`core/signals/payee.py`).
+  Sums and grouping are unchanged.
+
+### Database
+Migrations 0011–0015. Run `make migrate` before starting the API.
+
+### Tests
+Python 1,508, mobile 251, website 179.
+
 ## The FinSaathi logo and sign-in limits
 
 ### Changed

@@ -92,6 +92,9 @@ export interface AlertSuggestion {
   texts?: Partial<Record<'en' | 'hi' | 'mr', string>>;
   /** `feedback` suggestions: the answer to send to PATCH /subscriptions/{id}. */
   answer?: SubscriptionFeedback;
+  /** `open` suggestions (Coach C8, C9): the screen and its params, e.g. `plan` with `scenarios` and `allocate_to`. */
+  route?: string;
+  params?: Record<string, unknown> | null;
 }
 
 export interface SaathiAlert {
@@ -453,7 +456,8 @@ export type AssistantRoute =
   | 'statements'
   | 'category_rules'
   | 'subscriptions'
-  | 'plan';
+  | 'plan'
+  | 'reviews';
 
 export interface ChatFact extends Evidence {
   key: string;
@@ -545,6 +549,8 @@ export interface ChatMessage {
   facts: ChatFact[];
   actions: ChatAction[];
   card: ChatCard | null;
+  /** Only on investment answers and modelled scenarios: "not investment advice" (Coach C10). */
+  disclosure?: LocalisedLabel;
 }
 
 export interface ConversationSummary {
@@ -1826,4 +1832,88 @@ export interface ScenarioCardData {
     scenario_completion: string | null;
     delta_months: number | null;
   }>;
+}
+
+// --- the monthly review (Coach C9, services/saathi_api/routers/reviews.py) ---------------------------------------
+
+export interface ReviewMonths {
+  as_of: string;
+  months: Array<{ month: string; label: LocalisedLabel }>;
+  needs: CoachNeed[];
+}
+
+export interface ReviewCategory {
+  category: string;
+  label: LocalisedLabel;
+  spent: string;
+  spent_variable: string;
+  spent_fixed: string;
+  plan: string | null;
+  plan_budget: string | null;
+  plan_fixed: string | null;
+  difference: string | null;
+  status: 'over' | 'under' | 'on_plan' | 'no_plan' | (string & {});
+}
+
+export interface ReviewSubscription {
+  id: string;
+  merchant: string;
+  amount: string;
+  cadence: string;
+  yearly_cost: string | null;
+  status: string;
+  first_seen?: string | null;
+  price_change?: { from: string; to: string; extra: string } | null;
+}
+
+export interface ReviewGoal {
+  id: string;
+  name: string;
+  type: string;
+  target_amount: string;
+  current_savings: string;
+  target_date: string | null;
+  progress_pct: number;
+  remaining: string;
+  required_monthly: string | null;
+  expected_completion: string | null;
+  on_track: boolean | null;
+  /** Whole months the finish date moved during the month (negative: sooner). */
+  month_delta_months: number | null;
+}
+
+export interface MonthlyReview {
+  month: string;
+  label: LocalisedLabel;
+  as_of: string;
+  from: string;
+  to: string;
+  data_source: { purpose: string; sources: string[] };
+  summary: { income: string; spending: string; savings: string; transactions: number };
+  categories: ReviewCategory[];
+  planned: { spent: string; plan: string };
+  changes: {
+    previous_month: string | null;
+    items: Array<{ category: string; label: LocalisedLabel; now: string; then: string; delta: string; direction: 'up' | 'down' | (string & {}) }>;
+  };
+  subscriptions: { has_data: boolean; added: ReviewSubscription[]; price_changed: ReviewSubscription[]; unused: ReviewSubscription[] };
+  goals: ReviewGoal[];
+  emergency_fund: { months: string | null; target_months: string | null; liquid: string | null; essential_monthly: string | null } | null;
+  health: { score: number; max: number; band: string; previous_score: number | null; change: number | null } | null;
+  wins: Array<{ category: string; label: LocalisedLabel; under: string }>;
+  suggested_scenario: {
+    category: string;
+    pct: string;
+    saving: string;
+    label: string;
+    labels: LocalisedLabel;
+    scenarios: ScenarioSpec[];
+    route: string;
+    params: { scenarios?: unknown; allocate_to?: unknown } | null;
+    goals: Array<{ goal_id: string; name: string; delta_months: number | null; baseline_completion: string | null; scenario_completion: string | null }>;
+  } | null;
+  disclosure: LocalisedLabel;
+  rules: RulesSource;
+  facts: MoneyFact[];
+  narration: { language: string; text: string; texts?: LocalisedLabel; narrated_by: string; rejected?: string[] };
 }

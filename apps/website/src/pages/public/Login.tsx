@@ -26,6 +26,7 @@ const DEFAULT_LOCK_SECONDS = 600;
 const DEMO_PEOPLE = [
   { name: 'Rahul', phone: '0000000101' },
   { name: 'Baba', phone: '0000000102' },
+  { name: 'Priya', phone: '0000000301' },
 ];
 
 /** Only pages of the signed-in app are allowed after log in, so ?next= can never send someone off-site. */
@@ -197,6 +198,15 @@ export function Login() {
     }
   }
 
+  async function seedPriya() {
+    try {
+      await api.seedPriya('mid_month');
+      notify(t('webCoachDemoPriyaSeeded'));
+    } catch (failure) {
+      notify(failureText(failure, 'send'), 'bad');
+    }
+  }
+
   function changeNumber() {
     setStep('phone');
     setCode('');
@@ -348,6 +358,9 @@ export function Login() {
               <div className="mt-3 flex flex-wrap gap-2">
                 <DsButton size="sm" variant="ghost" className="bg-white!" icon={<Database size={16} aria-hidden />} onClick={() => void seed()}>
                   {t('seedRahul')}
+                </DsButton>
+                <DsButton size="sm" variant="ghost" className="bg-white!" icon={<Database size={16} aria-hidden />} onClick={() => void seedPriya()}>
+                  {t('webCoachDemoSeedPriya')}
                 </DsButton>
                 {DEMO_PEOPLE.map((person) => (
                   <DsButton key={person.phone} size="sm" variant="ghost" className="bg-white!" onClick={() => setPhone(person.phone)}>

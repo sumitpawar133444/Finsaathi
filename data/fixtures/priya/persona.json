@@ -1,0 +1,60 @@
+{
+  "note": "Synthetic persona for the FinSaathi Coach demo (docs/COACH_BUILD_PLAN.md section 5). Not a real person; written by scripts/make_priya_fixtures.py.",
+  "fixture_id": "priya-coach-2026-11",
+  "user": {
+    "name": "Priya Sharma",
+    "phone": "+910000000301",
+    "language": "en",
+    "city": "Bengaluru",
+    "dob": "1996-04-18"
+  },
+  "stages": {
+    "start": "2026-11-05T09:00:00+05:30",
+    "mid_month": "2026-11-16T09:00:00+05:30",
+    "month_end": "2026-12-01T09:00:00+05:30"
+  },
+  "files": {
+    "start": [
+      "hdfc_statement.pdf",
+      "sbi_statement.csv",
+      "sms_start.json"
+    ],
+    "mid_month": [
+      "sms_mid_november.json"
+    ],
+    "month_end": [
+      "hdfc_november.pdf"
+    ]
+  },
+  "goals": [
+    {
+      "key": "goa",
+      "name": "Goa trip",
+      "type": "travel",
+      "target_amount": "60000",
+      "current_savings": "21000",
+      "monthly_contribution": "10000",
+      "target_date": "2027-03-31",
+      "priority": "medium"
+    },
+    {
+      "key": "home",
+      "name": "Home down payment",
+      "type": "home",
+      "target_amount": "1500000",
+      "current_savings": "300000",
+      "monthly_contribution": "20000",
+      "target_date": "2029-12-31",
+      "priority": "high"
+    }
+  ],
+  "expected": {
+    "hdfc_statement_rows": 348,
+    "hdfc_october_closing": "75184.00",
+    "hdfc_november_rows": 32,
+    "hdfc_november_closing": "73807.00",
+    "sbi_rows": 54,
+    "sbi_closing": "28616.00",
+    "sms_start": 20
+  }
+}

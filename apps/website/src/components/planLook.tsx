@@ -60,10 +60,21 @@ export function scenariosFromQuery(value: string | null): ScenarioSpec[] {
   }
 }
 
-/** /app/plan with these scenarios filled in (from the chat's "Open the planner"). */
-export function planHref(scenarios: unknown): string {
+const GOAL_ID = /^[A-Za-z0-9-]{1,64}$/;
+
+/** A goal id from outside (a link, an alert) when it looks like one, else null. */
+export function cleanGoalId(raw: unknown): string | null {
+  return typeof raw === 'string' && GOAL_ID.test(raw) ? raw : null;
+}
+
+/** /app/plan with these scenarios filled in (from the chat's "Open the planner", a nudge or a review). */
+export function planHref(scenarios: unknown, allocateTo?: unknown): string {
   const list = Array.isArray(scenarios) ? scenarios.map(cleanScenario).filter((spec): spec is ScenarioSpec => spec !== null) : [];
-  return list.length > 0 ? `/app/plan?${new URLSearchParams({ scenarios: JSON.stringify(list) }).toString()}` : '/app/plan';
+  if (list.length === 0) return '/app/plan';
+  const query = new URLSearchParams({ scenarios: JSON.stringify(list) });
+  const goal = cleanGoalId(allocateTo);
+  if (goal) query.set('allocate_to', goal);
+  return `/app/plan?${query.toString()}`;
 }
 
 /** One copy of each fact (a view may list the same figure twice). */
@@ -160,6 +171,18 @@ export function ModellingLabel({ disclosure, className }: { disclosure?: Localis
       </StatusPill>
       {text && <span className="min-w-0 flex-1">{text}</span>}
     </div>
+  );
+}
+
+/** The coach disclosure (Coach C10) as the server wrote it, in the user's language: small and muted. */
+export function CoachDisclosure({ disclosure, className }: { disclosure?: LocalisedLabel | null; className?: string }) {
+  const { t, locale } = useI18n();
+  const text = disclosure?.[locale] ?? disclosure?.en;
+  if (!text) return null;
+  return (
+    <p role="note" aria-label={t('webCoachDisclosure')} className={cx('text-app-label text-slate', className)}>
+      {text}
+    </p>
   );
 }
 

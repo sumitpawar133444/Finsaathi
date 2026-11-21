@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
   ArrowLeftRight,
   Bell,
+  CalendarCheck,
   Calculator,
   Clock,
   FileUp,
@@ -55,7 +56,7 @@ import {
 } from '../../ds';
 import { useI18n } from '../../i18n/I18nProvider';
 import { config } from '../../lib/config';
-import { formatDateTime, type Locale } from '../../lib/format';
+import { formatDateTime, formatMonth, type Locale } from '../../lib/format';
 import { ActingForProvider, ME, personId, personLabel, useActingFor } from '../../state/actingFor';
 import { useIdleSignOut } from '../../state/idle';
 import { useMe, useSession } from '../../state/session';
@@ -89,6 +90,7 @@ function useNav() {
       { to: '/app/profile-money', label: t('webCoachNavProfile'), icon: UserRound },
       { to: '/app/budget', label: t('webCoachNavBudget'), icon: PiggyBank },
       { to: '/app/plan', label: t('webCoachNavPlan'), icon: Sparkles },
+      { to: '/app/reviews', label: t('webCoachNavReview'), icon: CalendarCheck },
     ],
   };
   return {
@@ -121,7 +123,7 @@ function inAssistant(pathname: string): boolean {
 }
 
 function useCrumbs(): Array<{ label: string; to?: string }> {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { pathname } = useLocation();
   const caseId = /^\/app\/cases\/([^/]+)/.exec(pathname)?.[1];
   const chatId = /^\/app\/assistant\/([^/]+)/.exec(pathname)?.[1];
@@ -139,6 +141,8 @@ function useCrumbs(): Array<{ label: string; to?: string }> {
   if (/^\/app\/category-rules/.test(pathname)) {
     return [{ label: t('webCoachNavTransactions'), to: '/app/transactions' }, { label: t('webCoachNavRules') }];
   }
+  const reviewMonth = /^\/app\/reviews\/(\d{4}-\d{2})/.exec(pathname)?.[1];
+  if (reviewMonth) return [{ label: t('webCoachNavReview'), to: '/app/reviews' }, { label: formatMonth(reviewMonth, locale) }];
   const section: Array<[RegExp, string]> = [
     [/^\/app\/?$/, t('navHome')],
     [/^\/app\/alerts/, t('navAlerts')],
@@ -155,6 +159,7 @@ function useCrumbs(): Array<{ label: string; to?: string }> {
     [/^\/app\/profile-money/, t('webCoachNavProfile')],
     [/^\/app\/budget/, t('webCoachNavBudget')],
     [/^\/app\/plan/, t('webCoachNavPlan')],
+    [/^\/app\/reviews/, t('webCoachNavReview')],
     [/^\/app\/consents/, t('shConsents')],
     [/^\/app\/settings/, t('navSettings')],
     [/^\/app\/help/, t('shHelpSupport')],
@@ -291,6 +296,7 @@ function Shell() {
       ['/app/profile-money', t('webCoachNavProfile'), UserRound],
       ['/app/budget', t('webCoachNavBudget'), PiggyBank],
       ['/app/plan', t('webCoachNavPlan'), Sparkles],
+      ['/app/reviews', t('webCoachNavReview'), CalendarCheck],
       ['/app/category-rules', t('webCoachNavRules'), Tags],
       ['/app/consents', t('shConsents'), KeyRound],
       ['/app/vault', t('vaultTitle'), FolderLock],

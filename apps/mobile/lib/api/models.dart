@@ -214,7 +214,15 @@ Map<String, String> _texts(Object? value) => {
 };
 
 class AlertSuggestion {
-  const AlertSuggestion({required this.kind, required this.text, this.amount, this.answer, this.texts = const {}});
+  const AlertSuggestion({
+    required this.kind,
+    required this.text,
+    this.amount,
+    this.answer,
+    this.texts = const {},
+    this.route,
+    this.params = const {},
+  });
 
   factory AlertSuggestion.fromJson(Json json) => AlertSuggestion(
     kind: json['kind'] as String,
@@ -222,6 +230,8 @@ class AlertSuggestion {
     amount: _string(json['amount']),
     answer: _string(json['answer']),
     texts: _texts(json['texts']),
+    route: _string(json['route']),
+    params: _map(json['params']),
   );
 
   final String kind;
@@ -233,6 +243,11 @@ class AlertSuggestion {
 
   /// The text in each language the server wrote it in.
   final Map<String, String> texts;
+
+  /// For "open" suggestions (coach nudges and reviews): the screen, as in chat actions ("plan", "reviews"), and its
+  /// parameters exactly as sent.
+  final String? route;
+  final Json params;
 
   String textIn(String locale) => texts[locale] ?? text;
 }
@@ -252,6 +267,7 @@ class SaathiAlert {
     this.kind,
     this.subscriptionId,
     this.texts = const {},
+    this.month,
   });
 
   factory SaathiAlert.fromJson(Json json) {
@@ -259,6 +275,7 @@ class SaathiAlert {
     return SaathiAlert(
       kind: data['kind'] as String?,
       subscriptionId: _string(data['subscription_id']),
+      month: _string(data['month']),
       texts: {for (final MapEntry(:key, :value) in _map(data['text']).entries) key: _texts(value)},
       id: json['id'] as String,
       type: json['type'] as String,
@@ -293,10 +310,19 @@ class SaathiAlert {
   /// Title and body by language, when the server wrote them in several ("en", "hi", "mr").
   final Map<String, Map<String, String>> texts;
 
+  /// For "monthly_review_ready": the month reviewed (YYYY-MM).
+  final String? month;
+
   bool get offersScamSos => suggestions.any((suggestion) => suggestion.kind == 'scam_sos');
 
   /// One of the subscription kinds (Coach C5): price change, missed, stopped, duplicate, check-in, new, cancel.
   bool get isSubscription => type.startsWith('subscription_');
+
+  /// Not yet acted on or dismissed (GET /alerts returns "new" and "seen" by default).
+  bool get isActive => status == 'new' || status == 'seen';
+
+  /// "Your November 2026 review is ready" (Coach C9), still open.
+  String? get readyReviewMonth => type == 'monthly_review_ready' && isActive ? month : null;
 
   String titleIn(String locale) => texts[locale]?['title'] ?? title;
   String bodyIn(String locale) => texts[locale]?['body'] ?? body;
@@ -1969,7 +1995,7 @@ class ChatAction {
   final String label;
 
   /// One of sos, scam_sos, money_owed, appeal_new, hospitals, consents, alerts, readiness, help, goals, afford,
-  /// loans, subscriptions, plan.
+  /// loans, subscriptions, plan, reviews.
   final String? route;
   final Json params;
   final String? reply;
@@ -2090,6 +2116,7 @@ class ChatMessage {
     this.intent,
     this.createdAt,
     this.card,
+    this.disclosure = const {},
   });
 
   factory ChatMessage.fromJson(Json json) => ChatMessage(
@@ -2101,6 +2128,7 @@ class ChatMessage {
     facts: _maps(json['facts']).map(ChatFact.fromJson).toList(),
     actions: _maps(json['actions']).map(ChatAction.fromJson).toList(),
     card: json['card'] is Map ? ChatCard.fromJson(_map(json['card'])) : null,
+    disclosure: _labels(json['disclosure']),
   );
 
   final String id;
@@ -2113,6 +2141,10 @@ class ChatMessage {
   final List<ChatFact> facts;
   final List<ChatAction> actions;
   final ChatCard? card;
+
+  /// On investment, scenario and planner answers: the server's "educates and models, not advice" wording by
+  /// language; empty otherwise.
+  final Map<String, String> disclosure;
 
   bool get fromUser => role == 'user';
 }
@@ -3958,4 +3990,341 @@ class ScenarioChatCard {
   final List<PlanScenario> scenarios;
   final PlanSummary summary;
   final List<ScenarioGoalLine> goals;
+}
+
+// --- monthly review (Coach C9) ---
+
+/// A month that can be reviewed, with its name in each language.
+class ReviewMonth {
+  const ReviewMonth({required this.month, required this.labels});
+
+  factory ReviewMonth.fromJson(Json json) =>
+      ReviewMonth(month: _string(json['month']) ?? '', labels: _labels(json['label']));
+
+  /// YYYY-MM.
+  final String month;
+  final Map<String, String> labels;
+}
+
+/// GET /reviews: the months that ended with account data, newest first, or what is missing.
+class ReviewList {
+  const ReviewList({required this.months, required this.needs, this.asOf});
+
+  factory ReviewList.fromJson(Json json) => ReviewList(
+    asOf: _string(json['as_of']),
+    months: _maps(json['months']).map(ReviewMonth.fromJson).toList(),
+    needs: _maps(json['needs']).map(CoachNeed.fromJson).toList(),
+  );
+
+  final String? asOf;
+  final List<ReviewMonth> months;
+  final List<CoachNeed> needs;
+}
+
+/// A category's spending against its plan; [status] is "over", "under" or "on_plan".
+class ReviewCategory {
+  const ReviewCategory({
+    required this.category,
+    required this.labels,
+    required this.spent,
+    required this.status,
+    this.plan,
+    this.difference,
+  });
+
+  factory ReviewCategory.fromJson(Json json) => ReviewCategory(
+    category: _string(json['category']) ?? 'other',
+    labels: _labels(json['label']),
+    spent: _string(json['spent']) ?? '0',
+    plan: _string(json['plan']),
+    difference: _string(json['difference']),
+    status: _string(json['status']) ?? 'on_plan',
+  );
+
+  final String category;
+  final Map<String, String> labels;
+  final String spent;
+  final String? plan;
+  final String? difference;
+  final String status;
+
+  String nameIn(String locale) => categoryName(category, labels, locale);
+}
+
+/// One of the top changes on last month; [direction] is "up" or "down".
+class ReviewChange {
+  const ReviewChange({
+    required this.category,
+    required this.labels,
+    required this.now,
+    required this.then,
+    required this.delta,
+    required this.direction,
+  });
+
+  factory ReviewChange.fromJson(Json json) => ReviewChange(
+    category: _string(json['category']) ?? 'other',
+    labels: _labels(json['label']),
+    now: _string(json['now']) ?? '0',
+    then: _string(json['then']) ?? '0',
+    delta: _string(json['delta']) ?? '0',
+    direction: _string(json['direction']) ?? 'up',
+  );
+
+  final String category;
+  final Map<String, String> labels;
+  final String now;
+  final String then;
+  final String delta;
+  final String direction;
+
+  String nameIn(String locale) => categoryName(category, labels, locale);
+}
+
+/// A goal at the end of the month, and how many months the month moved its finish date ([monthDeltaMonths]).
+class ReviewGoal {
+  const ReviewGoal({
+    required this.id,
+    required this.name,
+    this.type,
+    this.targetAmount,
+    this.currentSavings,
+    this.targetDate,
+    this.progressPct,
+    this.remaining,
+    this.expectedCompletion,
+    this.onTrack,
+    this.monthDeltaMonths,
+  });
+
+  factory ReviewGoal.fromJson(Json json) => ReviewGoal(
+    id: _string(json['id']) ?? '',
+    name: _string(json['name']) ?? '',
+    type: _string(json['type']),
+    targetAmount: _string(json['target_amount']),
+    currentSavings: _string(json['current_savings']),
+    targetDate: _string(json['target_date']),
+    progressPct: _int(json['progress_pct']),
+    remaining: _string(json['remaining']),
+    expectedCompletion: _string(json['expected_completion']),
+    onTrack: json['on_track'] as bool?,
+    monthDeltaMonths: _int(json['month_delta_months']),
+  );
+
+  final String id;
+  final String name;
+  final String? type;
+  final String? targetAmount;
+  final String? currentSavings;
+  final String? targetDate;
+  final int? progressPct;
+  final String? remaining;
+  final String? expectedCompletion;
+  final bool? onTrack;
+  final int? monthDeltaMonths;
+}
+
+/// Months of essential spending the bank balance covers, against the target.
+class ReviewEmergencyFund {
+  const ReviewEmergencyFund({this.months, this.targetMonths, this.liquid, this.essentialMonthly});
+
+  factory ReviewEmergencyFund.fromJson(Json json) => ReviewEmergencyFund(
+    months: _string(json['months']),
+    targetMonths: _string(json['target_months']),
+    liquid: _string(json['liquid']),
+    essentialMonthly: _string(json['essential_monthly']),
+  );
+
+  final String? months;
+  final String? targetMonths;
+  final String? liquid;
+  final String? essentialMonthly;
+}
+
+/// The financial health score and its change on last month, as the server worked them out.
+class ReviewHealth {
+  const ReviewHealth({required this.score, required this.max, this.band, this.previousScore, this.change});
+
+  factory ReviewHealth.fromJson(Json json) => ReviewHealth(
+    score: _int(json['score']) ?? 0,
+    max: _int(json['max']) ?? 100,
+    band: _string(json['band']),
+    previousScore: _int(json['previous_score']),
+    change: _int(json['change']),
+  );
+
+  final int score;
+  final int max;
+  final String? band;
+  final int? previousScore;
+  final int? change;
+}
+
+/// A category that came in under plan, by [under].
+class ReviewWin {
+  const ReviewWin({required this.category, required this.labels, required this.under});
+
+  factory ReviewWin.fromJson(Json json) => ReviewWin(
+    category: _string(json['category']) ?? 'other',
+    labels: _labels(json['label']),
+    under: _string(json['under']) ?? '0',
+  );
+
+  final String category;
+  final Map<String, String> labels;
+  final String under;
+
+  String nameIn(String locale) => categoryName(category, labels, locale);
+}
+
+/// The one scenario to try next month: its name, what it frees a month, how it moves goals, and the planner
+/// parameters ([route] "plan" with [params]) to open it with.
+class ReviewScenario {
+  const ReviewScenario({
+    required this.labels,
+    required this.label,
+    required this.goals,
+    required this.params,
+    this.saving,
+    this.route,
+  });
+
+  factory ReviewScenario.fromJson(Json json) => ReviewScenario(
+    label: _string(json['label']) ?? '',
+    labels: _labels(json['labels']),
+    saving: _string(json['saving']),
+    route: _string(json['route']),
+    params: _map(json['params']),
+    goals: _maps(json['goals']).map(ScenarioGoalLine.fromJson).toList(),
+  );
+
+  final String label;
+  final Map<String, String> labels;
+  final String? saving;
+  final String? route;
+  final Json params;
+  final List<ScenarioGoalLine> goals;
+
+  String nameIn(String locale) => labels[locale] ?? label;
+}
+
+/// The review read aloud: the server's text in each language (an LLM rephrasing checked by the number guard, or
+/// the template).
+class ReviewNarration {
+  const ReviewNarration({required this.text, required this.texts, this.language});
+
+  factory ReviewNarration.fromJson(Json json) => ReviewNarration(
+    language: _string(json['language']),
+    text: _string(json['text']) ?? '',
+    texts: _labels(json['texts']),
+  );
+
+  final String? language;
+  final String text;
+  final Map<String, String> texts;
+
+  String textIn(String locale) => texts[locale] ?? text;
+}
+
+/// GET /reviews/{yyyy-mm}: the month composed from server facts, with a fact for every number. Educates and models;
+/// never advice.
+class MonthlyReview {
+  const MonthlyReview({
+    required this.month,
+    required this.labels,
+    required this.categories,
+    required this.changes,
+    required this.subscriptionsAdded,
+    required this.subscriptionsChanged,
+    required this.subscriptionsUnused,
+    required this.goals,
+    required this.wins,
+    required this.disclosure,
+    required this.facts,
+    required this.narration,
+    this.asOf,
+    this.income,
+    this.spending,
+    this.savings,
+    this.plannedSpent,
+    this.plannedTotal,
+    this.previousMonth,
+    this.hasSubscriptionData = false,
+    this.emergencyFund,
+    this.health,
+    this.scenario,
+    this.rulesSource,
+    this.rulesVerified,
+  });
+
+  factory MonthlyReview.fromJson(Json json) {
+    final summary = _map(json['summary']);
+    final planned = _map(json['planned']);
+    final changes = _map(json['changes']);
+    final subscriptions = _map(json['subscriptions']);
+    final rules = _map(json['rules']);
+    List<Subscription> subs(String key) => _maps(subscriptions[key]).map(Subscription.fromJson).toList();
+    return MonthlyReview(
+      month: _string(json['month']) ?? '',
+      labels: _labels(json['label']),
+      asOf: _string(json['as_of']),
+      income: _string(summary['income']),
+      spending: _string(summary['spending']),
+      savings: _string(summary['savings']),
+      categories: _maps(json['categories']).map(ReviewCategory.fromJson).toList(),
+      plannedSpent: _string(planned['spent']),
+      plannedTotal: _string(planned['plan']),
+      previousMonth: _string(changes['previous_month']),
+      changes: _maps(changes['items']).map(ReviewChange.fromJson).toList(),
+      hasSubscriptionData: subscriptions['has_data'] as bool? ?? false,
+      subscriptionsAdded: subs('added'),
+      subscriptionsChanged: subs('price_changed'),
+      subscriptionsUnused: subs('unused'),
+      goals: _maps(json['goals']).map(ReviewGoal.fromJson).toList(),
+      emergencyFund: json['emergency_fund'] is Map ? ReviewEmergencyFund.fromJson(_map(json['emergency_fund'])) : null,
+      health: json['health'] is Map ? ReviewHealth.fromJson(_map(json['health'])) : null,
+      wins: _maps(json['wins']).map(ReviewWin.fromJson).toList(),
+      scenario: json['suggested_scenario'] is Map ? ReviewScenario.fromJson(_map(json['suggested_scenario'])) : null,
+      disclosure: _disclosure(json['disclosure']),
+      rulesSource: _string(rules['source']),
+      rulesVerified: _string(rules['last_verified']),
+      facts: _facts(json['facts']),
+      narration: ReviewNarration.fromJson(_map(json['narration'])),
+    );
+  }
+
+  /// YYYY-MM.
+  final String month;
+  final Map<String, String> labels;
+  final String? asOf;
+  final String? income;
+  final String? spending;
+  final String? savings;
+  final List<ReviewCategory> categories;
+  final String? plannedSpent;
+  final String? plannedTotal;
+  final String? previousMonth;
+  final List<ReviewChange> changes;
+  final bool hasSubscriptionData;
+  final List<Subscription> subscriptionsAdded;
+  final List<Subscription> subscriptionsChanged;
+  final List<Subscription> subscriptionsUnused;
+  final List<ReviewGoal> goals;
+  final ReviewEmergencyFund? emergencyFund;
+  final ReviewHealth? health;
+  final List<ReviewWin> wins;
+  final ReviewScenario? scenario;
+  final Map<String, String> disclosure;
+  final String? rulesSource;
+  final String? rulesVerified;
+  final List<ChatFact> facts;
+  final ReviewNarration narration;
+
+  String labelIn(String locale) => labels[locale] ?? labels['en'] ?? month;
+
+  /// The facts behind one section, by key ([keys] exact, or starting with one of [prefixes]).
+  List<ChatFact> factsFor({Set<String> keys = const {}, List<String> prefixes = const []}) => [
+    for (final fact in facts)
+      if (keys.contains(fact.key) || prefixes.any(fact.key.startsWith)) fact,
+  ];
 }

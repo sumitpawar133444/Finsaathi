@@ -150,3 +150,10 @@ final budgetProvider = FutureProvider.autoDispose<BudgetPlan>((ref) => ref.watch
 final savedScenariosProvider = FutureProvider.autoDispose<List<SavedScenario>>(
   (ref) => ref.watch(apiProvider).savedScenarios(),
 );
+
+final reviewsProvider = FutureProvider.autoDispose<ReviewList>((ref) => ref.watch(apiProvider).reviews());
+
+/// One month's review, keyed by (YYYY-MM, language).
+final reviewProvider = FutureProvider.autoDispose.family<MonthlyReview, (String, String)>(
+  (ref, key) => ref.watch(apiProvider).review(key.$1, language: key.$2),
+);

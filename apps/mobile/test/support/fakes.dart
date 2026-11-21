@@ -82,8 +82,11 @@ class FakeSaathiApi implements SaathiApi {
   @override
   Future<Readiness> readiness() async => Readiness.fromJson(fixtureMap('readiness'));
 
+  /// The alerts GET /alerts returns, e.g. with the coach nudges of 'alerts_coach' added.
+  List<Json> alertRows = fixtureList('alerts');
+
   @override
-  Future<List<SaathiAlert>> alerts() async => fixtureList('alerts').map(SaathiAlert.fromJson).toList();
+  Future<List<SaathiAlert>> alerts() async => alertRows.map(SaathiAlert.fromJson).toList();
 
   @override
   Future<SaathiAlert> actOnAlert(String id) async {
@@ -765,6 +768,25 @@ class FakeSaathiApi implements SaathiApi {
     return OnTrackPlan.fromJson(fixtureMap('plan_on_track'));
   }
 
+  // --- monthly review ---
+
+  Json reviewListJson = fixtureMap('reviews');
+
+  /// Every review request, in order: (month, language).
+  final reviewRequests = <(String, String?)>[];
+
+  @override
+  Future<ReviewList> reviews() async => ReviewList.fromJson(reviewListJson);
+
+  /// The fixture month (2026-11) as the server composed it; other months are the server's 404.
+  @override
+  Future<MonthlyReview> review(String month, {String? language}) async {
+    reviewRequests.add((month, language));
+    final json = fixtureMap('review_month');
+    if (json['month'] != month) throw const ApiException('No review for that month yet.', status: 404);
+    return MonthlyReview.fromJson(json);
+  }
+
   // --- Saathi chat ---
 
   /// The fixture holding the real API's answer to each message (tool/export_fixtures.py). Other messages get the
@@ -845,6 +867,9 @@ class FakeSaathiApi implements SaathiApi {
 
   @override
   Future<void> seedRahul() async => _record('seedRahul');
+
+  @override
+  Future<void> seedPriya({String stage = 'mid_month'}) async => _record('seedPriya', stage);
 
   @override
   Future<DevClock> timeTravel(String target) async {

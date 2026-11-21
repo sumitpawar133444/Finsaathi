@@ -20,6 +20,9 @@ const demoMoments = {
   '26 Dec, 1:30 AM': '2026-12-26T01:30',
 };
 
+/// Points in the Priya coach demo (docs/COACH_BUILD_PLAN.md §5): the mid-month nudge and the November review.
+const priyaDemoMoments = {'Priya, 16 Nov': '2026-11-16T10:00', 'Priya, 1 Dec': '2026-12-01T10:00'};
+
 class MorePage extends ConsumerWidget {
   const MorePage({super.key});
 
@@ -54,7 +57,8 @@ class MorePage extends ConsumerWidget {
         ..invalidate(consentsProvider)
         ..invalidate(appealsProvider)
         ..invalidate(moneyOwedProvider)
-        ..invalidate(goalsProvider);
+        ..invalidate(goalsProvider)
+        ..invalidate(reviewsProvider);
       if (context.mounted) showMessage(context, context.l10n.demoDone);
     } on ApiException catch (error) {
       if (context.mounted) showMessage(context, messageFor(context, error));
@@ -159,6 +163,13 @@ class MorePage extends ConsumerWidget {
             onTap: () => context.push('/plan'),
           ),
           ListTile(
+            leading: const Icon(Icons.event_note_outlined),
+            title: Text(l10n.coachReviewTitle),
+            subtitle: Text(l10n.coachReviewMoreSubtitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/reviews'),
+          ),
+          ListTile(
             leading: const Icon(Icons.toggle_on_outlined),
             title: Text(l10n.consentsTitle),
             trailing: const Icon(Icons.chevron_right),
@@ -212,7 +223,7 @@ class MorePage extends ConsumerWidget {
                 style: const TextStyle(color: SaathiColors.muted, fontWeight: FontWeight.w600),
               ),
             ),
-            for (final moment in demoMoments.entries)
+            for (final moment in [...demoMoments.entries, ...priyaDemoMoments.entries])
               ListTile(
                 leading: const Icon(Icons.schedule),
                 title: Text(l10n.jumpTo(moment.key)),

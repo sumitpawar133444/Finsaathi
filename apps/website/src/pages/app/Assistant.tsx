@@ -39,7 +39,7 @@ import {
   useRange,
   useScenarioTitle,
 } from '../../components/loanLook';
-import { ModellingLabel, planHref, useMonthsChange } from '../../components/planLook';
+import { CoachDisclosure, ModellingLabel, planHref, useMonthsChange } from '../../components/planLook';
 import { SUBSCRIPTION_TONE, useSubscriptionWords } from '../../components/subscriptionLook';
 import { ErrorState, Skeleton, errorMessage, useTitle } from '../../components/ui';
 import { useVoice } from '../../components/useVoice';
@@ -316,6 +316,8 @@ function MessageItem({ message, latest, onReply }: { message: Message; latest: b
           </p>
         )}
         {message.card && <ChatCardView card={message.card} />}
+        {/* The scenario card already carries the same disclosure next to its "Modelling, not advice" label. */}
+        {message.card?.type !== 'scenario' && <CoachDisclosure disclosure={message.disclosure} className="max-w-[560px]" />}
         {opens.length > 0 && (
           <div className="flex flex-wrap gap-2">
             {opens.map(({ action, to }, i) => (

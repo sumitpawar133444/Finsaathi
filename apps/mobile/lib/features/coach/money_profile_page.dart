@@ -157,7 +157,11 @@ class _ProfileBody extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 CoachLine(l10n.coachProfileEmis, formatInr(profile.monthlyEmis)),
-                for (final emi in profile.emis) Text('${emi.label} · ${formatInr(emi.amount)}', style: muted),
+                for (final emi in profile.emis)
+                  Text(
+                    '${emi.label.isEmpty ? l10n.coachProfileEmiNoLender : emi.label} · ${formatInr(emi.amount)}',
+                    style: muted,
+                  ),
                 if (profile.liabilities.isNotEmpty) ...[
                   const Divider(),
                   for (final debt in profile.liabilities)

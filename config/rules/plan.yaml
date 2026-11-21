@@ -47,6 +47,8 @@ planner:
   # A modelled plan touches at most this many categories.
   max_categories: 3
 
+# The planner's own wording (kept for core/decision/scenarios.py). API responses show the coach disclosure from
+# config/coach/policy.yaml (C10).
 disclosure:
   en: "FinSaathi models scenarios from your own numbers. It is not advice and does not recommend any investment."
   hi: "FinSaathi आपके अपने आंकड़ों से अनुमान दिखाता है। यह सलाह नहीं है और किसी निवेश की सिफारिश नहीं करता।"

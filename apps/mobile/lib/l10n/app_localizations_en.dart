@@ -2383,6 +2383,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coachProfileEmis => 'EMIs a month';
 
   @override
+  String get coachProfileEmiNoLender => 'A loan EMI';
+
+  @override
   String get coachProfileOutstanding => 'Owed in total';
 
   @override
@@ -2790,4 +2793,127 @@ class AppLocalizationsEn extends AppLocalizations {
   String coachPlanDescNewAmount(String amount) {
     return '$amount a month';
   }
+
+  @override
+  String get coachReviewTitle => 'Monthly review';
+
+  @override
+  String get coachReviewMoreSubtitle => 'What changed, what went well and one scenario to try';
+
+  @override
+  String get coachReviewEmpty => 'No month to review yet. A review appears once a month with account data has ended.';
+
+  @override
+  String coachReviewReady(String month) {
+    return 'Your $month review is ready';
+  }
+
+  @override
+  String get coachReviewReadyBody => 'See what changed, what went well and one scenario to try.';
+
+  @override
+  String get coachReviewOpen => 'Open the review';
+
+  @override
+  String coachReviewAsOf(String date) {
+    return 'Made on $date';
+  }
+
+  @override
+  String get coachReviewInShort => 'In short';
+
+  @override
+  String get coachReviewMoneyIn => 'Money in';
+
+  @override
+  String get coachReviewSpending => 'Spending';
+
+  @override
+  String get coachReviewKept => 'Kept';
+
+  @override
+  String get coachReviewPlanTitle => 'Spending against plan';
+
+  @override
+  String coachReviewPlanAmount(String amount) {
+    return 'Plan: $amount';
+  }
+
+  @override
+  String get coachReviewPlannedTotal => 'All planned categories';
+
+  @override
+  String get coachReviewOver => 'Over plan';
+
+  @override
+  String get coachReviewUnder => 'Under plan';
+
+  @override
+  String get coachReviewOnPlan => 'On plan';
+
+  @override
+  String get coachReviewChangesTitle => 'Top changes';
+
+  @override
+  String coachReviewComparedWith(String month) {
+    return 'Compared with $month';
+  }
+
+  @override
+  String get coachReviewNoChanges => 'No big changes on last month.';
+
+  @override
+  String coachReviewSubsCounts(int added, int changed, int unused) {
+    return '$added new, $changed changed in price, $unused you don\'t use';
+  }
+
+  @override
+  String get coachReviewSubsNoData => 'No subscriptions found in this month\'s data.';
+
+  @override
+  String coachReviewGoalSaved(int pct) {
+    return '$pct% saved';
+  }
+
+  @override
+  String get coachReviewGoalThisMonth => 'This month moved the date';
+
+  @override
+  String get coachReviewHealthTitle => 'Financial health score';
+
+  @override
+  String get coachReviewHealthSame => 'The same as last month';
+
+  @override
+  String coachReviewHealthChange(String change) {
+    return '$change on last month';
+  }
+
+  @override
+  String get coachReviewWinsTitle => 'What went well';
+
+  @override
+  String coachReviewWinLine(String amount) {
+    return '$amount under plan';
+  }
+
+  @override
+  String get coachReviewNoWins => 'No category came in under plan this month.';
+
+  @override
+  String get coachReviewScenarioTitle => 'One scenario to try';
+
+  @override
+  String coachReviewScenarioSaving(String amount) {
+    return 'Frees $amount a month';
+  }
+
+  @override
+  String get coachReviewTryInPlan => 'Try it in What if';
+
+  @override
+  String get coachSeedPriya => 'Load the Priya demo data';
+
+  @override
+  String get coachSignInPriya => 'Sign in as Priya';
 }

@@ -1,0 +1,39 @@
+# Off-plan nudge text (FinSaathi Coach C8), in English, Hindi and Marathi. Read by core/signals/drift.py; thresholds
+# and the nudge policy are in config/rules/budget.yaml. Placeholders are filled from computed facts only, so the text
+# has no digits of its own (AGENTS rule 2). The English text is the alert's title and body.
+source: >-
+  FinSaathi product copy for off-plan nudges (docs/COACH_BUILD_PLAN.md C8): the fact, the effect on a goal, and one
+  modelled option the user can open in What if. Modelling, never advice.
+last_verified: "2026-11-21"
+
+budget_drift:
+  title:
+    en: "{category} is at {pct} of its pace"
+    hi: "{category} का ख़र्च अपनी रफ़्तार के {pct} पर है"
+    mr: "{category} चा खर्च त्याच्या वेगाच्या {pct} वर आहे"
+  fact:
+    en: "You've spent {spent} on {category_lower} by {date}. At your plan of {plan} a month, about {pace} would be normal by now. At this rate the month ends near {projected}, {over} over plan."
+    hi: "{date} तक आपने {category_lower} पर {spent} ख़र्च किए। महीने के {plan} के प्लान के हिसाब से अभी तक लगभग {pace} ठीक होता। इसी रफ़्तार से महीना लगभग {projected} पर ख़त्म होगा, प्लान से {over} ज़्यादा।"
+    mr: "{date} पर्यंत तुम्ही {category_lower} वर {spent} खर्च केले. महिन्याच्या {plan} च्या प्लाननुसार आतापर्यंत सुमारे {pace} योग्य ठरले असते. याच वेगाने महिना सुमारे {projected} वर संपेल, प्लानपेक्षा {over} जास्त."
+  goal:
+    en: "If it ends that way, your {goal} goal slips {months} {unit}."
+    hi: "अगर ऐसा हुआ, तो आपका {goal} लक्ष्य {months} {unit} पीछे खिसक जाएगा।"
+    mr: "असे झाले तर तुमचे {goal} ध्येय {months} {unit} पुढे ढकलले जाईल."
+  option:
+    en: "Try '{option}' in What if."
+    hi: "What if में '{option}' आज़माएँ।"
+    mr: "What if मध्ये '{option}' करून पाहा."
+  option_label:
+    en: "{category} −{cut}"
+    hi: "{category} −{cut}"
+    mr: "{category} −{cut}"
+
+goal_slip:
+  title:
+    en: "This month's spending puts {goal} {months} {unit} behind"
+    hi: "इस महीने का ख़र्च {goal} को {months} {unit} पीछे कर रहा है"
+    mr: "या महिन्याचा खर्च {goal} ला {months} {unit} मागे टाकत आहे"
+  fact:
+    en: "By {date}, spending in your planned categories is on course to end the month {over} over plan, most of it on {category_lower}. If it ends that way, {goal} slips {months} {unit}."
+    hi: "{date} तक, प्लान वाली श्रेणियों में ख़र्च महीने को प्लान से {over} ज़्यादा पर ख़त्म करने की राह पर है, ज़्यादातर {category_lower} पर। अगर ऐसा हुआ, तो {goal} {months} {unit} पीछे खिसक जाएगा।"
+    mr: "{date} पर्यंत, प्लानमधील प्रकारांवरचा खर्च महिना प्लानपेक्षा {over} जास्त वर संपवण्याच्या मार्गावर आहे, बहुतेक {category_lower} वर. असे झाले तर {goal} {months} {unit} पुढे ढकलले जाईल."

@@ -558,7 +558,7 @@ def profile_view(profile: Profile) -> dict[str, Any]:
             "salary_streams": []
             if figures is None
             else [
-                {"id": str(s.group_id), "label": s.counterparty, "amount": str(s.amount), "usual_day": s.day}
+                {"id": str(s.group_id), "label": s.payee, "amount": str(s.amount), "usual_day": s.day}
                 for s in figures.salary_streams
             ],
             "override": _figure(profile.overrides["income"].value) if "income" in profile.overrides else None,
@@ -614,7 +614,7 @@ def profile_view(profile: Profile) -> dict[str, Any]:
             "emis": []
             if figures is None
             else [
-                {"id": str(s.group_id), "lender": s.counterparty, "amount": str(s.amount), "usual_day": s.day}
+                {"id": str(s.group_id), "lender": s.payee, "amount": str(s.amount), "usual_day": s.day}
                 for s in figures.emis
             ],
             "liabilities": None

@@ -48,7 +48,11 @@ const PATHS: Partial<Record<AssistantRoute, (params: Params) => string>> = {
   statements: () => '/app/statements',
   category_rules: () => '/app/category-rules',
   subscriptions: () => '/app/subscriptions',
-  plan: (params) => planHref(params?.scenarios),
+  plan: (params) => planHref(params?.scenarios, params?.allocate_to),
+  reviews: (params) => {
+    const month = params?.month;
+    return typeof month === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(month) ? `/app/reviews/${month}` : '/app/reviews';
+  },
 };
 
 /** The page an "open" action goes to, or null when the website has no screen for it (the button is not shown). */

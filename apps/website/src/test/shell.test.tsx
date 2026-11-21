@@ -34,6 +34,7 @@ describe('app shell', () => {
         'Money profile',
         'Budget',
         'What if',
+        'Monthly review',
         'Data and consents',
         'Settings',
         'Help',
@@ -45,7 +46,7 @@ describe('app shell', () => {
     expect(within(sidebar).getByRole('link', { name: 'Statements' })).toHaveAttribute('href', '/app/statements');
     expect(within(sidebar).getByRole('link', { name: 'Subscriptions' })).toHaveAttribute('href', '/app/subscriptions');
     const planning = within(sidebar).getByRole('group', { name: 'Planning' });
-    expect(within(planning).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/app/profile-money', '/app/budget', '/app/plan']);
+    expect(within(planning).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/app/profile-money', '/app/budget', '/app/plan', '/app/reviews']);
     expect(screen.getAllByRole('link', { name: 'Money SOS' })[0]).toHaveAttribute('href', '/app/assistant');
     expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent('Home');
   });

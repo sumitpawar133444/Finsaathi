@@ -60,6 +60,8 @@ def test_every_spec_table_exists() -> None:
         "profile_snapshots",
         "budget_plans",
         "plan_scenarios",
+        # C8: when the coach last nudged the user about a category or goal (the weekly limit).
+        "nudge_log",
     }
 
 

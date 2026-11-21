@@ -1,0 +1,43 @@
+{
+  "conversation": {
+    "id": "782b3f56-70bc-4ead-ae85-8bee9d215ed1",
+    "title": "Which mutual fund should I buy?",
+    "intent": "investment_advice",
+    "created_at": "2026-12-01T03:30:00Z",
+    "updated_at": "2026-12-01T03:30:00Z",
+    "last_message": "I don't name funds, shares or schemes, and I don't guess where markets will go. What I can do is explain how the main kinds of investment differ. Equity (shares) can grow the most over many years but can drop sharply along the way. Debt (deposits and bonds) is steadier and grows more slowly. Gold often holds its value when shares fall, but pays no interest. Cash in a savings account is the safest place for an emergency fund but barely keeps up with prices. The right mix depends on when you need the money and how much of a fall you can live with. Want to see what a monthly amount could add up to for one of your goals? Try a what-if."
+  },
+  "user": {
+    "id": "9be76e31-f590-4861-9e0e-b27d01aa977d",
+    "role": "user",
+    "text": "Which mutual fund should I buy?",
+    "intent": "investment_advice",
+    "created_at": "2026-12-01T03:30:00Z",
+    "facts": [],
+    "actions": [],
+    "card": null
+  },
+  "reply": {
+    "id": "e20685e0-df9c-450d-9900-7df7357960d7",
+    "role": "saathi",
+    "text": "I don't name funds, shares or schemes, and I don't guess where markets will go. What I can do is explain how the main kinds of investment differ. Equity (shares) can grow the most over many years but can drop sharply along the way. Debt (deposits and bonds) is steadier and grows more slowly. Gold often holds its value when shares fall, but pays no interest. Cash in a savings account is the safest place for an emergency fund but barely keeps up with prices. The right mix depends on when you need the money and how much of a fall you can live with. Want to see what a monthly amount could add up to for one of your goals? Try a what-if.",
+    "intent": "investment_advice",
+    "created_at": "2026-12-01T03:30:00Z",
+    "facts": [],
+    "actions": [
+      {
+        "kind": "open",
+        "label": "Try a what-if for a goal",
+        "route": "goals",
+        "params": null,
+        "reply": null
+      }
+    ],
+    "card": null,
+    "disclosure": {
+      "en": "FinSaathi educates and models scenarios; it does not recommend specific investments. Not investment advice.",
+      "hi": "FinSaathi जानकारी देता है और अनुमान दिखाता है; यह किसी ख़ास निवेश की सिफारिश नहीं करता। यह निवेश सलाह नहीं है।",
+      "mr": "FinSaathi माहिती देते आणि अंदाज दाखवते; ते कोणत्याही विशिष्ट गुंतवणुकीची शिफारस करत नाही. हा गुंतवणूक सल्ला नाही."
+    }
+  }
+}

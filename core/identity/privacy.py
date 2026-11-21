@@ -5,8 +5,8 @@ Deleting an account:
   deleted) and the credit-report consent (its reports are deleted);
 - deletes the person's vault files, cases raised by or for them, their Saathi conversations, their goals, their
   statement uploads (files, transactions and the accounts made for them), their learned category rules, their
-  answers about subscriptions, their profile edits and snapshots, budget plan and saved scenarios, and every row
-  tied to them (database cascades);
+  answers about subscriptions, their profile edits and snapshots, budget plan and saved scenarios, the record of
+  nudges sent to them, and every row tied to them (database cascades);
 - documents they uploaded into someone else's vault stay with that owner, re-attributed to the owner;
 - keeps the hash-chained audit log, which holds only pseudonymous ids and payload hashes, plus one entry recording
   the deletion. Nothing else about the person remains.
@@ -43,6 +43,7 @@ from db.models import (
     Goal,
     Holding,
     MoneyOwed,
+    NudgeLog,
     PlanScenario,
     Policy,
     PolicyClause,
@@ -387,6 +388,12 @@ def export_user_data(session: Session, user: User) -> dict[str, Any]:
                 select(PlanScenario).where(PlanScenario.user_id == user.id).order_by(PlanScenario.created_at)
             ).scalars()
         ],
+        "nudges": [
+            {"kind": n.kind, "key": n.key, "sent_on": _iso(n.sent_on)}
+            for n in session.execute(
+                select(NudgeLog).where(NudgeLog.user_id == user.id).order_by(NudgeLog.sent_on, NudgeLog.key)
+            ).scalars()
+        ],
         "signed_in_devices": [
             {"device": s.device, "created_at": _iso(s.created_at), "ended_at": _iso(s.revoked_at)}
             for s in session.execute(select(AuthSession).where(AuthSession.user_id == user.id)).scalars()
@@ -414,6 +421,7 @@ def delete_account(session: Session, provider: AAProvider, store: ObjectStore, u
         "profile_snapshots_deleted": 0,
         "budget_plans_deleted": 0,
         "plan_scenarios_deleted": 0,
+        "nudges_deleted": 0,
     }
     for consent in session.execute(
         select(AAConsent).where(AAConsent.user_id == user.id, AAConsent.status.in_(("PENDING", "ACTIVE", "PAUSED")))
@@ -459,12 +467,14 @@ def delete_account(session: Session, provider: AAProvider, store: ObjectStore, u
             select(func.count()).select_from(SubscriptionFeedback).where(SubscriptionFeedback.user_id == user.id)
         ).scalar_one()
     )
-    # The profile edits, snapshots, budget plan and saved scenarios (C6, C7) go with the user (database cascades).
+    # The profile edits, snapshots, budget plan and saved scenarios (C6, C7) and the nudge record (C8) go with the
+    # user (database cascades).
     for key, model in (
         ("profile_overrides_deleted", ProfileOverride),
         ("profile_snapshots_deleted", ProfileSnapshot),
         ("budget_plans_deleted", BudgetPlan),
         ("plan_scenarios_deleted", PlanScenario),
+        ("nudges_deleted", NudgeLog),
     ):
         summary[key] = int(
             session.execute(select(func.count()).select_from(model).where(model.user_id == user.id)).scalar_one()

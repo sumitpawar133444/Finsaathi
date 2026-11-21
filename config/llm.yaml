@@ -33,6 +33,14 @@ tasks:
     cache: false
     max_output_tokens: 300
 
+  # The monthly review's narration (core/review/monthly.py, C9): the model only rephrases sentences Saathi composed
+  # from the review's facts. core/assistant/guard.py check_rephrased rejects any number not in those facts and any
+  # named security; the mock has no answer, so without a key the composed template is shown.
+  review_narration:
+    chain: ["openai:gpt-4o-mini", "mock"]
+    cache: false
+    max_output_tokens: 600
+
   # PDF statement pages with text but no readable table (core/ingest/pdf_parser.py, C2): the model only returns
   # where each row's date, narration, amount and balance are (character spans); any amount not verbatim in the page
   # text drops its row, and the numbers are read by Saathi's own code. The mock locates "date ... amount Dr/Cr"

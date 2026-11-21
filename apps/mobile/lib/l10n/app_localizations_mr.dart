@@ -2384,6 +2384,9 @@ class AppLocalizationsMr extends AppLocalizations {
   String get coachProfileEmis => 'दरमहा EMI';
 
   @override
+  String get coachProfileEmiNoLender => 'एक कर्ज EMI';
+
+  @override
   String get coachProfileOutstanding => 'एकूण थकबाकी';
 
   @override
@@ -2780,4 +2783,128 @@ class AppLocalizationsMr extends AppLocalizations {
   String coachPlanDescNewAmount(String amount) {
     return 'दरमहा $amount';
   }
+
+  @override
+  String get coachReviewTitle => 'मासिक आढावा';
+
+  @override
+  String get coachReviewMoreSubtitle => 'काय बदलले, काय चांगले झाले आणि करून पाहण्यासाठी एक अंदाज';
+
+  @override
+  String get coachReviewEmpty =>
+      'आढाव्यासाठी अजून कोणताही महिना नाही. खात्याचा डेटा असलेला महिना संपल्यावर आढावा दिसेल.';
+
+  @override
+  String coachReviewReady(String month) {
+    return 'तुमचा $month चा आढावा तयार आहे';
+  }
+
+  @override
+  String get coachReviewReadyBody => 'काय बदलले, काय चांगले झाले आणि करून पाहण्यासाठी एक अंदाज पाहा.';
+
+  @override
+  String get coachReviewOpen => 'आढावा उघडा';
+
+  @override
+  String coachReviewAsOf(String date) {
+    return '$date रोजी तयार';
+  }
+
+  @override
+  String get coachReviewInShort => 'थोडक्यात';
+
+  @override
+  String get coachReviewMoneyIn => 'उत्पन्न';
+
+  @override
+  String get coachReviewSpending => 'खर्च';
+
+  @override
+  String get coachReviewKept => 'शिल्लक';
+
+  @override
+  String get coachReviewPlanTitle => 'प्लानच्या तुलनेत खर्च';
+
+  @override
+  String coachReviewPlanAmount(String amount) {
+    return 'प्लान: $amount';
+  }
+
+  @override
+  String get coachReviewPlannedTotal => 'प्लानमधील सर्व प्रकार';
+
+  @override
+  String get coachReviewOver => 'प्लानपेक्षा जास्त';
+
+  @override
+  String get coachReviewUnder => 'प्लानपेक्षा कमी';
+
+  @override
+  String get coachReviewOnPlan => 'प्लाननुसार';
+
+  @override
+  String get coachReviewChangesTitle => 'सर्वात मोठे बदल';
+
+  @override
+  String coachReviewComparedWith(String month) {
+    return '$month च्या तुलनेत';
+  }
+
+  @override
+  String get coachReviewNoChanges => 'मागच्या महिन्याच्या तुलनेत मोठा बदल नाही.';
+
+  @override
+  String coachReviewSubsCounts(int added, int changed, int unused) {
+    return '$added नवीन, $changed ची किंमत बदलली, $unused जी तुम्ही वापरत नाही';
+  }
+
+  @override
+  String get coachReviewSubsNoData => 'या महिन्याच्या डेटामध्ये कोणतेही सबस्क्रिप्शन सापडले नाही.';
+
+  @override
+  String coachReviewGoalSaved(int pct) {
+    return '$pct% जमा';
+  }
+
+  @override
+  String get coachReviewGoalThisMonth => 'या महिन्याचा तारखेवर परिणाम';
+
+  @override
+  String get coachReviewHealthTitle => 'आर्थिक आरोग्य स्कोअर';
+
+  @override
+  String get coachReviewHealthSame => 'मागच्या महिन्याइतकाच';
+
+  @override
+  String coachReviewHealthChange(String change) {
+    return 'मागच्या महिन्याच्या तुलनेत $change';
+  }
+
+  @override
+  String get coachReviewWinsTitle => 'काय चांगले झाले';
+
+  @override
+  String coachReviewWinLine(String amount) {
+    return 'प्लानपेक्षा $amount कमी';
+  }
+
+  @override
+  String get coachReviewNoWins => 'या महिन्यात कोणताही प्रकार प्लानपेक्षा कमी राहिला नाही.';
+
+  @override
+  String get coachReviewScenarioTitle => 'करून पाहण्यासाठी एक अंदाज';
+
+  @override
+  String coachReviewScenarioSaving(String amount) {
+    return 'दरमहा $amount मोकळे होतात';
+  }
+
+  @override
+  String get coachReviewTryInPlan => 'What if मध्ये करून पाहा';
+
+  @override
+  String get coachSeedPriya => 'प्रियाचा डेमो डेटा लोड करा';
+
+  @override
+  String get coachSignInPriya => 'प्रिया म्हणून साइन इन करा';
 }

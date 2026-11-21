@@ -1,4 +1,5 @@
-"""Dev-only endpoints (spec §9): seed the Rahul scenario and move the fixture clock. Never mounted in production."""
+"""Dev-only endpoints (spec §9): seed the Rahul scenario and the Priya coach persona, and move the fixture clock.
+Never mounted in production."""
 
 from __future__ import annotations
 
@@ -13,7 +14,9 @@ from sqlalchemy.orm import Session
 from core.clock import IST, ClockState, get_clock, parse_travel_target
 from core.gateway.audit import append_audit, verify_audit_chain
 from core.signals.jobs import run_signals
+from core.storage.objects import ObjectStore, get_object_store
 from saathi_api.deps import get_session
+from saathi_api.seed.priya import seed_priya
 from saathi_api.seed.rahul import seed_rahul
 
 router = APIRouter(prefix="/dev", tags=["dev"])
@@ -78,6 +81,49 @@ def seed_rahul_scenario(
         counts=summary.counts,
         replaced_users=summary.replaced_users,
         audit_seq=summary.audit_seq,
+        clock=ClockOut.of(get_clock().state()),
+    )
+
+
+class PriyaSeedOut(BaseModel):
+    fixture_id: str
+    user_id: uuid.UUID
+    phone: str
+    stage: str
+    stages: dict[str, datetime]
+    imports: dict[str, dict[str, Any]]
+    goals: dict[str, uuid.UUID]
+    budget: dict[str, str]
+    counts: dict[str, int]
+    replaced_users: int
+    clock: ClockOut
+
+
+@router.post("/seed/priya")
+def seed_priya_persona(
+    session: Annotated[Session, Depends(get_session)],
+    store: Annotated[ObjectStore, Depends(get_object_store)],
+    stage: Annotated[
+        Literal["none", "start", "mid_month", "month_end"],
+        Query(
+            description="none: Priya and her goals only; start: statements and the first SMS (5 Nov 2026); "
+            "mid_month: also the SMS to 15 Nov (16 Nov); month_end: also the November statement (1 Dec)."
+        ),
+    ] = "start",
+) -> PriyaSeedOut:
+    """The FinSaathi Coach persona Priya (synthetic). Sign in as +910000000301 with code 123456 outside production."""
+    seeded = seed_priya(session, store, stage=stage)
+    return PriyaSeedOut(
+        fixture_id=seeded.fixture_id,
+        user_id=seeded.user_id,
+        phone=seeded.phone,
+        stage=seeded.stage,
+        stages=seeded.stages,
+        imports=seeded.imports,
+        goals=seeded.goals,
+        budget=seeded.budget,
+        counts=seeded.counts,
+        replaced_users=seeded.replaced_users,
         clock=ClockOut.of(get_clock().state()),
     )
 

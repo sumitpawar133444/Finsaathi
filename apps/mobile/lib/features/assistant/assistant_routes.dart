@@ -58,6 +58,13 @@ AssistantTarget? targetFor(ChatAction action) {
     };
     return AssistantTarget(Uri(path: '/plan', queryParameters: query.isEmpty ? null : query).toString(), push: true);
   }
+  if (action.route == 'reviews') {
+    final month = action.params['month'];
+    return AssistantTarget(
+      month is String && RegExp(r'^\d{4}-\d{2}$').hasMatch(month) ? '/reviews/$month' : '/reviews',
+      push: true,
+    );
+  }
   if (action.route == 'goals') {
     final draft = GoalDraft.fromJson(action.params).toQuery();
     return AssistantTarget(

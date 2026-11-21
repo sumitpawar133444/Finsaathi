@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../api/models.dart';
+import '../../core/format.dart';
 import '../../state/providers.dart';
 import '../../state/session.dart';
 import '../../theme/tokens.dart';
@@ -39,6 +40,9 @@ class HomePage extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: SaathiSpace.l),
+              if (alerts case AsyncData(:final value))
+                for (final month in value.map((alert) => alert.readyReviewMonth).nonNulls.take(1))
+                  ReviewReadyCard(month: month),
               const ReadinessCard(),
               const SizedBox(height: SaathiSpace.xl),
               const SosButton(),
@@ -129,6 +133,45 @@ class HomePage extends ConsumerWidget {
               const GoalsHomeCard(),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Your November 2026 review is ready" (Coach C9): only while that alert is open. Opens the review.
+class ReviewReadyCard extends StatelessWidget {
+  const ReviewReadyCard({super.key, required this.month});
+
+  /// YYYY-MM.
+  final String month;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: SaathiSpace.m),
+      child: SaathiCard(
+        color: SaathiColors.cyanWash,
+        onTap: () => context.push('/reviews/$month'),
+        child: Row(
+          children: [
+            const Icon(Icons.event_note_outlined, color: SaathiColors.cyanDark),
+            const SizedBox(width: SaathiSpace.m),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.coachReviewReady(formatMonth(month, context.localeName)),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  Text(l10n.coachReviewReadyBody),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right),
+          ],
         ),
       ),
     );

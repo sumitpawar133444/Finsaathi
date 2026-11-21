@@ -32,6 +32,7 @@ import {
   ModellingLabel,
   NeedsList,
   SCENARIO_TYPES,
+  cleanGoalId,
   isNegative,
   scenariosFromQuery,
   signed,
@@ -55,10 +56,11 @@ export function Plan() {
   useTitle(t('webCoachNavPlan'));
   const [params] = useSearchParams();
   const query = params.get('scenarios');
+  const allocate = cleanGoalId(params.get('allocate_to'));
   return (
     <div>
       <PageHeader title={t('webCoachNavPlan')} description={t('webCoachPlanIntro')} />
-      <PlanBody key={query ?? ''} initial={scenariosFromQuery(query)} />
+      <PlanBody key={`${query ?? ''}|${allocate ?? ''}`} initial={scenariosFromQuery(query)} initialAllocate={allocate} />
     </div>
   );
 }
@@ -93,11 +95,11 @@ function usePlanNames() {
 
 type Names = ReturnType<typeof usePlanNames>;
 
-function PlanBody({ initial }: { initial: ScenarioSpec[] }) {
+function PlanBody({ initial, initialAllocate }: { initial: ScenarioSpec[]; initialAllocate: string | null }) {
   const { t } = useI18n();
   const names = usePlanNames();
   const [changes, setChanges] = useState<ScenarioSpec[]>(initial);
-  const [allocateTo, setAllocateTo] = useState<string | null>(null);
+  const [allocateTo, setAllocateTo] = useState<string | null>(initial.length > 0 ? initialAllocate : null);
   const simulate = useMutation({
     mutationKey: ['plan-simulate'],
     mutationFn: ({ scenarios, allocate }: { scenarios: ScenarioSpec[]; allocate: string | null }) => api.simulatePlan(scenarios, allocate),
@@ -107,7 +109,7 @@ function PlanBody({ initial }: { initial: ScenarioSpec[] }) {
   useEffect(() => {
     if (prefilled.current || initial.length === 0) return;
     prefilled.current = true;
-    simulate.mutate({ scenarios: initial, allocate: null });
+    simulate.mutate({ scenarios: initial, allocate: initialAllocate });
   }, []);
 
   function run(scenarios: ScenarioSpec[], allocate: string | null) {

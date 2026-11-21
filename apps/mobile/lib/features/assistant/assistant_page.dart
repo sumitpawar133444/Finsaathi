@@ -484,6 +484,16 @@ class _SaathiMessage extends StatelessWidget {
           const SizedBox(height: SaathiSpace.s),
           _MoneyPictureCardView(card: card),
         ],
+        // The scenario card shows its own disclosure.
+        if (message.card?.scenario == null)
+          if (message.disclosure[context.localeName] ?? message.disclosure['en'] case final disclosure?)
+            Padding(
+              padding: const EdgeInsets.only(top: SaathiSpace.xs),
+              child: Text(
+                disclosure,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: SaathiColors.muted),
+              ),
+            ),
         if (message.facts.isNotEmpty) _Sources(facts: message.facts),
         for (final (action, target) in opens)
           Padding(
