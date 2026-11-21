@@ -117,9 +117,11 @@ class Settings(BaseSettings):
 
     @property
     def sqlalchemy_url(self) -> str:
-        # Plain postgresql:// would select psycopg2; this project ships psycopg 3.
-        if self.database_url.startswith("postgresql://"):
-            return "postgresql+psycopg://" + self.database_url.removeprefix("postgresql://")
+        # Plain postgresql:// would select psycopg2; this project ships psycopg 3. Some hosts hand out the older
+        # postgres:// scheme, which SQLAlchemy does not accept at all.
+        for scheme in ("postgresql://", "postgres://"):
+            if self.database_url.startswith(scheme):
+                return "postgresql+psycopg://" + self.database_url.removeprefix(scheme)
         return self.database_url
 
 
