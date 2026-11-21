@@ -1,5 +1,14 @@
 # Changelog
 
+## Render: blank or quoted DATABASE_URL
+
+### Fixed
+- **Database URL:** a blank `DATABASE_URL` (which a platform can set, overriding the image's fallback) now means
+  "unset" and falls back to `SAATHI_DEFAULT_DATABASE_URL`. The API image sets that to the SQLite file in `/data/db`;
+  otherwise it is `data/saathi2.sqlite3`. Surrounding spaces and quotes are dropped. The API and Alembic share one
+  resolver (`core.config.to_sqlalchemy_url`), so an unusable URL fails both with a message that names the variable
+  and shows the scheme and host but never the password. `docs/DEPLOY.md` has a Troubleshooting entry for it.
+
 ## The official FinSaathi logo
 
 ### Changed

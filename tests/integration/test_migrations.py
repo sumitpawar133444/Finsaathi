@@ -8,10 +8,20 @@ from pathlib import Path
 
 import pytest
 from alembic import command
+from alembic.config import Config
 from sqlalchemy import Engine, inspect, text
 from sqlalchemy.exc import IntegrityError
 
+from core.config import REPO_ROOT, DatabaseUrlError, Settings
 from tests.conftest import alembic_config, sqlite_url
+
+
+def settings_driven_config(monkeypatch: pytest.MonkeyPatch, **env: str) -> Config:
+    """An Alembic config without sqlalchemy.url, so env.py resolves the URL from (patched) settings."""
+    monkeypatch.setattr("core.config.get_settings", lambda: Settings.model_validate(env))
+    config = Config(str(REPO_ROOT / "alembic.ini"))
+    config.attributes["configure_logger"] = False
+    return config
 
 
 def test_upgrade_creates_every_table(engine: Engine) -> None:
@@ -42,6 +52,30 @@ def test_postgres_sql_enables_pgvector_and_append_only_triggers() -> None:
     assert "BEFORE TRUNCATE ON audit_log" in sql
     assert "phone BYTEA NOT NULL" in sql
     assert "fi_types VARCHAR[] NOT NULL" in sql
+
+
+def test_alembic_uses_the_default_when_database_url_is_blank(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    fallback = tmp_path / "fallback.sqlite3"
+    config = settings_driven_config(monkeypatch, DATABASE_URL="  ", SAATHI_DEFAULT_DATABASE_URL=sqlite_url(fallback))
+    command.upgrade(config, "head")
+    assert fallback.exists()
+
+
+def test_alembic_accepts_a_quoted_postgres_url(monkeypatch: pytest.MonkeyPatch) -> None:
+    config = settings_driven_config(monkeypatch, DATABASE_URL='"postgres://u:p@h:5432/d"\n')
+    buffer = io.StringIO()
+    with redirect_stdout(buffer):
+        command.upgrade(config, "head", sql=True)
+    assert "CREATE EXTENSION IF NOT EXISTS vector" in buffer.getvalue()
+
+
+def test_alembic_reports_an_invalid_url_without_the_password(monkeypatch: pytest.MonkeyPatch) -> None:
+    config = settings_driven_config(monkeypatch, DATABASE_URL="xyz://admin:s3cr3t-pw@db/saathi")
+    with pytest.raises(DatabaseUrlError, match='DATABASE_URL is not a valid database URL \\(scheme "xyz"') as caught:
+        command.upgrade(config, "head")
+    assert "s3cr3t" not in str(caught.value)
+    with pytest.raises(DatabaseUrlError, match=r"^sqlalchemy\.url is not a valid database URL"):
+        command.upgrade(alembic_config("'nonsense"), "head")
 
 
 def test_database_refuses_the_never_grantable_scope(engine: Engine) -> None:
