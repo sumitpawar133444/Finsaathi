@@ -142,6 +142,30 @@ def test_not_using_raises_a_cancel_reminder_and_stops_asking(
     assert session.execute(select(AuditLog).where(AuditLog.action == "subscription.feedback")).first() is not None
 
 
+def test_priya_marking_a_late_amazon_prime_not_used_shows_the_reminder_at_once(client: TestClient) -> None:
+    travel("2026-11-16T09:00")
+    client.post("/dev/seed/priya", params={"stage": "mid_month"}).raise_for_status()
+    client.post("/auth/otp/request", json={"phone": "+910000000301"}).raise_for_status()
+    verified = client.post("/auth/otp/verify", json={"phone": "+910000000301", "code": "123456"})
+    priya = {"Authorization": f"Bearer {verified.json()['access_token']}"}
+    prime = by_merchant(register(client, priya))["Amazon Prime"]
+    assert prime["status"] == "missed"  # the 2 Nov charge hasn't come yet
+
+    response = client.patch(f"/subscriptions/{prime['id']}", headers=priya, json={"feedback": "not_using"})
+    assert response.status_code == 200, response.text
+    [reminder] = [a for a in alerts(client, priya) if a["type"] == "subscription_cancel_reminder"]
+    assert reminder["title"] == "Cancel Amazon Prime to save ₹1,548 a year"
+    assert reminder["data"]["yearly_cost"] == "1548.00"
+    assert {f["key"]: f["value"] for f in reminder["data"]["facts"]}["yearly_cost"] == "1548.00"
+    assert set(reminder["data"]["text"]) == {"en", "hi", "mr"}
+    assert "₹1,548" in reminder["data"]["text"]["hi"]["title"]
+    for _ in range(2):
+        run(client)
+        found = Counter((a["type"], a["data"].get("merchant")) for a in alerts(client, priya))
+        assert found[("subscription_cancel_reminder", "Amazon Prime")] == 1
+        assert found[("subscription_missed", "Amazon Prime")] == 0
+
+
 def test_ignore_silences_a_subscription_and_using_closes_its_check_in(client: TestClient, baba: dict[str, str]) -> None:
     run(client)
     subs = by_merchant(register(client, baba))

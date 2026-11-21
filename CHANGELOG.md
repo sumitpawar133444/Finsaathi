@@ -1,5 +1,17 @@
 # Changelog
 
+## The demo clock and sign-in; the cancel reminder for a late subscription
+
+### Fixed
+- **Cancel reminder (C5):** marking a subscription "not using" now raises the cancel reminder (yearly cost as a
+  fact, en/hi/mr text) straight away when its last charge is late (`missed`), as Amazon Prime is in Priya's
+  mid-month data. Before, only `active` and `price_changed` subscriptions got one. The reminder still ends once the
+  charges have `stopped`, and the daily job keeps exactly one.
+- **Sign-in under the demo clock:** tests now pin that sessions run on real time everywhere (the access token,
+  the refresh session, and the website's own expiry check), so travelling the demo clock back or forward, before
+  or after signing in, keeps people signed in, and expired sessions stay expired. A refused refresh now logs its
+  reason, so a sign-out can be traced (for example a refresh token that was already rotated).
+
 ## Render: blank or quoted DATABASE_URL
 
 ### Fixed

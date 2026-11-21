@@ -233,6 +233,22 @@ def test_every_alert_kind_has_text_in_three_languages_and_facts() -> None:
     assert "दिसंबर" in next(d for d in drafts if d.type == "subscription_missed").data["text"]["hi"]["title"]
 
 
+def test_not_using_a_late_subscription_still_raises_the_reminder_but_not_once_it_stopped() -> None:
+    rows = [
+        *monthly("EPAPER SUBSCRIPTION", "149.00", date(2026, 7, 9), 5, category="subscription"),
+        *monthly("CULT FIT", "1499.00", date(2026, 6, 3), 4),
+    ]
+    subs = by_merchant(register(rows))
+    assert (subs["Epaper Subscription"].status, subs["cult.fit"].status) == ("missed", "stopped")
+    at = datetime(2026, 12, 26, tzinfo=IST)
+    answered = register(rows, answers={sub.id: Answer("not_using", at) for sub in subs.values()})
+    drafts = [d for d in alert_drafts(answered) if d.type.startswith("subscription_")]
+    [reminder] = drafts
+    assert reminder.type == "subscription_cancel_reminder"
+    assert reminder.title == "Cancel Epaper Subscription to save ₹1,788 a year"
+    assert reminder.data["yearly_cost"] == "1788.00" and set(reminder.data["text"]) == {"en", "hi", "mr"}
+
+
 def test_paused_subscriptions_raise_nothing_and_new_ones_can_be_left_to_the_bill_job() -> None:
     rows = [charge(date(2026, 12, 2), "199.00", "UPI/P2M/1/AUDIBLE")]
     assert [d.type for d in alert_drafts(register(rows))] == ["subscription_new"]
