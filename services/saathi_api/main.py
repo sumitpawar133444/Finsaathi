@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import OperationalError
 
 from core.assistant.guard import coach_disclosure, securities_policy
 from core.assistant.intents import intent_rules
@@ -34,7 +35,7 @@ from core.signals.profile import profile_rules
 from core.signals.subscriptions import subscription_rules
 from core.signals.what_if import forecast_rules
 from db.schema_check import ensure_migrated
-from db.session import get_engine
+from db.session import get_engine, is_database_busy
 from integrations.speech.factory import check_speech_settings
 from saathi_api.middleware import RequestContextMiddleware
 from saathi_api.routers import (
@@ -69,6 +70,8 @@ from saathi_api.routers import (
     vault,
 )
 from saathi_api.scheduler import SignalsScheduler
+
+DATABASE_BUSY_RETRY_AFTER = 5
 
 
 def create_app() -> FastAPI:
@@ -132,6 +135,16 @@ def create_app() -> FastAPI:
     @app.exception_handler(RateLimited)
     async def rate_limited(_: Request, error: RateLimited) -> JSONResponse:
         return JSONResponse({"detail": str(error)}, status_code=429, headers={"Retry-After": str(error.retry_after)})
+
+    @app.exception_handler(OperationalError)
+    async def database_busy(_: Request, error: OperationalError) -> JSONResponse:
+        # Nothing was written (the transaction rolled back), so the client can safely try again.
+        if not is_database_busy(error):
+            raise error
+        detail = {"code": "busy", "message": "Saathi is busy for a moment. Try again in a few seconds."}
+        return JSONResponse(
+            {"detail": detail}, status_code=503, headers={"Retry-After": str(DATABASE_BUSY_RETRY_AFTER)}
+        )
 
     configure_tracing(settings, app, get_engine() if settings.otel_endpoint else None)
     app.include_router(health.router)

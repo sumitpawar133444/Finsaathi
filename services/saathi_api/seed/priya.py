@@ -14,6 +14,7 @@ data/fixtures/priya (scripts/make_priya_fixtures.py).
 
 from __future__ import annotations
 
+import copy
 import json
 import uuid
 from dataclasses import dataclass, field
@@ -29,6 +30,7 @@ from sqlalchemy.orm import Session
 from core.config import REPO_ROOT
 from core.gateway.audit import append_audit
 from core.ingest import service as ingest
+from core.ingest.models import ParseResult
 from core.ingest.sms_parser import SmsMessage
 from core.profile.service import default_amounts, take_snapshot
 from core.security.lookups import phone_lookup
@@ -81,7 +83,26 @@ def _messages(name: str) -> list[SmsMessage]:
     return [SmsMessage(m["sender"], m["body"], datetime.fromisoformat(m["received_at"])) for m in items]
 
 
-def import_file(session: Session, store: ObjectStore, user: User, name: str, now: datetime) -> StatementImport:
+@lru_cache
+def _parsed_statement(name: str) -> ParseResult:
+    data = (FIXTURES / name).read_bytes()
+    return ingest.parse_upload(ingest.check_upload(data), data)
+
+
+def parsed_statement(name: str) -> ParseResult:
+    """A fixture statement, parsed once per process. Parsing the 12-month PDF takes about a minute on a small
+    server; done inside the seed's transaction it held SQLite's write lock that long and every sign-in failed."""
+    return copy.deepcopy(_parsed_statement(name))
+
+
+def import_file(
+    session: Session,
+    store: ObjectStore,
+    user: User,
+    name: str,
+    now: datetime,
+    parsed: ParseResult | None = None,
+) -> StatementImport:
     """One fixture file, uploaded at `now` like POST /imports or POST /imports/sms (then a profile snapshot)."""
     path = FIXTURES / name
     if path.suffix == ".json":
@@ -95,6 +116,7 @@ def import_file(session: Session, store: ObjectStore, user: User, name: str, now
             filename=name,
             content_type=_CONTENT_TYPES[path.suffix],
             now=now,
+            parsed=parsed if parsed is not None else parsed_statement(name),
         )
     take_snapshot(session, user, now, "import")
     return row
@@ -104,6 +126,14 @@ def seed_priya(session: Session, store: ObjectStore, *, stage: str = "start") ->
     if stage not in SEED_STAGES:
         raise ValueError(f"stage must be one of {list(SEED_STAGES)}")
     persona = load_persona()
+    stages = STAGES[: STAGES.index(stage) + 1] if stage != "none" else ()
+    # Parse before the first write, so SQLite's write lock is held only for the inserts.
+    statements = {
+        name: parsed_statement(name)
+        for current in stages
+        for name in persona["files"][current]
+        if not name.endswith(".json")
+    }
     spec = persona["user"]
     lookup = phone_lookup(spec["phone"])
     replaced = _remove_existing(session, store, lookup)
@@ -140,10 +170,10 @@ def seed_priya(session: Session, store: ObjectStore, *, stage: str = "start") ->
     session.flush()
     imports: dict[str, dict[str, Any]] = {}
     budget: dict[str, str] = {}
-    for current in STAGES[: STAGES.index(stage) + 1] if stage != "none" else ():
+    for current in stages:
         when = stage_time(current)
         for name in persona["files"][current]:
-            row = import_file(session, store, user, name, when)
+            row = import_file(session, store, user, name, when, statements.get(name))
             imports[name] = {
                 "id": str(row.id),
                 "kind": row.kind,

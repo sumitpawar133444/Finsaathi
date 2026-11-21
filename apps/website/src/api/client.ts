@@ -108,6 +108,44 @@ export async function errorFrom(response: Response): Promise<ApiError> {
   return new ApiError(message, { status: response.status, code, retryAfter, attemptsLeft, detail, body });
 }
 
+/**
+ * The API is starting up or briefly busy, so the same call can simply be made again: a 502 or 504 from the proxy in
+ * front of it (a free Render instance takes about a minute to wake), a 503 that is not JSON (the platform, mid-start)
+ * or the API's own 503 `busy` (another write held the database). Not `otp_unavailable` or other 503s with a reason.
+ */
+export function isUnavailable(failure: unknown): boolean {
+  if (!(failure instanceof ApiError)) return false;
+  if (failure.status === 502 || failure.status === 504) return true;
+  return failure.status === 503 && (failure.code === 'busy' || failure.body === undefined);
+}
+
+const RETRY_DEFAULT_SECONDS = 3;
+const RETRY_MAX_SECONDS = 10;
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** Runs `call`, and again (up to `attempts` in all) while it fails with `isUnavailable`, waiting Retry-After between. */
+export async function retryWhileUnavailable<T>(
+  call: () => Promise<T>,
+  { attempts = 4, onRetry }: { attempts?: number; onRetry?: (attempt: number) => void } = {},
+): Promise<T> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await call();
+    } catch (failure) {
+      if (attempt >= attempts || !isUnavailable(failure)) throw failure;
+      onRetry?.(attempt);
+      const wait = Math.min((failure as ApiError).retryAfter ?? RETRY_DEFAULT_SECONDS, RETRY_MAX_SECONDS);
+      await sleep(wait * 1000);
+    }
+  }
+}
+
+/** Starts waking the API (GET /health) without waiting for it, so it is up by the time someone asks for a code. */
+export function wakeServer(): void {
+  void fetch(`${API_BASE}/health`, { headers: CLIENT_HEADERS, credentials: 'same-origin' }).catch(() => undefined);
+}
+
 async function send(path: string, init: RequestInit): Promise<Response> {
   try {
     return await fetch(`${API_BASE}${path}`, { credentials: 'same-origin', ...init });

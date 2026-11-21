@@ -1,7 +1,18 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { fakeApi, status } from '../test/harness';
-import { ApiError, errorFrom, getAccessToken, refreshSession, request, setAccessToken, socketUrl } from './client';
+import {
+  ApiError,
+  errorFrom,
+  getAccessToken,
+  isUnavailable,
+  refreshSession,
+  request,
+  retryWhileUnavailable,
+  setAccessToken,
+  socketUrl,
+  wakeServer,
+} from './client';
 
 describe('socketUrl', () => {
   it('stays on this origin under /api by default', () => {
@@ -72,5 +83,53 @@ describe('session', () => {
     await expect(request('GET', '/me')).rejects.toMatchObject({ offline: true });
     globalThis.fetch = failing;
     expect(new ApiError('x').offline).toBe(false);
+  });
+});
+
+/** A reply the way a proxy or the API sends it while the server wakes or is busy; Retry-After 0 keeps tests fast. */
+function unavailable(code: number, body?: unknown): Response {
+  const headers = { 'Retry-After': '0', 'content-type': body === undefined ? 'text/plain' : 'application/json' };
+  return new Response(body === undefined ? 'Bad Gateway' : JSON.stringify(body), { status: code, headers });
+}
+
+describe('waking server', () => {
+  it('knows which failures are worth trying again', async () => {
+    const failure = async (response: Response) => errorFrom(response);
+    expect(isUnavailable(await failure(unavailable(502)))).toBe(true);
+    expect(isUnavailable(await failure(unavailable(504)))).toBe(true);
+    expect(isUnavailable(await failure(unavailable(503)))).toBe(true);
+    expect(isUnavailable(await failure(unavailable(503, { detail: { code: 'busy', message: 'Busy.' } })))).toBe(true);
+    expect(isUnavailable(await failure(unavailable(503, { detail: { code: 'otp_unavailable', message: 'No SMS.' } })))).toBe(false);
+    expect(isUnavailable(await failure(unavailable(500)))).toBe(false);
+    expect(isUnavailable(await failure(status(400, { detail: 'Bad.' })))).toBe(false);
+    expect(isUnavailable(new ApiError('offline', { offline: true }))).toBe(false);
+  });
+
+  it('tries again while the API wakes up, then returns the answer', async () => {
+    let n = 0;
+    const calls = fakeApi({
+      'POST /auth/otp/request': () => (++n < 3 ? unavailable(n === 1 ? 502 : 503, n === 1 ? undefined : { detail: { code: 'busy' } }) : { sent_to: 'x' }),
+    });
+    const retries: number[] = [];
+    const sent = await retryWhileUnavailable(() => request('POST', '/auth/otp/request', { auth: false }), {
+      onRetry: (attempt) => retries.push(attempt),
+    });
+    expect(sent).toEqual({ sent_to: 'x' });
+    expect(retries).toEqual([1, 2]);
+    expect(calls).toHaveLength(3);
+  });
+
+  it('gives up after the last attempt, and never retries a real error', async () => {
+    const calls = fakeApi({ 'POST /auth/otp/request': () => unavailable(504), 'POST /auth/otp/verify': status(400, { detail: 'No.' }) });
+    await expect(retryWhileUnavailable(() => request('POST', '/auth/otp/request', { auth: false }), { attempts: 3 })).rejects.toMatchObject({ status: 504 });
+    await expect(retryWhileUnavailable(() => request('POST', '/auth/otp/verify', { auth: false }))).rejects.toMatchObject({ status: 400 });
+    expect(calls.map((call) => call.path)).toEqual(['/auth/otp/request', '/auth/otp/request', '/auth/otp/request', '/auth/otp/verify']);
+  });
+
+  it('wakes the API with a health check and ignores the outcome', async () => {
+    const calls = fakeApi({ 'GET /health': unavailable(502) });
+    wakeServer();
+    await vi.waitFor(() => expect(calls.map((call) => call.path)).toEqual(['/health']));
+    expect(calls[0].headers['X-Saathi-Client']).toBe('web');
   });
 });

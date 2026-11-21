@@ -6,7 +6,7 @@ import { ChevronLeft, Database, Hand, Key, Lock } from 'lucide-react';
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 
-import { ApiError } from '../../api/client';
+import { ApiError, isUnavailable, retryWhileUnavailable, wakeServer } from '../../api/client';
 import { api } from '../../api/endpoints';
 import { useToast } from '../../components/feedback';
 import { useTitle } from '../../components/ui';
@@ -22,6 +22,8 @@ type Busy = 'send' | 'verify' | 'save' | null;
 const CODE_LENGTH = 6;
 const DEFAULT_RESEND_SECONDS = 30;
 const DEFAULT_LOCK_SECONDS = 600;
+/** After this long with no answer, say the server may be waking up (the free demo API sleeps when idle). */
+export const WAKING_HINT_MS = 6000;
 
 const DEMO_PEOPLE = [
   { name: 'Rahul', phone: '0000000101' },
@@ -73,7 +75,10 @@ export function Login() {
   const [notice, setNotice] = useState<string | null>(null);
   const [resendAt, setResendAt] = useState(0);
   const [lock, setLock] = useState<{ phone: string; until: number } | null>(null);
+  const [waking, setWaking] = useState(false);
+  const [seeding, setSeeding] = useState(false);
 
+  useEffect(() => wakeServer(), []);
   useTick(step === 'code' || lock !== null);
   const now = Date.now();
   const resendIn = secondsUntil(resendAt, now);
@@ -82,10 +87,22 @@ export function Login() {
 
   if (session.status === 'signedIn' && step !== 'profile') return <Navigate to={next} replace />;
 
+  /** A call to the API that rides out a cold start or a busy moment, saying so while it waits. */
+  async function patiently<T>(call: () => Promise<T>): Promise<T> {
+    const hint = setTimeout(() => setWaking(true), WAKING_HINT_MS);
+    try {
+      return await retryWhileUnavailable(call, { onRetry: () => setWaking(true) });
+    } finally {
+      clearTimeout(hint);
+      setWaking(false);
+    }
+  }
+
   /** Words for a failed call; the API's codes are in services/saathi_api/routers/auth.py. */
   function failureText(failure: unknown, during: 'send' | 'verify'): string {
     if (!(failure instanceof ApiError)) return t('errorGeneric');
     if (failure.offline) return t('loginOffline');
+    if (isUnavailable(failure)) return t('loginServerBusy');
     switch (failure.code) {
       case 'otp_wrong':
         return t('loginCodeWrong');
@@ -124,7 +141,7 @@ export function Login() {
     setError(null);
     setNotice(null);
     try {
-      const sent = await api.requestOtp(`+91${phone}`, locale);
+      const sent = await patiently(() => api.requestOtp(`+91${phone}`, locale));
       setResendAt(Date.now() + (sent.resend_after_seconds ?? DEFAULT_RESEND_SECONDS) * 1000);
       setCode('');
       setCodeError(false);
@@ -148,7 +165,7 @@ export function Login() {
     setError(null);
     setNotice(null);
     try {
-      const result = await api.verifyOtp(`+91${phone}`, value);
+      const result = await patiently(() => api.verifyOtp(`+91${phone}`, value));
       session.signedIn(result);
       if (result.needs_profile) {
         setName(result.user.name);
@@ -179,7 +196,7 @@ export function Login() {
     setBusy('save');
     setError(null);
     try {
-      session.setUser(await api.updateMe({ name: name.trim(), city: city.trim(), language: locale }));
+      session.setUser(await patiently(() => api.updateMe({ name: name.trim(), city: city.trim(), language: locale })));
       // §8: a new user starts on the first-run home, whatever page sent them here.
       navigate('/app', { replace: true });
     } catch (failure) {
@@ -189,21 +206,18 @@ export function Login() {
     }
   }
 
-  async function seed() {
+  /** Loading demo data takes up to a minute on the free server; sign-in waits for it rather than racing it. */
+  async function loadDemo(call: () => Promise<unknown>, done: string) {
+    if (seeding) return;
+    setSeeding(true);
     try {
-      await api.seedDemo();
-      notify(t('demoSeeded'));
+      await patiently(call);
+      notify(done);
     } catch (failure) {
-      notify(failureText(failure, 'send'), 'bad');
-    }
-  }
-
-  async function seedPriya() {
-    try {
-      await api.seedPriya('mid_month');
-      notify(t('webCoachDemoPriyaSeeded'));
-    } catch (failure) {
-      notify(failureText(failure, 'send'), 'bad');
+      const running = failure instanceof ApiError && failure.code === 'seed_running';
+      notify(running ? t('demoSeedRunning') : failureText(failure, 'send'), 'bad');
+    } finally {
+      setSeeding(false);
     }
   }
 
@@ -270,9 +284,10 @@ export function Login() {
                 error={shownError}
                 autoFocus
               />
-              <DsButton type="submit" full className="mt-4" disabled={busy !== null || lockedFor > 0} aria-busy={busy === 'send'}>
+              <DsButton type="submit" full className="mt-4" disabled={busy !== null || seeding || lockedFor > 0} aria-busy={busy === 'send'}>
                 {busy === 'send' ? t('loginSending') : t('sendCode')}
               </DsButton>
+              {(waking || seeding) && <Note className="mt-4">{seeding ? t('demoSeeding') : t('loginWaking')}</Note>}
               <p className="mt-[22px] text-[13px] leading-[1.55] text-slate">
                 {rich(t('loginTerms'), {
                   terms: <InlineLink to="/#contact">{t('loginTermsLink')}</InlineLink>,
@@ -330,6 +345,7 @@ export function Login() {
               <p aria-live="polite" className="text-sm text-green-ink empty:hidden">
                 {notice}
               </p>
+              {waking && <Note className="mt-3">{t('loginWaking')}</Note>}
               <DsButton type="submit" full className="mt-[22px]" disabled={busy !== null || lockedFor > 0} aria-busy={busy === 'verify'}>
                 {busy === 'verify' ? t('loginVerifying') : t('loginVerify')}
               </DsButton>
@@ -347,6 +363,7 @@ export function Login() {
                 <DsButton type="submit" full disabled={busy !== null} aria-busy={busy === 'save'}>
                   {busy === 'save' ? t('loginSaving') : t('continueLabel')}
                 </DsButton>
+                {waking && <Note className="">{t('loginWaking')}</Note>}
               </div>
             </form>
           )}
@@ -356,10 +373,24 @@ export function Login() {
               <p className="font-semibold">{t('demoTools')}</p>
               <p className="mt-1">{t('demoSignInHint')}</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <DsButton size="sm" variant="ghost" className="bg-white!" icon={<Database size={16} aria-hidden />} onClick={() => void seed()}>
+                <DsButton
+                  size="sm"
+                  variant="ghost"
+                  className="bg-white!"
+                  icon={<Database size={16} aria-hidden />}
+                  disabled={seeding}
+                  onClick={() => void loadDemo(() => api.seedDemo(), t('demoSeeded'))}
+                >
                   {t('seedRahul')}
                 </DsButton>
-                <DsButton size="sm" variant="ghost" className="bg-white!" icon={<Database size={16} aria-hidden />} onClick={() => void seedPriya()}>
+                <DsButton
+                  size="sm"
+                  variant="ghost"
+                  className="bg-white!"
+                  icon={<Database size={16} aria-hidden />}
+                  disabled={seeding}
+                  onClick={() => void loadDemo(() => api.seedPriya('mid_month'), t('webCoachDemoPriyaSeeded'))}
+                >
                   {t('webCoachDemoSeedPriya')}
                 </DsButton>
                 {DEMO_PEOPLE.map((person) => (
@@ -389,9 +420,9 @@ function Heading({ title, sub }: { title: string; sub: ReactNode }) {
   );
 }
 
-function Note({ children }: { children: ReactNode }) {
+function Note({ children, className = 'mb-5' }: { children: ReactNode; className?: string }) {
   return (
-    <p role="status" className="mb-5 rounded-tile bg-cyan-wash px-4 py-3 text-sm text-cyan-ink">
+    <p role="status" className={cx('rounded-tile bg-cyan-wash px-4 py-3 text-sm text-cyan-ink', className)}>
       {children}
     </p>
   );

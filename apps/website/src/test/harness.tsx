@@ -149,7 +149,7 @@ export function fakeApi(routes: Record<string, Reply>): Call[] {
       const match = route.method === method ? route.pattern.exec(path) : null;
       if (!match) continue;
       const params = Object.fromEntries(route.names.map((name, i) => [name, match[i + 1]]));
-      const result = typeof route.reply === 'function' ? route.reply(call, params) : route.reply;
+      const result: unknown = typeof route.reply === 'function' ? await route.reply(call, params) : route.reply;
       if (result instanceof Response) return result;
       if (result === undefined) return new Response(null, { status: 204 });
       return new Response(JSON.stringify(result), { status: 200, headers: { 'content-type': 'application/json' } });
