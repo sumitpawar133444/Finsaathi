@@ -23,6 +23,15 @@ budget_drift:
     en: "Try '{option}' in What if."
     hi: "What if में '{option}' आज़माएँ।"
     mr: "What if मध्ये '{option}' करून पाहा."
+  # What the option's What if (this month's overspend and the cut) shows for the goal named above.
+  option_back:
+    en: "Try '{option}' in What if: it brings your {goal} goal back on plan."
+    hi: "What if में '{option}' आज़माएँ: इससे आपका {goal} लक्ष्य फिर से प्लान पर आ जाता है।"
+    mr: "What if मध्ये '{option}' करून पाहा: त्याने तुमचे {goal} ध्येय पुन्हा प्लाननुसार येते."
+  option_less:
+    en: "Try '{option}' in What if: the slip comes down to {months} {unit}."
+    hi: "What if में '{option}' आज़माएँ: देरी घटकर {months} {unit} रह जाती है।"
+    mr: "What if मध्ये '{option}' करून पाहा: उशीर कमी होऊन {months} {unit} राहतो."
   option_label:
     en: "{category} −{cut}"
     hi: "{category} −{cut}"

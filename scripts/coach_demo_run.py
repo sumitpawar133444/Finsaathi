@@ -159,8 +159,15 @@ def run_coach_demo(client: Any, say: Callable[[str], None] = lambda _: None) -> 
         (nudge["data"]["goal_effect"]["name"], nudge["data"]["goal_effect"]["delta_months"]), ("Goa trip", 1), "slip"
     )
     option = nudge["data"]["option"]
-    expect(option["params"]["scenarios"], [{"type": "category_change", "category": "shopping", "pct": "-20"}], "option")
+    expect(
+        [(s["type"], s.get("amount") or s.get("pct")) for s in option["params"]["scenarios"]],
+        [("one_off", "2001.00"), ("category_change", "-20")],
+        "option: this month's overspend and the cut",
+    )
     expect(option["goal_delta_months"], 0, "the option puts the trip back on track")
+    opened = ok(client.post("/plan/simulate", headers=me, json=option["params"]))
+    trip = next(g for g in opened["goals"] if g["goal_id"] == option["goal_id"])
+    expect(trip["delta_months"], option["goal_delta_months"], "What if shows what the nudge says")
     travel("2026-11-17T09:00")
     ok(client.post("/dev/signals/run"))
     expect(len(alerts(me, "budget_drift", "goal_slip")), 1, "one nudge a week")

@@ -3737,19 +3737,26 @@ class PlanGoalResult {
 
 /// The money the bank balance runs short by within the next 30 days.
 class PlanShortfall {
-  const PlanShortfall({required this.amount, this.firstDate, this.lowestDate, this.lowestBalance});
+  const PlanShortfall({required this.amount, this.short, this.firstDate, this.lowestDate, this.lowestBalance});
 
   factory PlanShortfall.fromJson(Json json) => PlanShortfall(
     amount: _string(json['amount']) ?? '0',
+    short: json['short'] is bool ? json['short'] as bool : null,
     firstDate: _string(json['first_date']),
     lowestDate: _string(json['lowest_date']),
     lowestBalance: _string(json['lowest_balance']),
   );
 
   final String amount;
+
+  /// The server's flag; older servers leave it out, and then an amount above 0 decides.
+  final bool? short;
   final String? firstDate;
   final String? lowestDate;
   final String? lowestBalance;
+
+  /// Whether the balance actually goes short (never "short by ₹0").
+  bool get isShort => short ?? ((double.tryParse(amount) ?? 0) > 0);
 }
 
 /// The 30-day day-by-day view's shortfalls without and with the changes.

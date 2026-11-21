@@ -23,7 +23,7 @@ import { formatDate, formatInr } from '../../lib/format';
 
 const MB = 1024 * 1024;
 const MIME: Record<string, string> = { csv: 'text/csv', pdf: 'application/pdf' };
-/** Used when the user leaves the sender out: the server then reads the SMS with its generic bank templates. */
+/** Used when the user leaves the sender out: the server then finds the bank from the SMS text alone. */
 const PASTED_SENDER = 'PASTED';
 const DEFAULT_SMS_LIMITS = { max_messages: 500, max_body_chars: 2000 };
 

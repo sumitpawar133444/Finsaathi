@@ -1,5 +1,25 @@
 # Changelog
 
+## Pasted SMS without a sender; the What if 30 days and goal rows; nudges that match What if
+
+### Fixed
+- **SMS without a sender (C3):** a pasted bank SMS with no sender ID (or one no bank lists) is read from its text
+  alone: every bank's templates are tried, and when several fit, the bank the text names (`cues` in
+  `config/ingest/sms_patterns.yaml`) wins, then the match reading more fields, then the longer match. A generic
+  match takes the bank the text names, else that of another SMS in the batch with the same account ending. The
+  101-SMS fixture with every sender stripped reads all 72 transactions exactly, with no OTP or offer taken for one;
+  Priya's 18 pasted transaction SMS all parse. The sender is optional in `POST /imports/sms` and the website says so.
+- **What if, the next 30 days (C7):** the day-by-day view starts today on the app clock; an older balance is carried
+  forward to today first, and only the days shown are judged for a shortfall. A run that never goes short says
+  "No shortfall in the next 30 days" (`shortfall.short` is false) instead of a red "Short by up to ₹0".
+- **What if, goal rows (C7):** each goal's `baseline.monthly` and `scenario.monthly` are the money going to it in
+  `monthly_month` (the first month the change reaches it, else next month), each with a fact; the website shows
+  these instead of the last projected month, which is ₹0 once a goal is funded.
+- **Nudges and What if agree (C8):** a nudge's option now opens What if with this month's projected overspend and
+  the cut (freed money to the goal it names), and its figures are read from that What if's own simulation, so the
+  goal that "slips 1 month" is the one What if shows coming back on plan. The text says so ("it brings your Goa trip
+  goal back on plan", en/hi/mr).
+
 ## Live sign-in on the SQLite demo deployment
 
 ### Fixed

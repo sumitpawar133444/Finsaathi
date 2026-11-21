@@ -282,6 +282,65 @@ def test_thirty_day_view_applies_the_scenarios_to_items_and_daily_spend() -> Non
     assert window.start + timedelta(days=9) == date(2026, 12, 1)
 
 
+def test_an_older_balance_is_carried_to_today_and_the_view_starts_today() -> None:
+    # The balance is from 21 Nov (start 22 Nov); today on the app clock is 25 Nov.
+    window = replace(_window(), shown_from=date(2026, 11, 25))
+    assert (window.first_day, window.lead, window.last_day) == (date(2026, 11, 25), 3, date(2026, 12, 24))
+    baseline, scenario = s.thirty_day(window, priya(), [s.category_change("food", D(-30)), s.one_off(D(1000), 0)])
+    assert len(baseline.days) == 30 and baseline.days[0].day == date(2026, 11, 25)
+    # 20,000 - 4 days x 500; rent on 1 Dec (the 7th day shown): 18,000 - 6 x 500 - 25,000 = -10,000.
+    assert baseline.days[0].balance == D(18000)
+    assert baseline.days[6].day == date(2026, 12, 1) and baseline.days[6].balance == D(-10000)
+    # The cut counts from today only (80 a day), and today's one-off lands today, not on the balance's day.
+    assert scenario.days[0].balance - baseline.days[0].balance == D("80.00") - D(1000)
+    assert baseline.shortfall.lowest_day >= date(2026, 11, 25)
+    # A balance from today or later is not moved.
+    assert replace(_window(), shown_from=date(2026, 11, 20)).first_day == date(2026, 11, 22)
+
+
+def test_no_shortfall_is_zero_and_never_judged_on_days_before_today() -> None:
+    rich = replace(_window(), opening=D(100000))
+    baseline, _ = s.thirty_day(rich, priya(), [])
+    assert baseline.shortfall.amount == D(0) and baseline.shortfall.first_day is None
+    # Below the minimum only before today: the days shown are fine, so no shortfall.
+    dip = replace(
+        _window(),
+        opening=D(0),
+        items=(*_window().items, forecast.Item("gift:2026-11-23", date(2026, 11, 23), D(60000), "Gift", "transfer")),
+        shown_from=date(2026, 11, 24),
+    )
+    assert s.thirty_day(replace(dip, shown_from=None), priya(), [])[0].shortfall.amount == D(500)
+    shown, _ = s.thirty_day(dip, priya(), [])
+    assert shown.days[0].day == date(2026, 11, 24) and shown.shortfall.amount == D(0)
+
+
+def test_goal_rows_show_the_money_going_to_each_goal_in_the_month_that_changes() -> None:
+    # Food -30%: 2,400 more from month 1 to the trip (first in order): 6,000 -> 8,400 in December 2026.
+    sim = s.simulate(priya(), [s.category_change("food", D(-30))])
+    trip, home = goals(sim)["trip"], goals(sim)["home"]
+    assert (trip.compare_index, trip.monthly(trip.baseline), trip.monthly(trip.scenario)) == (0, D(6000), D("8400"))
+    # The 2,400 reaches the home goal once the trip is funded (month 7, June 2027): 35,000 -> 37,400.
+    assert (home.compare_index, home.monthly(home.baseline), home.monthly(home.scenario)) == (
+        6,
+        D(35000),
+        D("37400.00"),
+    )
+    # The trip is funded within the horizon, so its last month is 0: that is not what the row shows.
+    assert trip.baseline.monthly_after == D(0)
+    # Rent +5,000 from April 2027 (month 5): the home goal's row is April's, 35,000 -> 30,000; the trip's is month 1.
+    rent = s.simulate(priya(), [s.fixed_cost_change(category="rent", delta=D(5000), from_month=APRIL)])
+    home = goals(rent)["home"]
+    assert (home.compare_index, home.monthly(home.baseline), home.monthly(home.scenario)) == (
+        4,
+        D(35000),
+        D("30000.00"),
+    )
+    trip = goals(rent)["trip"]
+    assert (trip.compare_index, trip.monthly(trip.baseline), trip.monthly(trip.scenario)) == (0, D(6000), D(6000))
+    # As core/decision/goals.py has it: 54,000 to go by March 2027, 4 whole months -> 13,500 needed a month.
+    assert trip.required_monthly == D("13500")
+
+
 # --- the planner ----------------------------------------------------------------------------------------------
 
 

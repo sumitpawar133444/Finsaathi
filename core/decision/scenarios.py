@@ -20,7 +20,8 @@ contribution carries on (core/decision/afford.py months_to_finish). With constan
 compute_goal's expected completion. The change against the baseline is in whole months.
 
 The 30-day view re-runs core/signals/what_if.py's day-by-day projection with the scenario applied to its expected
-items (salary, recurring bills) and to the daily spend.
+items (salary, recurring bills) and to the daily spend. It shows the 30 days from today: a balance from an earlier
+day is carried forward to today first.
 
 The planner finds, for one goal, the cheapest set of category cuts (fewest rupees a month, then fewest categories,
 then the smallest cut) that lifts its contribution to the required monthly amount: every combination of up to
@@ -577,6 +578,17 @@ class GoalComparison:
             return None
         return path.completion is not None and path.completion <= self.goal.target_date
 
+    @property
+    def compare_index(self) -> int:
+        """The month (0 = month 1) whose goal money the row shows: the first the scenario changes, else month 1."""
+        pairs = zip(self.baseline.contributions, self.scenario.contributions, strict=True)
+        return next((i for i, (b, s) in enumerate(pairs) if b != s), 0)
+
+    def monthly(self, path: GoalPath) -> Decimal:
+        """What goes to the goal in the compared month (0 once it is funded)."""
+        index = self.compare_index
+        return path.contributions[index] if index < len(path.contributions) else Decimal(0)
+
 
 @dataclass(frozen=True)
 class Simulation:
@@ -628,7 +640,11 @@ def simulate(
 
 @dataclass(frozen=True)
 class DayWindow:
-    """The what-if engine's projection inputs (core/signals/what_if.py schedule and median_daily_spend)."""
+    """The what-if engine's projection inputs (core/signals/what_if.py schedule and median_daily_spend).
+
+    The projection runs from `start` (the day after the balance's date); the `horizon` days shown, and judged for a
+    shortfall, begin at `shown_from` (today on the app clock, when the balance is older), so a stale balance never
+    puts past days in "the next 30 days". `items` must cover every day from `start` to the last day shown."""
 
     opening: Decimal
     start: date
@@ -636,6 +652,20 @@ class DayWindow:
     items: tuple[forecast.Item, ...]
     daily: Decimal
     min_balance: Decimal
+    shown_from: date | None = None
+
+    @property
+    def first_day(self) -> date:
+        return max(self.shown_from or self.start, self.start)
+
+    @property
+    def lead(self) -> int:
+        """Days projected before the first day shown."""
+        return (self.first_day - self.start).days
+
+    @property
+    def last_day(self) -> date:
+        return self.first_day + timedelta(days=self.horizon - 1)
 
 
 @dataclass(frozen=True)
@@ -653,14 +683,16 @@ def _stream_id(item: forecast.Item) -> str | None:
 
 
 def scenario_items(window: DayWindow, inputs: PlanInputs, scenarios: Sequence[Scenario]) -> list[forecast.Item]:
+    """The window's items with the scenarios applied, from its first day shown (days before it are not changed)."""
     today = inputs.today
     items = list(window.items)
-    days = [window.start + timedelta(days=offset) for offset in range(window.horizon)]
+    first = window.first_day
+    days = [first + timedelta(days=offset) for offset in range(window.horizon)]
     for n, s in enumerate(scenarios):
         changed = []
         for item in items:
             stream = item.stream
-            if stream is None or _month_index(today, item.day) < getattr(s, "from_month", 0):
+            if stream is None or item.day < first or _month_index(today, item.day) < getattr(s, "from_month", 0):
                 changed.append(item)
                 continue
             new = item
@@ -687,22 +719,20 @@ def scenario_items(window: DayWindow, inputs: PlanInputs, scenarios: Sequence[Sc
                 if daily != 0 and _month_index(today, day) >= s.from_month
             ]
         elif isinstance(s, OneOff):
-            first = (
-                window.start
-                if s.month == _month_index(today, window.start)
-                else add_months(today.replace(day=1), s.month)
-            )
-            if window.start <= first < window.start + timedelta(days=window.horizon):
+            when = first if s.month == _month_index(today, first) else add_months(today.replace(day=1), s.month)
+            if first <= when <= window.last_day:
                 amount = s.amount if s.income else -s.amount
-                items.append(forecast.Item(f"scenario:{n}:one_off", first, amount, s.label or "One-off", "scenario"))
+                items.append(forecast.Item(f"scenario:{n}:one_off", when, amount, s.label or "One-off", "scenario"))
     return items
 
 
 def thirty_day(window: DayWindow, inputs: PlanInputs, scenarios: Sequence[Scenario]) -> tuple[DayView, DayView]:
-    """(baseline, scenario) day-by-day balances and shortfalls, through what_if.simulate and shortfall_of."""
+    """(baseline, scenario) day-by-day balances and shortfalls over the days shown, through what_if.simulate and
+    shortfall_of; the days before the first one shown carry the balance forward but are not shown or judged."""
 
     def view(items: Sequence[forecast.Item]) -> DayView:
-        days = forecast.simulate(window.opening, window.start, window.horizon, items, window.daily)
+        run = forecast.simulate(window.opening, window.start, window.lead + window.horizon, items, window.daily)
+        days = run[window.lead :]
         return DayView(days, forecast.shortfall_of(days, window.min_balance))
 
     return view(window.items), view(scenario_items(window, inputs, scenarios))

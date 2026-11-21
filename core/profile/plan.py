@@ -250,10 +250,11 @@ def day_window(
         return None, None, {"key": "thirty_day", "reason": "No regular payments to look ahead from."}
     rules = forecast.forecast_rules()
     start = account.as_of + timedelta(days=1)
-    end = start + timedelta(days=rules.horizon_days - 1)
-    if today > end:
+    if today > start + timedelta(days=rules.horizon_days - 1):
         return None, None, {"key": "thirty_day", "reason": "Your account data is too old to look ahead from."}
     daily = median_daily_spend(finance, account.id, account.as_of, rules.discretionary_window_days)
+    shown_from = max(today, start)
+    end = shown_from + timedelta(days=rules.horizon_days - 1)
     items, _, _, _ = forecast.schedule(
         finance,
         account,
@@ -263,7 +264,9 @@ def day_window(
         skip=frozenset(),
         lookahead_days=rules.max_salary_delay_days + 31,
     )
-    window = engine.DayWindow(account.balance, start, rules.horizon_days, tuple(items), daily, rules.min_balance)
+    window = engine.DayWindow(
+        account.balance, start, rules.horizon_days, tuple(items), daily, rules.min_balance, shown_from=shown_from
+    )
     return window, account, None
 
 
@@ -292,11 +295,12 @@ def _path(path: engine.GoalPath, comparison: engine.GoalComparison) -> dict[str,
         "months": path.months,
         "expected_completion": path.completion.isoformat() if path.completion else None,
         "on_track": comparison.on_track(path),
+        "monthly": str(comparison.monthly(path)),
         "monthly_at_end": str(path.monthly_after),
     }
 
 
-def _goal(comparison: engine.GoalComparison) -> dict[str, Any]:
+def _goal(comparison: engine.GoalComparison, today: date) -> dict[str, Any]:
     goal = comparison.goal
     return {
         "goal_id": goal.id,
@@ -307,6 +311,8 @@ def _goal(comparison: engine.GoalComparison) -> dict[str, Any]:
         "target_date": goal.target_date.isoformat() if goal.target_date else None,
         "contribution": str(goal.contribution),
         "required_monthly": None if comparison.required_monthly is None else str(comparison.required_monthly),
+        # The month whose goal money `baseline.monthly` and `scenario.monthly` are.
+        "monthly_month": month_text(today, comparison.compare_index + 1),
         "baseline": _path(comparison.baseline, comparison),
         "scenario": _path(comparison.scenario, comparison),
         "delta_months": comparison.delta_months,
@@ -506,7 +512,17 @@ def _result_facts(sim: engine.Simulation, now: datetime) -> list[dict[str, Any]]
                     observed_at=now,
                 )
             )
+        compared = add_months(sim.today.replace(day=1), comparison.compare_index + 1)
         for key, path in (("baseline", comparison.baseline), ("scenario", comparison.scenario)):
+            facts.append(
+                _calc(
+                    f"goal_{gid}_{key}_monthly",
+                    f"{comparison.goal.name}: put towards it in {compared:%b %Y} ({key})",
+                    comparison.monthly(path),
+                    "project#goal contributions (allocation.priority_order)",
+                    now,
+                )
+            )
             if path.completion is not None:
                 facts.append(
                     _calc(
@@ -535,6 +551,7 @@ def _day_view(view: engine.DayView) -> dict[str, Any]:
     return {
         "days": [{"date": d.day.isoformat(), "balance": str(d.balance)} for d in view.days],
         "shortfall": {
+            "short": s.amount > 0,
             "amount": str(s.amount),
             "first_date": s.first_day.isoformat() if s.first_day else None,
             "lowest_date": s.lowest_day.isoformat(),
@@ -555,7 +572,7 @@ def _thirty_day(
     facts = [
         fact(
             "thirty_day_opening_balance",
-            "Balance the 30-day view starts from",
+            f"Balance on {account.as_of:%d %b %Y}, carried forward to the 30-day view",
             account.balance,
             **account.evidence.as_dict(),
         ),
@@ -591,8 +608,8 @@ def _thirty_day(
         ),
     ]
     view = {
-        "from": window.start.isoformat(),
-        "to": (window.start + timedelta(days=window.horizon - 1)).isoformat(),
+        "from": window.first_day.isoformat(),
+        "to": window.last_day.isoformat(),
         "account": {"masked_number": account.masked_number, "as_of": account.as_of.isoformat()},
         "baseline": _day_view(baseline),
         "scenario": _day_view(scenario),
@@ -644,7 +661,7 @@ def simulate_view(
         "summary": summary(sim),
         "baseline": {"months": [_row(r) for r in sim.baseline.months]},
         "scenario": {"months": [_row(r) for r in sim.scenario.months]},
-        "goals": [_goal(c) for c in sim.goals],
+        "goals": [_goal(c, today) for c in sim.goals],
         "thirty_day": thirty,
         "needs": needs,
         "rules": {"source": engine.RULES_SOURCE, "last_verified": engine.plan_rules().last_verified},
@@ -763,7 +780,7 @@ def on_track_view(
         )
     comparison = None
     if result.simulation is not None:
-        comparison = next(_goal(c) for c in result.simulation.goals if c.goal.id == goal.id)
+        comparison = next(_goal(c, today) for c in result.simulation.goals if c.goal.id == goal.id)
         facts += [f for f in _result_facts(result.simulation, now) if f["key"].startswith(f"goal_{goal.id}_")]
     facts.append(
         fact(

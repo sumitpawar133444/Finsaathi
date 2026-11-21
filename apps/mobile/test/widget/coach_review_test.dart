@@ -120,7 +120,9 @@ void main() {
     });
   });
 
-  testWidgets('alerts: the shopping nudge opens What if with its cut filled in and modelled', (tester) async {
+  testWidgets('alerts: the shopping nudge opens What if with the overspend and its cut filled in and modelled', (
+    tester,
+  ) async {
     final harness = await open(tester, '/alerts');
     final drift = fixtureList('alerts_coach').first;
     expect(find.text(drift['title'] as String), findsOneWidget);
@@ -134,8 +136,9 @@ void main() {
 
     expect(find.byType(PlanPage), findsOneWidget);
     final (scenarios, allocateTo) = harness.api.simulateRequests.last;
-    expect(scenarios.single['type'], 'category_change');
-    expect(scenarios.single['category'], 'shopping');
+    expect(scenarios.map((s) => s['type']), ['one_off', 'category_change']);
+    expect((scenarios.first['amount'], scenarios.first['month']), ('2001', '2026-12'));
+    expect((scenarios.last['category'], scenarios.last['pct']), ('shopping', '-20'));
     expect(allocateTo, goaGoal);
   });
 

@@ -115,9 +115,49 @@ def test_the_mid_month_nudge(client: TestClient, session: Session) -> None:
         "1000.00",
         0,
     )
-    assert option["params"]["scenarios"] == [{"type": "category_change", "category": "shopping", "pct": "-20"}]
+    assert option["params"]["scenarios"] == [
+        {
+            "type": "one_off",
+            "amount": "2001.00",
+            "month": "2026-12",
+            "label": "This month's overspend",
+            "direction": "expense",
+        },
+        {"type": "category_change", "category": "shopping", "pct": "-20"},
+    ]
     assert option["params"]["allocate_to"] == data["goal_effect"]["goal_id"]
     assert data["suggestions"][0]["route"] == "plan"
+    assert nudge["body"].endswith(
+        "your Goa trip goal slips 1 month. "
+        "Try 'Shopping \u221220%' in What if: it brings your Goa trip goal back on plan."
+    )
+    # What if shows what the nudge says: the overspend alone moves the trip a month; with the cut, it is back.
+    goal_id = data["goal_effect"]["goal_id"]
+
+    def simulated(params: dict[str, Any]) -> dict[str, Any]:
+        response = client.post("/plan/simulate", headers=priya, json=params)
+        assert response.status_code == 200, response.text
+        return next(g for g in response.json()["goals"] if g["goal_id"] == goal_id)
+
+    alone = simulated({"scenarios": option["params"]["scenarios"][:1]})
+    assert (
+        alone["delta_months"],
+        alone["baseline"]["expected_completion"],
+        alone["scenario"]["expected_completion"],
+    ) == (
+        data["goal_effect"]["delta_months"],
+        data["goal_effect"]["baseline_completion"],
+        data["goal_effect"]["scenario_completion"],
+    )
+    both = simulated(option["params"])
+    assert both["delta_months"] == option["goal_delta_months"] == 0
+    assert (both["monthly_month"], both["baseline"]["monthly"], both["scenario"]["monthly"]) == (
+        "2026-12",
+        "10000.00",
+        "8999.00",
+    )
+    fact = next(f for f in data["facts"] if f["key"] == "option_goal_delta_months")
+    assert fact["value"] == both["delta_months"]
     # Text in three languages, and every number in it has a fact with its source.
     assert set(data["text"]) == {"en", "hi", "mr"}
     facts = data["facts"]

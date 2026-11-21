@@ -133,6 +133,90 @@ def test_the_generic_templates_read_a_changed_wording() -> None:
     assert txn.balance == Decimal("9000.00") and txn.bank is None
 
 
+def as_tuple(txn: RawTxn | None) -> tuple[object, ...] | None:
+    if txn is None:
+        return None
+    return (txn.type, txn.amount, txn.txn_date, txn.account_hint, txn.bank, txn.counterparty, txn.reference)
+
+
+@pytest.mark.parametrize("sender", ["", "PASTED", "  "])
+def test_without_a_sender_the_body_alone_reads_every_transaction_sms_and_no_other(sender: str) -> None:
+    items = fixture()
+    transactions = [item for item in items if item["expected"]]
+    right = 0
+    for number, item in enumerate(transactions, 1):
+        with_sender = read_message(number, message(item))
+        bare = read_message(number, message({**item, "sender": sender}))
+        # The same row, bank included, as when the sender is known.
+        right += bare.kind == "transaction" and as_tuple(bare.txn) == as_tuple(with_sender.txn)
+    assert right / len(transactions) >= 0.95
+    assert right == len(transactions)
+    others = [read_message(n, message({**item, "sender": sender})) for n, item in enumerate(items, 1)]
+    pairs = zip(items, others, strict=True)
+    wrong = [item["body"] for item, o in pairs if item["expected"] is None and o.kind != "ignored"]
+    assert wrong == [], "no OTP, offer, declined or reminder SMS is read as a transaction"
+
+
+def test_a_batch_mixing_sms_with_and_without_senders_reads_like_the_full_one() -> None:
+    items = fixture()
+    full = parse_sms([message(item) for item in items])
+    mixed = parse_sms([message({**item, "sender": "" if n % 2 else item["sender"]}) for n, item in enumerate(items)])
+    assert [as_tuple(row) for row in mixed.rows] == [as_tuple(row) for row in full.rows]
+    assert (len(mixed.rows), mixed.ignored, mixed.unreadable) == (72, len(items) - 72, [])
+
+
+def test_priyas_pasted_sms_without_a_sender_all_parse_into_her_two_accounts() -> None:
+    path = REPO_ROOT / "data" / "fixtures" / "priya" / "sms_start.json"
+    items = json.loads(path.read_text(encoding="utf-8"))["messages"]
+    result = parse_sms([message({**item, "sender": ""}) for item in items])
+    assert len(result.rows) == sum(1 for item in items if item["expected"]) == 18
+    assert result.unreadable == [] and result.ignored == 2
+    assert {(row.bank, row.account_hint) for row in result.rows} == {
+        ("HDFC Bank", "XXXX4417"),
+        ("State Bank of India", "XXXX5520"),
+    }
+    # The salary credit only fits a generic template; its bank comes from "-HDFC Bank" in the text.
+    salary = next(row for row in result.rows if row.type == "CREDIT")
+    assert (salary.amount, salary.bank) == (Decimal("110000.00"), "HDFC Bank")
+
+
+def test_a_generic_match_takes_the_bank_of_the_same_account_in_the_batch() -> None:
+    when = datetime(2026, 12, 3, 12, tzinfo=IST)
+    sbi = "Dear UPI user A/C X4521 debited by 130.0 on date 24Nov26 trf to GOOGLE ONE Refno 61124770"
+    named = SmsMessage("", sbi, when)
+    bare = SmsMessage("", "Rs.1,250.00 debited from your account XX4521 on 03-12-26 towards ACME STORE.", when)
+    result = parse_sms([named, bare])
+    assert [(row.bank, row.account_hint) for row in result.rows] == [("State Bank of India", "XXXX4521")] * 2
+    alone = read_message(1, bare).txn
+    assert alone is not None and alone.bank is None
+
+
+def test_when_two_banks_templates_fit_the_named_bank_then_the_fuller_match_wins() -> None:
+    data = load_rule_file("sms_patterns", REPO_ROOT / "config" / "ingest")
+    hdfc = next(bank for bank in data["banks"] if bank["id"] == "hdfc")
+    copy = {**hdfc, "id": "copy", "bank": "Copy Bank", "senders": ["COPYBK"], "cues": ["Copy Bank"]}
+    body = next(item["body"] for item in fixture() if item["body"].startswith("Sent Rs.99.00"))
+    when = datetime(2026, 7, 5, tzinfo=IST)
+    for banks in ([copy, hdfc], [hdfc, copy]):
+        rules = parse_rules({**data, "banks": banks})
+        txn = read_message(1, SmsMessage("", body, when), rules).txn
+        assert txn is not None and txn.bank == "HDFC Bank", "the body says HDFC Bank"
+        # A known sender still decides.
+        txn = read_message(1, SmsMessage("VM-COPYBK", body, when), rules).txn
+        assert txn is not None and txn.bank == "Copy Bank"
+    # Neither named: the earlier bank in the file, every time.
+    unnamed = {**copy, "cues": []}
+    plain = {**hdfc, "cues": []}
+    rules = parse_rules({**data, "banks": [unnamed, plain]})
+    assert [read_message(1, SmsMessage("", body, when), rules).txn.bank for _ in range(3)] == ["Copy Bank"] * 3  # type: ignore[union-attr]
+
+
+def test_without_a_sender_the_same_sms_twice_still_counts_once() -> None:
+    item = {**fixture()[0], "sender": ""}
+    result = parse_sms([message(item), message(item)])
+    assert (len(result.rows), result.ignored) == (1, 1)
+
+
 def test_sender_headers_and_hashes() -> None:
     assert sender_header("VM-HDFCBK") == sender_header("vm-hdfcbk-s") == "HDFCBK"
     a = SmsMessage("VM-HDFCBK", "x", datetime(2026, 1, 1, tzinfo=IST))

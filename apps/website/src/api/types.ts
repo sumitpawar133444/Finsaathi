@@ -1725,6 +1725,9 @@ export interface GoalOutcome {
   months: number | null;
   expected_completion: string | null;
   on_track: boolean | null;
+  /** Money going to the goal in `monthly_month` (the first month the scenario changes it, else next month). */
+  monthly?: string;
+  /** The last projected month's money: 0 once the goal is funded. */
   monthly_at_end: string;
 }
 
@@ -1737,6 +1740,8 @@ export interface PlanGoalResult {
   target_date: string | null;
   contribution: string;
   required_monthly: string | null;
+  /** YYYY-MM of `baseline.monthly` and `scenario.monthly`. */
+  monthly_month?: string;
   baseline: GoalOutcome;
   scenario: GoalOutcome;
   delta_months: number | null;
@@ -1744,7 +1749,8 @@ export interface PlanGoalResult {
 
 export interface ThirtyDayRun {
   days: Array<{ date: string; balance: string }>;
-  shortfall: { amount: string; first_date: string; lowest_date: string; lowest_balance: string } | null;
+  /** `short` is false (and `amount` "0", `first_date` null) when the balance stays above the minimum. */
+  shortfall: { short?: boolean; amount: string; first_date: string | null; lowest_date: string; lowest_balance: string } | null;
 }
 
 /** POST /plan/simulate: baseline against the scenario. Modelling from the user's own numbers, never advice. */

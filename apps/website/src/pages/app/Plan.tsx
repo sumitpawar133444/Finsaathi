@@ -22,6 +22,7 @@ import type {
   RulesSource,
   ScenarioSpec,
   ScenarioType,
+  ThirtyDayRun,
 } from '../../api/types';
 import { BalanceChart, useShortDay, type ChartMarker } from '../../components/BalanceChart';
 import { FactList } from '../../components/domain';
@@ -34,6 +35,7 @@ import {
   SCENARIO_TYPES,
   cleanGoalId,
   isNegative,
+  isShort,
   scenariosFromQuery,
   signed,
   uniqueFacts,
@@ -515,7 +517,10 @@ function SimulationResult({
                     </th>
                     <td className="tabular py-2 text-right">{goal.required_monthly ? formatInr(goal.required_monthly) : '—'}</td>
                     <td className="tabular py-2 text-right">
-                      {formatInr(goal.baseline.monthly_at_end)} → {formatInr(goal.scenario.monthly_at_end)}
+                      {formatInr(goal.baseline.monthly ?? goal.contribution)} → {formatInr(goal.scenario.monthly ?? goal.contribution)}
+                      {goal.monthly_month && (
+                        <span className="block text-app-label font-normal text-slate">{t('webCoachPlanToGoalIn', { month: month(goal.monthly_month) })}</span>
+                      )}
                     </td>
                     <td className="tabular py-2 text-right">{month(goal.baseline.expected_completion) || '—'}</td>
                     <td className="tabular py-2 text-right font-semibold">{month(goal.scenario.expected_completion) || '—'}</td>
@@ -547,24 +552,28 @@ function ThirtyDays({ data }: { data: PlanSimulation }) {
   const run = data.thirty_day;
   if (!run) return null;
   const day = (date: string) => formatDate(date, locale);
-  const line = (shortfall: typeof run.baseline.shortfall) =>
-    shortfall
-      ? t('webCoachPlanShortfall', { amount: formatInr(shortfall.amount), date: day(shortfall.first_date), lowest: day(shortfall.lowest_date) })
-      : t('webCoachPlanNoShortfall');
+  const baselineShort = isShort(run.baseline.shortfall);
+  const scenarioShort = isShort(run.scenario.shortfall);
+  const line = (shortfall: ThirtyDayRun['shortfall']) =>
+    shortfall && isShort(shortfall)
+      ? shortfall.first_date
+        ? t('webCoachPlanShortfall', { amount: formatInr(shortfall.amount), date: day(shortfall.first_date), lowest: day(shortfall.lowest_date) })
+        : t('webCoachPlanShortfallLowest', { amount: formatInr(shortfall.amount), lowest: day(shortfall.lowest_date) })
+      : t('webCoachPlanThirtyClear');
   const days = run.scenario.days;
   const markers: ChartMarker[] = [];
-  const first = run.scenario.shortfall ? days.findIndex((d) => d.date === run.scenario.shortfall!.lowest_date) : -1;
+  const first = scenarioShort ? days.findIndex((d) => d.date === run.scenario.shortfall!.lowest_date) : -1;
   if (first >= 0) markers.push({ index: first, tone: 'red', label: t('webCoachPlanChartLow', { amount: formatInr(run.scenario.shortfall!.lowest_balance), date: short(days[first].date) }) });
   return (
     <Panel aria-label={t('webCoachPlanThirty')} title={t('webCoachPlanThirty')} subtitle={t('webCoachPlanThirtySub', { from: day(run.from), to: day(run.to) })}>
       <dl className="mt-3 grid gap-3 sm:grid-cols-2">
         <div className="rounded-tile bg-paper p-3">
           <dt className="text-app-label text-slate">{t('webCoachPlanBaseline')}</dt>
-          <dd className={cx('mt-1 text-sm', run.baseline.shortfall && 'text-red-ink')}>{line(run.baseline.shortfall)}</dd>
+          <dd className={cx('mt-1 text-sm', baselineShort && 'text-red-ink')}>{line(run.baseline.shortfall)}</dd>
         </div>
         <div className="rounded-tile bg-paper p-3">
           <dt className="text-app-label text-slate">{t('webCoachPlanScenario')}</dt>
-          <dd className={cx('mt-1 text-sm font-semibold', run.scenario.shortfall && 'text-red-ink')}>{line(run.scenario.shortfall)}</dd>
+          <dd className={cx('mt-1 text-sm font-semibold', scenarioShort && 'text-red-ink')}>{line(run.scenario.shortfall)}</dd>
         </div>
       </dl>
       {days.length > 1 && (

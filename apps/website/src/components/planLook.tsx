@@ -5,7 +5,7 @@
 import { FlaskConical } from 'lucide-react';
 import { Link } from 'react-router';
 
-import type { CoachNeed, LocalisedLabel, MoneyFact, PlanGoalResult, ScenarioSpec, ScenarioType } from '../api/types';
+import type { CoachNeed, LocalisedLabel, MoneyFact, PlanGoalResult, ScenarioSpec, ScenarioType, ThirtyDayRun } from '../api/types';
 import { StatusPill, cx, dsButton, icSm } from '../ds';
 import { useI18n } from '../i18n/I18nProvider';
 import { formatInr, formatMonth, formatPct } from '../lib/format';
@@ -92,6 +92,13 @@ export function uniqueFacts(facts: MoneyFact[]): MoneyFact[] {
 export function signed(text: string, as: 'inr' | 'pct' | 'plain' = 'inr'): string {
   const shown = as === 'inr' ? formatInr(text) : as === 'pct' ? formatPct(text) : text.replace(/\.0+$/, '');
   return text.startsWith('-') || /^0+(\.0+)?$/.test(text) ? shown : `+${shown}`;
+}
+
+/** Whether a 30-day run actually goes short: the server's `short`, else an amount above 0 (never "short by ₹0"). */
+export function isShort(shortfall: ThirtyDayRun['shortfall'] | undefined): boolean {
+  if (!shortfall) return false;
+  if (typeof shortfall.short === 'boolean') return shortfall.short;
+  return Number(shortfall.amount) > 0;
 }
 
 export function isNegative(amount: string | null | undefined): boolean {
