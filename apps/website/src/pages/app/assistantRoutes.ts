@@ -1,6 +1,7 @@
 // Where Saathi's "open" actions lead on the website (docs/V1_TO_V2_PARITY.md §7: `route`).
 
 import type { AssistantRoute, ChatAction } from '../../api/types';
+import { planHref } from '../../components/planLook';
 
 /**
  * Routes whose screens aren't built yet. Their buttons are hidden until then; give them a path below and remove them
@@ -47,6 +48,7 @@ const PATHS: Partial<Record<AssistantRoute, (params: Params) => string>> = {
   statements: () => '/app/statements',
   category_rules: () => '/app/category-rules',
   subscriptions: () => '/app/subscriptions',
+  plan: (params) => planHref(params?.scenarios),
 };
 
 /** The page an "open" action goes to, or null when the website has no screen for it (the button is not shown). */

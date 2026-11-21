@@ -12,6 +12,7 @@
 - GET /imports: the uploads, the consent wording to show before uploading, and the limits.
 - GET /imports/{id}: the summary, the rows that couldn't be read (with reasons) and a fact for every number.
 - DELETE /imports/{id}: delete the upload, its transactions and its file.
+Each upload is followed by a profile snapshot (C6); deleting one deletes the snapshots computed from it.
 """
 
 from __future__ import annotations
@@ -31,6 +32,7 @@ from core.ingest.csv_parser import csv_rules
 from core.ingest.models import ImportFileError
 from core.ingest.pdf_parser import pdf_rules
 from core.ingest.sms_parser import SmsMessage
+from core.profile import service as profile_service
 from core.storage.objects import ObjectStore, get_object_store
 from db.models import User
 from integrations.llm.provider import LLMProvider, get_llm_provider
@@ -106,6 +108,7 @@ def upload(
         )
     except ImportFileError as error:
         return _refused(error)
+    profile_service.take_snapshot(session, user, row.imported_at, "import")
     return service.import_view(session, row, detail=True)
 
 
@@ -132,6 +135,7 @@ def upload_sms(body: SmsBatchIn, session: SessionDep, user: UserDep, store: Stor
         row = service.import_sms(session, store, user, messages=messages, now=utcnow())
     except ImportFileError as error:
         return _refused(error)
+    profile_service.take_snapshot(session, user, row.imported_at, "import")
     return service.import_view(session, row, detail=True)
 
 
@@ -149,4 +153,5 @@ def delete_import(import_id: uuid.UUID, session: SessionDep, user: UserDep, stor
         deleted = service.delete_import(session, store, user, import_id, utcnow())
     except service.ImportNotFound:
         raise _not_found() from None
+    profile_service.purge_snapshots(session, user.id)
     return {"id": str(import_id), "deleted": deleted}

@@ -26,11 +26,13 @@ from core.fixtures.rahul_scenario import RahulScenario, load_scenario
 from core.fixtures.synthetic_pdf import text_pdf
 from core.gateway.audit import append_audit
 from core.money import format_inr
+from core.profile.service import default_amounts
 from core.security.lookups import phone_lookup
 from core.storage.objects import get_object_store
 from db.models import (
     AAConsent,
     Account,
+    BudgetPlan,
     FamilyCircle,
     FamilyMember,
     FamilyScope,
@@ -95,6 +97,7 @@ def seed_rahul(
     vault = _seed_vault(session, scenario, users)
     goals = _seed_goals(session, scenario, users)
     credit_consents = _seed_credit(session, scenario, users)
+    _seed_budget(session, scenario, users)
 
     counts = {
         "users": len(users),
@@ -324,6 +327,27 @@ def _seed_goals(session: Session, scenario: RahulScenario, users: dict[str, uuid
         goals[spec.key] = goal.id
     session.flush()
     return goals
+
+
+def _seed_budget(session: Session, scenario: RahulScenario, users: dict[str, uuid.UUID]) -> int:
+    """Rahul's monthly budget plan (synthetic): the default from his consented 3-month averages at the anchor,
+    rounded by config/rules/budget.yaml, stored as if he had kept it (C6)."""
+    rahul = session.get(User, users["rahul"])
+    assert rahul is not None
+    amounts = default_amounts(session, rahul, scenario.anchor)
+    for category, amount in sorted(amounts.items()):
+        session.add(
+            BudgetPlan(
+                user_id=rahul.id,
+                category=category,
+                amount=amount,
+                source="seed",
+                created_at=scenario.anchor,
+                updated_at=scenario.anchor,
+            )
+        )
+    session.flush()
+    return len(amounts)
 
 
 def _document_lines(scenario: RahulScenario, key: str) -> list[str]:

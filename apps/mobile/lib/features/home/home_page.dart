@@ -108,6 +108,13 @@ class HomePage extends ConsumerWidget {
                   ),
                 ],
               ),
+              const SizedBox(height: SaathiSpace.m),
+              _QuickAction(
+                icon: Icons.tune,
+                label: l10n.coachPlanTitle,
+                color: SaathiColors.cyanDark,
+                onTap: () => context.push('/plan'),
+              ),
               SectionTitle(
                 l10n.forYou,
                 trailing: TextButton(onPressed: () => context.go('/alerts'), child: Text(l10n.seeAll)),

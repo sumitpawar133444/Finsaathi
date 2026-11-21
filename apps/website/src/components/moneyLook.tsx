@@ -38,6 +38,18 @@ export const moneyFactFormat: FactFormat = (fact) => {
   return undefined;
 };
 
+/**
+ * Facts of the living profile, budget and planner (Coach C6, C7): percents and caps in %, months as plain numbers,
+ * other decimal strings as rupees.
+ */
+export const planFactFormat: FactFormat = (fact) => {
+  const value = fact.value;
+  if (typeof value !== 'string') return undefined;
+  if (/(_pct|_cap)$/.test(fact.key)) return formatPct(value);
+  if (/months(_now|_end)?$/.test(fact.key)) return value.replace(/\.0+$/, '');
+  return moneyFactFormat(fact);
+};
+
 /** A server string the website has its own words for, else the server's (English) text. */
 export function useOwnWords() {
   const { t } = useI18n();

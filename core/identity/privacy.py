@@ -5,7 +5,8 @@ Deleting an account:
   deleted) and the credit-report consent (its reports are deleted);
 - deletes the person's vault files, cases raised by or for them, their Saathi conversations, their goals, their
   statement uploads (files, transactions and the accounts made for them), their learned category rules, their
-  answers about subscriptions, and every row tied to them (database cascades);
+  answers about subscriptions, their profile edits and snapshots, budget plan and saved scenarios, and every row
+  tied to them (database cascades);
 - documents they uploaded into someone else's vault stay with that owner, re-attributed to the owner;
 - keeps the hash-chained audit log, which holds only pseudonymous ids and payload hashes, plus one entry recording
   the deletion. Nothing else about the person remains.
@@ -30,6 +31,7 @@ from db.models import (
     Appeal,
     AuditLog,
     AuthSession,
+    BudgetPlan,
     Case,
     CaseFact,
     Conversation,
@@ -41,8 +43,11 @@ from db.models import (
     Goal,
     Holding,
     MoneyOwed,
+    PlanScenario,
     Policy,
     PolicyClause,
+    ProfileOverride,
+    ProfileSnapshot,
     ReadinessScore,
     StatementImport,
     SubscriptionFeedback,
@@ -346,6 +351,42 @@ def export_user_data(session: Session, user: User) -> dict[str, Any]:
                 .order_by(SubscriptionFeedback.answered_at)
             ).scalars()
         ],
+        "profile_overrides": [
+            {"key": o.key, "value": str(o.value), "set_at": _iso(o.set_at)}
+            for o in session.execute(
+                select(ProfileOverride).where(ProfileOverride.user_id == user.id).order_by(ProfileOverride.key)
+            ).scalars()
+        ],
+        "profile_snapshots": [
+            {
+                "month": _iso(s.month),
+                "reason": s.reason,
+                "taken_at": _iso(s.taken_at),
+                "figures": s.figures,
+                "consent_refs": list(s.consent_refs or []),
+            }
+            for s in session.execute(
+                select(ProfileSnapshot).where(ProfileSnapshot.user_id == user.id).order_by(ProfileSnapshot.taken_at)
+            ).scalars()
+        ],
+        "budget_plan": [
+            {"category": b.category, "amount": str(b.amount), "source": b.source, "updated_at": _iso(b.updated_at)}
+            for b in session.execute(
+                select(BudgetPlan).where(BudgetPlan.user_id == user.id).order_by(BudgetPlan.category)
+            ).scalars()
+        ],
+        "plan_scenarios": [
+            {
+                "id": str(p.id),
+                "name": p.name,
+                "scenarios": list(p.scenarios or []),
+                "allocate_to": None if p.allocate_to is None else str(p.allocate_to),
+                "created_at": _iso(p.created_at),
+            }
+            for p in session.execute(
+                select(PlanScenario).where(PlanScenario.user_id == user.id).order_by(PlanScenario.created_at)
+            ).scalars()
+        ],
         "signed_in_devices": [
             {"device": s.device, "created_at": _iso(s.created_at), "ended_at": _iso(s.revoked_at)}
             for s in session.execute(select(AuthSession).where(AuthSession.user_id == user.id)).scalars()
@@ -369,6 +410,10 @@ def delete_account(session: Session, provider: AAProvider, store: ObjectStore, u
         "imports_deleted": 0,
         "category_rules_deleted": 0,
         "subscription_feedback_deleted": 0,
+        "profile_overrides_deleted": 0,
+        "profile_snapshots_deleted": 0,
+        "budget_plans_deleted": 0,
+        "plan_scenarios_deleted": 0,
     }
     for consent in session.execute(
         select(AAConsent).where(AAConsent.user_id == user.id, AAConsent.status.in_(("PENDING", "ACTIVE", "PAUSED")))
@@ -414,6 +459,16 @@ def delete_account(session: Session, provider: AAProvider, store: ObjectStore, u
             select(func.count()).select_from(SubscriptionFeedback).where(SubscriptionFeedback.user_id == user.id)
         ).scalar_one()
     )
+    # The profile edits, snapshots, budget plan and saved scenarios (C6, C7) go with the user (database cascades).
+    for key, model in (
+        ("profile_overrides_deleted", ProfileOverride),
+        ("profile_snapshots_deleted", ProfileSnapshot),
+        ("budget_plans_deleted", BudgetPlan),
+        ("plan_scenarios_deleted", PlanScenario),
+    ):
+        summary[key] = int(
+            session.execute(select(func.count()).select_from(model).where(model.user_id == user.id)).scalar_one()
+        )
     session.flush()
     append_audit(session, action="privacy.account_deleted", actor_user_id=user.id, payload=summary)
     session.delete(user)

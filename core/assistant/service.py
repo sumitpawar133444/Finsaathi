@@ -16,6 +16,9 @@ Each message is routed to an intent (core/assistant/intents.py) and answered fro
 - investment_advice ("which fund should I buy"): how asset classes differ and a what-if, never a product (C0);
 - subscriptions ("my subscriptions", "what am I paying for every month"): the subscription register with its monthly
   and yearly totals and a `subscriptions` card (C5);
+- scenario ("what if I cut dining out by 30%", "what if my rent goes up by 5000", "what if I get a 10% raise"): the
+  change read by core/assistant/scenarios.py, modelled by core/decision/scenarios.py against the profile, budget
+  plan and goals, with a `scenario` card and the planner one tap away; modelling, never advice (C7);
 - general: a short educational LLM answer, kept only if it passes core/assistant/guard.py; otherwise (and with no
   real LLM configured) a safe template with quick replies. An answer (or question) naming a security gets the
   investment_advice education instead.
@@ -43,6 +46,7 @@ from core.assistant.intents import SLOT_INTENTS, Intent, IntentMatch, match
 from core.assistant.language import LANGUAGE_NAMES, reply_language
 from core.assistant.phrases import asks_about_spending
 from core.assistant.replies import Replies, load_replies
+from core.assistant.scenarios import parse_scenario
 from core.assistant.slots import parse_delay_days, parse_target_month, purchase_item
 from core.clock import IST, utcnow
 from core.config import get_settings
@@ -55,6 +59,7 @@ from core.decision.goals import PAISE, compute_goal, goal_rules
 from core.decision.goals import RULES_SOURCE as GOALS_RULES_SOURCE
 from core.decision.loans import ENGINE as LOANS_ENGINE
 from core.decision.loans import LenderQuote, best_eligible, compare
+from core.decision.scenarios import ScenarioError
 from core.goals.service import CALCULATION, goals_totals, required_label
 from core.goals.service import list_goals as saved_goals
 from core.insights import service as insights
@@ -64,6 +69,8 @@ from core.loans.catalogue import RULES_SOURCE as LENDERS_SOURCE
 from core.loans.catalogue import Category
 from core.loans.service import AFFORD_TEMPLATE, AffordRequest, Given
 from core.money import format_inr
+from core.profile import plan
+from core.profile.service import category_label
 from core.recover import money_owed
 from core.signals import subscriptions
 from core.signals.cashflow_forecast import ENGINE, Projection, predict_emi_risks, project_balances
@@ -94,6 +101,7 @@ INSIGHTS_MONTH_REF: Final = "core.insights.views:parse_month (the last whole mon
 CARD_CATEGORIES: Final = 5
 CARD_UPCOMING: Final = 3
 CARD_FIXES: Final = 4
+CARD_GOALS: Final = 3
 # Set in conversation.slots after a goals summary: it asked nothing, so nothing is pending.
 SUMMARY_SLOT: Final = "summary"
 LOAN_CATEGORY_SLOT: Final = "loan_category"
@@ -1324,6 +1332,101 @@ def _subscriptions(turn: Turn) -> Reply:
     return Reply(" ".join(parts), facts, actions, card, meta)
 
 
+def _scenario_change(turn: Turn, scenario: dict[str, Any]) -> str:
+    """The modelled change in the user's language; numbers only from the scenario the user wrote."""
+    start = ""
+    if month := scenario.get("from_month"):
+        year, number = (int(part) for part in str(month).split("-"))
+        start = _say(turn, "scenario_from", month=turn.replies.month_year(year, number, turn.language))
+    pct = scenario.get("pct")
+    direction = "up" if Decimal(str(pct or scenario.get("delta") or 0)) > 0 else "down"
+    value = f"{abs(Decimal(str(pct))).normalize():f}%" if pct is not None else ""
+    if pct is None and scenario.get("delta") is not None:
+        value = format_inr(abs(Decimal(str(scenario["delta"]))))
+    if scenario["type"] == "category_change":
+        category = category_label(str(scenario["category"]))[turn.language]
+        return _say(turn, f"scenario_category_{direction}", category=category, value=value, start=start)
+    if scenario.get("amount") is not None:
+        amount = format_inr(Decimal(str(scenario["amount"])))
+        if scenario["type"] == "income_change":
+            return _say(turn, "scenario_income_new", value=amount, start=start)
+        item = category_label(str(scenario["category"]))[turn.language]
+        return _say(turn, "scenario_fixed_new", item=item, value=amount, start=start)
+    if scenario["type"] == "income_change":
+        return _say(turn, f"scenario_income_{direction}", value=value, start=start)
+    item = category_label(str(scenario["category"]))[turn.language]
+    return _say(turn, f"scenario_fixed_{direction}", item=item, value=value, start=start)
+
+
+def _scenario(turn: Turn) -> Reply:
+    """'What if I cut dining out by 30%?', 'what if my rent goes up by 5000?', 'what if I get a 10% raise?': the
+    change read deterministically, modelled by core/decision/scenarios.py against the profile, budget plan and goals,
+    with a `scenario` card and the planner one tap away. Modelling, never advice."""
+    draft = parse_scenario(turn.text, turn.today)
+    if draft.scenario is None:
+        return Reply(_say(turn, "scenario_ask"), actions=[_open(turn, "plan")], meta={"missing": list(draft.missing)})
+    where = f"conversation_messages/{turn.message.id}"
+    observed = turn.message.created_at.isoformat()
+    facts = [
+        fact(
+            f"said_{m['field']}",
+            {"pct": "Change you mentioned (%)", "amount": "Amount you mentioned", "from_month": "From"}[m["field"]],
+            m["value"],
+            source=USER_SOURCE,
+            source_ref=f"{where}: {m['raw']!r}" + (f"#chars={m['start']}-{m['end']}" if m["start"] is not None else ""),
+            observed_at=observed,
+        )
+        for m in draft.mentions
+    ]
+    try:
+        view = plan.simulate_view(turn.session, turn.user, turn.now, [draft.scenario])
+    except plan.PlanUnavailable as error:
+        if error.status == 403:
+            reply = _consent_reply(turn, "scenario_consent", str(error.body.get("needs_consent")))
+            reply.facts = facts
+            return reply
+        return Reply(_say(turn, "cashflow_no_data"), facts, [_open(turn, "plan")], meta={"needs": error.body["needs"]})
+    except ScenarioError as error:
+        return Reply(_say(turn, "scenario_unknown"), facts, [_open(turn, "plan")], meta={"error": str(error)})
+    facts += view["facts"]
+    summary = view["summary"]
+    year, number = (int(part) for part in summary["change_month"].split("-"))
+    free = summary["free_cash_change_month"]
+    parts = [
+        _scenario_change(turn, view["scenarios"][0]),
+        _say(
+            turn,
+            "scenario_free_cash",
+            month=turn.replies.month_year(year, number, turn.language),
+            before=format_inr(Decimal(free["baseline"])),
+            after=format_inr(Decimal(free["scenario"])),
+        ),
+    ]
+    moved = [g for g in view["goals"] if g["delta_months"]]
+    for goal in moved[:CARD_GOALS]:
+        months = abs(int(goal["delta_months"]))
+        completion = goal["scenario"]["expected_completion"]
+        parts.append(
+            _say(
+                turn,
+                "scenario_goal_earlier" if goal["delta_months"] < 0 else "scenario_goal_later",
+                goal=goal["name"],
+                months=str(months),
+                unit=turn.replies.label("month_one" if months == 1 else "month_many", turn.language),
+                date=turn.replies.day(date.fromisoformat(completion), turn.language) if completion else "-",
+            )
+        )
+    if not view["goals"]:
+        parts.append(_say(turn, "scenario_no_goals"))
+    elif not moved:
+        parts.append(_say(turn, "scenario_goal_same"))
+    parts.append(_say(turn, "scenario_modelling"))
+    card = {"type": "scenario", "data": plan.card_data(view)}
+    action = _open(turn, "plan", {"scenarios": view["scenarios"]})
+    meta = {"scenario": draft.scenario["type"], "label": view["label"], "goals_moved": len(moved)}
+    return Reply(" ".join(parts), facts, [action], card, meta)
+
+
 def _general(turn: Turn) -> Reply:
     problems: list[str] = []
     answer = ""
@@ -1370,6 +1473,7 @@ HANDLERS: Final[dict[Intent, Callable[[Turn], Reply]]] = {
     Intent.CREDIT: _credit,
     Intent.INVESTMENT_ADVICE: _investment_advice,
     Intent.SUBSCRIPTIONS: _subscriptions,
+    Intent.SCENARIO: _scenario,
     Intent.GOAL: _goal,
     Intent.PROTECTION: _protection,
     Intent.SPECIALIST: _specialist,

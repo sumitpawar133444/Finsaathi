@@ -566,6 +566,67 @@ class DioSaathiApi implements SaathiApi {
   Future<int> deleteCategoryRule(String id) =>
       _send('DELETE', '/category-rules/$id', (data) => _json(data)['reverted'] as int? ?? 0);
 
+  // --- living profile and budget plan ---
+
+  @override
+  Future<MoneyProfile> moneyProfile() => _get('/profile', (data) => MoneyProfile.fromJson(_json(data)));
+
+  @override
+  Future<MoneyProfile> updateMoneyProfile(Map<String, String?> overrides) =>
+      _send('PATCH', '/profile', (data) => MoneyProfile.fromJson(_json(data)), body: overrides);
+
+  @override
+  Future<ProfileHistory> profileHistory() => _get('/profile/history', (data) => ProfileHistory.fromJson(_json(data)));
+
+  @override
+  Future<BudgetPlan> budget() => _get('/budget', (data) => BudgetPlan.fromJson(_json(data)));
+
+  @override
+  Future<BudgetPlan> saveBudget(Map<String, String> amounts) => _send(
+    'PUT',
+    '/budget',
+    (data) => BudgetPlan.fromJson(_json(data)),
+    body: {
+      'categories': [
+        for (final MapEntry(:key, :value) in amounts.entries) {'category': key, 'amount': value},
+      ],
+    },
+  );
+
+  // --- what-if planner ---
+
+  @override
+  Future<PlanSimulation> simulatePlan(List<PlanScenario> scenarios, {String? allocateTo}) => _post(
+    '/plan/simulate',
+    (data) => PlanSimulation.fromJson(_json(data)),
+    body: {
+      'scenarios': [for (final scenario in scenarios) scenario.toJson()],
+      'allocate_to': ?allocateTo,
+    },
+  );
+
+  @override
+  Future<List<SavedScenario>> savedScenarios() =>
+      _get('/plan/scenarios', (data) => _list(_json(data)['scenarios'], SavedScenario.fromJson));
+
+  @override
+  Future<SavedScenario> saveScenario(String name, List<PlanScenario> scenarios, {String? allocateTo}) => _post(
+    '/plan/scenarios',
+    (data) => SavedScenario.fromJson(_json(data)),
+    body: {
+      'name': name,
+      'scenarios': [for (final scenario in scenarios) scenario.toJson()],
+      'allocate_to': ?allocateTo,
+    },
+  );
+
+  @override
+  Future<void> deleteScenario(String id) => _send('DELETE', '/plan/scenarios/$id', (_) {});
+
+  @override
+  Future<OnTrackPlan> goalOnTrack(String goalId) =>
+      _post('/plan/goals/$goalId/on-track', (data) => OnTrackPlan.fromJson(_json(data)), body: <String, Object?>{});
+
   // --- Saathi chat ---
 
   @override

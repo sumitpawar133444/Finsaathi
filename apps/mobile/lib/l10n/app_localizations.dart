@@ -4070,6 +4070,846 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See subscriptions'**
   String get coachSubsOpen;
+
+  /// No description provided for @coachRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules: {source}, checked {date}'**
+  String coachRules(String source, String date);
+
+  /// No description provided for @coachModelling.
+  ///
+  /// In en, this message translates to:
+  /// **'Modelling, not advice'**
+  String get coachModelling;
+
+  /// No description provided for @coachYouEntered.
+  ///
+  /// In en, this message translates to:
+  /// **'You entered'**
+  String get coachYouEntered;
+
+  /// No description provided for @coachInvalidAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number, like 25000'**
+  String get coachInvalidAmount;
+
+  /// No description provided for @coachProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Money profile'**
+  String get coachProfileTitle;
+
+  /// No description provided for @coachProfileMoreSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Income, fixed costs, emergency fund and goals'**
+  String get coachProfileMoreSubtitle;
+
+  /// No description provided for @coachProfileIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'What FinSaathi knows about your money, from your accounts and statements. Fix anything it guessed wrong.'**
+  String get coachProfileIntro;
+
+  /// No description provided for @coachProfileEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit your figures'**
+  String get coachProfileEdit;
+
+  /// No description provided for @coachProfileIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get coachProfileIncome;
+
+  /// No description provided for @coachProfileIncomeMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly income'**
+  String get coachProfileIncomeMonthly;
+
+  /// No description provided for @coachProfileUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Not known yet'**
+  String get coachProfileUnknown;
+
+  /// No description provided for @coachProfileFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed costs'**
+  String get coachProfileFixed;
+
+  /// No description provided for @coachProfileFixedTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed costs a month'**
+  String get coachProfileFixedTotal;
+
+  /// No description provided for @coachProfileVariable.
+  ///
+  /// In en, this message translates to:
+  /// **'Variable spending'**
+  String get coachProfileVariable;
+
+  /// No description provided for @coachProfileVariableTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Average a month ({months} months)'**
+  String coachProfileVariableTotal(String months);
+
+  /// No description provided for @coachProfileFreeCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Left each month'**
+  String get coachProfileFreeCash;
+
+  /// No description provided for @coachProfileEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency fund'**
+  String get coachProfileEmergency;
+
+  /// No description provided for @coachProfileEmergencyCover.
+  ///
+  /// In en, this message translates to:
+  /// **'{months} of {target} months covered'**
+  String coachProfileEmergencyCover(String months, String target);
+
+  /// No description provided for @coachProfileLiquid.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank balances'**
+  String get coachProfileLiquid;
+
+  /// No description provided for @coachProfileEssential.
+  ///
+  /// In en, this message translates to:
+  /// **'Essential spending a month'**
+  String get coachProfileEssential;
+
+  /// No description provided for @coachProfileTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get coachProfileTarget;
+
+  /// No description provided for @coachProfileGap.
+  ///
+  /// In en, this message translates to:
+  /// **'Still to build'**
+  String get coachProfileGap;
+
+  /// No description provided for @coachProfileDebts.
+  ///
+  /// In en, this message translates to:
+  /// **'Debts'**
+  String get coachProfileDebts;
+
+  /// No description provided for @coachProfileEmis.
+  ///
+  /// In en, this message translates to:
+  /// **'EMIs a month'**
+  String get coachProfileEmis;
+
+  /// No description provided for @coachProfileOutstanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Owed in total'**
+  String get coachProfileOutstanding;
+
+  /// No description provided for @coachProfileGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get coachProfileGoals;
+
+  /// No description provided for @coachProfileGoalTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} by {date}'**
+  String coachProfileGoalTarget(String amount, String date);
+
+  /// No description provided for @coachProfileGoalNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed each month'**
+  String get coachProfileGoalNeeded;
+
+  /// No description provided for @coachProfileGoalFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected to finish'**
+  String get coachProfileGoalFinish;
+
+  /// No description provided for @coachProfileOnTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'On track'**
+  String get coachProfileOnTrack;
+
+  /// No description provided for @coachProfileBehind.
+  ///
+  /// In en, this message translates to:
+  /// **'Behind'**
+  String get coachProfileBehind;
+
+  /// No description provided for @coachProfileBackOnTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Get back on track'**
+  String get coachProfileBackOnTrack;
+
+  /// No description provided for @coachProfileNetWorth.
+  ///
+  /// In en, this message translates to:
+  /// **'Net worth'**
+  String get coachProfileNetWorth;
+
+  /// No description provided for @coachProfileNeedsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'To complete your profile'**
+  String get coachProfileNeedsTitle;
+
+  /// No description provided for @coachProfileNeedAccountData.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the spending consent or upload a statement so FinSaathi can work out your income and spending.'**
+  String get coachProfileNeedAccountData;
+
+  /// No description provided for @coachProfileNeedIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'FinSaathi doesn\'t know your monthly income yet. You can enter it.'**
+  String get coachProfileNeedIncome;
+
+  /// No description provided for @coachProfileNeedNetWorth.
+  ///
+  /// In en, this message translates to:
+  /// **'Net worth needs the net-worth consent.'**
+  String get coachProfileNeedNetWorth;
+
+  /// No description provided for @coachProfileNeedLiabilities.
+  ///
+  /// In en, this message translates to:
+  /// **'Loans outstanding come from your credit report, which needs its own consent.'**
+  String get coachProfileNeedLiabilities;
+
+  /// No description provided for @coachProfileNeedGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a goal with a target date to plan for it.'**
+  String get coachProfileNeedGoals;
+
+  /// No description provided for @coachProfileNeedThirtyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'The 30-day view needs the what-if consent.'**
+  String get coachProfileNeedThirtyDay;
+
+  /// No description provided for @coachProfileGiveConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Give consent'**
+  String get coachProfileGiveConsent;
+
+  /// No description provided for @coachProfileEnterIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter income'**
+  String get coachProfileEnterIncome;
+
+  /// No description provided for @coachProfileAddGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a goal'**
+  String get coachProfileAddGoal;
+
+  /// No description provided for @coachProfileHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'What changed'**
+  String get coachProfileHistory;
+
+  /// No description provided for @coachProfileHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No changes yet. FinSaathi takes a snapshot each month and after each edit or upload.'**
+  String get coachProfileHistoryEmpty;
+
+  /// No description provided for @coachProfileSnapshot.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} · {reason}'**
+  String coachProfileSnapshot(String month, String reason);
+
+  /// No description provided for @coachProfileSnapshotMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly snapshot'**
+  String get coachProfileSnapshotMonthly;
+
+  /// No description provided for @coachProfileSnapshotEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'After your edit'**
+  String get coachProfileSnapshotEdit;
+
+  /// No description provided for @coachProfileSnapshotImport.
+  ///
+  /// In en, this message translates to:
+  /// **'After an upload'**
+  String get coachProfileSnapshotImport;
+
+  /// No description provided for @coachProfileSnapshotFigures.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed {fixed} · Variable {variable}'**
+  String coachProfileSnapshotFigures(String fixed, String variable);
+
+  /// No description provided for @coachProfileEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own figures'**
+  String get coachProfileEditTitle;
+
+  /// No description provided for @coachProfileEditBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your figures replace what FinSaathi worked out. Leave a field empty to use the worked-out figure again.'**
+  String get coachProfileEditBody;
+
+  /// No description provided for @coachProfileEditIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly income (₹)'**
+  String get coachProfileEditIncome;
+
+  /// No description provided for @coachProfileEditRent.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly rent (₹)'**
+  String get coachProfileEditRent;
+
+  /// No description provided for @coachProfileEditTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency fund target (months)'**
+  String get coachProfileEditTarget;
+
+  /// No description provided for @coachProfileEditNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now used: {value}'**
+  String coachProfileEditNow(String value);
+
+  /// No description provided for @coachProfileSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get coachProfileSave;
+
+  /// No description provided for @coachProfileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. Your profile is updated.'**
+  String get coachProfileSaved;
+
+  /// No description provided for @coachBudgetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget'**
+  String get coachBudgetTitle;
+
+  /// No description provided for @coachBudgetMoreSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A monthly plan for each category'**
+  String get coachBudgetMoreSubtitle;
+
+  /// No description provided for @coachBudgetIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Your monthly plan per category. It starts from your 3-month average; change any amount and save.'**
+  String get coachBudgetIntro;
+
+  /// No description provided for @coachBudgetAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'3-month average: {amount}'**
+  String coachBudgetAverage(String amount);
+
+  /// No description provided for @coachBudgetUnplanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in the plan yet'**
+  String get coachBudgetUnplanned;
+
+  /// No description provided for @coachBudgetAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly plan (₹)'**
+  String get coachBudgetAmountLabel;
+
+  /// No description provided for @coachBudgetCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Does the plan fit?'**
+  String get coachBudgetCheck;
+
+  /// No description provided for @coachBudgetPlanTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan total'**
+  String get coachBudgetPlanTotal;
+
+  /// No description provided for @coachBudgetGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Put towards goals'**
+  String get coachBudgetGoals;
+
+  /// No description provided for @coachBudgetLeftOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Left over'**
+  String get coachBudgetLeftOver;
+
+  /// No description provided for @coachBudgetFits.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan fits your income.'**
+  String get coachBudgetFits;
+
+  /// No description provided for @coachBudgetOverIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan and goal contributions are {amount} a month more than your income after fixed costs.'**
+  String coachBudgetOverIncome(String amount);
+
+  /// No description provided for @coachBudgetTotalsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'FinSaathi works these totals out again when you save.'**
+  String get coachBudgetTotalsNote;
+
+  /// No description provided for @coachBudgetSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save plan'**
+  String get coachBudgetSave;
+
+  /// No description provided for @coachBudgetSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan saved.'**
+  String get coachBudgetSaved;
+
+  /// No description provided for @coachPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What if…'**
+  String get coachPlanTitle;
+
+  /// No description provided for @coachPlanMoreSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Try changes and see how your goals move'**
+  String get coachPlanMoreSubtitle;
+
+  /// No description provided for @coachPlanIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Add changes, then Simulate. FinSaathi works out the numbers from your own data.'**
+  String get coachPlanIntro;
+
+  /// No description provided for @coachPlanAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a change'**
+  String get coachPlanAdd;
+
+  /// No description provided for @coachPlanTypeCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut a category'**
+  String get coachPlanTypeCategory;
+
+  /// No description provided for @coachPlanTypeFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed cost change'**
+  String get coachPlanTypeFixed;
+
+  /// No description provided for @coachPlanTypeIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Income change'**
+  String get coachPlanTypeIncome;
+
+  /// No description provided for @coachPlanTypeOneOff.
+  ///
+  /// In en, this message translates to:
+  /// **'One-off expense'**
+  String get coachPlanTypeOneOff;
+
+  /// No description provided for @coachPlanTypeContribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal contribution'**
+  String get coachPlanTypeContribution;
+
+  /// No description provided for @coachPlanTypePause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause a subscription'**
+  String get coachPlanTypePause;
+
+  /// No description provided for @coachPlanCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get coachPlanCategory;
+
+  /// No description provided for @coachPlanChangeBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Change by {pct}%'**
+  String coachPlanChangeBy(String pct);
+
+  /// No description provided for @coachPlanAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (₹)'**
+  String get coachPlanAmount;
+
+  /// No description provided for @coachPlanUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes up'**
+  String get coachPlanUp;
+
+  /// No description provided for @coachPlanDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes down'**
+  String get coachPlanDown;
+
+  /// No description provided for @coachPlanByAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'By ₹'**
+  String get coachPlanByAmount;
+
+  /// No description provided for @coachPlanByPct.
+  ///
+  /// In en, this message translates to:
+  /// **'By %'**
+  String get coachPlanByPct;
+
+  /// No description provided for @coachPlanFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get coachPlanFrom;
+
+  /// No description provided for @coachPlanFromNow.
+  ///
+  /// In en, this message translates to:
+  /// **'From now'**
+  String get coachPlanFromNow;
+
+  /// No description provided for @coachPlanMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get coachPlanMonth;
+
+  /// No description provided for @coachPlanLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What for (optional)'**
+  String get coachPlanLabel;
+
+  /// No description provided for @coachPlanGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get coachPlanGoal;
+
+  /// No description provided for @coachPlanNewContribution.
+  ///
+  /// In en, this message translates to:
+  /// **'New monthly amount (₹)'**
+  String get coachPlanNewContribution;
+
+  /// No description provided for @coachPlanSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get coachPlanSubscription;
+
+  /// No description provided for @coachPlanNoChoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to choose from yet.'**
+  String get coachPlanNoChoices;
+
+  /// No description provided for @coachPlanRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get coachPlanRemove;
+
+  /// No description provided for @coachPlanEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a change above to start.'**
+  String get coachPlanEmpty;
+
+  /// No description provided for @coachPlanSimulate.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulate'**
+  String get coachPlanSimulate;
+
+  /// No description provided for @coachPlanStale.
+  ///
+  /// In en, this message translates to:
+  /// **'You changed something. Simulate again to update.'**
+  String get coachPlanStale;
+
+  /// No description provided for @coachPlanSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save scenario'**
+  String get coachPlanSave;
+
+  /// No description provided for @coachPlanSaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Name this scenario'**
+  String get coachPlanSaveTitle;
+
+  /// No description provided for @coachPlanSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Scenario saved.'**
+  String get coachPlanSaved;
+
+  /// No description provided for @coachPlanSavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved scenarios'**
+  String get coachPlanSavedTitle;
+
+  /// No description provided for @coachPlanSavedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved scenarios yet.'**
+  String get coachPlanSavedEmpty;
+
+  /// No description provided for @coachPlanLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Load'**
+  String get coachPlanLoad;
+
+  /// No description provided for @coachPlanDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get coachPlanDelete;
+
+  /// No description provided for @coachPlanDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"?'**
+  String coachPlanDeleteConfirm(String name);
+
+  /// No description provided for @coachPlanDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Scenario deleted.'**
+  String get coachPlanDeleted;
+
+  /// No description provided for @coachPlanResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Now and with your changes'**
+  String get coachPlanResult;
+
+  /// No description provided for @coachPlanBaseline.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get coachPlanBaseline;
+
+  /// No description provided for @coachPlanScenario.
+  ///
+  /// In en, this message translates to:
+  /// **'With changes'**
+  String get coachPlanScenario;
+
+  /// No description provided for @coachPlanFreeCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Money left in {month}'**
+  String coachPlanFreeCash(String month);
+
+  /// No description provided for @coachPlanEmergencyMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency fund (months)'**
+  String get coachPlanEmergencyMonths;
+
+  /// No description provided for @coachPlanShortfall.
+  ///
+  /// In en, this message translates to:
+  /// **'30-day shortfall'**
+  String get coachPlanShortfall;
+
+  /// No description provided for @coachPlanNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get coachPlanNone;
+
+  /// No description provided for @coachPlanGoalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your goals'**
+  String get coachPlanGoalsTitle;
+
+  /// No description provided for @coachPlanFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get coachPlanFinish;
+
+  /// No description provided for @coachPlanTargetDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Target date: {date}'**
+  String coachPlanTargetDate(String date);
+
+  /// No description provided for @coachPlanNotReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in view'**
+  String get coachPlanNotReached;
+
+  /// No description provided for @coachPlanSooner.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month sooner} other{{count} months sooner}}'**
+  String coachPlanSooner(int count);
+
+  /// No description provided for @coachPlanLater.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month later} other{{count} months later}}'**
+  String coachPlanLater(int count);
+
+  /// No description provided for @coachPlanNoChange.
+  ///
+  /// In en, this message translates to:
+  /// **'No change'**
+  String get coachPlanNoChange;
+
+  /// No description provided for @coachPlanOnTrackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Back on track: {goal}'**
+  String coachPlanOnTrackTitle(String goal);
+
+  /// No description provided for @coachPlanOnTrackNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} more needed each month'**
+  String coachPlanOnTrackNeeded(String amount);
+
+  /// No description provided for @coachPlanCut.
+  ///
+  /// In en, this message translates to:
+  /// **'{category}: cut {pct}%'**
+  String coachPlanCut(String category, String pct);
+
+  /// No description provided for @coachPlanCutDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{before} → {after}, saves {saving}'**
+  String coachPlanCutDetail(String before, String after, String saving);
+
+  /// No description provided for @coachPlanTotalSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved a month'**
+  String get coachPlanTotalSaving;
+
+  /// No description provided for @coachPlanOnTrackAlready.
+  ///
+  /// In en, this message translates to:
+  /// **'This goal is already on track.'**
+  String get coachPlanOnTrackAlready;
+
+  /// No description provided for @coachPlanOnTrackPartly.
+  ///
+  /// In en, this message translates to:
+  /// **'These cuts, within FinSaathi\'s limits, don\'t fully close the gap.'**
+  String get coachPlanOnTrackPartly;
+
+  /// No description provided for @coachPlanTryThese.
+  ///
+  /// In en, this message translates to:
+  /// **'Try these in the planner'**
+  String get coachPlanTryThese;
+
+  /// No description provided for @coachPlanDescIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get coachPlanDescIncome;
+
+  /// No description provided for @coachPlanDescChange.
+  ///
+  /// In en, this message translates to:
+  /// **'{what}: {change}'**
+  String coachPlanDescChange(String what, String change);
+
+  /// No description provided for @coachPlanDescFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'{change} from {month}'**
+  String coachPlanDescFrom(String change, String month);
+
+  /// No description provided for @coachPlanDescOneOff.
+  ///
+  /// In en, this message translates to:
+  /// **'One-off {amount} in {month}'**
+  String coachPlanDescOneOff(String amount, String month);
+
+  /// No description provided for @coachPlanDescContribution.
+  ///
+  /// In en, this message translates to:
+  /// **'{goal}: {amount} a month'**
+  String coachPlanDescContribution(String goal, String amount);
+
+  /// No description provided for @coachPlanDescPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause {name}'**
+  String coachPlanDescPause(String name);
+
+  /// No description provided for @coachPlanDescNewAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a month'**
+  String coachPlanDescNewAmount(String amount);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

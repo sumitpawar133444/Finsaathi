@@ -1,0 +1,18 @@
+# Budget plans (FinSaathi Coach C6). Read by core/decision/budget.py. A plan is a monthly amount per variable-spending
+# category; fixed costs are in the profile. The default for a category is its average monthly spend over
+# config/rules/profile.yaml average_months, rounded to the nearest step for its size (halves round up).
+source: >-
+  FinSaathi product policy for default budget plans (docs/COACH_BUILD_PLAN.md C6): round numbers people can remember,
+  from the user's own 3-month average. Internal policy, not regulatory numbers.
+last_verified: "2026-11-21"
+
+rounding:
+  - { up_to: 2000, step: 100 }
+  - { up_to: 20000, step: 500 }
+  - { up_to: null, step: 1000 }
+# The largest monthly amount for one category, in rupees.
+max_amount: 10000000
+# How many categories one plan can hold.
+max_categories: 40
+# The plan is checked against the profile: income - fixed costs - plan - goal contributions must be at least this.
+min_left_over: 0

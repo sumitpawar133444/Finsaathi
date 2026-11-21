@@ -5,7 +5,10 @@ import 'package:go_router/go_router.dart';
 import 'api/models.dart';
 import 'features/alerts/alerts_page.dart';
 import 'features/assistant/assistant_page.dart';
+import 'features/coach/budget_page.dart';
 import 'features/coach/category_rules_page.dart';
+import 'features/coach/money_profile_page.dart';
+import 'features/coach/plan_page.dart';
 import 'features/coach/sms_import_page.dart';
 import 'features/coach/statements_page.dart';
 import 'features/coach/subscriptions_page.dart';
@@ -235,6 +238,21 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/transactions', builder: (_, _) => const TransactionsPage()),
       GoRoute(path: '/category-rules', builder: (_, _) => const CategoryRulesPage()),
       GoRoute(path: '/subscriptions', builder: (_, _) => const SubscriptionsPage()),
+      // Coach C6-C7: the money profile, the budget plan and the what-if planner. /plan takes ?scenarios= (a JSON
+      // list, from chat) and allocate_to to model straight away, or ?goal= to bring that goal back on track.
+      GoRoute(path: '/profile-money', builder: (_, _) => const MoneyProfilePage()),
+      GoRoute(path: '/budget', builder: (_, _) => const BudgetPage()),
+      GoRoute(
+        path: '/plan',
+        builder: (_, state) {
+          final params = _params(state);
+          return PlanPage(
+            scenarios: planScenariosFromQuery(params['scenarios']),
+            allocateTo: params['allocate_to'],
+            goalId: params['goal'],
+          );
+        },
+      ),
       GoRoute(
         path: '/consent-approval',
         builder: (_, state) => ConsentWebViewPage(url: state.extra! as String),

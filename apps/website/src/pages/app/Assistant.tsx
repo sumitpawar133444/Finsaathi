@@ -21,6 +21,7 @@ import type {
   LoanCompareCardData,
   NetWorthCardData,
   ReadinessCardData,
+  ScenarioCardData,
   SubscriptionsCardData,
   WhatIfCardData,
 } from '../../api/types';
@@ -38,6 +39,7 @@ import {
   useRange,
   useScenarioTitle,
 } from '../../components/loanLook';
+import { ModellingLabel, planHref, useMonthsChange } from '../../components/planLook';
 import { SUBSCRIPTION_TONE, useSubscriptionWords } from '../../components/subscriptionLook';
 import { ErrorState, Skeleton, errorMessage, useTitle } from '../../components/ui';
 import { useVoice } from '../../components/useVoice';
@@ -386,6 +388,8 @@ function ChatCardView({ card }: { card: ChatCard }) {
       return <WhatIfCard data={card.data} />;
     case 'subscriptions':
       return <SubscriptionsCard data={card.data} />;
+    case 'scenario':
+      return <ScenarioCard data={card.data} />;
     default:
       return null;
   }
@@ -662,6 +666,49 @@ function SubscriptionsCard({ data }: { data: SubscriptionsCardData }) {
               </span>
               <StatusPill tone={SUBSCRIPTION_TONE[sub.status] ?? 'slate'} className="h-6 px-2 text-[11.5px]">
                 {sub.new ? t('webCoachSubsNew') : words.status(sub.status)}
+              </StatusPill>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
+  );
+}
+
+/** Coach C7 in the chat: the server's baseline against the scenario, labelled modelling, not advice. */
+function ScenarioCard({ data }: { data: ScenarioCardData }) {
+  const { t, locale } = useI18n();
+  const monthsChange = useMonthsChange();
+  const free = data.summary.free_cash_first_month;
+  return (
+    <Panel
+      aria-label={t('webCoachPlanCardTitle')}
+      title={t('webCoachPlanCardTitle')}
+      action={
+        <Link to={planHref(data.scenarios)} className="text-app-label font-semibold whitespace-nowrap text-cyan-ink hover:underline">
+          {t('webCoachPlanOpen')}
+        </Link>
+      }
+      className="w-full max-w-[560px]"
+    >
+      <ModellingLabel disclosure={data.disclosure} className="mt-2" />
+      <dl className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-3">
+        <TextFigure label={t('webCoachPlanCardNow', { month: formatMonth(data.summary.first_month, locale) })} value={formatInr(free.baseline)} />
+        <TextFigure label={t('webCoachPlanCardWith', { month: formatMonth(data.summary.first_month, locale) })} value={formatInr(free.scenario)} />
+      </dl>
+      {data.goals.length > 0 && (
+        <ul aria-label={t('webCoachPlanGoals')} className="mt-3 text-sm">
+          {data.goals.map((goal) => (
+            <li key={goal.goal_id} className="flex flex-wrap items-center justify-between gap-2 border-b border-mist py-2 last:border-b-0">
+              <span className="min-w-0 flex-1 font-semibold break-words">{goal.name}</span>
+              <span className="tabular whitespace-nowrap">
+                {formatMonth(goal.baseline_completion, locale) || '—'} → {formatMonth(goal.scenario_completion, locale) || '—'}
+              </span>
+              <StatusPill
+                tone={goal.delta_months === null || goal.delta_months === 0 ? 'slate' : goal.delta_months < 0 ? 'green' : 'amber'}
+                className="h-6 px-2 text-[11.5px]"
+              >
+                {monthsChange(goal.delta_months)}
               </StatusPill>
             </li>
           ))}

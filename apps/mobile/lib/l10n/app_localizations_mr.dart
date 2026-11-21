@@ -2303,4 +2303,481 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get coachSubsOpen => 'सबस्क्रिप्शन पाहा';
+
+  @override
+  String coachRules(String source, String date) {
+    return 'नियम: $source, $date ला तपासले';
+  }
+
+  @override
+  String get coachModelling => 'अंदाज आहे, सल्ला नाही';
+
+  @override
+  String get coachYouEntered => 'तुम्ही भरले';
+
+  @override
+  String get coachInvalidAmount => 'आकडा भरा, उदा. 25000';
+
+  @override
+  String get coachProfileTitle => 'पैशांची प्रोफाइल';
+
+  @override
+  String get coachProfileMoreSubtitle => 'उत्पन्न, ठरलेले खर्च, इमर्जन्सी फंड आणि उद्दिष्टे';
+
+  @override
+  String get coachProfileIntro =>
+      'तुमच्या खात्यांमधून आणि स्टेटमेंटमधून FinSaathi ला तुमच्या पैशांबद्दल काय माहीत आहे. चुकीचा अंदाज असेल तर दुरुस्त करा.';
+
+  @override
+  String get coachProfileEdit => 'तुमचे आकडे बदला';
+
+  @override
+  String get coachProfileIncome => 'उत्पन्न';
+
+  @override
+  String get coachProfileIncomeMonthly => 'महिन्याचे उत्पन्न';
+
+  @override
+  String get coachProfileUnknown => 'अजून माहीत नाही';
+
+  @override
+  String get coachProfileFixed => 'ठरलेले खर्च';
+
+  @override
+  String get coachProfileFixedTotal => 'दरमहा ठरलेले खर्च';
+
+  @override
+  String get coachProfileVariable => 'बदलता खर्च';
+
+  @override
+  String coachProfileVariableTotal(String months) {
+    return 'महिन्याची सरासरी ($months महिने)';
+  }
+
+  @override
+  String get coachProfileFreeCash => 'दरमहा उरते';
+
+  @override
+  String get coachProfileEmergency => 'इमर्जन्सी फंड';
+
+  @override
+  String coachProfileEmergencyCover(String months, String target) {
+    return '$target पैकी $months महिन्यांची सोय';
+  }
+
+  @override
+  String get coachProfileLiquid => 'बँक बॅलन्स';
+
+  @override
+  String get coachProfileEssential => 'दरमहा आवश्यक खर्च';
+
+  @override
+  String get coachProfileTarget => 'उद्दिष्ट';
+
+  @override
+  String get coachProfileGap => 'अजून जमवायचे';
+
+  @override
+  String get coachProfileDebts => 'कर्ज';
+
+  @override
+  String get coachProfileEmis => 'दरमहा EMI';
+
+  @override
+  String get coachProfileOutstanding => 'एकूण थकबाकी';
+
+  @override
+  String get coachProfileGoals => 'उद्दिष्टे';
+
+  @override
+  String coachProfileGoalTarget(String amount, String date) {
+    return '$date पर्यंत $amount';
+  }
+
+  @override
+  String get coachProfileGoalNeeded => 'दरमहा लागणारे';
+
+  @override
+  String get coachProfileGoalFinish => 'पूर्ण होण्याचा अंदाज';
+
+  @override
+  String get coachProfileOnTrack => 'योग्य मार्गावर';
+
+  @override
+  String get coachProfileBehind => 'मागे';
+
+  @override
+  String get coachProfileBackOnTrack => 'पुन्हा योग्य मार्गावर आणा';
+
+  @override
+  String get coachProfileNetWorth => 'नेट वर्थ';
+
+  @override
+  String get coachProfileNeedsTitle => 'प्रोफाइल पूर्ण करण्यासाठी';
+
+  @override
+  String get coachProfileNeedAccountData =>
+      'खर्चाची संमती द्या किंवा स्टेटमेंट अपलोड करा, म्हणजे FinSaathi तुमचे उत्पन्न आणि खर्च काढू शकेल.';
+
+  @override
+  String get coachProfileNeedIncome => 'FinSaathi ला अजून तुमचे महिन्याचे उत्पन्न माहीत नाही. तुम्ही ते भरू शकता.';
+
+  @override
+  String get coachProfileNeedNetWorth => 'नेट वर्थसाठी नेट-वर्थ संमती लागते.';
+
+  @override
+  String get coachProfileNeedLiabilities => 'थकीत कर्जे तुमच्या क्रेडिट रिपोर्टमधून येतात, त्यासाठी वेगळी संमती लागते.';
+
+  @override
+  String get coachProfileNeedGoals => 'नियोजनासाठी तारखेसह एक उद्दिष्ट जोडा.';
+
+  @override
+  String get coachProfileNeedThirtyDay => '30 दिवसांच्या अंदाजासाठी \'जर असे झाले तर\' संमती लागते.';
+
+  @override
+  String get coachProfileGiveConsent => 'संमती द्या';
+
+  @override
+  String get coachProfileEnterIncome => 'उत्पन्न भरा';
+
+  @override
+  String get coachProfileAddGoal => 'उद्दिष्ट जोडा';
+
+  @override
+  String get coachProfileHistory => 'काय बदलले';
+
+  @override
+  String get coachProfileHistoryEmpty =>
+      'अजून कोणताही बदल नाही. FinSaathi दर महिन्याला आणि प्रत्येक बदल किंवा अपलोडनंतर स्नॅपशॉट घेते.';
+
+  @override
+  String coachProfileSnapshot(String month, String reason) {
+    return '$month · $reason';
+  }
+
+  @override
+  String get coachProfileSnapshotMonthly => 'महिन्याचा स्नॅपशॉट';
+
+  @override
+  String get coachProfileSnapshotEdit => 'तुमच्या बदलानंतर';
+
+  @override
+  String get coachProfileSnapshotImport => 'अपलोडनंतर';
+
+  @override
+  String coachProfileSnapshotFigures(String fixed, String variable) {
+    return 'ठरलेले $fixed · बदलते $variable';
+  }
+
+  @override
+  String get coachProfileEditTitle => 'तुमचे स्वतःचे आकडे';
+
+  @override
+  String get coachProfileEditBody =>
+      'तुमचे आकडे FinSaathi ने काढलेल्या आकड्यांची जागा घेतील. काढलेला आकडा पुन्हा वापरण्यासाठी जागा रिकामी ठेवा.';
+
+  @override
+  String get coachProfileEditIncome => 'महिन्याचे उत्पन्न (₹)';
+
+  @override
+  String get coachProfileEditRent => 'महिन्याचे भाडे (₹)';
+
+  @override
+  String get coachProfileEditTarget => 'इमर्जन्सी फंड उद्दिष्ट (महिने)';
+
+  @override
+  String coachProfileEditNow(String value) {
+    return 'सध्या वापरले: $value';
+  }
+
+  @override
+  String get coachProfileSave => 'सेव्ह करा';
+
+  @override
+  String get coachProfileSaved => 'सेव्ह झाले. तुमची प्रोफाइल अपडेट झाली.';
+
+  @override
+  String get coachBudgetTitle => 'बजेट';
+
+  @override
+  String get coachBudgetMoreSubtitle => 'प्रत्येक श्रेणीसाठी महिन्याची योजना';
+
+  @override
+  String get coachBudgetIntro =>
+      'प्रत्येक श्रेणीसाठी तुमची महिन्याची योजना. ती तुमच्या 3 महिन्यांच्या सरासरीवरून सुरू होते; कोणतीही रक्कम बदला आणि सेव्ह करा.';
+
+  @override
+  String coachBudgetAverage(String amount) {
+    return '3 महिन्यांची सरासरी: $amount';
+  }
+
+  @override
+  String get coachBudgetUnplanned => 'अजून योजनेत नाही';
+
+  @override
+  String get coachBudgetAmountLabel => 'महिन्याची योजना (₹)';
+
+  @override
+  String get coachBudgetCheck => 'योजना बसते का?';
+
+  @override
+  String get coachBudgetPlanTotal => 'योजनेची एकूण रक्कम';
+
+  @override
+  String get coachBudgetGoals => 'उद्दिष्टांसाठी';
+
+  @override
+  String get coachBudgetLeftOver => 'उरलेले';
+
+  @override
+  String get coachBudgetFits => 'तुमची योजना तुमच्या उत्पन्नात बसते.';
+
+  @override
+  String coachBudgetOverIncome(String amount) {
+    return 'ठरलेल्या खर्चानंतरच्या उत्पन्नापेक्षा तुमची योजना आणि उद्दिष्टांची बचत दरमहा $amount ने जास्त आहे.';
+  }
+
+  @override
+  String get coachBudgetTotalsNote => 'सेव्ह केल्यावर FinSaathi ही एकूण रक्कम पुन्हा काढते.';
+
+  @override
+  String get coachBudgetSave => 'योजना सेव्ह करा';
+
+  @override
+  String get coachBudgetSaved => 'योजना सेव्ह झाली.';
+
+  @override
+  String get coachPlanTitle => 'जर असे झाले तर…';
+
+  @override
+  String get coachPlanMoreSubtitle => 'बदल करून पाहा आणि उद्दिष्टे कशी सरकतात ते बघा';
+
+  @override
+  String get coachPlanIntro => 'बदल जोडा, मग \'हिशोब पाहा\' दाबा. FinSaathi तुमच्याच डेटावरून आकडे काढते.';
+
+  @override
+  String get coachPlanAdd => 'बदल जोडा';
+
+  @override
+  String get coachPlanTypeCategory => 'श्रेणीत कपात';
+
+  @override
+  String get coachPlanTypeFixed => 'ठरलेल्या खर्चात बदल';
+
+  @override
+  String get coachPlanTypeIncome => 'उत्पन्नात बदल';
+
+  @override
+  String get coachPlanTypeOneOff => 'एकदाचा खर्च';
+
+  @override
+  String get coachPlanTypeContribution => 'उद्दिष्टाची बचत';
+
+  @override
+  String get coachPlanTypePause => 'सबस्क्रिप्शन थांबवा';
+
+  @override
+  String get coachPlanCategory => 'श्रेणी';
+
+  @override
+  String coachPlanChangeBy(String pct) {
+    return '$pct% बदल';
+  }
+
+  @override
+  String get coachPlanAmount => 'रक्कम (₹)';
+
+  @override
+  String get coachPlanUp => 'वाढेल';
+
+  @override
+  String get coachPlanDown => 'कमी होईल';
+
+  @override
+  String get coachPlanByAmount => '₹ मध्ये';
+
+  @override
+  String get coachPlanByPct => '% मध्ये';
+
+  @override
+  String get coachPlanFrom => 'कधीपासून';
+
+  @override
+  String get coachPlanFromNow => 'आतापासून';
+
+  @override
+  String get coachPlanMonth => 'महिना';
+
+  @override
+  String get coachPlanLabel => 'कशासाठी (ऐच्छिक)';
+
+  @override
+  String get coachPlanGoal => 'उद्दिष्ट';
+
+  @override
+  String get coachPlanNewContribution => 'नवीन महिन्याची रक्कम (₹)';
+
+  @override
+  String get coachPlanSubscription => 'सबस्क्रिप्शन';
+
+  @override
+  String get coachPlanNoChoices => 'अजून निवडण्यासारखे काही नाही.';
+
+  @override
+  String get coachPlanRemove => 'काढा';
+
+  @override
+  String get coachPlanEmpty => 'सुरू करण्यासाठी वर एक बदल जोडा.';
+
+  @override
+  String get coachPlanSimulate => 'हिशोब पाहा';
+
+  @override
+  String get coachPlanStale => 'तुम्ही काहीतरी बदलले. अपडेटसाठी पुन्हा हिशोब पाहा.';
+
+  @override
+  String get coachPlanSave => 'सिनारिओ सेव्ह करा';
+
+  @override
+  String get coachPlanSaveTitle => 'या सिनारिओचे नाव';
+
+  @override
+  String get coachPlanSaved => 'सिनारिओ सेव्ह झाला.';
+
+  @override
+  String get coachPlanSavedTitle => 'सेव्ह केलेले सिनारिओ';
+
+  @override
+  String get coachPlanSavedEmpty => 'अजून सेव्ह केलेला सिनारिओ नाही.';
+
+  @override
+  String get coachPlanLoad => 'उघडा';
+
+  @override
+  String get coachPlanDelete => 'काढा';
+
+  @override
+  String coachPlanDeleteConfirm(String name) {
+    return '\"$name\" काढायचा?';
+  }
+
+  @override
+  String get coachPlanDeleted => 'सिनारिओ काढला.';
+
+  @override
+  String get coachPlanResult => 'आता आणि तुमच्या बदलांसह';
+
+  @override
+  String get coachPlanBaseline => 'आता';
+
+  @override
+  String get coachPlanScenario => 'बदलांसह';
+
+  @override
+  String coachPlanFreeCash(String month) {
+    return '$month मध्ये उरलेले पैसे';
+  }
+
+  @override
+  String get coachPlanEmergencyMonths => 'इमर्जन्सी फंड (महिने)';
+
+  @override
+  String get coachPlanShortfall => '30 दिवसांतील तूट';
+
+  @override
+  String get coachPlanNone => 'काही नाही';
+
+  @override
+  String get coachPlanGoalsTitle => 'तुमची उद्दिष्टे';
+
+  @override
+  String get coachPlanFinish => 'पूर्ण होईल';
+
+  @override
+  String coachPlanTargetDate(String date) {
+    return 'उद्दिष्ट तारीख: $date';
+  }
+
+  @override
+  String get coachPlanNotReached => 'दिसणाऱ्या काळात नाही';
+
+  @override
+  String coachPlanSooner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count महिने आधी', one: '1 महिना आधी');
+    return '$_temp0';
+  }
+
+  @override
+  String coachPlanLater(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count महिने उशिरा', one: '1 महिना उशिरा');
+    return '$_temp0';
+  }
+
+  @override
+  String get coachPlanNoChange => 'काही बदल नाही';
+
+  @override
+  String coachPlanOnTrackTitle(String goal) {
+    return 'पुन्हा योग्य मार्गावर: $goal';
+  }
+
+  @override
+  String coachPlanOnTrackNeeded(String amount) {
+    return 'दरमहा आणखी $amount लागतील';
+  }
+
+  @override
+  String coachPlanCut(String category, String pct) {
+    return '$category: $pct% कपात';
+  }
+
+  @override
+  String coachPlanCutDetail(String before, String after, String saving) {
+    return '$before → $after, $saving बचत';
+  }
+
+  @override
+  String get coachPlanTotalSaving => 'दरमहा बचत';
+
+  @override
+  String get coachPlanOnTrackAlready => 'हे उद्दिष्ट आधीच योग्य मार्गावर आहे.';
+
+  @override
+  String get coachPlanOnTrackPartly => 'FinSaathi च्या मर्यादेत या कपातींनी पूर्ण तूट भरत नाही.';
+
+  @override
+  String get coachPlanTryThese => 'हे प्लॅनरमध्ये करून पाहा';
+
+  @override
+  String get coachPlanDescIncome => 'उत्पन्न';
+
+  @override
+  String coachPlanDescChange(String what, String change) {
+    return '$what: $change';
+  }
+
+  @override
+  String coachPlanDescFrom(String change, String month) {
+    return '$month पासून $change';
+  }
+
+  @override
+  String coachPlanDescOneOff(String amount, String month) {
+    return '$month मध्ये एकदा $amount';
+  }
+
+  @override
+  String coachPlanDescContribution(String goal, String amount) {
+    return '$goal: दरमहा $amount';
+  }
+
+  @override
+  String coachPlanDescPause(String name) {
+    return '$name थांबवा';
+  }
+
+  @override
+  String coachPlanDescNewAmount(String amount) {
+    return 'दरमहा $amount';
+  }
 }

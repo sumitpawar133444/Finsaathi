@@ -138,3 +138,15 @@ final categoriesProvider = FutureProvider.autoDispose<List<TxnCategory>>((ref) =
 final categoryRulesProvider = FutureProvider.autoDispose<List<CategoryRule>>(
   (ref) => ref.watch(apiProvider).categoryRules(),
 );
+
+final moneyProfileProvider = FutureProvider.autoDispose<MoneyProfile>((ref) => ref.watch(apiProvider).moneyProfile());
+
+final profileHistoryProvider = FutureProvider.autoDispose<ProfileHistory>(
+  (ref) => ref.watch(apiProvider).profileHistory(),
+);
+
+final budgetProvider = FutureProvider.autoDispose<BudgetPlan>((ref) => ref.watch(apiProvider).budget());
+
+final savedScenariosProvider = FutureProvider.autoDispose<List<SavedScenario>>(
+  (ref) => ref.watch(apiProvider).savedScenarios(),
+);

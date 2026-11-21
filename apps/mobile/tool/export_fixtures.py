@@ -165,6 +165,27 @@ def main() -> None:
             ok(client.post("/assistant/messages", headers=baba, json={"text": "How much did I spend last month?"})),
         )
 
+        # FinSaathi Coach (C6, C7): Rahul's profile with a November snapshot and his own rent figure from December
+        # (so the history has a change), his seeded budget plan, the two what-ifs from the brief, a saved combined
+        # scenario, the car goal's on-track planner and the chat's scenario card. Nothing earlier reads these.
+        travel("2026-11-02T10:00")
+        ok(client.patch("/profile", headers=rahul, json={"emergency_fund_target_months": 6}))
+        travel("2026-12-02T19:30")
+        ok(client.patch("/profile", headers=rahul, json={"rent": 23400}))
+        save("profile", ok(client.get("/profile", headers=rahul)))
+        save("profile_history", ok(client.get("/profile/history", headers=rahul)))
+        save("budget", ok(client.get("/budget", headers=rahul)))
+        dining = {"type": "category_change", "category": "food", "pct": -30}
+        rent = {"type": "fixed_cost_change", "category": "rent", "delta": 5000, "from_month": "2027-04"}
+        save("plan_simulate_dining", ok(client.post("/plan/simulate", headers=rahul, json={"scenarios": [dining]})))
+        save("plan_simulate_rent", ok(client.post("/plan/simulate", headers=rahul, json={"scenarios": [rent]})))
+        combined = {"name": "Dining down, rent up", "scenarios": [dining, rent]}
+        ok(client.post("/plan/scenarios", headers=rahul, json=combined))
+        save("plan_scenarios", ok(client.get("/plan/scenarios", headers=rahul)))
+        car_goal = next(g for g in goals if g["name"] == "Car")
+        save("plan_on_track", ok(client.post(f"/plan/goals/{car_goal['id']}/on-track", headers=rahul, json={})))
+        save("assistant_scenario", chat("What if I cut dining out by 30%?"))
+
         travel("2026-12-09T02:10")
         save(
             "transcript",

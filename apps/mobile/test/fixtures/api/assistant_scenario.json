@@ -1,0 +1,534 @@
+{
+  "conversation": {
+    "id": "2d60410d-3016-4ad6-9d7c-3a3d4842e463",
+    "title": "What if I cut dining out by 30%?",
+    "intent": "scenario",
+    "created_at": "2026-12-02T14:00:00Z",
+    "updated_at": "2026-12-02T14:00:00Z",
+    "last_message": "Modelled: Food and dining spending cut by 30%. Money left in January 2027 after spending goes from -₹1,098 to ₹102. Emergency fund would be reached 2 months sooner, around 2 Oct 2027. Car would be reached 3 months sooner, around 2 Jul 2030. This is modelling from your own numbers, not advice."
+  },
+  "user": {
+    "id": "1a9f4500-91a0-4a7f-8891-ffeab2aabc04",
+    "role": "user",
+    "text": "What if I cut dining out by 30%?",
+    "intent": "scenario",
+    "created_at": "2026-12-02T14:00:00Z",
+    "facts": [],
+    "actions": [],
+    "card": null
+  },
+  "reply": {
+    "id": "d6b28f47-6947-4aa9-847a-9139d2a5e0f8",
+    "role": "saathi",
+    "text": "Modelled: Food and dining spending cut by 30%. Money left in January 2027 after spending goes from -₹1,098 to ₹102. Emergency fund would be reached 2 months sooner, around 2 Oct 2027. Car would be reached 3 months sooner, around 2 Jul 2030. This is modelling from your own numbers, not advice.",
+    "intent": "scenario",
+    "created_at": "2026-12-02T14:00:00Z",
+    "facts": [
+      {
+        "key": "said_pct",
+        "label": "Change you mentioned (%)",
+        "value": "30",
+        "source": "user_message",
+        "source_ref": "conversation_messages/1a9f4500-91a0-4a7f-8891-ffeab2aabc04: '30%'#chars=28-31",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "average_income",
+        "label": "Average monthly income (credits that are not transfers, refunds or interest)",
+        "value": "92000.00",
+        "source": "aa:mock",
+        "source_ref": "core.signals.profile:compute_figures#average_income (3 credits over 2026-09-01..2026-11-30, accounts XXXXXXXX4521, XXXXXXXX7710 / 3 months)",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "liquid",
+        "label": "Bank balances",
+        "value": "71000.00",
+        "source": "aa:mock",
+        "source_ref": "latest balances of accounts XXXXXXXX4521, XXXXXXXX7710",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "override_rent",
+        "label": "Monthly rent you entered",
+        "value": "23400.00",
+        "source": "user_input",
+        "source_ref": "profile_overrides/rent",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "income",
+        "label": "Monthly income used",
+        "value": "92000.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.signals.profile:compute_figures#average_income",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "fixed_22a40e17-5d47-502f-8080-2afa098a0486",
+        "label": "DEMO HOME FINANCE LTD (synthetic) (usual amount)",
+        "value": "14200.00",
+        "source": "aa:mock",
+        "source_ref": "fi_snapshot:2b41f68c-2a49-4eff-9eaf-3b90bdd7d7c5#SYN-HOME_LOAN_EMI-20261105",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "fixed_efb35e8f-dc99-54bc-8d2c-dc261910512b",
+        "label": "Vasant Deshmukh (usual amount)",
+        "value": "8000.00",
+        "source": "aa:mock",
+        "source_ref": "fi_snapshot:2b41f68c-2a49-4eff-9eaf-3b90bdd7d7c5#SYN-TO_BABA-20261109",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "fixed_c1c2a09b-c158-5fc1-9899-1604bb1dd113",
+        "label": "Demo Power Distribution (synthetic) (usual amount)",
+        "value": "1850.00",
+        "source": "aa:mock",
+        "source_ref": "fi_snapshot:2b41f68c-2a49-4eff-9eaf-3b90bdd7d7c5#SYN-ELECTRICITY-20261112",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "fixed_ceb01a03-9ec9-55dd-b739-53abecb765c4",
+        "label": "Demo Fibernet (synthetic) (usual amount)",
+        "value": "999.00",
+        "source": "aa:mock",
+        "source_ref": "fi_snapshot:2b41f68c-2a49-4eff-9eaf-3b90bdd7d7c5#SYN-BROADBAND-20261115",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "fixed_248261a7-8623-5f89-acbc-56992ef1ea2b",
+        "label": "Demo Streaming (synthetic) (usual amount)",
+        "value": "649.00",
+        "source": "aa:mock",
+        "source_ref": "fi_snapshot:2b41f68c-2a49-4eff-9eaf-3b90bdd7d7c5#SYN-STREAMING-20261120",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "fixed_total",
+        "label": "Fixed costs a month",
+        "value": "49098.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.signals.profile:recurring debits by category",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "essential_monthly",
+        "label": "Essential spending a month",
+        "value": "57732.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.signals.profile:essential_spend (config/rules/profile.yaml:essential_categories)",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "plan_credit_card",
+        "label": "Planned spending on credit card",
+        "value": "29000.00",
+        "source": "user_input",
+        "source_ref": "budget_plans/credit_card",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "plan_food",
+        "label": "Planned spending on food and dining",
+        "value": "4000.00",
+        "source": "user_input",
+        "source_ref": "budget_plans/food",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "plan_groceries",
+        "label": "Planned spending on groceries",
+        "value": "5500.00",
+        "source": "user_input",
+        "source_ref": "budget_plans/groceries",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "plan_health",
+        "label": "Planned spending on health",
+        "value": "1400.00",
+        "source": "user_input",
+        "source_ref": "budget_plans/health",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "plan_shopping",
+        "label": "Planned spending on shopping",
+        "value": "1600.00",
+        "source": "user_input",
+        "source_ref": "budget_plans/shopping",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "plan_transport",
+        "label": "Planned spending on transport",
+        "value": "2500.00",
+        "source": "user_input",
+        "source_ref": "budget_plans/transport",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "goal_784f9fcd-7238-4fb8-a266-312950a7d23a_monthly_contribution",
+        "label": "Emergency fund: put aside each month",
+        "value": "8000.00",
+        "source": "user_input",
+        "source_ref": "goals/784f9fcd-7238-4fb8-a266-312950a7d23a#monthly_contribution",
+        "observed_at": "2026-09-05T14:30:00+00:00"
+      },
+      {
+        "key": "goal_7b8d0016-a70c-4a75-a32c-d490ec65dc3a_monthly_contribution",
+        "label": "Car: put aside each month",
+        "value": "15000.00",
+        "source": "user_input",
+        "source_ref": "goals/7b8d0016-a70c-4a75-a32c-d490ec65dc3a#monthly_contribution",
+        "observed_at": "2026-10-12T15:45:00+00:00"
+      },
+      {
+        "key": "scenario_0_pct",
+        "label": "Change 1 (category_change): pct",
+        "value": "-30",
+        "source": "user_input",
+        "source_ref": "request#scenarios[0].pct",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "projection",
+        "label": "Month-by-month projection",
+        "value": null,
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.scenarios:simulate (income - fixed - variable - one-offs; goal money moved by the change in free cash)",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "baseline_free_cash_first_month",
+        "label": "Free cash in Jan 2027 without the change",
+        "value": "-1098.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.scenarios:project#free_cash",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "scenario_free_cash_first_month",
+        "label": "Free cash in Jan 2027 with the change",
+        "value": "102.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.scenarios:project#free_cash",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "baseline_liquid_end",
+        "label": "Bank balance by Dec 2028 without the change",
+        "value": "-315352.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.scenarios:project#liquid",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "scenario_liquid_end",
+        "label": "Bank balance by Dec 2028 with the change",
+        "value": "-304552.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.scenarios:project#liquid",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "baseline_free_cash_change_month",
+        "label": "Free cash in Jan 2027, the first month that changes (baseline)",
+        "value": "-1098.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.scenarios:project#free_cash",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "scenario_free_cash_change_month",
+        "label": "Free cash in Jan 2027, the first month that changes (scenario)",
+        "value": "102.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.scenarios:project#free_cash",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "baseline_emergency_months_end",
+        "label": "Emergency fund months by Dec 2028 (baseline)",
+        "value": "-5.45",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.scenarios:project#emergency_months (bank balance / essential spending)",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "scenario_emergency_months_end",
+        "label": "Emergency fund months by Dec 2028 (scenario)",
+        "value": "-5.26",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.scenarios:project#emergency_months (bank balance / essential spending)",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "goal_784f9fcd-7238-4fb8-a266-312950a7d23a_required_monthly",
+        "label": "Emergency fund: needed each month",
+        "value": "7500.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.goals:compute_goal#required_monthly",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "goal_784f9fcd-7238-4fb8-a266-312950a7d23a_baseline_completion",
+        "label": "Emergency fund: expected to finish (baseline)",
+        "value": "2027-12-02",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.scenarios:project#goal months (core.decision.afford:months_to_finish past the horizon)",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "goal_784f9fcd-7238-4fb8-a266-312950a7d23a_scenario_completion",
+        "label": "Emergency fund: expected to finish (scenario)",
+        "value": "2027-10-02",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.scenarios:project#goal months (core.decision.afford:months_to_finish past the horizon)",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "goal_784f9fcd-7238-4fb8-a266-312950a7d23a_delta_months",
+        "label": "Emergency fund: change in months",
+        "value": -2,
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.scenarios:simulate (scenario months - baseline months)",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "goal_7b8d0016-a70c-4a75-a32c-d490ec65dc3a_required_monthly",
+        "label": "Car: needed each month",
+        "value": "28400.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.goals:compute_goal#required_monthly",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "goal_7b8d0016-a70c-4a75-a32c-d490ec65dc3a_baseline_completion",
+        "label": "Car: expected to finish (baseline)",
+        "value": "2030-10-02",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.scenarios:project#goal months (core.decision.afford:months_to_finish past the horizon)",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "goal_7b8d0016-a70c-4a75-a32c-d490ec65dc3a_scenario_completion",
+        "label": "Car: expected to finish (scenario)",
+        "value": "2030-07-02",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.scenarios:project#goal months (core.decision.afford:months_to_finish past the horizon)",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "goal_7b8d0016-a70c-4a75-a32c-d490ec65dc3a_delta_months",
+        "label": "Car: change in months",
+        "value": -3,
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.scenarios:simulate (scenario months - baseline months)",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "thirty_day_opening_balance",
+        "label": "Balance the 30-day view starts from",
+        "value": "11000.00",
+        "source": "aa:mock",
+        "source_ref": "fi_snapshot:a3c05408-3d86-4ad0-9f92-2641a45e21d9",
+        "observed_at": "2026-12-02T12:45:00+00:00"
+      },
+      {
+        "key": "thirty_day_daily_spend",
+        "label": "Usual daily spend",
+        "value": "400.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.signals.cashflow_forecast:median_daily_spend",
+        "observed_at": "2026-12-02T12:45:00+00:00"
+      },
+      {
+        "key": "thirty_day_min_balance",
+        "label": "Lowest balance allowed",
+        "value": "0",
+        "source": "saathi_config",
+        "source_ref": "config/rules/forecast.yaml:min_balance",
+        "observed_at": "2026-11-15"
+      },
+      {
+        "key": "thirty_day_baseline_shortfall",
+        "label": "30-day shortfall without the change",
+        "value": "4800.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.scenarios:thirty_day (core.signals.what_if:simulate, shortfall_of)",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "thirty_day_scenario_shortfall",
+        "label": "30-day shortfall with the change",
+        "value": "4640.00",
+        "source": "saathi_calculation",
+        "source_ref": "core.decision.scenarios:thirty_day (core.signals.what_if:simulate, shortfall_of)",
+        "observed_at": "2026-12-02T14:00:00+00:00"
+      },
+      {
+        "key": "horizon_months_default",
+        "label": "Months shown month by month",
+        "value": 24,
+        "source": "saathi_config",
+        "source_ref": "config/rules/plan.yaml:horizon_months",
+        "observed_at": "2026-11-21"
+      },
+      {
+        "key": "allocation_rule",
+        "label": "Freed money goes to the first goal; a shortfall comes out of the last goal",
+        "value": "high, medium, low",
+        "source": "saathi_config",
+        "source_ref": "config/rules/plan.yaml:allocation.priority_order",
+        "observed_at": "2026-11-21"
+      }
+    ],
+    "actions": [
+      {
+        "kind": "open",
+        "label": "Open the planner",
+        "route": "plan",
+        "params": {
+          "scenarios": [
+            {
+              "type": "category_change",
+              "category": "food",
+              "pct": "-30"
+            }
+          ]
+        },
+        "reply": null
+      }
+    ],
+    "card": {
+      "type": "scenario",
+      "data": {
+        "label": "modelling",
+        "disclosure": {
+          "en": "FinSaathi models scenarios from your own numbers. It is not advice and does not recommend any investment.",
+          "hi": "FinSaathi आपके अपने आंकड़ों से अनुमान दिखाता है। यह सलाह नहीं है और किसी निवेश की सिफारिश नहीं करता।",
+          "mr": "FinSaathi तुमच्याच आकड्यांवरून अंदाज दाखवते. हा सल्ला नाही आणि कोणत्याही गुंतवणुकीची शिफारस करत नाही."
+        },
+        "scenarios": [
+          {
+            "type": "category_change",
+            "category": "food",
+            "pct": "-30"
+          }
+        ],
+        "summary": {
+          "first_month": "2027-01",
+          "last_month": "2028-12",
+          "free_cash_first_month": {
+            "baseline": "-1098.00",
+            "scenario": "102.00",
+            "delta": "1200.00"
+          },
+          "change_month": "2027-01",
+          "free_cash_change_month": {
+            "baseline": "-1098.00",
+            "scenario": "102.00",
+            "delta": "1200.00"
+          },
+          "emergency_months_now": {
+            "baseline": "0.95",
+            "scenario": "0.97",
+            "delta": "0.02"
+          },
+          "emergency_months_end": {
+            "baseline": "-5.45",
+            "scenario": "-5.26",
+            "delta": "0.19"
+          },
+          "liquid_end": {
+            "baseline": "-315352.00",
+            "scenario": "-304552.00",
+            "delta": "10800.00"
+          }
+        },
+        "months": [
+          {
+            "month": "2027-01",
+            "baseline": "-1098.00",
+            "scenario": "102.00"
+          },
+          {
+            "month": "2027-02",
+            "baseline": "-1098.00",
+            "scenario": "102.00"
+          },
+          {
+            "month": "2027-03",
+            "baseline": "-1098.00",
+            "scenario": "102.00"
+          },
+          {
+            "month": "2027-04",
+            "baseline": "-1098.00",
+            "scenario": "102.00"
+          },
+          {
+            "month": "2027-05",
+            "baseline": "-1098.00",
+            "scenario": "102.00"
+          },
+          {
+            "month": "2027-06",
+            "baseline": "-1098.00",
+            "scenario": "102.00"
+          },
+          {
+            "month": "2027-07",
+            "baseline": "-1098.00",
+            "scenario": "102.00"
+          },
+          {
+            "month": "2027-08",
+            "baseline": "-1098.00",
+            "scenario": "102.00"
+          },
+          {
+            "month": "2027-09",
+            "baseline": "-1098.00",
+            "scenario": "102.00"
+          },
+          {
+            "month": "2027-10",
+            "baseline": "-1098.00",
+            "scenario": "102.00"
+          },
+          {
+            "month": "2027-11",
+            "baseline": "-1098.00",
+            "scenario": "102.00"
+          },
+          {
+            "month": "2027-12",
+            "baseline": "-1098.00",
+            "scenario": "102.00"
+          }
+        ],
+        "goals": [
+          {
+            "goal_id": "784f9fcd-7238-4fb8-a266-312950a7d23a",
+            "name": "Emergency fund",
+            "target_date": "2027-12-31",
+            "baseline_completion": "2027-12-02",
+            "scenario_completion": "2027-10-02",
+            "delta_months": -2
+          },
+          {
+            "goal_id": "7b8d0016-a70c-4a75-a32c-d490ec65dc3a",
+            "name": "Car",
+            "target_date": "2028-12-31",
+            "baseline_completion": "2030-10-02",
+            "scenario_completion": "2030-07-02",
+            "delta_months": -3
+          }
+        ]
+      }
+    }
+  }
+}

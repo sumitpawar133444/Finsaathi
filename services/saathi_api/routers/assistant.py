@@ -44,6 +44,7 @@ Route = Literal[
     "credit",
     "what_if",
     "subscriptions",
+    "plan",
 ]
 
 
@@ -102,6 +103,7 @@ class CardOut(BaseModel):
         "credit",
         "what_if",
         "subscriptions",
+        "scenario",
     ]
     data: dict[str, Any]
 

@@ -23,13 +23,16 @@ import {
   Link2,
   LogOut,
   MessageCircle,
+  PiggyBank,
   RefreshCw,
   Settings,
   ShieldAlert,
   Siren,
+  Sparkles,
   Tags,
   Target,
   UserPlus,
+  UserRound,
   Users,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -80,7 +83,16 @@ function useNav() {
   const transactions: NavItem = { to: '/app/transactions', label: t('webCoachNavTransactions'), icon: ArrowLeftRight };
   const statements: NavItem = { to: '/app/statements', label: t('webCoachNavStatements'), icon: FileUp };
   const subscriptions: NavItem = { to: '/app/subscriptions', label: t('webCoachNavSubscriptions'), icon: RefreshCw };
+  const planning = {
+    label: t('webCoachNavPlanning'),
+    items: [
+      { to: '/app/profile-money', label: t('webCoachNavProfile'), icon: UserRound },
+      { to: '/app/budget', label: t('webCoachNavBudget'), icon: PiggyBank },
+      { to: '/app/plan', label: t('webCoachNavPlan'), icon: Sparkles },
+    ],
+  };
   return {
+    sections: [planning],
     items: [
       home,
       { to: '/app/cases', label: t('navCases'), icon: FolderClock },
@@ -140,6 +152,9 @@ function useCrumbs(): Array<{ label: string; to?: string }> {
     [/^\/app\/transactions/, t('webCoachNavTransactions')],
     [/^\/app\/statements/, t('webCoachNavStatements')],
     [/^\/app\/subscriptions/, t('webCoachNavSubscriptions')],
+    [/^\/app\/profile-money/, t('webCoachNavProfile')],
+    [/^\/app\/budget/, t('webCoachNavBudget')],
+    [/^\/app\/plan/, t('webCoachNavPlan')],
     [/^\/app\/consents/, t('shConsents')],
     [/^\/app\/settings/, t('navSettings')],
     [/^\/app\/help/, t('shHelpSupport')],
@@ -273,6 +288,9 @@ function Shell() {
       ['/app/transactions', t('webCoachNavTransactions'), ArrowLeftRight],
       ['/app/statements', t('webCoachNavStatements'), FileUp],
       ['/app/subscriptions', t('webCoachNavSubscriptions'), RefreshCw],
+      ['/app/profile-money', t('webCoachNavProfile'), UserRound],
+      ['/app/budget', t('webCoachNavBudget'), PiggyBank],
+      ['/app/plan', t('webCoachNavPlan'), Sparkles],
       ['/app/category-rules', t('webCoachNavRules'), Tags],
       ['/app/consents', t('shConsents'), KeyRound],
       ['/app/vault', t('vaultTitle'), FolderLock],
@@ -314,10 +332,18 @@ function Shell() {
 
       {/* Sidebar: full at >1200px, the icon rail at ≤1200px, gone at ≤768px (the tab bar takes over). */}
       <div className="sticky top-0 h-dvh max-rail:hidden">
-        <Sidebar items={nav.items} groupLabel={t('shAccount')} groupItems={nav.account} sos={sos} user={user} label={t('navMain')} />
+        <Sidebar
+          items={nav.items}
+          sections={nav.sections}
+          groupLabel={t('shAccount')}
+          groupItems={nav.account}
+          sos={sos}
+          user={user}
+          label={t('navMain')}
+        />
       </div>
       <div className="sticky top-0 hidden h-dvh max-rail:block max-tabs:hidden">
-        <Sidebar items={nav.items} groupItems={nav.account} sos={sos} user={user} label={t('navMain')} collapsed />
+        <Sidebar items={nav.items} sections={nav.sections} groupItems={nav.account} sos={sos} user={user} label={t('navMain')} collapsed />
       </div>
 
       <div className="flex min-w-0 flex-col">

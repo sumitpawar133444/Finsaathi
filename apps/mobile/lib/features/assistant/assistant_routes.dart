@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../../api/models.dart';
 
 /// Where an "open" action leads. [push] keeps the chat underneath so Back returns to it; tab screens are gone to
@@ -46,6 +48,15 @@ AssistantTarget? targetFor(ChatAction action) {
       Uri(path: '/sos', queryParameters: text is String && text.isNotEmpty ? {'text': text} : null).toString(),
       push: true,
     );
+  }
+  if (action.route == 'plan') {
+    final scenarios = action.params['scenarios'];
+    final allocate = action.params['allocate_to'];
+    final query = {
+      if (scenarios is List && scenarios.isNotEmpty) 'scenarios': jsonEncode(scenarios),
+      if (allocate is String && allocate.isNotEmpty) 'allocate_to': allocate,
+    };
+    return AssistantTarget(Uri(path: '/plan', queryParameters: query.isEmpty ? null : query).toString(), push: true);
   }
   if (action.route == 'goals') {
     final draft = GoalDraft.fromJson(action.params).toQuery();

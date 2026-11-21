@@ -127,6 +127,33 @@ intents:
       - '\bwhat\s+(am\s+i|do\s+i|i\s+am)\s+pay(ing)?\s+(for\s+)?(every|each|a|per)\s+month\b'
       - '\b(monthly|recurring)\s+(subscriptions?|charges|debits)\b'
 
+  # C7 (added 2026-11-21, config/rules/plan.yaml). A change to model: "what if I cut dining out by 30%", "what if my
+  # rent goes up by 5000", "what if I get a 10% raise". Listed before net_worth at the same priority (ties go to the
+  # first listed), above goal, afford and what_if ("what if my salary goes up" is a scenario; "what if my salary is
+  # late" keeps the what_if intent, which has no up or down words), and below investment_advice ("what if I invest
+  # more in stocks" asks for a product). The change itself is read by core/assistant/scenarios.py.
+  - name: scenario
+    priority: 66
+    keywords:
+      en: [what if i cut, what if i reduce, what if i spend less, what if i get a raise, what if i get a hike,
+           what if i get an increment, what if my rent goes up, rent goes up, rent increases, rent hike, salary hike,
+           pay hike, pay raise, salary increment]
+      hinglish: [kiraya badh, kiraya badh jaye, kharcha kam karu, kharcha kam kar du, salary badh jaye, salary badhe,
+                 increment mile, hike mile]
+      hi: [किराया बढ़, किराए में बढ़ोतरी, खर्च कम कर, कम कर दूं, कम कर दूँ, सैलरी बढ़, वेतन बढ़, वेतन वृद्धि, इंक्रीमेंट मिल]
+      mr: [भाडे वाढ, खर्च कमी कर, कमी केला तर, कमी केले तर, पगार वाढ, पगारवाढ, वाढला तर, वाढले तर]
+    patterns:
+      - '\bwhat\s+if\b.{0,60}\b(cut|cuts|reduce|lower|trim|spend\s+less)\b'
+      - '\bwhat\s+if\b.{0,30}\bspend\b.{0,20}\bless\b'
+      - '\bwhat\s+if\b.{0,60}\b(goes?\s+up|went\s+up|increases?|rises?|hiked?|raise|increment|goes?\s+down|drops?)\b'
+      - '\b(cut|reduce|lower|trim)\b.{0,40}\b\d{1,3}(\.\d+)?\s*(%|percent|per\s*cent)'
+      - '\b(rent|emi|salary|income|pay)\b.{0,30}\b(goes?\s+up|go\s+up|increases?|rises?|goes?\s+down|drops?)\s+(by|to)\b'
+      - '\b\d{1,3}(\.\d+)?\s*(%|percent)\s*(raise|hike|increment|pay\s*rise)\b'
+      - '\b(agar|maan\s+lo)\b.{0,60}\b(badh|badhe|kam)\b'
+      - '\d{1,3}\s*(%|प्रतिशत|टक्के)\s*(कम|बढ|वाढ|कमी)'
+      - '(किराया|किराए|किराये|घरभाडे|भाडे|सैलरी|वेतन|पगार|ईएमआई|ईएमआय).{0,25}(बढ|वाढ)'
+      - '(खर्च|खाने|जेवण).{0,30}(कम कर|कमी कर|कमी खर्च)'
+
   # M12. Above goal: "meri bachat kitni hai" asks what is saved, not about a goal ("बचत" is a goal keyword).
   - name: net_worth
     priority: 66

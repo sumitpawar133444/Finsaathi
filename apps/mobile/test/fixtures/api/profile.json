@@ -1,0 +1,746 @@
+{
+  "as_of": "2026-12-02",
+  "window": {
+    "from": "2026-09-01",
+    "to": "2026-11-30",
+    "months": 3
+  },
+  "data_source": {
+    "purpose": "spending_insights",
+    "template": "insights",
+    "aa_consents": 1,
+    "statement_uploads": 0
+  },
+  "income": {
+    "monthly": "92000.00",
+    "source": "computed",
+    "average_credits": "92000.00",
+    "salary_streams": [
+      {
+        "id": "9cfa4b85-9ed8-551a-8501-1b8c2845426d",
+        "label": "ACME SOFTWARE PVT LTD (synthetic)",
+        "amount": "92000.00",
+        "usual_day": 7
+      }
+    ],
+    "override": null
+  },
+  "fixed_costs": {
+    "monthly_total": "49098.00",
+    "by_category": [
+      {
+        "category": "rent",
+        "label": {
+          "en": "Rent",
+          "hi": "किराया",
+          "mr": "भाडे"
+        },
+        "amount": "23400.00",
+        "source": "user_input",
+        "items": [
+          {
+            "id": "override:rent",
+            "label": "Rent",
+            "amount": "23400.00",
+            "usual_day": null,
+            "fact_key": "override_rent"
+          }
+        ]
+      },
+      {
+        "category": "emi",
+        "label": {
+          "en": "EMI",
+          "hi": "ईएमआई",
+          "mr": "ईएमआय"
+        },
+        "amount": "14200.00",
+        "source": "computed",
+        "items": [
+          {
+            "id": "22a40e17-5d47-502f-8080-2afa098a0486",
+            "label": "DEMO HOME FINANCE LTD (synthetic)",
+            "amount": "14200.00",
+            "usual_day": 5,
+            "fact_key": "fixed_22a40e17-5d47-502f-8080-2afa098a0486"
+          }
+        ]
+      },
+      {
+        "category": "family",
+        "label": {
+          "en": "Family",
+          "hi": "परिवार",
+          "mr": "कुटुंब"
+        },
+        "amount": "8000.00",
+        "source": "computed",
+        "items": [
+          {
+            "id": "efb35e8f-dc99-54bc-8d2c-dc261910512b",
+            "label": "Vasant Deshmukh",
+            "amount": "8000.00",
+            "usual_day": 9,
+            "fact_key": "fixed_efb35e8f-dc99-54bc-8d2c-dc261910512b"
+          }
+        ]
+      },
+      {
+        "category": "utilities",
+        "label": {
+          "en": "Bills and utilities",
+          "hi": "बिल और यूटिलिटी",
+          "mr": "बिले आणि युटिलिटी"
+        },
+        "amount": "2849.00",
+        "source": "computed",
+        "items": [
+          {
+            "id": "c1c2a09b-c158-5fc1-9899-1604bb1dd113",
+            "label": "Demo Power Distribution (synthetic)",
+            "amount": "1850.00",
+            "usual_day": 12,
+            "fact_key": "fixed_c1c2a09b-c158-5fc1-9899-1604bb1dd113"
+          },
+          {
+            "id": "ceb01a03-9ec9-55dd-b739-53abecb765c4",
+            "label": "Demo Fibernet (synthetic)",
+            "amount": "999.00",
+            "usual_day": 15,
+            "fact_key": "fixed_ceb01a03-9ec9-55dd-b739-53abecb765c4"
+          }
+        ]
+      },
+      {
+        "category": "subscription",
+        "label": {
+          "en": "Subscriptions",
+          "hi": "सब्सक्रिप्शन",
+          "mr": "सबस्क्रिप्शन"
+        },
+        "amount": "649.00",
+        "source": "computed",
+        "items": [
+          {
+            "id": "248261a7-8623-5f89-acbc-56992ef1ea2b",
+            "label": "Demo Streaming (synthetic)",
+            "amount": "649.00",
+            "usual_day": 20,
+            "fact_key": "fixed_248261a7-8623-5f89-acbc-56992ef1ea2b"
+          }
+        ]
+      }
+    ]
+  },
+  "variable_spending": {
+    "monthly_total": "44066.00",
+    "by_category": [
+      {
+        "category": "credit_card",
+        "label": {
+          "en": "Credit card",
+          "hi": "क्रेडिट कार्ड",
+          "mr": "क्रेडिट कार्ड"
+        },
+        "amount": "29333.00",
+        "transactions": 3,
+        "fact_key": "variable_credit_card"
+      },
+      {
+        "category": "groceries",
+        "label": {
+          "en": "Groceries",
+          "hi": "किराना",
+          "mr": "किराणा"
+        },
+        "amount": "5400.00",
+        "transactions": 33,
+        "fact_key": "variable_groceries"
+      },
+      {
+        "category": "food",
+        "label": {
+          "en": "Food and dining",
+          "hi": "खाना और रेस्टोरेंट",
+          "mr": "जेवण आणि हॉटेल"
+        },
+        "amount": "3883.00",
+        "transactions": 25,
+        "fact_key": "variable_food"
+      },
+      {
+        "category": "transport",
+        "label": {
+          "en": "Transport",
+          "hi": "यात्रा",
+          "mr": "प्रवास"
+        },
+        "amount": "2533.00",
+        "transactions": 16,
+        "fact_key": "variable_transport"
+      },
+      {
+        "category": "shopping",
+        "label": {
+          "en": "Shopping",
+          "hi": "खरीदारी",
+          "mr": "खरेदी"
+        },
+        "amount": "1567.00",
+        "transactions": 9,
+        "fact_key": "variable_shopping"
+      },
+      {
+        "category": "health",
+        "label": {
+          "en": "Health",
+          "hi": "स्वास्थ्य",
+          "mr": "आरोग्य"
+        },
+        "amount": "1350.00",
+        "transactions": 8,
+        "fact_key": "variable_health"
+      }
+    ]
+  },
+  "free_cash": "-1164.00",
+  "emergency_fund": {
+    "liquid": "71000.00",
+    "essential_monthly": "57732.00",
+    "months": "1.23",
+    "target_months": "6.00",
+    "target_source": "user_input",
+    "target_amount": "346392.00",
+    "gap": "275392.00"
+  },
+  "debts": {
+    "monthly_emis": "14200.00",
+    "emis": [
+      {
+        "id": "22a40e17-5d47-502f-8080-2afa098a0486",
+        "lender": "DEMO HOME FINANCE LTD (synthetic)",
+        "amount": "14200.00",
+        "usual_day": 5
+      }
+    ],
+    "liabilities": [
+      {
+        "kind": "home_loan",
+        "lender": "Demo Home Finance Ltd (synthetic)",
+        "account_id": "XXXXXX5521",
+        "outstanding": "395800.00",
+        "emi": "14200.00"
+      },
+      {
+        "kind": "credit_card",
+        "lender": "Demo Card Services (synthetic)",
+        "account_id": "XXXXXX0418",
+        "outstanding": "31000.00",
+        "emi": null
+      },
+      {
+        "kind": "credit_card",
+        "lender": "Demo Bank Platinum Card (synthetic)",
+        "account_id": "XXXXXX7702",
+        "outstanding": "1500.00",
+        "emi": null
+      }
+    ],
+    "total_outstanding": "428300.00"
+  },
+  "goals": [
+    {
+      "id": "784f9fcd-7238-4fb8-a266-312950a7d23a",
+      "name": "Emergency fund",
+      "type": "emergency_fund",
+      "priority": "high",
+      "status": "active",
+      "target_amount": "150000.00",
+      "target_date": "2027-12-31",
+      "current_savings": "60000.00",
+      "monthly_contribution": "8000.00",
+      "required_monthly": "7500.00",
+      "expected_completion": "2027-12-02",
+      "on_track": true
+    },
+    {
+      "id": "7b8d0016-a70c-4a75-a32c-d490ec65dc3a",
+      "name": "Car",
+      "type": "vehicle",
+      "priority": "medium",
+      "status": "active",
+      "target_amount": "800000.00",
+      "target_date": "2028-12-31",
+      "current_savings": "120000.00",
+      "monthly_contribution": "15000.00",
+      "required_monthly": "28400.00",
+      "expected_completion": "2030-10-02",
+      "on_track": false
+    }
+  ],
+  "goal_contributions": "23000.00",
+  "net_worth": {
+    "as_of": "2026-12-02",
+    "total_assets": "502750.00",
+    "total_liabilities": "428300.00",
+    "net_worth": "74450.00",
+    "liquid": "176400.00"
+  },
+  "overrides": {
+    "emergency_fund_target_months": {
+      "value": "6.00",
+      "set_at": "2026-11-02T04:30:00+00:00"
+    },
+    "rent": {
+      "value": "23400.00",
+      "set_at": "2026-12-02T14:00:00+00:00"
+    }
+  },
+  "needs": [],
+  "rules": {
+    "source": "config/rules/profile.yaml",
+    "last_verified": "2026-11-21"
+  },
+  "facts": [
+    {
+      "key": "average_months",
+      "label": "Months averaged",
+      "value": 3,
+      "source": "saathi_config",
+      "source_ref": "config/rules/profile.yaml:average_months",
+      "observed_at": "2026-11-21"
+    },
+    {
+      "key": "average_income",
+      "label": "Average monthly income (credits that are not transfers, refunds or interest)",
+      "value": "92000.00",
+      "source": "aa:mock",
+      "source_ref": "core.signals.profile:compute_figures#average_income (3 credits over 2026-09-01..2026-11-30, accounts XXXXXXXX4521, XXXXXXXX7710 / 3 months)",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "salary_9cfa4b85-9ed8-551a-8501-1b8c2845426d",
+      "label": "Salary from ACME SOFTWARE PVT LTD (synthetic)",
+      "value": "92000.00",
+      "source": "aa:mock",
+      "source_ref": "fi_snapshot:2b41f68c-2a49-4eff-9eaf-3b90bdd7d7c5#SYN-SALARY-20261107",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "variable_credit_card",
+      "label": "Average monthly spending on credit card",
+      "value": "29333.00",
+      "source": "aa:mock",
+      "source_ref": "core.signals.profile:compute_figures#variable (3 debits over 2026-09-01..2026-11-30, accounts XXXXXXXX4521, XXXXXXXX7710 / 3 months)",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "variable_groceries",
+      "label": "Average monthly spending on groceries",
+      "value": "5400.00",
+      "source": "aa:mock",
+      "source_ref": "core.signals.profile:compute_figures#variable (33 debits over 2026-09-01..2026-11-30, accounts XXXXXXXX4521, XXXXXXXX7710 / 3 months)",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "variable_food",
+      "label": "Average monthly spending on food and dining",
+      "value": "3883.00",
+      "source": "aa:mock",
+      "source_ref": "core.signals.profile:compute_figures#variable (25 debits over 2026-09-01..2026-11-30, accounts XXXXXXXX4521, XXXXXXXX7710 / 3 months)",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "variable_transport",
+      "label": "Average monthly spending on transport",
+      "value": "2533.00",
+      "source": "aa:mock",
+      "source_ref": "core.signals.profile:compute_figures#variable (16 debits over 2026-09-01..2026-11-30, accounts XXXXXXXX4521, XXXXXXXX7710 / 3 months)",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "variable_shopping",
+      "label": "Average monthly spending on shopping",
+      "value": "1567.00",
+      "source": "aa:mock",
+      "source_ref": "core.signals.profile:compute_figures#variable (9 debits over 2026-09-01..2026-11-30, accounts XXXXXXXX4521, XXXXXXXX7710 / 3 months)",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "variable_health",
+      "label": "Average monthly spending on health",
+      "value": "1350.00",
+      "source": "aa:mock",
+      "source_ref": "core.signals.profile:compute_figures#variable (8 debits over 2026-09-01..2026-11-30, accounts XXXXXXXX4521, XXXXXXXX7710 / 3 months)",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "liquid",
+      "label": "Bank balances",
+      "value": "71000.00",
+      "source": "aa:mock",
+      "source_ref": "latest balances of accounts XXXXXXXX4521, XXXXXXXX7710",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "emi_22a40e17-5d47-502f-8080-2afa098a0486",
+      "label": "EMI to DEMO HOME FINANCE LTD (synthetic)",
+      "value": "14200.00",
+      "source": "aa:mock",
+      "source_ref": "fi_snapshot:2b41f68c-2a49-4eff-9eaf-3b90bdd7d7c5#SYN-HOME_LOAN_EMI-20261105",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "monthly_emis",
+      "label": "EMIs a month",
+      "value": "14200.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.profile:ProfileFigures.monthly_emis",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "override_rent",
+      "label": "Monthly rent you entered",
+      "value": "23400.00",
+      "source": "user_input",
+      "source_ref": "profile_overrides/rent",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "income",
+      "label": "Monthly income used",
+      "value": "92000.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.profile:compute_figures#average_income",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "fixed_22a40e17-5d47-502f-8080-2afa098a0486",
+      "label": "DEMO HOME FINANCE LTD (synthetic) (usual amount)",
+      "value": "14200.00",
+      "source": "aa:mock",
+      "source_ref": "fi_snapshot:2b41f68c-2a49-4eff-9eaf-3b90bdd7d7c5#SYN-HOME_LOAN_EMI-20261105",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "fixed_efb35e8f-dc99-54bc-8d2c-dc261910512b",
+      "label": "Vasant Deshmukh (usual amount)",
+      "value": "8000.00",
+      "source": "aa:mock",
+      "source_ref": "fi_snapshot:2b41f68c-2a49-4eff-9eaf-3b90bdd7d7c5#SYN-TO_BABA-20261109",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "fixed_c1c2a09b-c158-5fc1-9899-1604bb1dd113",
+      "label": "Demo Power Distribution (synthetic) (usual amount)",
+      "value": "1850.00",
+      "source": "aa:mock",
+      "source_ref": "fi_snapshot:2b41f68c-2a49-4eff-9eaf-3b90bdd7d7c5#SYN-ELECTRICITY-20261112",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "fixed_ceb01a03-9ec9-55dd-b739-53abecb765c4",
+      "label": "Demo Fibernet (synthetic) (usual amount)",
+      "value": "999.00",
+      "source": "aa:mock",
+      "source_ref": "fi_snapshot:2b41f68c-2a49-4eff-9eaf-3b90bdd7d7c5#SYN-BROADBAND-20261115",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "fixed_248261a7-8623-5f89-acbc-56992ef1ea2b",
+      "label": "Demo Streaming (synthetic) (usual amount)",
+      "value": "649.00",
+      "source": "aa:mock",
+      "source_ref": "fi_snapshot:2b41f68c-2a49-4eff-9eaf-3b90bdd7d7c5#SYN-STREAMING-20261120",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "fixed_total",
+      "label": "Fixed costs a month",
+      "value": "49098.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.profile:recurring debits by category",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "variable_total",
+      "label": "Variable spending a month",
+      "value": "44066.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.profile:compute_figures#variable (sum of categories)",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "essential_monthly",
+      "label": "Essential spending a month",
+      "value": "57732.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.profile:essential_spend (config/rules/profile.yaml:essential_categories)",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "free_cash",
+      "label": "Left each month (income - fixed - variable)",
+      "value": "-1164.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.profile:free_cash",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "emergency_months",
+      "label": "Months of essential spending your bank balance covers",
+      "value": "1.23",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.profile:emergency_months (bank balances / essential spending)",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "override_emergency_fund_target_months",
+      "label": "Emergency fund target (months)",
+      "value": "6.00",
+      "source": "user_input",
+      "source_ref": "profile_overrides/emergency_fund_target_months",
+      "observed_at": "2026-11-02T04:30:00+00:00"
+    },
+    {
+      "key": "emergency_fund_target",
+      "label": "Emergency fund target",
+      "value": "346392.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.profile:fund_target",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "emergency_fund_gap",
+      "label": "Still to build",
+      "value": "275392.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.profile:fund_gap",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "liability_XXXXXX5521",
+      "label": "Demo Home Finance Ltd (synthetic): outstanding",
+      "value": "395800.00",
+      "source": "bureau:mock",
+      "source_ref": "credit_reports/56bb9de0-af33-4dcf-978d-e7a91227d573#accounts/XXXXXX5521",
+      "observed_at": "2026-12-01T14:40:00+00:00"
+    },
+    {
+      "key": "liability_XXXXXX0418",
+      "label": "Demo Card Services (synthetic): outstanding",
+      "value": "31000.00",
+      "source": "bureau:mock",
+      "source_ref": "credit_reports/56bb9de0-af33-4dcf-978d-e7a91227d573#accounts/XXXXXX0418",
+      "observed_at": "2026-12-01T14:40:00+00:00"
+    },
+    {
+      "key": "liability_XXXXXX7702",
+      "label": "Demo Bank Platinum Card (synthetic): outstanding",
+      "value": "1500.00",
+      "source": "bureau:mock",
+      "source_ref": "credit_reports/56bb9de0-af33-4dcf-978d-e7a91227d573#accounts/XXXXXX7702",
+      "observed_at": "2026-12-01T14:40:00+00:00"
+    },
+    {
+      "key": "net_worth_total_assets",
+      "label": "What you own",
+      "value": "502750.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.net_worth:compute_net_worth",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "net_worth_liquid",
+      "label": "Liquid money (bank accounts and fixed deposits)",
+      "value": "176400.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.net_worth:compute_net_worth",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "net_worth_total_liabilities",
+      "label": "What you owe",
+      "value": "428300.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.net_worth:compute_net_worth",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "net_worth_net_worth",
+      "label": "Net worth (what you own - what you owe)",
+      "value": "74450.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.net_worth:compute_net_worth",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "goal_784f9fcd-7238-4fb8-a266-312950a7d23a_target_amount",
+      "label": "Target",
+      "value": "150000.00",
+      "source": "user_input",
+      "source_ref": "goals/784f9fcd-7238-4fb8-a266-312950a7d23a#target_amount",
+      "observed_at": "2026-09-05T14:30:00+00:00"
+    },
+    {
+      "key": "goal_784f9fcd-7238-4fb8-a266-312950a7d23a_target_date",
+      "label": "Target date",
+      "value": "2027-12-31",
+      "source": "user_input",
+      "source_ref": "goals/784f9fcd-7238-4fb8-a266-312950a7d23a#target_date",
+      "observed_at": "2026-09-05T14:30:00+00:00"
+    },
+    {
+      "key": "goal_784f9fcd-7238-4fb8-a266-312950a7d23a_current_savings",
+      "label": "Saved so far",
+      "value": "60000.00",
+      "source": "user_input",
+      "source_ref": "goals/784f9fcd-7238-4fb8-a266-312950a7d23a#current_savings",
+      "observed_at": "2026-09-05T14:30:00+00:00"
+    },
+    {
+      "key": "goal_784f9fcd-7238-4fb8-a266-312950a7d23a_monthly_contribution",
+      "label": "You put aside each month",
+      "value": "8000.00",
+      "source": "user_input",
+      "source_ref": "goals/784f9fcd-7238-4fb8-a266-312950a7d23a#monthly_contribution",
+      "observed_at": "2026-09-05T14:30:00+00:00"
+    },
+    {
+      "key": "goal_784f9fcd-7238-4fb8-a266-312950a7d23a_remaining",
+      "label": "Still to save",
+      "value": "90000.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:remaining",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "goal_784f9fcd-7238-4fb8-a266-312950a7d23a_progress_pct",
+      "label": "Progress (%)",
+      "value": 40,
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:progress_pct",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "goal_784f9fcd-7238-4fb8-a266-312950a7d23a_months_left",
+      "label": "Whole months left",
+      "value": 12,
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:months_left",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "goal_784f9fcd-7238-4fb8-a266-312950a7d23a_required_monthly",
+      "label": "Needed each month (rounded up to the next ₹100)",
+      "value": "7500.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:required_monthly",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "goal_784f9fcd-7238-4fb8-a266-312950a7d23a_expected_completion",
+      "label": "Expected to finish",
+      "value": "2027-12-02",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:expected_completion",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "goal_784f9fcd-7238-4fb8-a266-312950a7d23a_on_track",
+      "label": "On track",
+      "value": true,
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:on_track",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "goal_7b8d0016-a70c-4a75-a32c-d490ec65dc3a_target_amount",
+      "label": "Target",
+      "value": "800000.00",
+      "source": "user_input",
+      "source_ref": "goals/7b8d0016-a70c-4a75-a32c-d490ec65dc3a#target_amount",
+      "observed_at": "2026-10-12T15:45:00+00:00"
+    },
+    {
+      "key": "goal_7b8d0016-a70c-4a75-a32c-d490ec65dc3a_target_date",
+      "label": "Target date",
+      "value": "2028-12-31",
+      "source": "user_input",
+      "source_ref": "goals/7b8d0016-a70c-4a75-a32c-d490ec65dc3a#target_date",
+      "observed_at": "2026-10-12T15:45:00+00:00"
+    },
+    {
+      "key": "goal_7b8d0016-a70c-4a75-a32c-d490ec65dc3a_current_savings",
+      "label": "Saved so far",
+      "value": "120000.00",
+      "source": "user_input",
+      "source_ref": "goals/7b8d0016-a70c-4a75-a32c-d490ec65dc3a#current_savings",
+      "observed_at": "2026-10-12T15:45:00+00:00"
+    },
+    {
+      "key": "goal_7b8d0016-a70c-4a75-a32c-d490ec65dc3a_monthly_contribution",
+      "label": "You put aside each month",
+      "value": "15000.00",
+      "source": "user_input",
+      "source_ref": "goals/7b8d0016-a70c-4a75-a32c-d490ec65dc3a#monthly_contribution",
+      "observed_at": "2026-10-12T15:45:00+00:00"
+    },
+    {
+      "key": "goal_7b8d0016-a70c-4a75-a32c-d490ec65dc3a_remaining",
+      "label": "Still to save",
+      "value": "680000.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:remaining",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "goal_7b8d0016-a70c-4a75-a32c-d490ec65dc3a_progress_pct",
+      "label": "Progress (%)",
+      "value": 15,
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:progress_pct",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "goal_7b8d0016-a70c-4a75-a32c-d490ec65dc3a_months_left",
+      "label": "Whole months left",
+      "value": 24,
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:months_left",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "goal_7b8d0016-a70c-4a75-a32c-d490ec65dc3a_required_monthly",
+      "label": "Needed each month (rounded up to the next ₹100)",
+      "value": "28400.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:required_monthly",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "goal_7b8d0016-a70c-4a75-a32c-d490ec65dc3a_expected_completion",
+      "label": "Expected to finish",
+      "value": "2030-10-02",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:expected_completion",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "goal_7b8d0016-a70c-4a75-a32c-d490ec65dc3a_on_track",
+      "label": "On track",
+      "value": false,
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:on_track",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "goal_contributions",
+      "label": "Put towards goals each month",
+      "value": "23000.00",
+      "source": "user_input",
+      "source_ref": "goals#monthly_contribution (active goals)",
+      "observed_at": "2026-10-12T15:45:00+00:00"
+    }
+  ]
+}

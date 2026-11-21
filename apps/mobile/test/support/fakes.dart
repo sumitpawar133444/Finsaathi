@@ -644,6 +644,127 @@ class FakeSaathiApi implements SaathiApi {
     return rule['transactions_now'] as int;
   }
 
+  // --- living profile and budget plan ---
+
+  /// The profile as GET /profile returned it; edits change the overrides (and rent or income) like the server.
+  Json profileJson = fixtureMap('profile');
+  Json historyJson = fixtureMap('profile_history');
+
+  /// The plan as GET /budget returned it. Saving replaces the amounts; [budgetAfterSave] (e.g. the server's check
+  /// and warnings) is merged over the answer when set.
+  Json budgetJson = fixtureMap('budget');
+  Json? budgetAfterSave;
+
+  @override
+  Future<MoneyProfile> moneyProfile() async => MoneyProfile.fromJson(profileJson);
+
+  @override
+  Future<MoneyProfile> updateMoneyProfile(Map<String, String?> overrides) async {
+    _record('updateMoneyProfile', overrides);
+    final kept = Map<String, dynamic>.from(profileJson['overrides'] as Map);
+    for (final MapEntry(:key, :value) in overrides.entries) {
+      if (value == null) {
+        kept.remove(key);
+      } else {
+        kept[key] = {'value': value, 'set_at': '2026-12-02T15:00:00+00:00'};
+      }
+    }
+    final fixed = Map<String, dynamic>.from(profileJson['fixed_costs'] as Map);
+    final income = Map<String, dynamic>.from(profileJson['income'] as Map);
+    if (overrides['rent'] case final rent?) {
+      fixed['by_category'] = [
+        for (final row in fixtureMaps(fixed['by_category']))
+          row['category'] == 'rent' ? {...row, 'amount': rent, 'source': 'user_input'} : row,
+      ];
+    }
+    if (overrides['income'] case final monthly?) {
+      income
+        ..['monthly'] = monthly
+        ..['source'] = 'user_input';
+    }
+    profileJson = {...profileJson, 'overrides': kept, 'fixed_costs': fixed, 'income': income};
+    return MoneyProfile.fromJson(profileJson);
+  }
+
+  @override
+  Future<ProfileHistory> profileHistory() async => ProfileHistory.fromJson(historyJson);
+
+  @override
+  Future<BudgetPlan> budget() async => BudgetPlan.fromJson(budgetJson);
+
+  @override
+  Future<BudgetPlan> saveBudget(Map<String, String> amounts) async {
+    _record('saveBudget', amounts);
+    final labels = {
+      for (final row in [...fixtureMaps(budgetJson['categories']), ...fixtureMaps(budgetJson['unplanned'])])
+        row['category']: row,
+    };
+    budgetJson = {
+      ...budgetJson,
+      'source': 'user',
+      'categories': [
+        for (final MapEntry(:key, :value) in amounts.entries)
+          {...?labels[key], 'category': key, 'amount': value, 'source': 'user'},
+      ],
+      'unplanned': [
+        for (final row in fixtureMaps(budgetJson['unplanned']))
+          if (!amounts.containsKey(row['category'])) row,
+      ],
+      ...?budgetAfterSave,
+    };
+    return BudgetPlan.fromJson(budgetJson);
+  }
+
+  // --- what-if planner ---
+
+  /// Every simulate request, in order: the scenarios as sent and allocate_to.
+  final simulateRequests = <(List<Json>, String?)>[];
+  List<Json> savedScenarioRows = fixtureMaps(fixtureMap('plan_scenarios')['scenarios']);
+
+  /// Replaces the simulate answer; else rent-style changes answer with the rent fixture and the rest with dining.
+  Json? simulateJson;
+
+  @override
+  Future<PlanSimulation> simulatePlan(List<PlanScenario> scenarios, {String? allocateTo}) async {
+    final body = [for (final scenario in scenarios) scenario.toJson()];
+    simulateRequests.add((body, allocateTo));
+    _record('simulatePlan', {'scenarios': body, 'allocate_to': allocateTo});
+    final rent = scenarios.any((scenario) => scenario.type == 'fixed_cost_change');
+    return PlanSimulation.fromJson(simulateJson ?? fixtureMap(rent ? 'plan_simulate_rent' : 'plan_simulate_dining'));
+  }
+
+  @override
+  Future<List<SavedScenario>> savedScenarios() async => savedScenarioRows.map(SavedScenario.fromJson).toList();
+
+  @override
+  Future<SavedScenario> saveScenario(String name, List<PlanScenario> scenarios, {String? allocateTo}) async {
+    final row = {
+      'id': 'scenario-${savedScenarioRows.length + 1}',
+      'name': name,
+      'scenarios': [for (final scenario in scenarios) scenario.toJson()],
+      'allocate_to': allocateTo,
+      'created_at': '2026-12-02T15:00:00+00:00',
+    };
+    _record('saveScenario', row);
+    savedScenarioRows = [row, ...savedScenarioRows];
+    return SavedScenario.fromJson(row);
+  }
+
+  @override
+  Future<void> deleteScenario(String id) async {
+    _record('deleteScenario', id);
+    savedScenarioRows = [
+      for (final row in savedScenarioRows)
+        if (row['id'] != id) row,
+    ];
+  }
+
+  @override
+  Future<OnTrackPlan> goalOnTrack(String goalId) async {
+    _record('goalOnTrack', goalId);
+    return OnTrackPlan.fromJson(fixtureMap('plan_on_track'));
+  }
+
   // --- Saathi chat ---
 
   /// The fixture holding the real API's answer to each message (tool/export_fixtures.py). Other messages get the
@@ -666,6 +787,7 @@ class FakeSaathiApi implements SaathiApi {
     'What if my salary is late by 10 days?': 'assistant_what_if',
     'Which mutual fund should I buy?': 'assistant_investment_advice',
     'What am I paying for every month?': 'assistant_subscriptions',
+    'What if I cut dining out by 30%?': 'assistant_scenario',
   };
 
   /// Every message sent, in order: (text, conversation id).

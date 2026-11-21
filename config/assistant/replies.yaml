@@ -303,6 +303,80 @@ templates:
     en: "I didn't find any subscriptions in the accounts and statements you've shared. Add a statement or paste your bank SMS and I'll look again."
     hi: "आपके साझा किए खातों और स्टेटमेंट में मुझे कोई सब्सक्रिप्शन नहीं मिला। स्टेटमेंट जोड़ें या बैंक के SMS पेस्ट करें, मैं फिर से देखूँगा।"
     mr: "तुम्ही शेअर केलेल्या खात्यांमध्ये आणि स्टेटमेंटमध्ये मला एकही सबस्क्रिप्शन सापडले नाही. स्टेटमेंट जोडा किंवा बँकेचे SMS पेस्ट करा, मी पुन्हा पाहीन."
+  # C7 (config/rules/plan.yaml): "what if I cut dining out by 30%", "what if my rent goes up by 5000", "what if I get
+  # a 10% raise". Modelling from the user's own numbers, never advice. {start} is empty or scenario_from.
+  scenario_category_down:
+    en: "Modelled: {category} spending cut by {value}{start}."
+    hi: "अनुमान: {category} खर्च में {value} की कटौती{start}।"
+    mr: "अंदाज: {category} खर्चात {value} कपात{start}."
+  scenario_category_up:
+    en: "Modelled: {category} spending up by {value}{start}."
+    hi: "अनुमान: {category} खर्च में {value} की बढ़ोतरी{start}।"
+    mr: "अंदाज: {category} खर्चात {value} वाढ{start}."
+  scenario_fixed_up:
+    en: "Modelled: {item} up by {value}{start}."
+    hi: "अनुमान: {item} में {value} की बढ़ोतरी{start}।"
+    mr: "अंदाज: {item} मध्ये {value} वाढ{start}."
+  scenario_fixed_down:
+    en: "Modelled: {item} down by {value}{start}."
+    hi: "अनुमान: {item} में {value} की कमी{start}।"
+    mr: "अंदाज: {item} मध्ये {value} घट{start}."
+  scenario_fixed_new:
+    en: "Modelled: {item} of {value} a month{start}."
+    hi: "अनुमान: हर महीने {value} का {item}{start}।"
+    mr: "अंदाज: दर महिन्याला {value} {item}{start}."
+  scenario_income_up:
+    en: "Modelled: income up by {value}{start}."
+    hi: "अनुमान: आमदनी में {value} की बढ़ोतरी{start}।"
+    mr: "अंदाज: उत्पन्नात {value} वाढ{start}."
+  scenario_income_down:
+    en: "Modelled: income down by {value}{start}."
+    hi: "अनुमान: आमदनी में {value} की कमी{start}।"
+    mr: "अंदाज: उत्पन्नात {value} घट{start}."
+  scenario_income_new:
+    en: "Modelled: an income of {value} a month{start}."
+    hi: "अनुमान: हर महीने {value} की आमदनी{start}।"
+    mr: "अंदाज: दर महिन्याला {value} उत्पन्न{start}."
+  scenario_from:
+    en: " from {month}"
+    hi: ", {month} से"
+    mr: ", {month} पासून"
+  scenario_free_cash:
+    en: "Money left in {month} after spending goes from {before} to {after}."
+    hi: "{month} में खर्च के बाद बचने वाला पैसा {before} से {after} हो जाता है।"
+    mr: "{month} मध्ये खर्चानंतर उरणारे पैसे {before} वरून {after} होतात."
+  scenario_goal_earlier:
+    en: "{goal} would be reached {months} {unit} sooner, around {date}."
+    hi: "{goal} {months} {unit} पहले पूरा होगा, लगभग {date} तक।"
+    mr: "{goal} {months} {unit} आधी पूर्ण होईल, साधारण {date} पर्यंत."
+  scenario_goal_later:
+    en: "{goal} would be reached {months} {unit} later, around {date}."
+    hi: "{goal} {months} {unit} देर से पूरा होगा, लगभग {date} तक।"
+    mr: "{goal} {months} {unit} उशिरा पूर्ण होईल, साधारण {date} पर्यंत."
+  scenario_goal_same:
+    en: "Your goal dates don't move."
+    hi: "आपके लक्ष्यों की तारीख़ें नहीं बदलतीं।"
+    mr: "तुमच्या ध्येयांच्या तारखा बदलत नाहीत."
+  scenario_no_goals:
+    en: "Add a goal with a target date to see how its date would move."
+    hi: "कोई लक्ष्य तारीख़ के साथ जोड़ें, फिर देखें कि उसकी तारीख़ कैसे बदलती है।"
+    mr: "लक्ष्य तारखेसह एखादे ध्येय जोडा, मग त्याची तारीख कशी बदलते ते पहा."
+  scenario_modelling:
+    en: "This is modelling from your own numbers, not advice."
+    hi: "यह आपके अपने आंकड़ों से बना अनुमान है, सलाह नहीं।"
+    mr: "हा तुमच्याच आकड्यांवरून केलेला अंदाज आहे, सल्ला नाही."
+  scenario_ask:
+    en: "Tell me what changes and by how much, for example \"what if I cut dining out by a third\" with a percentage, or \"what if my rent goes up\" with the amount."
+    hi: "बताइए क्या बदलेगा और कितना, जैसे \"अगर मैं बाहर खाने का खर्च कम कर दूं\" के साथ प्रतिशत, या \"अगर मेरा किराया बढ़ जाए\" के साथ रकम।"
+    mr: "काय आणि किती बदलेल ते सांगा, जसे \"जर मी बाहेरच्या जेवणाचा खर्च कमी केला तर\" सोबत टक्के, किंवा \"जर माझे घरभाडे वाढले तर\" सोबत रक्कम."
+  scenario_unknown:
+    en: "I couldn't model that against your plan. Open the planner to choose a category or a payment."
+    hi: "आपके प्लान पर यह अनुमान नहीं बन पाया। कोई श्रेणी या भुगतान चुनने के लिए प्लानर खोलें।"
+    mr: "तुमच्या प्लॅनवर हा अंदाज करता आला नाही. श्रेणी किंवा पेमेंट निवडण्यासाठी प्लॅनर उघडा."
+  scenario_consent:
+    en: "To model this I need your consent to read your spending, or a statement upload. Nothing is read without it."
+    hi: "इसका अनुमान लगाने के लिए मुझे आपका खर्च पढ़ने की सहमति या एक स्टेटमेंट चाहिए। इसके बिना कुछ नहीं पढ़ा जाता।"
+    mr: "याचा अंदाज करण्यासाठी मला तुमचा खर्च वाचण्याची संमती किंवा एक स्टेटमेंट हवे. त्याशिवाय काहीही वाचले जात नाही."
 
 # Labels for actions that open a screen, by route (docs/V1_TO_V2_PARITY.md §7).
 actions:
@@ -323,6 +397,7 @@ actions:
   credit: { en: "See my credit health", hi: "मेरी क्रेडिट हेल्थ देखें", mr: "माझे क्रेडिट आरोग्य पहा" }
   what_if: { en: "Open the what-if", hi: "what-if खोलें", mr: "what-if उघडा" }
   subscriptions: { en: "See my subscriptions", hi: "मेरे सब्सक्रिप्शन देखें", mr: "माझी सबस्क्रिप्शन पहा" }
+  plan: { en: "Open the planner", hi: "प्लानर खोलें", mr: "प्लॅनर उघडा" }
 
 # Quick replies: tapping one sends its text as the next message, which must route to `intent`.
 quick_replies:
@@ -351,6 +426,9 @@ labels:
   goal_custom: { en: "Savings goal", hi: "बचत लक्ष्य", mr: "बचतीचे ध्येय" }
   # After an afford verdict, the "open afford" action shows every scenario (M11).
   afford_details: { en: "See all options", hi: "सभी विकल्प देखें", mr: "सर्व पर्याय पहा" }
+
+  month_one: { en: "month", hi: "महीना", mr: "महिना" }
+  month_many: { en: "months", hi: "महीने", mr: "महिने" }
   # Loan kinds inside loan templates (M11), by catalogue category.
   loan_personal: { en: "personal loan", hi: "पर्सनल लोन", mr: "वैयक्तिक कर्ज" }
   loan_car: { en: "car loan", hi: "कार लोन", mr: "कार कर्ज" }

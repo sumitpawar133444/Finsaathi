@@ -5,6 +5,7 @@ import type {
   Appeal,
   ApplyTo,
   AuthResult,
+  Budget,
   CaseDocument,
   CaseView,
   Cashflow,
@@ -38,15 +39,23 @@ import type {
   LoanComparison,
   Me,
   MoneyOwed,
+  MoneyProfile,
   NeedsConsent,
   NetWorth,
+  OnTrackPlan,
+  PlanSimulation,
+  PlanUnavailable,
   PolicySummary,
   PreauthStatus,
+  ProfileHistory,
+  ProfilePatch,
   Readiness,
   Recategorised,
   RuleDeleted,
   SaathiAlert,
+  SavedScenario,
   ScamSosResult,
+  ScenarioSpec,
   SimilarPreview,
   SmsIn,
   StatementImportDetail,
@@ -74,6 +83,24 @@ async function orNeedsConsent<T>(call: Promise<T>): Promise<T | NeedsConsent> {
     return await call;
   } catch (error) {
     if (error instanceof ApiError && error.status === 403 && isNeedsConsent(error.body)) return error.body;
+    throw error;
+  }
+}
+
+export function isPlanUnavailable(value: unknown): value is PlanUnavailable {
+  if (typeof value !== 'object' || value === null || 'label' in value) return false;
+  const body = value as { detail?: unknown; needs?: unknown };
+  return typeof body.detail === 'string' && Array.isArray(body.needs);
+}
+
+/** The planner's answer, or its 403 / 404 body saying what it needs first (a consent, or the user's income). */
+async function orPlanUnavailable<T>(call: Promise<T>): Promise<T | PlanUnavailable> {
+  try {
+    return await call;
+  } catch (error) {
+    if (error instanceof ApiError && (error.status === 403 || error.status === 404) && isPlanUnavailable(error.body)) {
+      return error.body;
+    }
     throw error;
   }
 }
@@ -191,6 +218,28 @@ export const api = {
   subscriptions: () => request<SubscriptionList>('GET', '/subscriptions'),
   subscriptionFeedback: (id: string, feedback: SubscriptionFeedback) =>
     request<Subscription>('PATCH', `/subscriptions/${id}`, { body: { feedback } }),
+
+  // --- the living profile and the budget plan (Coach C6) ---
+  profile: () => request<MoneyProfile>('GET', '/profile'),
+  updateProfile: (patch: ProfilePatch) => request<MoneyProfile>('PATCH', '/profile', { body: patch }),
+  profileHistory: () => request<ProfileHistory>('GET', '/profile/history'),
+  budget: () => request<Budget>('GET', '/budget'),
+  saveBudget: (categories: Array<{ category: string; amount: string }>) =>
+    request<Budget>('PUT', '/budget', { body: { categories } }),
+
+  // --- the planner and what-if simulator (Coach C7): modelling, never advice ---
+  simulatePlan: (scenarios: ScenarioSpec[], allocateTo?: string | null) =>
+    orPlanUnavailable(
+      request<PlanSimulation>('POST', '/plan/simulate', { body: { scenarios, allocate_to: allocateTo ?? undefined } }),
+    ),
+  savedScenarios: () => request<{ scenarios: SavedScenario[] }>('GET', '/plan/scenarios'),
+  saveScenario: (body: { name: string; scenarios: ScenarioSpec[]; allocate_to?: string | null }) =>
+    request<SavedScenario>('POST', '/plan/scenarios', { body }),
+  deleteScenario: (id: string) => request<void>('DELETE', `/plan/scenarios/${id}`),
+  goalOnTrack: (goalId: string, categories?: string[]) =>
+    orPlanUnavailable(
+      request<OnTrackPlan>('POST', `/plan/goals/${goalId}/on-track`, { body: categories?.length ? { categories } : {} }),
+    ),
 
   // --- transactions and learned categories (Coach C4) ---
   transactions: (query: TxnQuery = {}) =>

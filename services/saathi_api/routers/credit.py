@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 from core.clock import utcnow
 from core.credit import service
 from core.decision.credit import Scenario
+from core.profile.service import purge_snapshots
 from db.models import User
 from integrations.bureau.factory import get_bureau_provider
 from integrations.bureau.provider import BureauError, BureauProvider
@@ -91,6 +92,7 @@ def withdraw_consent(session: SessionDep, user: UserDep) -> dict[str, Any]:
     if outcome is None:
         raise HTTPException(status_code=404, detail="You haven't given consent for your credit report.")
     consent, deleted = outcome
+    purge_snapshots(session, user.id)
     return {"revoked": True, "consent": service.consent_view(consent), "deleted": deleted}
 
 

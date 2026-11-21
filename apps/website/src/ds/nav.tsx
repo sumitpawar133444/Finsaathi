@@ -58,11 +58,12 @@ export function TabBar({ items, sos, label }: { items: NavItem[]; sos?: { to: st
 }
 
 /**
- * Sidebar (§9, §10): night, 248px. Logo, the red Money SOS button (always one click away), the main items, an
- * "Account" group and the user block. `collapsed` is the 72px icon rail (≤1200px) with tooltips.
+ * Sidebar (§9, §10): night, 248px. Logo, the red Money SOS button (always one click away), the main items, optional
+ * labelled sections, an "Account" group and the user block. `collapsed` is the 72px icon rail (≤1200px) with tooltips.
  */
 export function Sidebar({
   items,
+  sections,
   groupLabel,
   groupItems,
   sos,
@@ -71,6 +72,7 @@ export function Sidebar({
   label,
 }: {
   items: NavItem[];
+  sections?: Array<{ label: string; items: NavItem[] }>;
   groupLabel?: string;
   groupItems?: NavItem[];
   sos: { to: string; label: string };
@@ -122,8 +124,18 @@ export function Sidebar({
         <Mic size={18} strokeWidth={1.8} aria-hidden />
         {!collapsed && sos.label}
       </NavLink>
-      <nav aria-label={label} className="flex flex-col gap-1">
+      <nav aria-label={label} className="flex min-h-0 flex-col gap-1 overflow-y-auto">
         {items.map(link)}
+        {sections?.map((section) => (
+          <div key={section.label} role="group" aria-label={section.label} className="flex flex-col gap-1">
+            {collapsed ? (
+              <div className="my-2 border-t border-[#1b2f58]" />
+            ) : (
+              <div className="px-3 pt-4 pb-1.5 text-xs font-semibold text-[#6f86ad]">{section.label}</div>
+            )}
+            {section.items.map(link)}
+          </div>
+        ))}
         {groupItems && groupItems.length > 0 && (
           <>
             {groupLabel && !collapsed && <div className="px-3 pt-4 pb-1.5 text-xs font-semibold text-[#6f86ad]">{groupLabel}</div>}

@@ -452,7 +452,8 @@ export type AssistantRoute =
   | 'transactions'
   | 'statements'
   | 'category_rules'
-  | 'subscriptions';
+  | 'subscriptions'
+  | 'plan';
 
 export interface ChatFact extends Evidence {
   key: string;
@@ -532,7 +533,8 @@ export type ChatCard =
   | { type: 'net_worth'; data: NetWorthCardData }
   | { type: 'credit'; data: CreditCardData }
   | { type: 'what_if'; data: WhatIfCardData }
-  | { type: 'subscriptions'; data: SubscriptionsCardData };
+  | { type: 'subscriptions'; data: SubscriptionsCardData }
+  | { type: 'scenario'; data: ScenarioCardData };
 
 export interface ChatMessage {
   id: string;
@@ -1510,4 +1512,318 @@ export interface DevClock {
   now: string;
   now_ist: string;
   offset_seconds: number;
+}
+
+// --- the living profile, the budget plan and the planner (FinSaathi Coach C6, C7) --------------------------------
+
+export interface RulesSource {
+  source: string;
+  last_verified: string;
+}
+
+/** Something the view can't show yet, and what would unlock it (a consent template, or the user's own figure). */
+export interface CoachNeed {
+  key: 'account_data' | 'income' | 'net_worth' | 'liabilities' | 'goals' | 'thirty_day' | (string & {});
+  reason: string;
+  needs_consent?: string;
+}
+
+/** `computed`: worked out from the user's data; `user_input`: the user's own figure, which wins. */
+export type ProfileFigureSource = 'computed' | 'user_input' | (string & {});
+
+export interface ProfileOverride {
+  value: string;
+  set_at: string;
+}
+
+export type ProfileOverrideKey = 'income' | 'rent' | 'emergency_fund_target_months';
+
+/** PATCH /profile: the user's own figures; null removes one so the computed figure applies again. */
+export type ProfilePatch = Partial<Record<ProfileOverrideKey, string | null>>;
+
+export interface ProfileFixedCategory {
+  category: string;
+  label: LocalisedLabel;
+  amount: string;
+  source: ProfileFigureSource;
+  items: Array<{ id: string; label: string; amount: string; usual_day: number | null; fact_key: string }>;
+}
+
+export interface ProfileVariableCategory {
+  category: string;
+  label: LocalisedLabel;
+  amount: string;
+  transactions: number;
+  fact_key: string;
+}
+
+export interface ProfileGoal {
+  id: string;
+  name: string;
+  type: GoalType | (string & {});
+  priority: GoalPriority | (string & {});
+  status: string;
+  target_amount: string;
+  target_date: string | null;
+  current_savings: string;
+  monthly_contribution: string;
+  required_monthly: string | null;
+  expected_completion: string | null;
+  on_track: boolean | null;
+}
+
+/** GET /profile: every figure computed by the server, each with a fact in `facts`. */
+export interface MoneyProfile {
+  as_of: string;
+  window: { from: string; to: string; months: number } | null;
+  data_source: { purpose: string | null; template: string | null; aa_consents: number; statement_uploads: number };
+  income: {
+    monthly: string | null;
+    source: ProfileFigureSource | null;
+    average_credits: string | null;
+    salary_streams: Array<{ id: string; label: string; amount: string; usual_day: number | null }>;
+    override: string | null;
+  };
+  fixed_costs: { monthly_total: string; by_category: ProfileFixedCategory[] };
+  variable_spending: { monthly_total: string; by_category: ProfileVariableCategory[] };
+  free_cash: string | null;
+  emergency_fund: {
+    liquid: string | null;
+    essential_monthly: string;
+    months: string | null;
+    target_months: string;
+    target_source: ProfileFigureSource;
+    target_amount: string;
+    gap: string | null;
+  };
+  debts: {
+    monthly_emis: string | null;
+    emis: Array<{ id: string; lender: string; amount: string; usual_day: number | null }>;
+    liabilities: Array<{ kind: string; lender: string; account_id: string; outstanding: string; emi: string | null }> | null;
+    total_outstanding: string | null;
+  };
+  goals: ProfileGoal[];
+  goal_contributions: string;
+  net_worth: { as_of: string; total_assets: string; total_liabilities: string; net_worth: string | null; liquid: string } | null;
+  overrides: Partial<Record<ProfileOverrideKey, ProfileOverride>>;
+  needs: CoachNeed[];
+  rules: RulesSource;
+  facts: MoneyFact[];
+}
+
+export interface ProfileChange {
+  figure: string;
+  from_month: string;
+  to_month: string;
+  before: string;
+  after: string;
+  delta: string;
+  direction: 'up' | 'down' | (string & {});
+  category: string | null;
+  text: string;
+  texts?: LocalisedLabel;
+}
+
+export interface ProfileSnapshot {
+  id: string;
+  month: string;
+  reason: 'monthly' | 'import' | 'edit' | (string & {});
+  taken_at: string;
+  fixed_costs: string;
+  variable_spending: string;
+  figures: Record<string, unknown>;
+}
+
+/** GET /profile/history: snapshots and the server's own sentences about what changed between them. */
+export interface ProfileHistory {
+  as_of: string;
+  keep_months: number;
+  snapshots: ProfileSnapshot[];
+  months: string[];
+  changes: ProfileChange[];
+  since: ProfileChange[];
+  rules: RulesSource;
+  facts: MoneyFact[];
+}
+
+export interface BudgetLine {
+  category: string;
+  label: LocalisedLabel;
+  amount: string;
+  average: string | null;
+  /** `default`: the 3-month average rounded by config; `user`: set by the user; `seed`: synthetic demo data. */
+  source: 'default' | 'user' | 'seed' | (string & {});
+  fact_key: string;
+}
+
+/** GET and PUT /budget: the plan per category and the server's check against income, fixed costs and goals. */
+export interface Budget {
+  as_of: string;
+  source: string;
+  categories: BudgetLine[];
+  unplanned: Array<{ category: string; label: LocalisedLabel; average: string }>;
+  total: string;
+  check: { income: string; fixed: string; plan: string; goal_contributions: string; left_over: string; fits: boolean } | null;
+  warnings: Array<{ code: string; fact_key: string; text: string }>;
+  needs: CoachNeed[];
+  rules: RulesSource;
+  facts: MoneyFact[];
+}
+
+export type ScenarioType =
+  | 'category_change'
+  | 'fixed_cost_change'
+  | 'income_change'
+  | 'one_off'
+  | 'contribution_change'
+  | 'pause_subscription';
+
+/** One change for POST /plan/simulate (core/decision/scenarios.py). Amounts and percents are decimal strings; months YYYY-MM. */
+export interface ScenarioSpec {
+  type: ScenarioType;
+  category?: string;
+  stream_id?: string;
+  goal_id?: string;
+  subscription_id?: string;
+  pct?: string;
+  amount?: string;
+  delta?: string;
+  from_month?: string;
+  month?: string;
+  label?: string;
+  direction?: 'expense' | 'income';
+}
+
+export interface Compared {
+  baseline: string;
+  scenario: string;
+  delta: string;
+}
+
+export interface PlanMonth {
+  month: string;
+  income: string;
+  fixed: string;
+  variable: string;
+  one_off: string;
+  paused_subscriptions: string;
+  free_cash: string;
+  goal_contributions: string;
+  unallocated: string;
+  liquid: string;
+  essential: string;
+  emergency_months: string | null;
+}
+
+export interface GoalOutcome {
+  months: number | null;
+  expected_completion: string | null;
+  on_track: boolean | null;
+  monthly_at_end: string;
+}
+
+export interface PlanGoalResult {
+  goal_id: string;
+  name: string;
+  type: string;
+  priority: string;
+  target_amount: string;
+  target_date: string | null;
+  contribution: string;
+  required_monthly: string | null;
+  baseline: GoalOutcome;
+  scenario: GoalOutcome;
+  delta_months: number | null;
+}
+
+export interface ThirtyDayRun {
+  days: Array<{ date: string; balance: string }>;
+  shortfall: { amount: string; first_date: string; lowest_date: string; lowest_balance: string } | null;
+}
+
+/** POST /plan/simulate: baseline against the scenario. Modelling from the user's own numbers, never advice. */
+export interface PlanSimulation {
+  as_of: string;
+  label: 'modelling';
+  disclosure: LocalisedLabel;
+  horizon_months: number;
+  scenarios: ScenarioSpec[];
+  allocate_to: string | null;
+  inputs: Record<string, string>;
+  summary: {
+    first_month: string;
+    last_month: string;
+    free_cash_first_month: Compared;
+    change_month: string | null;
+    free_cash_change_month: Compared;
+    emergency_months_now: Compared;
+    emergency_months_end: Compared;
+    liquid_end: Compared;
+  };
+  baseline: { months: PlanMonth[] };
+  scenario: { months: PlanMonth[] };
+  goals: PlanGoalResult[];
+  thirty_day: {
+    from: string;
+    to: string;
+    account: { masked_number: string; as_of: string };
+    baseline: ThirtyDayRun;
+    scenario: ThirtyDayRun;
+  } | null;
+  needs: CoachNeed[];
+  rules: RulesSource;
+  facts: MoneyFact[];
+}
+
+/** 403 / 404 from the planner when there is nothing to plan from; nothing was modelled. */
+export interface PlanUnavailable {
+  detail: string;
+  needs_consent?: string;
+  purpose?: string;
+  needs: CoachNeed[];
+}
+
+export interface SavedScenario {
+  id: string;
+  name: string;
+  scenarios: ScenarioSpec[];
+  allocate_to: string | null;
+  created_at: string;
+}
+
+/** POST /plan/goals/{id}/on-track: the cheapest category cuts within config caps. Modelling, never advice. */
+export interface OnTrackPlan {
+  as_of: string;
+  label: 'modelling';
+  disclosure: LocalisedLabel;
+  goal: { id: string; name: string; target_amount: string; target_date: string | null; contribution: string };
+  required_monthly: string | null;
+  needed_extra: string | null;
+  already_on_track: boolean;
+  possible: boolean;
+  candidates: string[];
+  cuts: Array<{ category: string; label: LocalisedLabel; pct: string; before: string; after: string; saving: string; cap_pct: string }>;
+  total_saving: string | null;
+  scenarios: ScenarioSpec[];
+  allocate_to: string | null;
+  goal_result: PlanGoalResult | null;
+  rules: RulesSource;
+  facts: MoneyFact[];
+}
+
+/** The chat's compact simulation (card `scenario`); its facts are on the message. */
+export interface ScenarioCardData {
+  label: 'modelling';
+  disclosure: LocalisedLabel;
+  scenarios: ScenarioSpec[];
+  summary: PlanSimulation['summary'];
+  months: Array<{ month: string; baseline: string; scenario: string }>;
+  goals: Array<{
+    goal_id: string;
+    name: string;
+    target_date: string | null;
+    baseline_completion: string | null;
+    scenario_completion: string | null;
+    delta_months: number | null;
+  }>;
 }

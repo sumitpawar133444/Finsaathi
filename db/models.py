@@ -73,6 +73,10 @@ IMPORT_STATUSES: Final = ("completed", "needs_review", "failed")
 RULE_MATCH_KINDS: Final = ("counterparty", "narration_contains", "upi_handle")
 # The user's answer to "still using it?" for a subscription (C5).
 SUBSCRIPTION_ANSWERS: Final = ("using", "not_using", "ignore")
+# Figures the user can set in their profile (C6), why a profile snapshot was taken, and who set a budget amount.
+PROFILE_OVERRIDE_KEYS: Final = ("income", "rent", "emergency_fund_target_months")
+SNAPSHOT_REASONS: Final = ("monthly", "import", "edit")
+BUDGET_SOURCES: Final = ("user", "seed")
 
 
 def _user_fk(ondelete: str = "CASCADE") -> ForeignKey:
@@ -742,6 +746,78 @@ class SubscriptionFeedback(RecordMixin, Base):
     amount: Mapped[Decimal] = mapped_column(Money(), nullable=False)
     cadence: Mapped[str] = mapped_column(String(10), nullable=False)
     yearly_cost: Mapped[Decimal] = mapped_column(Money(), nullable=False)
+
+
+# --- Profile, budget plan and saved scenarios (FinSaathi Coach C6, C7) ----------------------------------------
+
+
+class ProfileOverride(RecordMixin, Base):
+    """A figure the user set themselves (monthly income, rent, emergency-fund target in months). It replaces the
+    computed one in the profile (core/profile/service.py) and is shown as a `user_input` fact."""
+
+    __tablename__ = "profile_overrides"
+    __table_args__ = (
+        one_of("key", PROFILE_OVERRIDE_KEYS),
+        UniqueConstraint("user_id", "key"),
+        CheckConstraint("value >= 0", name="value_nonnegative"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, _user_fk(), nullable=False, index=True)
+    key: Mapped[str] = mapped_column(String(40), nullable=False)
+    value: Mapped[Decimal] = mapped_column(Money(), nullable=False)
+    set_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
+
+
+class ProfileSnapshot(RecordMixin, Base):
+    """The profile's figures at one moment (monthly, and after each statement upload), kept `snapshots.keep_months`
+    (config/rules/profile.yaml). `consent_refs` names the consents whose data it was computed from; a snapshot is
+    deleted once any of them is revoked or ends (AGENTS rule 4)."""
+
+    __tablename__ = "profile_snapshots"
+    __table_args__ = (
+        one_of("reason", SNAPSHOT_REASONS),
+        Index("ix_profile_snapshots_user_month", "user_id", "month"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, _user_fk(), nullable=False)
+    # The first day of the month the snapshot stands for.
+    month: Mapped[date] = mapped_column(Date, nullable=False)
+    reason: Mapped[str] = mapped_column(String(10), nullable=False)
+    taken_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
+    figures: Mapped[dict[str, Any]] = mapped_column(EncryptedJSON("profile_snapshots.figures"), nullable=False)
+    consent_refs: Mapped[list[str]] = mapped_column(JSONType, nullable=False, default=list)
+
+
+class BudgetPlan(RecordMixin, Base):
+    """One category of the user's monthly budget plan (C6). Without rows, the plan is the default from the profile's
+    3-month averages (config/rules/budget.yaml), computed on read and never stored."""
+
+    __tablename__ = "budget_plans"
+    __table_args__ = (
+        one_of("source", BUDGET_SOURCES),
+        UniqueConstraint("user_id", "category"),
+        CheckConstraint("amount >= 0", name="amount_nonnegative"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, _user_fk(), nullable=False, index=True)
+    category: Mapped[str] = mapped_column(String(40), nullable=False)
+    amount: Mapped[Decimal] = mapped_column(Money(), nullable=False)
+    source: Mapped[str] = mapped_column(String(10), nullable=False, default="user")
+
+
+class PlanScenario(RecordMixin, Base):
+    """A named what-if the user saved (C7): the scenario list as POST /plan/simulate takes it. The name and the list
+    are the user's own words and numbers, so both are sealed."""
+
+    __tablename__ = "plan_scenarios"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, _user_fk(), nullable=False, index=True)
+    name: Mapped[str] = mapped_column(EncryptedString("plan_scenarios.name"), nullable=False)
+    scenarios: Mapped[list[dict[str, Any]]] = mapped_column(
+        EncryptedJSON("plan_scenarios.scenarios"), nullable=False, default=list
+    )
+    # The goal freed money goes to first, when the user chose one (no FK: a deleted goal leaves the scenario as is).
+    allocate_to: Mapped[uuid.UUID | None] = mapped_column(Uuid)
 
 
 # --- Audit ledger ---------------------------------------------------------------------------------------------

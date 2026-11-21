@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 from core.config import get_settings
 from core.consent import service
 from core.consent.templates import UnknownTemplate, get_template, load_templates
+from core.profile.service import purge_snapshots
 from db.models import AAConsent, User
 from integrations.aa.factory import get_aa_provider
 from integrations.aa.provider import AAError, AAProvider, WebhookRejected
@@ -175,6 +176,7 @@ def revoke_all(session: SessionDep, user: UserDep, provider: ProviderDep) -> lis
     for consent in consents:
         outcome = service.revoke_consent(session, provider, consent, actor_user_id=user.id)
         revoked.append(ConsentRevoked(consent=consent_out(session, consent), **outcome))
+    purge_snapshots(session, user.id)
     return revoked
 
 
@@ -185,6 +187,7 @@ def revoke(consent_id: uuid.UUID, session: SessionDep, user: UserDep, provider: 
     except service.ConsentNotFound:
         raise HTTPException(status_code=404, detail="Consent not found.") from None
     outcome = service.revoke_consent(session, provider, consent, actor_user_id=user.id)
+    purge_snapshots(session, user.id)
     return ConsentRevoked(consent=consent_out(session, consent), **outcome)
 
 

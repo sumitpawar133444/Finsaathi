@@ -166,6 +166,27 @@ abstract interface class SaathiApi {
   /// Deletes the rule; returns how many transactions went back to their earlier category.
   Future<int> deleteCategoryRule(String id);
 
+  // Living profile and budget plan (Coach C6)
+  Future<MoneyProfile> moneyProfile();
+
+  /// The user's own figures: keys income, rent and emergency_fund_target_months with decimal strings; a null value
+  /// removes that figure so the worked-out one is used again.
+  Future<MoneyProfile> updateMoneyProfile(Map<String, String?> overrides);
+  Future<ProfileHistory> profileHistory();
+  Future<BudgetPlan> budget();
+
+  /// [amounts]: category to monthly amount as typed (decimal strings). The server checks the plan.
+  Future<BudgetPlan> saveBudget(Map<String, String> amounts);
+
+  // What-if planner (Coach C7). Modelling, not advice: the server works out every figure.
+  Future<PlanSimulation> simulatePlan(List<PlanScenario> scenarios, {String? allocateTo});
+  Future<List<SavedScenario>> savedScenarios();
+  Future<SavedScenario> saveScenario(String name, List<PlanScenario> scenarios, {String? allocateTo});
+  Future<void> deleteScenario(String id);
+
+  /// The cheapest category cuts (within the server's caps) that bring the goal back on track.
+  Future<OnTrackPlan> goalOnTrack(String goalId);
+
   // Saathi chat
   /// Sends [text]; without [conversationId] a new conversation starts.
   Future<SendResult> sendMessage(String text, {String? conversationId});

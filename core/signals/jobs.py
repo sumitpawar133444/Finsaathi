@@ -1,4 +1,4 @@
-"""The daily signals job: consent hygiene, readiness scores and alerts for every user.
+"""The daily signals job: consent hygiene, readiness scores, alerts and the monthly profile snapshot for every user.
 
 Run by the API's scheduler once per (fixture) day, and on demand via POST /dev/signals/run.
 """
@@ -20,6 +20,7 @@ from core.gateway.gateway import ToolGateway
 from core.gateway.registry import default_gateway
 from core.money import format_day, format_inr
 from core.orchestrator.scam_sos import scan_user
+from core.profile.service import ensure_monthly_snapshot
 from core.recover.reminders import run_recover
 from core.signals.alerts import AlertDraft, SyncResult, sync_alerts
 from core.signals.bill_shock import (
@@ -91,6 +92,8 @@ def run_signals(session: Session, now: datetime | None = None) -> RunSummary:
     gateway = default_gateway()
     for user in session.execute(select(User).order_by(User.created_at)).scalars():
         result = signals_for_user(session, user, moment, gateway)
+        # The living profile (C6): this month's snapshot, once, and none kept from a consent that has gone.
+        ensure_monthly_snapshot(session, user, moment)
         summary.users += 1
         summary.readiness_scores += 1
         summary.alerts_created += result.alerts.created

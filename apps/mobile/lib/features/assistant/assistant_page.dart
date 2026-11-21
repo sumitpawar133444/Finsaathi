@@ -14,6 +14,8 @@ import '../../state/settings.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common.dart';
 import '../../widgets/voice.dart';
+import '../coach/coach_widgets.dart' show ModellingTag;
+import '../coach/plan_page.dart' show CompareRow, CompareTable, goalMove;
 import '../coach/subscriptions_page.dart' show subscriptionStatus;
 import '../goals/goals_page.dart' show goalTypeIcon;
 import '../loans/afford_page.dart' show GoalImpactLine, VerdictBanner, scenarioTitle;
@@ -474,6 +476,10 @@ class _SaathiMessage extends StatelessWidget {
           const SizedBox(height: SaathiSpace.s),
           _SubscriptionsCardView(register: register),
         ],
+        if (message.card?.scenario case final scenario?) ...[
+          const SizedBox(height: SaathiSpace.s),
+          _ScenarioCardView(card: scenario),
+        ],
         if (message.card case final card? when _moneyCards.contains(card.type)) ...[
           const SizedBox(height: SaathiSpace.s),
           _MoneyPictureCardView(card: card),
@@ -809,6 +815,57 @@ class _SubscriptionsCardView extends StatelessWidget {
           const Divider(),
           for (final sub in register.subscriptions.take(4))
             _CardLine(label: '${sub.merchant} · ${subscriptionStatus(l10n, sub).$1}', value: formatInr(sub.amount)),
+        ],
+      ),
+    );
+  }
+}
+
+/// A what-if in brief (Coach C7): the change modelled, money left in the month it starts, and each goal's finish date
+/// without and with it. Labelled modelling, not advice; the open button leads to the planner with the change filled
+/// in, and the figures' sources are the message's facts.
+class _ScenarioCardView extends StatelessWidget {
+  const _ScenarioCardView({required this.card});
+
+  final ScenarioChatCard card;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final locale = context.localeName;
+    final summary = card.summary;
+    final month = summary.changeMonth ?? summary.firstMonth;
+    final disclosure = card.disclosure[locale] ?? card.disclosure['en'];
+    String day(String? iso) => iso == null ? l10n.coachPlanNotReached : formatDay(iso, locale);
+    return SaathiCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.tune, color: SaathiColors.cyanDark),
+              const SizedBox(width: SaathiSpace.s),
+              Expanded(child: Text(l10n.coachPlanTitle, style: Theme.of(context).textTheme.titleMedium)),
+            ],
+          ),
+          const SizedBox(height: SaathiSpace.xs),
+          const Align(alignment: AlignmentDirectional.centerStart, child: ModellingTag()),
+          const Divider(),
+          CompareTable(
+            rows: [
+              if (month != null)
+                CompareRow(
+                  l10n.coachPlanFreeCash(formatMonth(month, locale)),
+                  formatInr(summary.freeCashChangeMonth.baseline),
+                  formatInr(summary.freeCashChangeMonth.scenario),
+                ),
+              for (final goal in card.goals)
+                CompareRow(goal.name, day(goal.baselineCompletion), day(goal.scenarioCompletion)),
+            ],
+          ),
+          for (final goal in card.goals) _CardLine(label: goal.name, value: goalMove(context, goal.deltaMonths)),
+          if (disclosure != null)
+            Text(disclosure, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: SaathiColors.muted)),
         ],
       ),
     );

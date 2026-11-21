@@ -1969,7 +1969,7 @@ class ChatAction {
   final String label;
 
   /// One of sos, scam_sos, money_owed, appeal_new, hospitals, consents, alerts, readiness, help, goals, afford,
-  /// loans.
+  /// loans, subscriptions, plan.
   final String? route;
   final Json params;
   final String? reply;
@@ -2077,6 +2077,7 @@ class ChatCard {
   CreditHealth? get credit => type == 'credit' ? CreditHealth.fromJson(data) : null;
   WhatIfResult? get whatIf => type == 'what_if' ? WhatIfResult.fromJson(data) : null;
   SubscriptionRegister? get subscriptions => type == 'subscriptions' ? SubscriptionRegister.fromJson(data) : null;
+  ScenarioChatCard? get scenario => type == 'scenario' ? ScenarioChatCard.fromJson(data) : null;
 }
 
 class ChatMessage {
@@ -3107,4 +3108,854 @@ class RecategoriseResult {
   final Txn transaction;
   final int updated;
   final CategoryRule? rule;
+}
+
+// --- living profile, budget plan and what-if planner (Coach C6, C7) ---
+
+/// Something the profile or plan is missing and how to get it: [needsConsent] is a consent template to ask for.
+class CoachNeed {
+  const CoachNeed({required this.key, required this.reason, this.needsConsent});
+
+  factory CoachNeed.fromJson(Json json) => CoachNeed(
+    key: _string(json['key']) ?? '',
+    reason: _string(json['reason']) ?? '',
+    needsConsent: _string(json['needs_consent']),
+  );
+
+  /// "account_data", "income", "net_worth", "liabilities", "goals" or "thirty_day".
+  final String key;
+  final String reason;
+  final String? needsConsent;
+}
+
+/// A recurring payment inside a fixed-cost category, or a salary stream, or an EMI.
+class ProfileItem {
+  const ProfileItem({required this.id, required this.label, required this.amount, this.usualDay});
+
+  factory ProfileItem.fromJson(Json json) => ProfileItem(
+    id: _string(json['id']) ?? '',
+    label: _string(json['label'] ?? json['lender']) ?? '',
+    amount: _string(json['amount']) ?? '0',
+    usualDay: _int(json['usual_day']),
+  );
+
+  final String id;
+  final String label;
+  final String amount;
+  final int? usualDay;
+}
+
+/// A category's monthly amount in the profile: [source] "user_input" when the user's own figure wins.
+class ProfileCategory {
+  const ProfileCategory({
+    required this.category,
+    required this.labels,
+    required this.amount,
+    this.source,
+    this.transactions,
+    this.items = const [],
+  });
+
+  factory ProfileCategory.fromJson(Json json) => ProfileCategory(
+    category: _string(json['category']) ?? 'other',
+    labels: _labels(json['label']),
+    amount: _string(json['amount']) ?? '0',
+    source: _string(json['source']),
+    transactions: _int(json['transactions']),
+    items: _maps(json['items']).map(ProfileItem.fromJson).toList(),
+  );
+
+  final String category;
+  final Map<String, String> labels;
+  final String amount;
+  final String? source;
+  final int? transactions;
+  final List<ProfileItem> items;
+
+  bool get userSet => source == 'user_input';
+
+  String nameIn(String locale) => categoryName(category, labels, locale);
+}
+
+/// A loan or card from the credit report: what is still owed.
+class ProfileLiability {
+  const ProfileLiability({
+    required this.kind,
+    required this.lender,
+    required this.outstanding,
+    this.accountId,
+    this.emi,
+  });
+
+  factory ProfileLiability.fromJson(Json json) => ProfileLiability(
+    kind: _string(json['kind']) ?? '',
+    lender: _string(json['lender']) ?? '',
+    accountId: _string(json['account_id']),
+    outstanding: _string(json['outstanding']) ?? '0',
+    emi: _string(json['emi']),
+  );
+
+  final String kind;
+  final String lender;
+  final String? accountId;
+  final String outstanding;
+  final String? emi;
+}
+
+/// A goal in the profile with the server's required monthly amount and expected finish.
+class ProfileGoal {
+  const ProfileGoal({
+    required this.id,
+    required this.name,
+    required this.targetAmount,
+    this.type,
+    this.priority,
+    this.status,
+    this.targetDate,
+    this.currentSavings,
+    this.monthlyContribution,
+    this.requiredMonthly,
+    this.expectedCompletion,
+    this.onTrack,
+  });
+
+  factory ProfileGoal.fromJson(Json json) => ProfileGoal(
+    id: '${json['id']}',
+    name: _string(json['name']) ?? '',
+    type: _string(json['type']),
+    priority: _string(json['priority']),
+    status: _string(json['status']),
+    targetAmount: _string(json['target_amount']) ?? '0',
+    targetDate: _string(json['target_date']),
+    currentSavings: _string(json['current_savings']),
+    monthlyContribution: _string(json['monthly_contribution']),
+    requiredMonthly: _string(json['required_monthly']),
+    expectedCompletion: _string(json['expected_completion']),
+    onTrack: json['on_track'] as bool?,
+  );
+
+  final String id;
+  final String name;
+  final String? type;
+  final String? priority;
+  final String? status;
+  final String targetAmount;
+  final String? targetDate;
+  final String? currentSavings;
+  final String? monthlyContribution;
+  final String? requiredMonthly;
+  final String? expectedCompletion;
+  final bool? onTrack;
+}
+
+/// GET /profile (and PATCH /profile): the living financial profile, each figure with a fact.
+class MoneyProfile {
+  const MoneyProfile({
+    required this.fixed,
+    required this.variable,
+    required this.salaryStreams,
+    required this.emis,
+    required this.liabilities,
+    required this.goals,
+    required this.overrides,
+    required this.needs,
+    required this.facts,
+    this.asOf,
+    this.windowMonths,
+    this.income,
+    this.incomeSource,
+    this.fixedTotal,
+    this.variableTotal,
+    this.freeCash,
+    this.liquid,
+    this.essentialMonthly,
+    this.emergencyMonths,
+    this.targetMonths,
+    this.targetSource,
+    this.targetAmount,
+    this.emergencyGap,
+    this.monthlyEmis,
+    this.totalOutstanding,
+    this.goalContributions,
+    this.totalAssets,
+    this.totalLiabilities,
+    this.netWorth,
+    this.rulesSource,
+    this.rulesLastVerified,
+  });
+
+  factory MoneyProfile.fromJson(Json json) {
+    final income = _map(json['income']);
+    final fixed = _map(json['fixed_costs']);
+    final variable = _map(json['variable_spending']);
+    final fund = _map(json['emergency_fund']);
+    final debts = _map(json['debts']);
+    final worth = json['net_worth'] is Map ? _map(json['net_worth']) : null;
+    final rules = _map(json['rules']);
+    return MoneyProfile(
+      asOf: _string(json['as_of']),
+      windowMonths: _int(_map(json['window'])['months']),
+      income: _string(income['monthly']),
+      incomeSource: _string(income['source']),
+      salaryStreams: _maps(income['salary_streams']).map(ProfileItem.fromJson).toList(),
+      fixedTotal: _string(fixed['monthly_total']),
+      fixed: _maps(fixed['by_category']).map(ProfileCategory.fromJson).toList(),
+      variableTotal: _string(variable['monthly_total']),
+      variable: _maps(variable['by_category']).map(ProfileCategory.fromJson).toList(),
+      freeCash: _string(json['free_cash']),
+      liquid: _string(fund['liquid']),
+      essentialMonthly: _string(fund['essential_monthly']),
+      emergencyMonths: _string(fund['months']),
+      targetMonths: _string(fund['target_months']),
+      targetSource: _string(fund['target_source']),
+      targetAmount: _string(fund['target_amount']),
+      emergencyGap: _string(fund['gap']),
+      monthlyEmis: _string(debts['monthly_emis']),
+      emis: _maps(debts['emis']).map(ProfileItem.fromJson).toList(),
+      liabilities: _maps(debts['liabilities']).map(ProfileLiability.fromJson).toList(),
+      totalOutstanding: _string(debts['total_outstanding']),
+      goals: _maps(json['goals']).map(ProfileGoal.fromJson).toList(),
+      goalContributions: _string(json['goal_contributions']),
+      totalAssets: _string(worth?['total_assets']),
+      totalLiabilities: _string(worth?['total_liabilities']),
+      netWorth: _string(worth?['net_worth']),
+      overrides: {
+        for (final MapEntry(:key, :value) in _map(json['overrides']).entries)
+          if (value is Map && value['value'] != null) key: '${value['value']}',
+      },
+      needs: _maps(json['needs']).map(CoachNeed.fromJson).toList(),
+      rulesSource: _string(rules['source']),
+      rulesLastVerified: _string(rules['last_verified']),
+      facts: _facts(json['facts']),
+    );
+  }
+
+  final String? asOf;
+  final int? windowMonths;
+
+  /// Null while FinSaathi doesn't know the income.
+  final String? income;
+
+  /// "computed" or "user_input".
+  final String? incomeSource;
+  final List<ProfileItem> salaryStreams;
+  final String? fixedTotal;
+  final List<ProfileCategory> fixed;
+  final String? variableTotal;
+  final List<ProfileCategory> variable;
+  final String? freeCash;
+  final String? liquid;
+  final String? essentialMonthly;
+
+  /// Months of essential spending the bank balance covers, as a decimal string ("1.23").
+  final String? emergencyMonths;
+  final String? targetMonths;
+  final String? targetSource;
+  final String? targetAmount;
+  final String? emergencyGap;
+  final String? monthlyEmis;
+  final List<ProfileItem> emis;
+  final List<ProfileLiability> liabilities;
+  final String? totalOutstanding;
+  final List<ProfileGoal> goals;
+  final String? goalContributions;
+  final String? totalAssets;
+  final String? totalLiabilities;
+  final String? netWorth;
+
+  /// The user's own figures: income, rent and emergency_fund_target_months, as decimal strings.
+  final Map<String, String> overrides;
+  final List<CoachNeed> needs;
+  final String? rulesSource;
+  final String? rulesLastVerified;
+  final List<ChatFact> facts;
+
+  bool get hasNetWorth => netWorth != null;
+}
+
+/// A change between two profile snapshots, worded by the server in each language.
+class ProfileChange {
+  const ProfileChange({
+    required this.figure,
+    required this.text,
+    required this.texts,
+    this.fromMonth,
+    this.toMonth,
+    this.delta,
+    this.direction,
+    this.category,
+  });
+
+  factory ProfileChange.fromJson(Json json) => ProfileChange(
+    figure: _string(json['figure']) ?? '',
+    fromMonth: _string(json['from_month']),
+    toMonth: _string(json['to_month']),
+    delta: _string(json['delta']),
+    direction: _string(json['direction']),
+    category: _string(json['category']),
+    text: _string(json['text']) ?? '',
+    texts: _labels(json['texts']),
+  );
+
+  final String figure;
+  final String? fromMonth;
+  final String? toMonth;
+  final String? delta;
+
+  /// "up" or "down".
+  final String? direction;
+  final String? category;
+  final String text;
+  final Map<String, String> texts;
+
+  String textIn(String locale) => texts[locale] ?? text;
+}
+
+/// A profile snapshot: taken monthly ("monthly"), after an edit ("edit") or after an upload ("import").
+class ProfileSnapshot {
+  const ProfileSnapshot({
+    required this.id,
+    required this.month,
+    required this.reason,
+    this.takenAt,
+    this.income,
+    this.fixedCosts,
+    this.variableSpending,
+    this.emergencyMonths,
+  });
+
+  factory ProfileSnapshot.fromJson(Json json) {
+    final figures = _map(json['figures']);
+    return ProfileSnapshot(
+      id: '${json['id']}',
+      month: _string(json['month']) ?? '',
+      reason: _string(json['reason']) ?? '',
+      takenAt: _time(json['taken_at']),
+      income: _string(figures['income']),
+      fixedCosts: _string(json['fixed_costs']),
+      variableSpending: _string(json['variable_spending']),
+      emergencyMonths: _string(figures['emergency_fund_months']),
+    );
+  }
+
+  final String id;
+
+  /// YYYY-MM.
+  final String month;
+  final String reason;
+  final DateTime? takenAt;
+  final String? income;
+  final String? fixedCosts;
+  final String? variableSpending;
+  final String? emergencyMonths;
+}
+
+/// GET /profile/history: the snapshots and what changed between them.
+class ProfileHistory {
+  const ProfileHistory({required this.snapshots, required this.changes, required this.facts});
+
+  factory ProfileHistory.fromJson(Json json) => ProfileHistory(
+    snapshots: _maps(json['snapshots']).map(ProfileSnapshot.fromJson).toList(),
+    changes: _maps(json['changes']).map(ProfileChange.fromJson).toList(),
+    facts: _facts(json['facts']),
+  );
+
+  final List<ProfileSnapshot> snapshots;
+  final List<ProfileChange> changes;
+  final List<ChatFact> facts;
+}
+
+/// One category of the budget plan; [amount] is null for a category with spending but no plan yet.
+class BudgetLine {
+  const BudgetLine({required this.category, required this.labels, this.amount, this.average, this.source});
+
+  factory BudgetLine.fromJson(Json json) => BudgetLine(
+    category: _string(json['category']) ?? 'other',
+    labels: _labels(json['label']),
+    amount: _string(json['amount']),
+    average: _string(json['average']),
+    source: _string(json['source']),
+  );
+
+  final String category;
+  final Map<String, String> labels;
+  final String? amount;
+  final String? average;
+  final String? source;
+
+  String nameIn(String locale) => categoryName(category, labels, locale);
+}
+
+/// A server warning on the plan, e.g. code "plan_over_income" with its amount in the fact [factKey].
+class BudgetWarning {
+  const BudgetWarning({required this.code, required this.text, this.factKey});
+
+  factory BudgetWarning.fromJson(Json json) => BudgetWarning(
+    code: _string(json['code']) ?? '',
+    text: _string(json['text']) ?? '',
+    factKey: _string(json['fact_key']),
+  );
+
+  final String code;
+  final String text;
+  final String? factKey;
+}
+
+/// GET /budget and PUT /budget: the monthly plan per category, checked by the server against income, fixed costs
+/// and goal contributions.
+class BudgetPlan {
+  const BudgetPlan({
+    required this.categories,
+    required this.unplanned,
+    required this.warnings,
+    required this.needs,
+    required this.facts,
+    this.asOf,
+    this.source,
+    this.total,
+    this.income,
+    this.fixed,
+    this.plan,
+    this.goalContributions,
+    this.leftOver,
+    this.fits,
+    this.rulesSource,
+    this.rulesLastVerified,
+  });
+
+  factory BudgetPlan.fromJson(Json json) {
+    final check = _map(json['check']);
+    final rules = _map(json['rules']);
+    return BudgetPlan(
+      asOf: _string(json['as_of']),
+      source: _string(json['source']),
+      categories: _maps(json['categories']).map(BudgetLine.fromJson).toList(),
+      unplanned: _maps(json['unplanned']).map(BudgetLine.fromJson).toList(),
+      total: _string(json['total']),
+      income: _string(check['income']),
+      fixed: _string(check['fixed']),
+      plan: _string(check['plan']),
+      goalContributions: _string(check['goal_contributions']),
+      leftOver: _string(check['left_over']),
+      fits: check['fits'] as bool?,
+      warnings: _maps(json['warnings']).map(BudgetWarning.fromJson).toList(),
+      needs: _maps(json['needs']).map(CoachNeed.fromJson).toList(),
+      rulesSource: _string(rules['source']),
+      rulesLastVerified: _string(rules['last_verified']),
+      facts: _facts(json['facts']),
+    );
+  }
+
+  final String? asOf;
+
+  /// "seed" (from the 3-month averages) or "user".
+  final String? source;
+  final List<BudgetLine> categories;
+  final List<BudgetLine> unplanned;
+  final String? total;
+  final String? income;
+  final String? fixed;
+  final String? plan;
+  final String? goalContributions;
+  final String? leftOver;
+  final bool? fits;
+  final List<BudgetWarning> warnings;
+  final List<CoachNeed> needs;
+  final String? rulesSource;
+  final String? rulesLastVerified;
+  final List<ChatFact> facts;
+
+  ChatFact? fact(String? key) => facts.where((fact) => fact.key == key).firstOrNull;
+}
+
+/// One change to model (POST /plan/simulate): [type] is category_change, fixed_cost_change, income_change, one_off,
+/// contribution_change or pause_subscription, and [params] its parameters exactly as the API takes them (amounts
+/// and percentages as decimal strings, months as YYYY-MM). The server does all the maths.
+class PlanScenario {
+  const PlanScenario(this.type, [this.params = const {}]);
+
+  factory PlanScenario.fromJson(Json json) => PlanScenario(_string(json['type']) ?? '', {
+    for (final MapEntry(:key, :value) in json.entries)
+      if (key != 'type' && value != null) key: '$value',
+  });
+
+  final String type;
+  final Map<String, String> params;
+
+  String? operator [](String key) => params[key];
+
+  Json toJson() => {'type': type, ...params};
+}
+
+/// A figure without and with the changes, and the difference, as the server worked them out.
+class PlanCompare {
+  const PlanCompare({this.baseline, this.scenario, this.delta});
+
+  factory PlanCompare.fromJson(Object? value) {
+    final json = _map(value);
+    return PlanCompare(
+      baseline: _string(json['baseline']),
+      scenario: _string(json['scenario']),
+      delta: _string(json['delta']),
+    );
+  }
+
+  final String? baseline;
+  final String? scenario;
+  final String? delta;
+}
+
+/// The month-by-month summary of a simulation.
+class PlanSummary {
+  const PlanSummary({
+    required this.freeCashFirstMonth,
+    required this.freeCashChangeMonth,
+    required this.emergencyMonthsNow,
+    required this.emergencyMonthsEnd,
+    required this.liquidEnd,
+    this.firstMonth,
+    this.lastMonth,
+    this.changeMonth,
+  });
+
+  factory PlanSummary.fromJson(Json json) => PlanSummary(
+    firstMonth: _string(json['first_month']),
+    lastMonth: _string(json['last_month']),
+    changeMonth: _string(json['change_month']),
+    freeCashFirstMonth: PlanCompare.fromJson(json['free_cash_first_month']),
+    freeCashChangeMonth: PlanCompare.fromJson(json['free_cash_change_month']),
+    emergencyMonthsNow: PlanCompare.fromJson(json['emergency_months_now']),
+    emergencyMonthsEnd: PlanCompare.fromJson(json['emergency_months_end']),
+    liquidEnd: PlanCompare.fromJson(json['liquid_end']),
+  );
+
+  final String? firstMonth;
+  final String? lastMonth;
+
+  /// The first month the changes touch.
+  final String? changeMonth;
+  final PlanCompare freeCashFirstMonth;
+  final PlanCompare freeCashChangeMonth;
+  final PlanCompare emergencyMonthsNow;
+  final PlanCompare emergencyMonthsEnd;
+  final PlanCompare liquidEnd;
+}
+
+/// When a goal is reached under one projection; [expectedCompletion] null when not within the horizon.
+class GoalOutcome {
+  const GoalOutcome({this.months, this.expectedCompletion, this.onTrack, this.monthlyAtEnd});
+
+  factory GoalOutcome.fromJson(Object? value) {
+    final json = _map(value);
+    return GoalOutcome(
+      months: _int(json['months']),
+      expectedCompletion: _string(json['expected_completion']),
+      onTrack: json['on_track'] as bool?,
+      monthlyAtEnd: _string(json['monthly_at_end']),
+    );
+  }
+
+  final int? months;
+  final String? expectedCompletion;
+  final bool? onTrack;
+  final String? monthlyAtEnd;
+}
+
+/// A goal without and with the changes: its finish date and how many months it moves ([deltaMonths]).
+class PlanGoalResult {
+  const PlanGoalResult({
+    required this.goalId,
+    required this.name,
+    required this.baseline,
+    required this.scenario,
+    this.type,
+    this.targetAmount,
+    this.targetDate,
+    this.contribution,
+    this.requiredMonthly,
+    this.deltaMonths,
+  });
+
+  factory PlanGoalResult.fromJson(Json json) => PlanGoalResult(
+    goalId: _string(json['goal_id']) ?? '',
+    name: _string(json['name']) ?? '',
+    type: _string(json['type']),
+    targetAmount: _string(json['target_amount']),
+    targetDate: _string(json['target_date']),
+    contribution: _string(json['contribution']),
+    requiredMonthly: _string(json['required_monthly']),
+    baseline: GoalOutcome.fromJson(json['baseline']),
+    scenario: GoalOutcome.fromJson(json['scenario']),
+    deltaMonths: _int(json['delta_months']),
+  );
+
+  final String goalId;
+  final String name;
+  final String? type;
+  final String? targetAmount;
+  final String? targetDate;
+  final String? contribution;
+  final String? requiredMonthly;
+  final GoalOutcome baseline;
+  final GoalOutcome scenario;
+
+  /// Positive: later; negative: sooner.
+  final int? deltaMonths;
+}
+
+/// The money the bank balance runs short by within the next 30 days.
+class PlanShortfall {
+  const PlanShortfall({required this.amount, this.firstDate, this.lowestDate, this.lowestBalance});
+
+  factory PlanShortfall.fromJson(Json json) => PlanShortfall(
+    amount: _string(json['amount']) ?? '0',
+    firstDate: _string(json['first_date']),
+    lowestDate: _string(json['lowest_date']),
+    lowestBalance: _string(json['lowest_balance']),
+  );
+
+  final String amount;
+  final String? firstDate;
+  final String? lowestDate;
+  final String? lowestBalance;
+}
+
+/// The 30-day day-by-day view's shortfalls without and with the changes.
+class PlanThirtyDay {
+  const PlanThirtyDay({this.from, this.to, this.maskedNumber, this.baselineShortfall, this.scenarioShortfall});
+
+  factory PlanThirtyDay.fromJson(Json json) {
+    PlanShortfall? shortfall(Object? side) {
+      final value = _map(side)['shortfall'];
+      return value is Map ? PlanShortfall.fromJson(_map(value)) : null;
+    }
+
+    return PlanThirtyDay(
+      from: _string(json['from']),
+      to: _string(json['to']),
+      maskedNumber: _string(_map(json['account'])['masked_number']),
+      baselineShortfall: shortfall(json['baseline']),
+      scenarioShortfall: shortfall(json['scenario']),
+    );
+  }
+
+  final String? from;
+  final String? to;
+  final String? maskedNumber;
+  final PlanShortfall? baselineShortfall;
+  final PlanShortfall? scenarioShortfall;
+}
+
+/// The server's "this is modelling, not advice" wording in each language.
+Map<String, String> _disclosure(Object? value) => _labels(value);
+
+/// POST /plan/simulate: baseline against the combined changes. Always labelled modelling, never advice.
+class PlanSimulation {
+  const PlanSimulation({
+    required this.scenarios,
+    required this.summary,
+    required this.goals,
+    required this.disclosure,
+    required this.needs,
+    required this.facts,
+    this.asOf,
+    this.label,
+    this.horizonMonths,
+    this.allocateTo,
+    this.thirtyDay,
+  });
+
+  factory PlanSimulation.fromJson(Json json) => PlanSimulation(
+    asOf: _string(json['as_of']),
+    label: _string(json['label']),
+    disclosure: _disclosure(json['disclosure']),
+    horizonMonths: _int(json['horizon_months']),
+    scenarios: _maps(json['scenarios']).map(PlanScenario.fromJson).toList(),
+    allocateTo: _string(json['allocate_to']),
+    summary: PlanSummary.fromJson(_map(json['summary'])),
+    goals: _maps(json['goals']).map(PlanGoalResult.fromJson).toList(),
+    thirtyDay: json['thirty_day'] is Map ? PlanThirtyDay.fromJson(_map(json['thirty_day'])) : null,
+    needs: _maps(json['needs']).map(CoachNeed.fromJson).toList(),
+    facts: _facts(json['facts']),
+  );
+
+  final String? asOf;
+
+  /// "modelling".
+  final String? label;
+  final Map<String, String> disclosure;
+  final int? horizonMonths;
+  final List<PlanScenario> scenarios;
+  final String? allocateTo;
+  final PlanSummary summary;
+  final List<PlanGoalResult> goals;
+  final PlanThirtyDay? thirtyDay;
+  final List<CoachNeed> needs;
+  final List<ChatFact> facts;
+}
+
+/// A named set of changes the user kept (POST/GET /plan/scenarios).
+class SavedScenario {
+  const SavedScenario({required this.id, required this.name, required this.scenarios, this.allocateTo, this.createdAt});
+
+  factory SavedScenario.fromJson(Json json) => SavedScenario(
+    id: '${json['id']}',
+    name: _string(json['name']) ?? '',
+    scenarios: _maps(json['scenarios']).map(PlanScenario.fromJson).toList(),
+    allocateTo: _string(json['allocate_to']),
+    createdAt: _time(json['created_at']),
+  );
+
+  final String id;
+  final String name;
+  final List<PlanScenario> scenarios;
+  final String? allocateTo;
+  final DateTime? createdAt;
+}
+
+/// One modelled category cut of the on-track planner, within the cap from config.
+class PlanCut {
+  const PlanCut({
+    required this.category,
+    required this.labels,
+    required this.pct,
+    this.before,
+    this.after,
+    this.saving,
+    this.capPct,
+  });
+
+  factory PlanCut.fromJson(Json json) => PlanCut(
+    category: _string(json['category']) ?? '',
+    labels: _labels(json['label']),
+    pct: _string(json['pct']) ?? '0',
+    before: _string(json['before']),
+    after: _string(json['after']),
+    saving: _string(json['saving']),
+    capPct: _string(json['cap_pct']),
+  );
+
+  final String category;
+  final Map<String, String> labels;
+  final String pct;
+  final String? before;
+  final String? after;
+  final String? saving;
+  final String? capPct;
+
+  String nameIn(String locale) => categoryName(category, labels, locale);
+}
+
+/// POST /plan/goals/{id}/on-track: the cheapest category cuts that bring a goal back on track. Modelling, not
+/// advice.
+class OnTrackPlan {
+  const OnTrackPlan({
+    required this.goalId,
+    required this.goalName,
+    required this.cuts,
+    required this.scenarios,
+    required this.disclosure,
+    required this.facts,
+    this.label,
+    this.targetDate,
+    this.requiredMonthly,
+    this.neededExtra,
+    this.alreadyOnTrack = false,
+    this.possible = false,
+    this.totalSaving,
+    this.allocateTo,
+    this.result,
+  });
+
+  factory OnTrackPlan.fromJson(Json json) {
+    final goal = _map(json['goal']);
+    return OnTrackPlan(
+      label: _string(json['label']),
+      disclosure: _disclosure(json['disclosure']),
+      goalId: _string(goal['id']) ?? '',
+      goalName: _string(goal['name']) ?? '',
+      targetDate: _string(goal['target_date']),
+      requiredMonthly: _string(json['required_monthly']),
+      neededExtra: _string(json['needed_extra']),
+      alreadyOnTrack: json['already_on_track'] as bool? ?? false,
+      possible: json['possible'] as bool? ?? false,
+      cuts: _maps(json['cuts']).map(PlanCut.fromJson).toList(),
+      totalSaving: _string(json['total_saving']),
+      scenarios: _maps(json['scenarios']).map(PlanScenario.fromJson).toList(),
+      allocateTo: _string(json['allocate_to']),
+      result: json['goal_result'] is Map ? PlanGoalResult.fromJson(_map(json['goal_result'])) : null,
+      facts: _facts(json['facts']),
+    );
+  }
+
+  final String? label;
+  final Map<String, String> disclosure;
+  final String goalId;
+  final String goalName;
+  final String? targetDate;
+  final String? requiredMonthly;
+  final String? neededExtra;
+  final bool alreadyOnTrack;
+
+  /// False when even the capped cuts don't fully close the gap.
+  final bool possible;
+  final List<PlanCut> cuts;
+  final String? totalSaving;
+  final List<PlanScenario> scenarios;
+  final String? allocateTo;
+  final PlanGoalResult? result;
+  final List<ChatFact> facts;
+}
+
+/// A goal on the chat's scenario card: the finish date without and with the change.
+class ScenarioGoalLine {
+  const ScenarioGoalLine({
+    required this.goalId,
+    required this.name,
+    this.targetDate,
+    this.baselineCompletion,
+    this.scenarioCompletion,
+    this.deltaMonths,
+  });
+
+  factory ScenarioGoalLine.fromJson(Json json) => ScenarioGoalLine(
+    goalId: _string(json['goal_id']) ?? '',
+    name: _string(json['name']) ?? '',
+    targetDate: _string(json['target_date']),
+    baselineCompletion: _string(json['baseline_completion']),
+    scenarioCompletion: _string(json['scenario_completion']),
+    deltaMonths: _int(json['delta_months']),
+  );
+
+  final String goalId;
+  final String name;
+  final String? targetDate;
+  final String? baselineCompletion;
+  final String? scenarioCompletion;
+  final int? deltaMonths;
+}
+
+/// The chat card of type "scenario": the change modelled, free cash and each goal's date. Modelling, not advice.
+class ScenarioChatCard {
+  const ScenarioChatCard({
+    required this.scenarios,
+    required this.summary,
+    required this.goals,
+    required this.disclosure,
+    this.label,
+  });
+
+  factory ScenarioChatCard.fromJson(Json json) => ScenarioChatCard(
+    label: _string(json['label']),
+    disclosure: _disclosure(json['disclosure']),
+    scenarios: _maps(json['scenarios']).map(PlanScenario.fromJson).toList(),
+    summary: PlanSummary.fromJson(_map(json['summary'])),
+    goals: _maps(json['goals']).map(ScenarioGoalLine.fromJson).toList(),
+  );
+
+  final String? label;
+  final Map<String, String> disclosure;
+  final List<PlanScenario> scenarios;
+  final PlanSummary summary;
+  final List<ScenarioGoalLine> goals;
 }
