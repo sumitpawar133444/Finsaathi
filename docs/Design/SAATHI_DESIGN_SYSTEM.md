@@ -181,13 +181,13 @@ Money SOS must be usable even if the user skips linking accounts.
 ## 9. Signed-in app shell
 
 ### Web (`/app`)
-- **Sidebar (248px, night):** logo · red **Money SOS** button (always one click away) · Home, Cases, Alerts (count), Family, Money back · group label "Account" · Data and consents, Settings, Help · user block at the bottom (name + plan).
+- **Sidebar (248px, night):** logo · **Money SOS** button (raised night button with the red mic chip; always one click away) · primary: Home, Ask Saathi, Alerts (quiet count), Cases, Family · collapsible sections with small uppercase labels: **Money** (Insights, Transactions, Subscriptions, Statements; open by default), **Planning** (Goals, Budget, What if, Money profile, Monthly review), **Borrow & recover** (Compare loans, Money back). Open/closed state is remembered (`saathi.nav.sections`) and the section holding the current page opens itself, so the default view fits a 768px-tall window. Rows are 36px, 14px medium labels, 18px icons; the active row has a soft cyan tint, a cyan icon and a 3px cyan accent. The list scrolls with a thin scrollbar that only shows on hover and a soft bottom fade. · user card at the bottom (name + city) opens the account menu: Settings, Data and consents, Language, Help and support, Log out.
 - **Top bar (68px, surface, bottom hairline):** breadcrumb · search "Search or jump to…" with a `Ctrl K` / `⌘K` hint (opens a command palette: pages, cases, actions like "Start Money SOS") · **Acting for** switcher (You / family members; changes whose data the app shows and is reflected in a night pill on case pages) · language · notifications bell with unread dot (opens a right-side drawer of alerts) · avatar (opens the profile menu).
 - **Profile menu:** name and masked phone, Settings, Data and consents, Language, Help and support, Log out (red, separated).
 - **First-run home:** "Welcome to Saathi, Rahul", setup checklist panel with progress (verify number ✓, link accounts, add family), readiness empty state ("Link accounts to see your score"), and a night banner "Money SOS works right away".
 - **Returning home:** the v1 dashboard (`web/dashboard`).
 - **Session:** idle timeout after 15 minutes shows "You've been signed out to keep your account safe" with a "Log in again" button.
-- **≤1200px:** sidebar collapses to icons (72px) with tooltips. **≤768px:** sidebar becomes a bottom tab bar (Home, Alerts, Family, Money back) with SOS as a floating red button, matching the mobile app.
+- **≤1200px:** sidebar collapses to icons (72px): every page as an icon with a floating tooltip, sections separated by hairlines, the user card's menu opening to the right. **≤768px:** sidebar becomes a bottom tab bar (Home, Alerts, Family, More) with SOS as a floating red button; More opens a sheet with the remaining pages grouped like the sidebar (including Money back and the account pages).
 
 ### Mobile app
 Tab bar as v1 (Home, Alerts, Family, Money back). Profile, settings, consents and help open from the avatar on Home. The acting-for switcher appears on SOS and case screens.

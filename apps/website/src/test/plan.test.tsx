@@ -273,6 +273,7 @@ describe('what if', () => {
     const user = userEvent.setup();
     const { router } = renderAt('/app');
     const [sidebar] = await screen.findAllByRole('navigation', { name: 'Main' });
+    await user.click(within(sidebar).getByRole('button', { name: 'Planning' }));
     expect(within(sidebar).getByRole('link', { name: 'What if' })).toHaveAttribute('href', '/app/plan');
     await user.keyboard('{Control>}k{/Control}');
     const pages = within(screen.getByRole('dialog', { name: 'Search or jump to…' })).getByRole('group', { name: 'Pages' });

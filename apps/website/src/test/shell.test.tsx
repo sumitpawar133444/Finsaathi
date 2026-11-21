@@ -13,7 +13,7 @@ const NEW_USER = {
 };
 
 describe('app shell', () => {
-  it('has the §9 sidebar: Money SOS, the main pages, and the Account group', async () => {
+  it('has the §9 sidebar: Money SOS, the primary pages, then Money open and the other sections closed', async () => {
     fakeApi(SIGNED_IN);
     renderAt('/app');
     const [sidebar] = await screen.findAllByRole('navigation', { name: 'Main' });
@@ -21,34 +21,163 @@ describe('app shell', () => {
     await waitFor(() =>
       expect(within(sidebar).getAllByRole('link').map((link) => link.textContent)).toEqual([
         'Home',
-        'Cases',
+        'Ask Saathi',
         'Alerts10',
+        'Cases',
         'Family',
-        'Money back',
-        'Goals',
-        'Compare loans',
         'Insights',
         'Transactions',
-        'Statements',
         'Subscriptions',
-        'Money profile',
-        'Budget',
-        'What if',
-        'Monthly review',
-        'Data and consents',
-        'Settings',
-        'Help',
+        'Statements',
       ]),
     );
-    expect(within(sidebar).getByRole('link', { name: 'Goals' })).toHaveAttribute('href', '/app/goals');
-    expect(within(sidebar).getByRole('link', { name: 'Compare loans' })).toHaveAttribute('href', '/app/loans');
-    expect(within(sidebar).getByRole('link', { name: 'Transactions' })).toHaveAttribute('href', '/app/transactions');
-    expect(within(sidebar).getByRole('link', { name: 'Statements' })).toHaveAttribute('href', '/app/statements');
-    expect(within(sidebar).getByRole('link', { name: 'Subscriptions' })).toHaveAttribute('href', '/app/subscriptions');
-    const planning = within(sidebar).getByRole('group', { name: 'Planning' });
-    expect(within(planning).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/app/profile-money', '/app/budget', '/app/plan', '/app/reviews']);
-    expect(screen.getAllByRole('link', { name: 'Money SOS' })[0]).toHaveAttribute('href', '/app/assistant');
+    expect(within(sidebar).getByRole('link', { name: 'Ask Saathi' })).toHaveAttribute('href', '/app/assistant');
+    expect(within(sidebar).getAllByRole('group').map((group) => group.getAttribute('aria-label'))).toEqual(['Money', 'Planning', 'Borrow & recover']);
+    expect(within(sidebar).getByRole('button', { name: 'Money' })).toHaveAttribute('aria-expanded', 'true');
+    expect(within(sidebar).getByRole('button', { name: 'Planning' })).toHaveAttribute('aria-expanded', 'false');
+    expect(within(sidebar).getByRole('button', { name: 'Borrow & recover' })).toHaveAttribute('aria-expanded', 'false');
+    const hrefs = (name: string) =>
+      within(within(sidebar).getByRole('group', { name })).getAllByRole('link', { hidden: true }).map((link) => link.getAttribute('href'));
+    expect(hrefs('Money')).toEqual(['/app/insights', '/app/transactions', '/app/subscriptions', '/app/statements']);
+    expect(hrefs('Planning')).toEqual(['/app/goals', '/app/budget', '/app/plan', '/app/profile-money', '/app/reviews']);
+    expect(hrefs('Borrow & recover')).toEqual(['/app/loans', '/app/recover']);
+    // Account pages moved to the user card's menu.
+    expect(within(sidebar).queryByRole('link', { name: 'Settings', hidden: true })).not.toBeInTheDocument();
+    // The full sidebar, the icon rail and the tab bar's floating button.
+    const sos = screen.getAllByRole('link', { name: 'Money SOS' });
+    expect(sos).toHaveLength(3);
+    for (const link of sos) expect(link).toHaveAttribute('href', '/app/assistant');
     expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent('Home');
+  });
+
+  it('sidebar sections open and close, and the choice is remembered', async () => {
+    fakeApi(SIGNED_IN);
+    const user = userEvent.setup();
+    const { unmount } = renderAt('/app');
+    const [sidebar] = await screen.findAllByRole('navigation', { name: 'Main' });
+    const planning = within(sidebar).getByRole('button', { name: 'Planning' });
+    expect(within(sidebar).queryByRole('link', { name: 'Budget' })).not.toBeInTheDocument();
+    await user.click(planning);
+    expect(planning).toHaveAttribute('aria-expanded', 'true');
+    expect(within(sidebar).getByRole('link', { name: 'Budget' })).toHaveAttribute('href', '/app/budget');
+    await user.click(within(sidebar).getByRole('button', { name: 'Money' }));
+    expect(within(sidebar).queryByRole('link', { name: 'Insights' })).not.toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem('saathi.nav.sections')!)).toMatchObject({ money: false, plan: true });
+
+    unmount();
+    renderAt('/app');
+    const [again] = await screen.findAllByRole('navigation', { name: 'Main' });
+    expect(within(again).getByRole('button', { name: 'Planning' })).toHaveAttribute('aria-expanded', 'true');
+    expect(within(again).getByRole('button', { name: 'Money' })).toHaveAttribute('aria-expanded', 'false');
+    expect(within(again).getByRole('link', { name: 'What if' })).toHaveAttribute('href', '/app/plan');
+  });
+
+  it("the current page's section opens by itself", async () => {
+    localStorage.setItem('saathi.nav.sections', JSON.stringify({ money: false, plan: false, recover: false }));
+    fakeApi(SIGNED_IN);
+    const { router } = renderAt('/app/recover');
+    const [sidebar] = await screen.findAllByRole('navigation', { name: 'Main' });
+    expect(within(sidebar).getByRole('button', { name: 'Borrow & recover' })).toHaveAttribute('aria-expanded', 'true');
+    expect(within(sidebar).getByRole('link', { name: 'Money back' })).toHaveAttribute('aria-current', 'page');
+    expect(within(sidebar).getByRole('button', { name: 'Planning' })).toHaveAttribute('aria-expanded', 'false');
+
+    await act(() => router.navigate('/app/reviews/2026-11'));
+    expect(within(sidebar).getByRole('button', { name: 'Planning' })).toHaveAttribute('aria-expanded', 'true');
+    expect(within(sidebar).getByRole('link', { name: 'Monthly review' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('the icon rail shows every page as a named icon with a tooltip', async () => {
+    fakeApi(SIGNED_IN);
+    const user = userEvent.setup();
+    renderAt('/app');
+    const [, rail] = await screen.findAllByRole('navigation', { name: 'Main' });
+    await waitFor(() =>
+      expect(within(rail).getAllByRole('link').map((link) => link.getAttribute('aria-label'))).toEqual([
+        'Home',
+        'Ask Saathi',
+        'Alerts (10)',
+        'Cases',
+        'Family',
+        'Insights',
+        'Transactions',
+        'Subscriptions',
+        'Statements',
+        'Goals',
+        'Budget',
+        'What if',
+        'Money profile',
+        'Monthly review',
+        'Compare loans',
+        'Money back',
+      ]),
+    );
+    expect(within(rail).queryByRole('button')).not.toBeInTheDocument();
+    const budget = within(rail).getByRole('link', { name: 'Budget' });
+    await user.hover(budget);
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Budget');
+    await user.unhover(budget);
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    act(() => within(rail).getByRole('link', { name: 'Cases' }).focus());
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Cases');
+  });
+
+  it("the sidebar's user card opens the account menu: settings, consents, help and log out", async () => {
+    const calls = fakeApi({ ...SIGNED_IN, 'POST /auth/logout': undefined });
+    const user = userEvent.setup();
+    const { router } = renderAt('/app');
+    const [card] = await screen.findAllByRole('button', { name: /, account menu$/ });
+    await user.click(card);
+    const menu = screen.getByRole('menu', { name: /, account menu$/ });
+    expect(within(menu).getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+      'Settings',
+      'Data and consents',
+      'Language',
+      'Help and support',
+      'Log out',
+    ]);
+    expect(within(menu).getAllByRole('menuitem')[0]).toHaveFocus();
+    await user.click(within(menu).getByRole('menuitem', { name: 'Data and consents' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/app/consents'));
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+
+    await user.click(card);
+    await user.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Help and support' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/app/help'));
+
+    await user.click(card);
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(card).toHaveFocus();
+
+    await user.click(card);
+    await user.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Log out' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+    expect(calls.some((call) => call.path === '/auth/logout')).toBe(true);
+  });
+
+  it("the tab bar's More opens the other pages, grouped like the sidebar", async () => {
+    fakeApi(SIGNED_IN);
+    const user = userEvent.setup();
+    const { router } = renderAt('/app');
+    const tabs = (await screen.findAllByRole('navigation', { name: 'Main' }))[2];
+    expect(within(tabs).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/app', '/app/alerts', '/app/assistant', '/app/family']);
+    await user.click(within(tabs).getByRole('button', { name: 'More' }));
+    const sheet = screen.getByRole('dialog', { name: 'More' });
+    expect(within(sheet).getAllByRole('group').map((group) => group.getAttribute('aria-label'))).toEqual([
+      null,
+      'Money',
+      'Planning',
+      'Borrow & recover',
+      'Account',
+    ]);
+    expect(within(within(sheet).getByRole('group', { name: 'Account' })).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
+      '/app/consents',
+      '/app/settings',
+      '/app/help',
+    ]);
+    await user.click(within(sheet).getByRole('link', { name: 'Compare loans' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/app/loans'));
+    expect(screen.queryByRole('dialog', { name: 'More' })).not.toBeInTheDocument();
   });
 
   it('opens search with Ctrl K and jumps to a page', async () => {
