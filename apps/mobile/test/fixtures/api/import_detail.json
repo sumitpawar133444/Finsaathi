@@ -1,0 +1,112 @@
+{
+  "id": "c0cb187d-99e1-43aa-b540-e2aabeac1a09",
+  "kind": "csv",
+  "status": "completed",
+  "original_name": "sbi_statement.csv",
+  "content_type": "text/csv",
+  "size_bytes": 2490,
+  "sha256": "38d1761a288320f0adb3b25448f4b26dc6117a435f1aea63338a4ee6e6b2d871",
+  "profile": "sbi",
+  "bank": "State Bank of India",
+  "masked_account": "XXXX4521",
+  "account_id": "4880e783-0098-4c4b-afe2-c606c07692e8",
+  "imported_at": "2026-12-25T20:00:00+00:00",
+  "period": {
+    "from": "2026-09-01",
+    "to": "2026-11-22"
+  },
+  "rows": {
+    "parsed": 19,
+    "added": 19,
+    "duplicate": 0,
+    "unreadable": 2
+  },
+  "totals": {
+    "debit": "130486.50",
+    "credit": "331299.00"
+  },
+  "closing_balance": "245812.50",
+  "consent": {
+    "id": "3fbe3475-1f65-4f14-9c87-9d12f478803c",
+    "purpose": "statement_import",
+    "used_by": [
+      "transactions_view",
+      "spending_insights",
+      "cashflow_what_if"
+    ],
+    "text_version": "2026-11-21",
+    "granted_at": "2026-12-25T20:00:00+00:00",
+    "revoked_at": null
+  },
+  "unreadable_rows": [
+    {
+      "reason": "unreadable date '31/13/2026'",
+      "row": 28,
+      "text": "31/13/2026 31/13/2026 UPI/DR/631199990000/UNKNOWN/Payment UPI00019 999.00 2,43,514.50"
+    },
+    {
+      "reason": "no amount",
+      "row": 30,
+      "text": "28 Nov 2026 28 Nov 2026 CHEQUE RETURN MEMO CHQ00021 2,45,812.50"
+    }
+  ],
+  "consent_text": "Let FinSaathi read the statement you upload to list and categorise your transactions, and to use them in your spending insights and what-ifs. The file is stored encrypted. Deleting the upload deletes the file and every transaction read from it.",
+  "facts": [
+    {
+      "key": "rows_parsed",
+      "label": "Transactions read from the file",
+      "value": 19,
+      "source": "statement_csv",
+      "source_ref": "imports/c0cb187d-99e1-43aa-b540-e2aabeac1a09",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "key": "rows_added",
+      "label": "Transactions added",
+      "value": 19,
+      "source": "statement_csv",
+      "source_ref": "imports/c0cb187d-99e1-43aa-b540-e2aabeac1a09",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "key": "rows_duplicate",
+      "label": "Duplicates skipped (already held)",
+      "value": 0,
+      "source": "statement_csv",
+      "source_ref": "imports/c0cb187d-99e1-43aa-b540-e2aabeac1a09",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "key": "rows_unreadable",
+      "label": "Rows that couldn't be read",
+      "value": 2,
+      "source": "statement_csv",
+      "source_ref": "imports/c0cb187d-99e1-43aa-b540-e2aabeac1a09",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "key": "debit_total",
+      "label": "Money out in the file",
+      "value": "130486.50",
+      "source": "statement_csv",
+      "source_ref": "imports/c0cb187d-99e1-43aa-b540-e2aabeac1a09#totals",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "key": "credit_total",
+      "label": "Money in, in the file",
+      "value": "331299.00",
+      "source": "statement_csv",
+      "source_ref": "imports/c0cb187d-99e1-43aa-b540-e2aabeac1a09#totals",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "key": "closing_balance",
+      "label": "Balance on the last row",
+      "value": "245812.50",
+      "source": "statement_csv",
+      "source_ref": "imports/c0cb187d-99e1-43aa-b540-e2aabeac1a09#balance",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    }
+  ]
+}

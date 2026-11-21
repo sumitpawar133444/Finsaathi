@@ -4,17 +4,22 @@
   "private": true,
   "description": "Paytm Saathi: AI companion for everyday financial decisions and emergencies (React + Node.js).",
   "workspaces": [
-    "server",
-    "frontend"
+    "services/api",
+    "apps/web",
+    "apps/website"
   ],
   "scripts": {
-    "dev": "concurrently -k -n api,web -c cyan,magenta \"npm run dev -w server\" \"npm run dev -w frontend\"",
-    "build": "npm run build -w frontend",
+    "dev": "concurrently -k -n api,web -c cyan,magenta \"npm run dev -w services/api\" \"npm run dev -w apps/web\"",
+    "build": "npm run build -w apps/web",
     "vercel-build": "node scripts/vercel-build.mjs",
-    "start": "npm run start -w server",
-    "test": "npm test -w server",
-    "typecheck": "npm run typecheck -w server && npm run typecheck -w frontend",
+    "start": "npm run start -w services/api",
+    "mcp": "npm run mcp -w services/api",
+    "test": "npm test -w services/api",
+    "typecheck": "npm run typecheck -w services/api && npm run typecheck -w apps/web",
     "demo": "npm run build && npm start",
+    "website:dev": "npm run dev -w apps/website",
+    "website:build": "npm run build -w apps/website",
+    "website:test": "npm run typecheck -w apps/website && npm test -w apps/website",
     "reset": "node -e \"for (const f of ['saathi.sqlite3','saathi.sqlite3-shm','saathi.sqlite3-wal']) require('fs').rmSync('data/' + f, { force: true }); console.log('Saved data cleared.')\""
   },
   "engines": {

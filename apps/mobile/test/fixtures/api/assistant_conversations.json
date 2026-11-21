@@ -1,0 +1,58 @@
+[
+  {
+    "id": "c0e14563-25b1-4c74-9d8d-e1359b261474",
+    "title": "Baba ko hospital le gaye, surgery hai. Deposit maang rahe ha",
+    "intent": "hospital",
+    "created_at": "2026-12-02T14:00:00Z",
+    "updated_at": "2026-12-02T14:00:00Z",
+    "last_message": "I'm sorry you're going through this. Let's start a Money SOS: I'll check the insurance cover, what you can pay now and the gap, and plan the rest with you."
+  },
+  {
+    "id": "6d0b1b27-c11c-464e-a6b5-8722b9c0b468",
+    "title": "How prepared am I for an emergency?",
+    "intent": "readiness",
+    "created_at": "2026-12-02T14:00:00Z",
+    "updated_at": "2026-12-02T14:00:00Z",
+    "last_message": "Your crisis readiness score is 62. These fixes would raise it the most."
+  },
+  {
+    "id": "4d4d5d5a-f641-42d5-bce4-1cb149a22638",
+    "title": "Mera EMI Friday ko hai lekin salary Monday ko aayegi",
+    "intent": "emi",
+    "created_at": "2026-12-02T14:00:00Z",
+    "updated_at": "2026-12-02T14:00:00Z",
+    "last_message": "Heads up: your ₹14,200 EMI is due on 5 Dec 2026, but your balance is expected to be ₹9,800 that day, so you may be ₹4,400 short. Let's fix it before it bounces. Your salary usually comes on day 7 of the month, after this EMI is due."
+  },
+  {
+    "id": "c0196bcd-9b19-43bc-96cb-11149241c4c3",
+    "title": "I want to buy a car",
+    "intent": "afford",
+    "created_at": "2026-12-02T14:00:00Z",
+    "updated_at": "2026-12-02T14:00:00Z",
+    "last_message": "Not now: paying ₹8,00,000 for the car would eat into your emergency savings, and no loan passes the safety checks at the lenders' highest published rates. Let's first free up some cash each month."
+  },
+  {
+    "id": "ae51f46a-9f11-4deb-bc46-d0bec2cc1444",
+    "title": "नमस्कार, तुम्ही काय करू शकता?",
+    "intent": "greeting",
+    "created_at": "2026-12-02T14:00:00Z",
+    "updated_at": "2026-12-02T14:00:00Z",
+    "last_message": "नमस्कार, मी Saathi, FinSaathi मधला तुमचा पैशांचा साथी. पैशांची कोणतीही काळजी सांगा, जसे रुग्णालयाचे बिल, फसवणूक, अयशस्वी पेमेंट, पगाराआधी EMI किंवा मोठी खरेदी. किंवा यापैकी एक निवडा:"
+  },
+  {
+    "id": "e64c72f0-970a-4fbe-bfc8-aeea79a574de",
+    "title": "नमस्ते",
+    "intent": "greeting",
+    "created_at": "2026-12-02T14:00:00Z",
+    "updated_at": "2026-12-02T14:00:00Z",
+    "last_message": "नमस्ते, मैं Saathi हूँ, FinSaathi में आपका पैसों का साथी। अपनी कोई भी पैसों की चिंता बताइए, जैसे अस्पताल का बिल, धोखाधड़ी, फेल पेमेंट, सैलरी से पहले EMI या कोई बड़ी खरीद। या इनमें से एक चुनिए:"
+  },
+  {
+    "id": "0f41ff58-edb6-4c2d-9773-c7c02cfd2cb7",
+    "title": "Hello",
+    "intent": "greeting",
+    "created_at": "2026-12-02T14:00:00Z",
+    "updated_at": "2026-12-02T14:00:00Z",
+    "last_message": "Hi, I'm Saathi, your FinSaathi money helper. Tell me any money worry, like a hospital bill, a scam, a failed payment, an EMI before salary or a big purchase. Or tap one of these:"
+  }
+]

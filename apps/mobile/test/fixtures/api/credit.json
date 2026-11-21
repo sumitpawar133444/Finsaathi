@@ -1,0 +1,348 @@
+{
+  "model": "saathi-credit-v1",
+  "label": "Saathi's estimate, not your bureau score",
+  "disclaimer": "This is Saathi's estimate from the accounts in your credit report, not a score from CIBIL, Experian, Equifax or CRIF. Lenders use the bureau's own score, which can differ.",
+  "scale": {
+    "min": 300,
+    "max": 900
+  },
+  "rules_source": "config/rules/credit.yaml",
+  "consent": {
+    "id": "a9c41ff9-06e7-4a89-8939-5b488f65ebb2",
+    "purpose": "credit_report",
+    "title": "Credit health",
+    "text": "Let Saathi fetch your credit report so it can estimate your credit health, show what would move it, and count your loans and card dues in your net worth. The report is deleted when you withdraw this consent.",
+    "used_by": [
+      "credit_health",
+      "net_worth_liabilities"
+    ],
+    "text_version": "2026-11-15",
+    "granted_at": "2026-12-01T14:40:00+00:00",
+    "revoked_at": null
+  },
+  "status": "ok",
+  "score": 835,
+  "band": "excellent",
+  "band_label": "Excellent",
+  "utilisation": "0.1711",
+  "factors": [
+    {
+      "id": "payment_history",
+      "label": "Payment history",
+      "value": "1 late payment",
+      "points": "180.0",
+      "max_points": 210,
+      "status": "good",
+      "detail": "30 days late, 20 months ago",
+      "tip": "Pay every EMI and card bill on time; set autopay for at least the minimum due.",
+      "measure": {
+        "late_payments": 1,
+        "on_time_payments": 118
+      }
+    },
+    {
+      "id": "utilisation",
+      "label": "Credit card use",
+      "value": "17% of limit",
+      "points": "160",
+      "max_points": 180,
+      "status": "good",
+      "detail": "₹32,500 used of ₹1,90,000",
+      "tip": "Keep card balances under 30% of the limit, ideally under 10%.",
+      "measure": {
+        "card_balance": "32500.00",
+        "card_limit": "190000.00",
+        "ratio": "0.1711"
+      }
+    },
+    {
+      "id": "credit_age",
+      "label": "Credit age",
+      "value": "10 yr 4 mo",
+      "points": "90.0",
+      "max_points": 90,
+      "status": "good",
+      "detail": "Age of your oldest account; closed accounts still count.",
+      "tip": "Keep your oldest card open, even if you use it lightly.",
+      "measure": {
+        "oldest_account_months": 124
+      }
+    },
+    {
+      "id": "credit_mix",
+      "label": "Credit mix",
+      "value": "Loan + card",
+      "points": "60",
+      "max_points": 60,
+      "status": "good",
+      "detail": "3 open accounts.",
+      "tip": "A mix of secured loans and cards, all paid on time, helps over time. Never borrow just for the score.",
+      "measure": {
+        "secured": true,
+        "unsecured": true,
+        "open_accounts": 3
+      }
+    },
+    {
+      "id": "new_credit",
+      "label": "New credit",
+      "value": "1 enquiry in 6 months",
+      "points": "45",
+      "max_points": 60,
+      "status": "fair",
+      "detail": "0 new accounts in 6 months.",
+      "tip": "Space out loan and card applications; each hard enquiry lowers the score for a while.",
+      "measure": {
+        "enquiries_6m": 1,
+        "new_accounts_6m": 0
+      }
+    }
+  ],
+  "report": {
+    "id": "28c91b35-7526-43c7-81e0-72f502a16942",
+    "report_id": "SYN-CR-RAHUL-0001",
+    "bureau": "Mock credit bureau (synthetic)",
+    "provider": "mock",
+    "synthetic": true,
+    "as_of": "2026-12-01",
+    "fetched_at": "2026-12-01T14:40:00+00:00",
+    "accounts": [
+      {
+        "account_id": "XXXXXX5521",
+        "type": "home_loan",
+        "lender": "Demo Home Finance Ltd (synthetic)",
+        "secured": true,
+        "status": "active",
+        "opened": "2019-07-05",
+        "closed": null,
+        "limit": null,
+        "sanctioned": "1150000.00",
+        "outstanding": "395800.00",
+        "emi": "14200.00"
+      },
+      {
+        "account_id": "XXXXXX0418",
+        "type": "credit_card",
+        "lender": "Demo Card Services (synthetic)",
+        "secured": false,
+        "status": "active",
+        "opened": "2018-02-20",
+        "closed": null,
+        "limit": "150000.00",
+        "sanctioned": null,
+        "outstanding": "31000.00",
+        "emi": null
+      },
+      {
+        "account_id": "XXXXXX7702",
+        "type": "credit_card",
+        "lender": "Demo Bank Platinum Card (synthetic)",
+        "secured": false,
+        "status": "active",
+        "opened": "2016-08-11",
+        "closed": null,
+        "limit": "40000.00",
+        "sanctioned": null,
+        "outstanding": "1500.00",
+        "emi": null
+      },
+      {
+        "account_id": "XXXXXX3310",
+        "type": "personal_loan",
+        "lender": "Demo Finance Ltd (synthetic)",
+        "secured": false,
+        "status": "closed",
+        "opened": "2020-01-15",
+        "closed": "2023-01-15",
+        "limit": null,
+        "sanctioned": "200000.00",
+        "outstanding": "0.00",
+        "emi": null
+      }
+    ],
+    "payment_history": {
+      "on_time_payments": 118,
+      "late_payments": [
+        {
+          "account_id": "XXXXXX0418",
+          "dpd": 30,
+          "months_ago": 20
+        }
+      ]
+    },
+    "enquiries_6m": 1,
+    "new_accounts_6m": 0
+  },
+  "simulations": [
+    {
+      "scenario": "pay_card_to_10",
+      "label": "Pay card balances down to 10% of the limit"
+    },
+    {
+      "scenario": "take_small_loan",
+      "label": "Take a new ₹15,000 personal loan"
+    },
+    {
+      "scenario": "miss_one_emi",
+      "label": "Miss one EMI by 30 days"
+    },
+    {
+      "scenario": "close_oldest_card",
+      "label": "Close my oldest credit card"
+    }
+  ],
+  "facts": [
+    {
+      "key": "score",
+      "label": "Saathi's credit score estimate (saathi-credit-v1), not a bureau score",
+      "value": 835,
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.credit:score_report (saathi-credit-v1, config/rules/credit.yaml)",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "factor_payment_history",
+      "label": "Payment history: points of 210",
+      "value": "180.0",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.credit:score_report#payment_history",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "factor_utilisation",
+      "label": "Credit card use: points of 180",
+      "value": "160",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.credit:score_report#utilisation",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "factor_credit_age",
+      "label": "Credit age: points of 90",
+      "value": "90.0",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.credit:score_report#credit_age",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "factor_credit_mix",
+      "label": "Credit mix: points of 60",
+      "value": "60",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.credit:score_report#credit_mix",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "factor_new_credit",
+      "label": "New credit: points of 60",
+      "value": "45",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.credit:score_report#new_credit",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "account_XXXXXX5521_outstanding",
+      "label": "Demo Home Finance Ltd (synthetic) (home loan): outstanding",
+      "value": "395800.00",
+      "source": "bureau:mock",
+      "source_ref": "credit_reports/28c91b35-7526-43c7-81e0-72f502a16942#accounts/XXXXXX5521",
+      "observed_at": "2026-12-01T14:40:00+00:00"
+    },
+    {
+      "key": "account_XXXXXX0418_outstanding",
+      "label": "Demo Card Services (synthetic) (credit card): outstanding",
+      "value": "31000.00",
+      "source": "bureau:mock",
+      "source_ref": "credit_reports/28c91b35-7526-43c7-81e0-72f502a16942#accounts/XXXXXX0418",
+      "observed_at": "2026-12-01T14:40:00+00:00"
+    },
+    {
+      "key": "account_XXXXXX0418_limit",
+      "label": "Demo Card Services (synthetic): card limit",
+      "value": "150000.00",
+      "source": "bureau:mock",
+      "source_ref": "credit_reports/28c91b35-7526-43c7-81e0-72f502a16942#accounts/XXXXXX0418",
+      "observed_at": "2026-12-01T14:40:00+00:00"
+    },
+    {
+      "key": "account_XXXXXX7702_outstanding",
+      "label": "Demo Bank Platinum Card (synthetic) (credit card): outstanding",
+      "value": "1500.00",
+      "source": "bureau:mock",
+      "source_ref": "credit_reports/28c91b35-7526-43c7-81e0-72f502a16942#accounts/XXXXXX7702",
+      "observed_at": "2026-12-01T14:40:00+00:00"
+    },
+    {
+      "key": "account_XXXXXX7702_limit",
+      "label": "Demo Bank Platinum Card (synthetic): card limit",
+      "value": "40000.00",
+      "source": "bureau:mock",
+      "source_ref": "credit_reports/28c91b35-7526-43c7-81e0-72f502a16942#accounts/XXXXXX7702",
+      "observed_at": "2026-12-01T14:40:00+00:00"
+    },
+    {
+      "key": "account_XXXXXX3310_outstanding",
+      "label": "Demo Finance Ltd (synthetic) (personal loan): outstanding",
+      "value": "0.00",
+      "source": "bureau:mock",
+      "source_ref": "credit_reports/28c91b35-7526-43c7-81e0-72f502a16942#accounts/XXXXXX3310",
+      "observed_at": "2026-12-01T14:40:00+00:00"
+    },
+    {
+      "key": "late_payments",
+      "label": "Late payments on the report",
+      "value": 1,
+      "source": "bureau:mock",
+      "source_ref": "credit_reports/28c91b35-7526-43c7-81e0-72f502a16942#payment_history",
+      "observed_at": "2026-12-01T14:40:00+00:00"
+    },
+    {
+      "key": "enquiries_6m",
+      "label": "Credit enquiries in the last 6 months",
+      "value": 1,
+      "source": "bureau:mock",
+      "source_ref": "credit_reports/28c91b35-7526-43c7-81e0-72f502a16942#enquiries_6m",
+      "observed_at": "2026-12-01T14:40:00+00:00"
+    },
+    {
+      "key": "weight_payment_history",
+      "label": "Most points for payment history",
+      "value": 210,
+      "source": "saathi_config",
+      "source_ref": "config/rules/credit.yaml:factors.payment_history.max_points",
+      "observed_at": "2026-11-15"
+    },
+    {
+      "key": "weight_utilisation",
+      "label": "Most points for utilisation",
+      "value": 180,
+      "source": "saathi_config",
+      "source_ref": "config/rules/credit.yaml:factors.utilisation.max_points",
+      "observed_at": "2026-11-15"
+    },
+    {
+      "key": "weight_credit_age",
+      "label": "Most points for credit age",
+      "value": 90,
+      "source": "saathi_config",
+      "source_ref": "config/rules/credit.yaml:factors.credit_age.max_points",
+      "observed_at": "2026-11-15"
+    },
+    {
+      "key": "weight_credit_mix",
+      "label": "Most points for credit mix",
+      "value": 60,
+      "source": "saathi_config",
+      "source_ref": "config/rules/credit.yaml:factors.credit_mix.max_points",
+      "observed_at": "2026-11-15"
+    },
+    {
+      "key": "weight_new_credit",
+      "label": "Most points for new credit",
+      "value": 60,
+      "source": "saathi_config",
+      "source_ref": "config/rules/credit.yaml:factors.new_credit.max_points",
+      "observed_at": "2026-11-15"
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+<!doctype html>
+<!--
+  Source of public/og.png (design system §11: the night hero with the headline), 1200×630.
+  Regenerate with `npm run og-image` in apps/website after changing this file. The figures are the landing page's
+  synthetic hero demo.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: 'Anek Latin';
+        src: url('../../../node_modules/@fontsource-variable/anek-latin/files/anek-latin-latin-wdth-normal.woff2') format('woff2');
+        font-weight: 100 800;
+        font-stretch: 75% 125%;
+      }
+      @font-face {
+        font-family: 'Inter';
+        src: url('../../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+        font-weight: 100 900;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+      body {
+        position: relative;
+        background: #06132e;
+        color: #fff;
+        font-family: 'Inter', system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .glow {
+        position: absolute; width: 900px; height: 900px; right: -300px; top: -260px; border-radius: 50%;
+        background: radial-gradient(closest-side, rgba(0, 184, 240, 0.2), rgba(0, 184, 240, 0));
+      }
+      .display { font-family: 'Anek Latin', sans-serif; font-variation-settings: 'wdth' 84; font-weight: 700; letter-spacing: -0.01em; }
+      .num { font-variant-numeric: tabular-nums; }
+      .copy { position: absolute; left: 72px; top: 64px; width: 620px; }
+      .logo { display: flex; align-items: center; gap: 12px; }
+      .mark { width: 48px; height: 48px; object-fit: contain; }
+      .logo b { display: block; font-family: 'Anek Latin', sans-serif; font-variation-settings: 'wdth' 86; font-size: 30px; font-weight: 700; line-height: 1; }
+      .logo small { display: block; font-size: 14px; font-weight: 500; opacity: 0.7; margin-top: 2px; }
+      h1 { font-size: 112px; line-height: 0.92; margin: 64px 0 30px; }
+      h1 span { display: block; }
+      p { margin: 0; font-size: 26px; line-height: 1.45; color: #b9cae3; max-width: 30ch; }
+      p strong { color: #fff; font-weight: 600; }
+      .card {
+        position: absolute; right: 72px; top: 118px; width: 380px; padding: 26px; border-radius: 24px;
+        background: #fff; color: #0a1f44; box-shadow: 0 40px 80px rgba(0, 0, 0, 0.35);
+      }
+      .pill { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 999px; background: #e4f6eb; color: #0b6e37; font-size: 13px; font-weight: 600; }
+      .card h2 { font-size: 26px; margin: 14px 0 16px; line-height: 1.1; }
+      .row { display: flex; justify-content: space-between; align-items: baseline; padding: 11px 0; border-bottom: 1px solid #e3e9f1; font-size: 16px; }
+      .row span:first-child { color: #5b6b82; }
+      .row span:last-child { font-weight: 600; }
+      .covered { color: #0b6e37; }
+      .gap { display: flex; justify-content: space-between; align-items: baseline; margin-top: 16px; }
+      .gap span { font-size: 16px; font-weight: 600; }
+      .gap b { font-size: 40px; color: #8a5300; }
+      .approve { margin-top: 18px; height: 50px; border-radius: 14px; background: #00b8f0; color: #06132e; display: grid; place-items: center; font-weight: 600; font-size: 17px; }
+    </style>
+  </head>
+  <body>
+    <div class="glow"></div>
+    <div class="copy">
+      <div class="logo">
+        <img class="mark" src="../src/assets/brand/emblem-white.png" alt="" />
+        <span><b>FinSaathi</b></span>
+      </div>
+      <h1 class="display"><span>Life happened?</span><span>Tell Saathi.</span></h1>
+      <p>One clear, approved plan in under two minutes. <strong>We'll handle what's next.</strong></p>
+    </div>
+    <div class="card">
+      <span class="pill">Ready in 1 min 48 s</span>
+      <h2 class="display">Here's the plan for Aai's surgery</h2>
+      <div class="row"><span>Surgery estimate</span><span class="num">₹1,60,000</span></div>
+      <div class="row"><span>Cashless approved</span><span class="num covered">− ₹1,10,000</span></div>
+      <div class="row"><span>You can pay now</span><span class="num">− ₹20,000</span></div>
+      <div class="gap"><span>Real gap</span><b class="display num">₹30,000</b></div>
+      <div class="approve">Approve plan</div>
+    </div>
+  </body>
+</html>

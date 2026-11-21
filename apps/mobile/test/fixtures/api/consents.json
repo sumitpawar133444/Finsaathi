@@ -1,0 +1,154 @@
+[
+  {
+    "id": "d831aa28-814b-4428-be06-8a21a006a67d",
+    "template": "affordability",
+    "title": "Check what you can afford",
+    "purpose_text": "Read your bank balance and the last six months of transactions once, so Saathi can check whether a purchase or a loan fits your budget. Deleted after 30 days.",
+    "purpose_code": "105",
+    "provider": "mock",
+    "status": "ACTIVE",
+    "fi_types": [
+      "DEPOSIT"
+    ],
+    "data_range_from": "2026-06-03",
+    "data_range_to": "2026-12-02",
+    "data_life": "P30D",
+    "frequency": "P1D",
+    "expires_at": "2027-01-01T13:00:00Z",
+    "created_at": "2026-12-02T13:00:00Z",
+    "playbook": null,
+    "used_by": [
+      "affordability_check"
+    ],
+    "data_held": {
+      "snapshots": 2,
+      "accounts": 2,
+      "transactions": 251,
+      "policies": 0,
+      "holdings": 0
+    }
+  },
+  {
+    "id": "b5133610-8c00-48d7-95c7-173d55cf7f95",
+    "template": "what_if",
+    "title": "Salary-late what-ifs",
+    "purpose_text": "Read your bank balance and the last six months of transactions once, so Saathi can show your balance over the next 30 days if your salary comes late or you skip a bill, and the cheapest way to cover a shortfall. Deleted after 30 days.",
+    "purpose_code": "105",
+    "provider": "mock",
+    "status": "ACTIVE",
+    "fi_types": [
+      "DEPOSIT"
+    ],
+    "data_range_from": "2026-06-03",
+    "data_range_to": "2026-12-02",
+    "data_life": "P30D",
+    "frequency": "P1D",
+    "expires_at": "2027-01-01T12:45:00Z",
+    "created_at": "2026-12-02T12:45:00Z",
+    "playbook": null,
+    "used_by": [
+      "cashflow_what_if"
+    ],
+    "data_held": {
+      "snapshots": 2,
+      "accounts": 2,
+      "transactions": 251,
+      "policies": 0,
+      "holdings": 0
+    }
+  },
+  {
+    "id": "4a09a790-b99b-4ec7-a5a6-05eed42e5b7a",
+    "template": "net_worth",
+    "title": "Net worth",
+    "purpose_text": "Read the current value of your bank accounts, fixed deposits, mutual funds and shares, refreshed daily, so Saathi can add up what you own and show your net worth. Deleted after 90 days.",
+    "purpose_code": "101",
+    "provider": "mock",
+    "status": "ACTIVE",
+    "fi_types": [
+      "DEPOSIT",
+      "TERM_DEPOSIT",
+      "MUTUAL_FUNDS",
+      "EQUITIES"
+    ],
+    "data_range_from": "2026-11-02",
+    "data_range_to": "2026-12-02",
+    "data_life": "P90D",
+    "frequency": "P1D",
+    "expires_at": "2027-03-01T14:35:00Z",
+    "created_at": "2026-12-01T14:35:00Z",
+    "playbook": null,
+    "used_by": [
+      "net_worth"
+    ],
+    "data_held": {
+      "snapshots": 7,
+      "accounts": 2,
+      "transactions": 0,
+      "policies": 0,
+      "holdings": 5
+    }
+  },
+  {
+    "id": "51fa1eb4-0beb-4bab-be84-3484ffeda6c0",
+    "template": "insights",
+    "title": "Spending insights",
+    "purpose_text": "Read your bank balance and the last six months of transactions, refreshed daily, so Saathi can show where your money goes each month, your upcoming bills and EMIs, tips on what changed and a financial health score. Deleted after 90 days.",
+    "purpose_code": "102",
+    "provider": "mock",
+    "status": "ACTIVE",
+    "fi_types": [
+      "DEPOSIT"
+    ],
+    "data_range_from": "2026-06-03",
+    "data_range_to": "2026-12-02",
+    "data_life": "P90D",
+    "frequency": "P1D",
+    "expires_at": "2027-03-01T14:30:00Z",
+    "created_at": "2026-12-01T14:30:00Z",
+    "playbook": null,
+    "used_by": [
+      "spending_insights"
+    ],
+    "data_held": {
+      "snapshots": 2,
+      "accounts": 2,
+      "transactions": 251,
+      "policies": 0,
+      "holdings": 0
+    }
+  },
+  {
+    "id": "5b6b58ea-da98-46e0-81d1-b9abc053f070",
+    "template": "cashflow_alerts",
+    "title": "Cash-flow alerts",
+    "purpose_text": "Watch your bank balance so Saathi can warn you before an EMI bounces, a bill shocks you or a payment looks like fraud, and work out what you can pay now in a Money SOS.",
+    "purpose_code": "104",
+    "provider": "mock",
+    "status": "ACTIVE",
+    "fi_types": [
+      "DEPOSIT"
+    ],
+    "data_range_from": "2025-12-03",
+    "data_range_to": "2026-12-02",
+    "data_life": "P90D",
+    "frequency": "P1D",
+    "expires_at": "2027-02-13T04:30:00Z",
+    "created_at": "2026-11-15T04:30:00Z",
+    "playbook": "emi_stress",
+    "used_by": [
+      "emi_bounce_predictor",
+      "readiness_score",
+      "bill_shock_alerts",
+      "fraud_shield",
+      "money_sos"
+    ],
+    "data_held": {
+      "snapshots": 2,
+      "accounts": 2,
+      "transactions": 500,
+      "policies": 0,
+      "holdings": 0
+    }
+  }
+]

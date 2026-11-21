@@ -1,0 +1,42 @@
+# Cash-flow what-ifs (M12): "what if my salary is late, or I skip a bill?" Read by core/signals/what_if.py.
+# The projection is the EMI predictor's (core/signals/cashflow_forecast.py), over a longer horizon, with the salary
+# moved by the user's delay and the bills they skip left out.
+source: >-
+  v1 product policy (services/api/src/forecast.ts): the 30-day horizon, salary delays of 0 to 20 days, which bills
+  count as flexible, a card minimum due of 5% of the bill and card interest of 3.5% a month, and the savings floor
+  (v1's minimum_emergency_buffer_inr). The card figures are typical Indian card terms, not one issuer's.
+  TODO(verify): use the user's own card statement once card data is linked.
+last_verified: "2026-11-15"
+
+horizon_days: 30
+max_salary_delay_days: 20
+# The projected balance must stay at or above this; below it is a shortfall.
+min_balance: "0"
+# Usual daily spend: median daily non-recurring debits over this window, as the EMI predictor.
+discretionary_window_days: 90
+# Recurring debits in these categories can move to after payday at no cost (rent, EMIs and family support can't).
+flexible_categories: [investment, utilities, subscription, insurance, transfer]
+# A moved bill or EMI is paid this many days after the (late) salary arrives.
+days_after_salary: 1
+
+card:
+  minimum_due_share: "0.05"
+  monthly_interest: "0.035"
+
+# Savings left untouched when savings cover a shortfall.
+savings_buffer: "25000.00"
+
+# Fees for moving an EMI's due date, matched case-insensitively on the EMI's counterparty:
+#   - { counterparty_pattern: '...', fee: "500.00", url: https://..., last_verified: "YYYY-MM-DD" }
+# No lender Saathi tracks publishes one, so the fix says "ask your lender" and has no cost.
+# TODO(verify): add a fee only from the lender's own schedule of charges.
+due_date_change_fees: []
+
+# The bridge loan: the cheapest eligible loan of this category in config/rules/lenders.yaml for the shortfall, at
+# its highest published rate and fee (core/decision/loans.py), over this many months.
+bridge_loan:
+  category: personal
+  tenure_months: 6
+
+# The cheapest combination is searched over at most this many fixes (every subset, so 2^n plans).
+max_fixes_searched: 10

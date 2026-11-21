@@ -1,0 +1,158 @@
+# Local Saathi stack. Run from the repo root with `make dev`, or:
+#   docker compose -f infra/docker-compose.yml --env-file .env up --build
+#
+# Services:
+#   api         Saathi v1 API (TypeScript) + built web app on http://localhost:8000 (reaches partners over MCP)
+#   mcp-mock    Simulated partner MCP servers on http://localhost:8100/mcp/<server>
+#   saathi-api  Saathi 2.0 API (FastAPI, production image in dev mode) on http://localhost:8200; migrates on start
+#   website     Saathi 2.0 website (nginx, /api proxied to saathi-api) on http://localhost:8300, demo tools on
+#   postgres    PostgreSQL 16 + pgvector on localhost:5432 (the 2.0 data model; v1 keeps its SQLite file)
+#   redis       Redis 7 on localhost:6379 (queues/streams from M3)
+name: saathi
+
+x-saathi-app: &saathi-app
+  build:
+    context: ..
+    dockerfile: Dockerfile
+  image: saathi-app:local
+  env_file:
+    - path: ../.env
+      required: false
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-saathi}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-saathi-local-only}
+      POSTGRES_DB: ${POSTGRES_DB:-saathi}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mcp-mock:
+    <<: *saathi-app
+    command: ["npm", "run", "mcp"]
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8100
+      # Partner handlers only read fixtures; their scratch state never needs to persist.
+      SAATHI_DB_PATH: ":memory:"
+      MCP_PARTNER_TOKEN: ${MCP_PARTNER_TOKEN:-local-mock-partner-token}
+    ports:
+      - "${MCP_MOCK_PORT:-8100}:8100"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8100/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    <<: *saathi-app
+    depends_on:
+      mcp-mock:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8000
+      SAATHI_DB_PATH: /app/var/saathi.sqlite3
+      PUBLIC_API_BASE_URL: ${PUBLIC_API_BASE_URL:-http://localhost:8000}
+      FRONTEND_ORIGINS: ${FRONTEND_ORIGINS:-http://localhost:8000,http://localhost:5173}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-saathi}:${POSTGRES_PASSWORD:-saathi-local-only}@postgres:5432/${POSTGRES_DB:-saathi}
+      REDIS_URL: redis://redis:6379/0
+      MCP_PARTNER_TOKEN: ${MCP_PARTNER_TOKEN:-local-mock-partner-token}
+      MCP_URL_INSURER: http://mcp-mock:8100/mcp/insurer
+      MCP_URL_HOSPITAL: http://mcp-mock:8100/mcp/hospital
+      MCP_URL_PAYMENTS: http://mcp-mock:8100/mcp/payments
+      MCP_URL_LENDER: http://mcp-mock:8100/mcp/lender
+      MCP_URL_AA: http://mcp-mock:8100/mcp/aa
+      MCP_URL_CRM: http://mcp-mock:8100/mcp/crm
+      MCP_URL_BUREAU: http://mcp-mock:8100/mcp/bureau
+      MCP_URL_KNOWLEDGE: http://mcp-mock:8100/mcp/knowledge
+    ports:
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      - api-state:/app/var
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8000/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  saathi-api:
+    build:
+      context: ..
+      dockerfile: services/saathi_api/Dockerfile
+    image: saathi-api-py:local
+    env_file:
+      - path: ../.env
+        required: false
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # The image defaults to production; the local stack keeps the /dev seed and time-travel endpoints.
+      SAATHI_ENV: ${SAATHI_ENV:-dev}
+      MIGRATE_ON_START: "true"
+      # One worker: the mock partners and the signals scheduler keep their state in-process.
+      WEB_CONCURRENCY: "1"
+      DATABASE_URL: postgresql://${POSTGRES_USER:-saathi}:${POSTGRES_PASSWORD:-saathi-local-only}@postgres:5432/${POSTGRES_DB:-saathi}
+      # The mock AA links the browser to its consent screen here and posts webhooks to <url>/aa/webhooks from
+      # inside the container, so keep host and container port the same (8200).
+      SAATHI_API_PUBLIC_URL: ${SAATHI_API_PUBLIC_URL:-http://localhost:8200}
+      # The website (below) and `npm run website:dev`, as consent return links.
+      SAATHI_WEB_ORIGINS: ${SAATHI_WEB_ORIGINS:-http://localhost:8300,http://localhost:5180}
+    ports:
+      - "${SAATHI_API_PORT:-8200}:8200"
+    volumes:
+      - saathi-objects:/data/objects
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8200/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  website:
+    build:
+      context: ..
+      dockerfile: apps/website/Dockerfile
+      args:
+        VITE_SAATHI_DEMO_TOOLS: "true"
+    image: saathi-website:local
+    depends_on:
+      saathi-api:
+        condition: service_healthy
+    environment:
+      SAATHI_API_UPSTREAM: http://saathi-api:8200
+    ports:
+      - "${WEBSITE_PORT:-8300}:8080"
+
+volumes:
+  postgres-data:
+  redis-data:
+  api-state:
+  saathi-objects:

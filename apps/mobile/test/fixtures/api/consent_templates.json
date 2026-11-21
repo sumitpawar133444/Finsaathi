@@ -1,0 +1,140 @@
+[
+  {
+    "name": "cashflow_alerts",
+    "title": "Cash-flow alerts",
+    "purpose_text": "Watch your bank balance so Saathi can warn you before an EMI bounces, a bill shocks you or a payment looks like fraud, and work out what you can pay now in a Money SOS.",
+    "purpose_code": "104",
+    "fi_types": [
+      "DEPOSIT"
+    ],
+    "data_range_months": 12,
+    "fetch_type": "PERIODIC",
+    "consent_validity": "P90D",
+    "data_life": "P90D",
+    "used_by": [
+      "emi_bounce_predictor",
+      "readiness_score",
+      "bill_shock_alerts",
+      "fraud_shield",
+      "money_sos"
+    ]
+  },
+  {
+    "name": "emergency_once",
+    "title": "Money SOS (one time)",
+    "purpose_text": "Read your balance and policies once to plan this emergency. Deleted after 72 hours.",
+    "purpose_code": "105",
+    "fi_types": [
+      "DEPOSIT",
+      "INSURANCE_POLICIES"
+    ],
+    "data_range_months": 6,
+    "fetch_type": "ONETIME",
+    "consent_validity": "PT72H",
+    "data_life": "PT72H",
+    "used_by": [
+      "money_sos"
+    ]
+  },
+  {
+    "name": "family_policy",
+    "title": "Share your health policy with family",
+    "purpose_text": "Let a trusted family member use your current health policy in an emergency. Deleted after 72 hours.",
+    "purpose_code": "105",
+    "fi_types": [
+      "INSURANCE_POLICIES"
+    ],
+    "data_range_months": 1,
+    "fetch_type": "ONETIME",
+    "consent_validity": "PT72H",
+    "data_life": "PT72H",
+    "used_by": [
+      "family_hospital_sos"
+    ]
+  },
+  {
+    "name": "readiness_full",
+    "title": "Crisis readiness check",
+    "purpose_text": "Read balances, insurance and mutual funds once to score how ready your family is.",
+    "purpose_code": "105",
+    "fi_types": [
+      "DEPOSIT",
+      "INSURANCE_POLICIES",
+      "MUTUAL_FUNDS"
+    ],
+    "data_range_months": 12,
+    "fetch_type": "ONETIME",
+    "consent_validity": "P30D",
+    "data_life": "P30D",
+    "used_by": [
+      "readiness_score"
+    ]
+  },
+  {
+    "name": "affordability",
+    "title": "Check what you can afford",
+    "purpose_text": "Read your bank balance and the last six months of transactions once, so Saathi can check whether a purchase or a loan fits your budget. Deleted after 30 days.",
+    "purpose_code": "105",
+    "fi_types": [
+      "DEPOSIT"
+    ],
+    "data_range_months": 6,
+    "fetch_type": "ONETIME",
+    "consent_validity": "P30D",
+    "data_life": "P30D",
+    "used_by": [
+      "affordability_check"
+    ]
+  },
+  {
+    "name": "insights",
+    "title": "Spending insights",
+    "purpose_text": "Read your bank balance and the last six months of transactions, refreshed daily, so Saathi can show where your money goes each month, your upcoming bills and EMIs, tips on what changed and a financial health score. Deleted after 90 days.",
+    "purpose_code": "102",
+    "fi_types": [
+      "DEPOSIT"
+    ],
+    "data_range_months": 6,
+    "fetch_type": "PERIODIC",
+    "consent_validity": "P90D",
+    "data_life": "P90D",
+    "used_by": [
+      "spending_insights"
+    ]
+  },
+  {
+    "name": "what_if",
+    "title": "Salary-late what-ifs",
+    "purpose_text": "Read your bank balance and the last six months of transactions once, so Saathi can show your balance over the next 30 days if your salary comes late or you skip a bill, and the cheapest way to cover a shortfall. Deleted after 30 days.",
+    "purpose_code": "105",
+    "fi_types": [
+      "DEPOSIT"
+    ],
+    "data_range_months": 6,
+    "fetch_type": "ONETIME",
+    "consent_validity": "P30D",
+    "data_life": "P30D",
+    "used_by": [
+      "cashflow_what_if"
+    ]
+  },
+  {
+    "name": "net_worth",
+    "title": "Net worth",
+    "purpose_text": "Read the current value of your bank accounts, fixed deposits, mutual funds and shares, refreshed daily, so Saathi can add up what you own and show your net worth. Deleted after 90 days.",
+    "purpose_code": "101",
+    "fi_types": [
+      "DEPOSIT",
+      "TERM_DEPOSIT",
+      "MUTUAL_FUNDS",
+      "EQUITIES"
+    ],
+    "data_range_months": 1,
+    "fetch_type": "PERIODIC",
+    "consent_validity": "P90D",
+    "data_life": "P90D",
+    "used_by": [
+      "net_worth"
+    ]
+  }
+]

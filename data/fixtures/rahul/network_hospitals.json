@@ -1,0 +1,77 @@
+{
+  "_note": "Synthetic hospitals for the cashless navigator (spec §6.10). Names are invented; coordinates are plausible points in Pune neighbourhoods, not real hospitals.",
+  "hospitals": [
+    {
+      "id": "SYN-HOSP-PUNE-001",
+      "name": "Demo Multispeciality Hospital, Pune (synthetic)",
+      "area": "Hinjewadi",
+      "city": "Pune",
+      "lat": 18.5930,
+      "lng": 73.7380,
+      "emergency_24x7": true,
+      "networks": ["Suraksha Health Insurance (synthetic)"],
+      "cashless": true,
+      "specialities": ["orthopaedics", "cardiology", "general surgery"]
+    },
+    {
+      "id": "SYN-HOSP-PUNE-002",
+      "name": "Demo Lifeline Hospital (synthetic)",
+      "area": "Wakad",
+      "city": "Pune",
+      "lat": 18.5990,
+      "lng": 73.7620,
+      "emergency_24x7": true,
+      "networks": ["Suraksha Health Insurance (synthetic)", "Demo General Insurance (synthetic)"],
+      "cashless": true,
+      "specialities": ["general medicine", "orthopaedics"]
+    },
+    {
+      "id": "SYN-HOSP-PUNE-003",
+      "name": "Demo Sunrise Clinic (synthetic)",
+      "area": "Baner",
+      "city": "Pune",
+      "lat": 18.5590,
+      "lng": 73.7870,
+      "emergency_24x7": false,
+      "networks": ["Demo General Insurance (synthetic)"],
+      "cashless": true,
+      "specialities": ["general medicine"]
+    },
+    {
+      "id": "SYN-HOSP-PUNE-004",
+      "name": "Demo City Care Hospital (synthetic)",
+      "area": "Aundh",
+      "city": "Pune",
+      "lat": 18.5580,
+      "lng": 73.8070,
+      "emergency_24x7": true,
+      "networks": ["Suraksha Health Insurance (synthetic)"],
+      "cashless": false,
+      "specialities": ["general surgery", "paediatrics"]
+    },
+    {
+      "id": "SYN-HOSP-PUNE-005",
+      "name": "Demo Riverside Hospital (synthetic)",
+      "area": "Kothrud",
+      "city": "Pune",
+      "lat": 18.5070,
+      "lng": 73.8080,
+      "emergency_24x7": true,
+      "networks": ["Suraksha Health Insurance (synthetic)", "Demo General Insurance (synthetic)"],
+      "cashless": true,
+      "specialities": ["cardiology", "neurology", "orthopaedics"]
+    },
+    {
+      "id": "SYN-HOSP-MUM-001",
+      "name": "Demo Harbour Hospital, Mumbai (synthetic)",
+      "area": "Andheri",
+      "city": "Mumbai",
+      "lat": 19.1190,
+      "lng": 72.8470,
+      "emergency_24x7": true,
+      "networks": ["Suraksha Health Insurance (synthetic)"],
+      "cashless": true,
+      "specialities": ["general surgery"]
+    }
+  ]
+}

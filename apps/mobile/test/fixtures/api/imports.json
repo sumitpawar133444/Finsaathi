@@ -1,0 +1,118 @@
+{
+  "imports": [
+    {
+      "id": "c0cb187d-99e1-43aa-b540-e2aabeac1a09",
+      "kind": "csv",
+      "status": "completed",
+      "original_name": "sbi_statement.csv",
+      "content_type": "text/csv",
+      "size_bytes": 2490,
+      "sha256": "38d1761a288320f0adb3b25448f4b26dc6117a435f1aea63338a4ee6e6b2d871",
+      "profile": "sbi",
+      "bank": "State Bank of India",
+      "masked_account": "XXXX4521",
+      "account_id": "4880e783-0098-4c4b-afe2-c606c07692e8",
+      "imported_at": "2026-12-25T20:00:00+00:00",
+      "period": {
+        "from": "2026-09-01",
+        "to": "2026-11-22"
+      },
+      "rows": {
+        "parsed": 19,
+        "added": 19,
+        "duplicate": 0,
+        "unreadable": 2
+      },
+      "totals": {
+        "debit": "130486.50",
+        "credit": "331299.00"
+      },
+      "closing_balance": "245812.50",
+      "consent": {
+        "id": "3fbe3475-1f65-4f14-9c87-9d12f478803c",
+        "purpose": "statement_import",
+        "used_by": [
+          "transactions_view",
+          "spending_insights",
+          "cashflow_what_if"
+        ],
+        "text_version": "2026-11-21",
+        "granted_at": "2026-12-25T20:00:00+00:00",
+        "revoked_at": null
+      }
+    }
+  ],
+  "consent": {
+    "purpose": "statement_import",
+    "title": "Add a bank statement",
+    "text": "Let FinSaathi read the statement you upload to list and categorise your transactions, and to use them in your spending insights and what-ifs. The file is stored encrypted. Deleting the upload deletes the file and every transaction read from it.",
+    "used_by": [
+      "transactions_view",
+      "spending_insights",
+      "cashflow_what_if"
+    ]
+  },
+  "limits": {
+    "max_bytes": 10485760,
+    "kinds": [
+      "csv",
+      "pdf"
+    ]
+  },
+  "profiles": [
+    {
+      "id": "sbi",
+      "bank": "State Bank of India"
+    },
+    {
+      "id": "hdfc",
+      "bank": "HDFC Bank"
+    },
+    {
+      "id": "icici",
+      "bank": "ICICI Bank"
+    },
+    {
+      "id": "axis",
+      "bank": "Axis Bank"
+    },
+    {
+      "id": "kotak",
+      "bank": "Kotak Mahindra Bank"
+    },
+    {
+      "id": "generic",
+      "bank": null
+    }
+  ],
+  "pdf_profiles": [
+    {
+      "id": "sbi",
+      "bank": "State Bank of India"
+    },
+    {
+      "id": "hdfc",
+      "bank": "HDFC Bank"
+    },
+    {
+      "id": "icici",
+      "bank": "ICICI Bank"
+    },
+    {
+      "id": "axis",
+      "bank": "Axis Bank"
+    },
+    {
+      "id": "kotak",
+      "bank": "Kotak Mahindra Bank"
+    },
+    {
+      "id": "generic",
+      "bank": null
+    }
+  ],
+  "sms": {
+    "max_messages": 500,
+    "max_body_chars": 2000
+  }
+}

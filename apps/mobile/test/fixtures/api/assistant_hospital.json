@@ -1,0 +1,40 @@
+{
+  "conversation": {
+    "id": "c0e14563-25b1-4c74-9d8d-e1359b261474",
+    "title": "Baba ko hospital le gaye, surgery hai. Deposit maang rahe ha",
+    "intent": "hospital",
+    "created_at": "2026-12-02T14:00:00Z",
+    "updated_at": "2026-12-02T14:00:00Z",
+    "last_message": "I'm sorry you're going through this. Let's start a Money SOS: I'll check the insurance cover, what you can pay now and the gap, and plan the rest with you."
+  },
+  "user": {
+    "id": "d1936ec3-c14e-4597-b610-a330ee5febae",
+    "role": "user",
+    "text": "Baba ko hospital le gaye, surgery hai. Deposit maang rahe hain.",
+    "intent": "hospital",
+    "created_at": "2026-12-02T14:00:00Z",
+    "facts": [],
+    "actions": [],
+    "card": null
+  },
+  "reply": {
+    "id": "812f8462-da66-4d37-aded-296c434bf526",
+    "role": "saathi",
+    "text": "I'm sorry you're going through this. Let's start a Money SOS: I'll check the insurance cover, what you can pay now and the gap, and plan the rest with you.",
+    "intent": "hospital",
+    "created_at": "2026-12-02T14:00:00Z",
+    "facts": [],
+    "actions": [
+      {
+        "kind": "open",
+        "label": "Start Money SOS",
+        "route": "sos",
+        "params": {
+          "text": "Baba ko hospital le gaye, surgery hai. Deposit maang rahe hain."
+        },
+        "reply": null
+      }
+    ],
+    "card": null
+  }
+}

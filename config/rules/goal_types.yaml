@@ -1,0 +1,61 @@
+# What kind of goal a chat message is about (M10). Read by core/assistant/goal_types.py.
+#
+# Matching:
+# - Latin terms (English and Hinglish) and Devanagari terms (Hindi and Marathi) both match whole words,
+#   case-insensitive; spaces match any whitespace. Devanagari is whole-word too, because short words like कार appear
+#   inside others (सरकार, प्रकार), so common inflections (कारसाठी, घरासाठी) are listed explicitly.
+# - The first type in this list whose words appear wins; nothing matching means `custom`.
+# Order and words follow v1 (services/api/src/goals.ts inferType, services/api/src/assistant/turn.ts goalTypeOf).
+source: >-
+  FinSaathi product policy for naming a goal from chat; word lists from the v1 assistant (goals.ts inferType and
+  assistant/turn.ts goalTypeOf).
+last_verified: "2026-11-15"
+
+types:
+  - type: emergency_fund
+    words:
+      en: [emergency, emergency fund, rainy day fund]
+      hi: [इमरजेंसी, आपातकालीन, आपात]
+      mr: [आपत्कालीन, इमर्जन्सी]
+  - type: home
+    words:
+      en: [home, house, flat, apartment, down payment]
+      hinglish: [ghar, makaan, makan]
+      hi: [घर, मकान, फ्लैट]
+      mr: [घर, घरासाठी, फ्लॅट, सदनिका]
+  - type: vehicle
+    words:
+      en: [car, bike, scooter, scooty, vehicle, motorcycle, two wheeler]
+      hinglish: [gaadi, gadi]
+      hi: [कार, गाड़ी, बाइक, स्कूटर, स्कूटी]
+      mr: [कार, कारसाठी, गाडी, गाडीसाठी, बाईक, स्कूटर]
+  - type: education
+    words:
+      en: [education, college, school, course, study, studies, mba, degree, fees]
+      hinglish: [padhai]
+      hi: [पढ़ाई, शिक्षा, कॉलेज, स्कूल]
+      mr: [शिक्षण, शिक्षणासाठी, कॉलेज, शाळा]
+  - type: wedding
+    words:
+      en: [wedding, marriage]
+      hinglish: [shaadi, shadi, vivah]
+      hi: [शादी, विवाह]
+      mr: [लग्न, लग्नासाठी, विवाह]
+  - type: travel
+    words:
+      en: [trip, travel, vacation, holiday, tour]
+      hinglish: [ghumne, yatra]
+      hi: [यात्रा, ट्रिप, घूमने]
+      mr: [सहल, प्रवास, ट्रिप]
+  - type: retirement
+    words:
+      en: [retire, retirement, retiring, pension]
+      hinglish: [budhapa]
+      hi: [रिटायरमेंट, सेवानिवृत्ति, बुढ़ापा]
+      mr: [निवृत्ती, सेवानिवृत्ती, रिटायरमेंट]
+  - type: debt_repayment
+    words:
+      en: [loan, loans, debt, debts, repay, repayment, credit card]
+      hinglish: [karz, karza, udhaar, udhar]
+      hi: [कर्ज़, कर्ज, लोन, उधार]
+      mr: [कर्ज, कर्जफेड, लोन]

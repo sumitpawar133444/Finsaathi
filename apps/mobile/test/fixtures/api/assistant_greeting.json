@@ -1,0 +1,59 @@
+{
+  "conversation": {
+    "id": "0f41ff58-edb6-4c2d-9773-c7c02cfd2cb7",
+    "title": "Hello",
+    "intent": "greeting",
+    "created_at": "2026-12-02T14:00:00Z",
+    "updated_at": "2026-12-02T14:00:00Z",
+    "last_message": "Hi, I'm Saathi, your FinSaathi money helper. Tell me any money worry, like a hospital bill, a scam, a failed payment, an EMI before salary or a big purchase. Or tap one of these:"
+  },
+  "user": {
+    "id": "f3ef278e-1b22-4eca-b26d-1cda553cb2fe",
+    "role": "user",
+    "text": "Hello",
+    "intent": "greeting",
+    "created_at": "2026-12-02T14:00:00Z",
+    "facts": [],
+    "actions": [],
+    "card": null
+  },
+  "reply": {
+    "id": "4a0a2dd9-1402-421c-9f14-d17b0a5c7073",
+    "role": "saathi",
+    "text": "Hi, I'm Saathi, your FinSaathi money helper. Tell me any money worry, like a hospital bill, a scam, a failed payment, an EMI before salary or a big purchase. Or tap one of these:",
+    "intent": "greeting",
+    "created_at": "2026-12-02T14:00:00Z",
+    "facts": [],
+    "actions": [
+      {
+        "kind": "reply",
+        "label": "I want to buy a car",
+        "route": null,
+        "params": null,
+        "reply": "I want to buy a car"
+      },
+      {
+        "kind": "reply",
+        "label": "My salary is late",
+        "route": null,
+        "params": null,
+        "reply": "My salary is late"
+      },
+      {
+        "kind": "reply",
+        "label": "Hospital emergency",
+        "route": null,
+        "params": null,
+        "reply": "Hospital emergency"
+      },
+      {
+        "kind": "reply",
+        "label": "I was scammed",
+        "route": null,
+        "params": null,
+        "reply": "I was scammed"
+      }
+    ],
+    "card": null
+  }
+}

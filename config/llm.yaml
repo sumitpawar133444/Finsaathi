@@ -1,0 +1,60 @@
+# LLM providers and per-task routing (spec §12). Read by integrations/llm/router.py.
+source: >-
+  Saathi 2.0 spec §12 (at least two providers with fallback, per-task model config, caching of identical
+  extraction calls, a token budget per case). The budget and cache sizes are Saathi's own settings.
+last_verified: "2026-11-07"
+
+providers:
+  openai:
+    kind: openai_compatible
+    # Settings that hold the base URL and key (SAATHI_OPENAI_BASE_URL, SAATHI_OPENAI_API_KEY). No key: skipped.
+    base_url_setting: openai_base_url
+    api_key_setting: openai_api_key
+    timeout_seconds: 20
+  mock:
+    kind: mock
+
+# Each task tries its chain in order and falls back on any error. "provider:model".
+# TODO(verify): the model name against the provider's current model list before enabling the key.
+tasks:
+  settlement_letter:
+    chain: ["openai:gpt-4o-mini", "mock"]
+    cache: true
+    max_output_tokens: 400
+  claim_appeal:
+    chain: ["openai:gpt-4o-mini", "mock"]
+    cache: false
+    max_output_tokens: 900
+  # Chat answers to general money questions (core/assistant/service.py): short and educational, no product
+  # recommendations, no amounts. core/assistant/guard.py rejects any answer with a number the user did not write;
+  # the mock has no answer, so without a key Saathi replies with a safe template.
+  assistant_general:
+    chain: ["openai:gpt-4o-mini", "mock"]
+    cache: false
+    max_output_tokens: 300
+
+  # The monthly review's narration (core/review/monthly.py, C9): the model only rephrases sentences Saathi composed
+  # from the review's facts. core/assistant/guard.py check_rephrased rejects any number not in those facts and any
+  # named security; the mock has no answer, so without a key the composed template is shown.
+  review_narration:
+    chain: ["openai:gpt-4o-mini", "mock"]
+    cache: false
+    max_output_tokens: 600
+
+  # PDF statement pages with text but no readable table (core/ingest/pdf_parser.py, C2): the model only returns
+  # where each row's date, narration, amount and balance are (character spans); any amount not verbatim in the page
+  # text drops its row, and the numbers are read by Saathi's own code. The mock locates "date ... amount Dr/Cr"
+  # lines. TODO(verify): OCR of scanned statements behind the same check.
+  statement_rows:
+    chain: ["openai:gpt-4o-mini", "mock"]
+    cache: true
+    max_output_tokens: 800
+
+cache:
+  ttl_seconds: 3600
+  max_entries: 256
+
+# Estimated tokens (input + output) one case may spend. Over budget, extraction goes to a specialist and drafting
+# falls back to the deterministic template.
+budget:
+  tokens_per_case: 12000

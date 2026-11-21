@@ -1,0 +1,27 @@
+[
+  {
+    "id": "c0a4b20c-d549-4bd2-b499-3246f5ebd7d7",
+    "doc_type": "health_policy",
+    "type_label": "Health policy",
+    "title": "Policy schedule: Suraksha Health (synthetic)",
+    "owner": {
+      "user_id": "524ab832-8c09-43c4-bdbf-648bd77eaf87",
+      "label": "You"
+    },
+    "content_type": "application/pdf",
+    "size_bytes": 1805,
+    "sha256": "2ac8ebf51a076c1a003505ebd05984c130844edb8a41a2434a6b29660eba887d",
+    "tags": [
+      "health_policy",
+      "baba"
+    ],
+    "created_at": "2026-12-02T14:00:00Z",
+    "mine": true,
+    "shared_with": [
+      {
+        "member_user_id": "eeaa2dfb-5f2b-4f0a-bd13-fe7b2055e680",
+        "name": "Rahul Deshmukh"
+      }
+    ]
+  }
+]

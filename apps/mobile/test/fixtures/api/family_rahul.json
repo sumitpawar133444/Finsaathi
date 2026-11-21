@@ -1,0 +1,34 @@
+{
+  "my_circle": null,
+  "member_of": [
+    {
+      "id": "ba9133dd-15f8-4053-b636-50cf74d91b61",
+      "user_id": "eeaa2dfb-5f2b-4f0a-bd13-fe7b2055e680",
+      "name": "Rahul Deshmukh",
+      "relation": "son",
+      "owner_alias": "Baba",
+      "status": "active",
+      "scopes": [
+        {
+          "scope": "view_policy",
+          "granted_at": "2026-11-20T12:30:00Z",
+          "expires_at": null
+        },
+        {
+          "scope": "raise_claim",
+          "granted_at": "2026-11-20T12:30:00Z",
+          "expires_at": null
+        },
+        {
+          "scope": "track_case",
+          "granted_at": "2026-11-20T12:30:00Z",
+          "expires_at": null
+        }
+      ],
+      "owner": {
+        "user_id": "524ab832-8c09-43c4-bdbf-648bd77eaf87",
+        "name": "Vasant Deshmukh"
+      }
+    }
+  ]
+}

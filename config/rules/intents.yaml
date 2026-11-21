@@ -1,0 +1,296 @@
+# Assistant intent routing (M9, docs/V1_TO_V2_PARITY.md §7). Read by core/assistant/intents.py.
+#
+# Matching:
+# - Latin terms (English and Hinglish) match whole words, case-insensitive; spaces match any whitespace.
+# - Devanagari terms (Hindi and Marathi) match as substrings, so they also catch inflections (रुग्णालयात).
+# - `patterns` are regular expressions (case-insensitive) for phrasing a keyword list cannot express.
+# - `weak` terms only count at `weak_priority` (a purchase item alone, without "buy" or "afford").
+# The matching intent with the highest priority wins; ties go to the one listed first. `general` is the fallback.
+# Keywords come from playbooks/v2/*.yaml, the v1 playbooks (playbooks/*.yaml) and v1's
+# services/api/src/assistant/nlu.ts.
+source: >-
+  FinSaathi product policy for routing chat messages to journeys; keyword lists from the v1 assistant (nlu.ts,
+  playbooks/*.yaml) and the v2 playbooks (playbooks/v2/*.yaml); investment_advice from the coach scope policy
+  (config/coach/policy.yaml, docs/COACH_BUILD_PLAN.md C0).
+# The investment_advice entry was added on 2026-11-21 under config/coach/policy.yaml (its own last_verified); the
+# other lists are as verified below.
+last_verified: "2026-11-15"
+
+intents:
+  - name: specialist
+    priority: 100
+    keywords:
+      en: [talk to a human, talk to someone, talk to a person, speak to a human, speak to someone, real person,
+           human agent, customer care, customer support, call me, call back, talk to an agent, human saathi]
+      hinglish: [kisi se baat, insaan se baat, specialist se baat, call karo, phone karo]
+      hi: [किसी से बात, इंसान से बात, कॉल करो, फोन करो]
+      mr: [कोणाशी तरी बोल, माणसाशी बोल, फोन करा]
+
+  - name: scam
+    priority: 90
+    keywords:
+      en: [scam, scammed, scammer, fraud, fraudster, hacked, cheated, not mine, unauthorised, unauthorized,
+           unknown transaction, unknown payment, did not make, "didn't make", "didn't authorise", "didn't authorize",
+           otp shared, shared my otp, shared otp]
+      hinglish: [otp diya, otp de diya, thagi, dhokha, maine nahi kiya]
+      hi: [धोखा, फ्रॉड, ठगी, स्कैम, ओटीपी दिया]
+      mr: [फसवणूक, फसवले, घोटाळा]
+
+  - name: cashless
+    priority: 87
+    keywords:
+      en: [cashless, network hospital, network hospitals, empanelled hospital, empaneled hospital, which hospital,
+           hospitals near me]
+      hinglish: [cashless wala hospital]
+      hi: [कैशलेस, नेटवर्क अस्पताल]
+      mr: [कॅशलेस, नेटवर्क रुग्णालय]
+
+  - name: hospital
+    priority: 85
+    keywords:
+      en: [hospital, hospitalised, hospitalized, admitted, icu, surgery, operation, accident, fracture, discharge,
+           medical bill, hospital bill, nursing home, treatment, ambulance, medical emergency]
+      hinglish: [bharti, admit hai, admit hain]
+      hi: [अस्पताल, हॉस्पिटल, भर्ती, ऑपरेशन, आईसीयू, दवाखाना, इलाज]
+      mr: [रुग्णालय, दवाखान्यात, शस्त्रक्रिया, दाखल आहे, दाखल केले, ॲडमिट, उपचार]
+
+  - name: appeal
+    priority: 80
+    keywords:
+      en: [settlement letter, partially settled, claim appeal, claim rejected, claim denied, claim deduction]
+      hinglish: [claim kam diya, claim reject]
+      hi: [क्लेम कटौती, क्लेम रिजेक्ट, क्लेम खारिज]
+      mr: [क्लेम नाकार, दावा नाकार]
+    patterns:
+      - '\b(claim|insurer|insurance|tpa|mediclaim)\b.{0,40}\bdeduct\w*'
+      - '\bdeduct\w*\b.{0,40}\b(claim|insurer|insurance|tpa|mediclaim)\b'
+
+  - name: refund
+    priority: 75
+    keywords:
+      # Not "not credited" alone: "salary not credited" is an EMI worry.
+      en: [refund, payment failed, failed payment, transaction failed, failed transaction, upi failed, money debited,
+           amount debited, debited but, not credited to, reversal, payment stuck, payment pending]
+      hinglish: [paise kat gaye, paisa kat gaya, paise kat gaya, paise atak gaye, paisa wapas, refund nahi aaya]
+      hi: [रिफंड, पैसे कट गए, पैसे कट, पैसा कट, पैसे वापस]
+      mr: [परतावा, पैसे कापले, पैसे परत]
+
+  - name: protection
+    priority: 65
+    keywords:
+      en: [term insurance, term life, term plan, life insurance, life cover, life policy, health insurance,
+           health cover, is my cover enough, cover enough, insurance enough]
+      hinglish: [jeevan bima, term lena, bima kitna]
+      hi: [टर्म इंश्योरेंस, टर्म प्लान, जीवन बीमा, स्वास्थ्य बीमा, हेल्थ इंश्योरेंस]
+      mr: [आयुर्विमा, जीवन विमा, आरोग्य विमा, टर्म विमा]
+
+  # C0 (config/coach/policy.yaml). Above net_worth, goal and afford: "which fund should I buy", "should I invest all my
+  # savings in stocks" ask for a product, which Saathi never names; the reply educates and offers a what-if. No bare
+  # "mutual fund": "what is a mutual fund?" stays a general question, and "my investments" stays net_worth.
+  - name: investment_advice
+    priority: 67
+    keywords:
+      en: [which fund, which funds, best fund, best funds, top funds, top fund, best mutual fund, best mutual funds,
+           which mutual fund, best stock, best stocks, which stock, which stocks, best share, best shares, which share,
+           which shares, stock tip, stock tips, share tip, share tips, multibagger, where should i invest,
+           where to invest, where can i invest, how should i invest, what should i invest in, investment advice,
+           invest my money, invest my savings, tell me one fund, just one fund, name a fund, suggest a fund,
+           recommend a fund, suggest a stock, recommend a stock, suggest some stocks, start a sip, which sip, best sip,
+           etf, etfs, nfo, ipo, share market, stock market, crypto, bitcoin, small cap, mid cap, large cap, flexi cap,
+           elss, fd or mutual fund, mutual fund or fd]
+      hinglish: [kaunsa fund, kaun sa fund, konsa fund, kaunsa mutual fund, kaun sa mutual fund, konsa mutual fund,
+                 kaunsa share, konsa share, kaunsa stock, konsa stock, kahan invest, kaha invest, invest kahan,
+                 invest karu, invest karun, share kharid, stock kharid, fund kharid, share bazaar, share bazar]
+      hi: [कौन सा फंड, कौनसा फंड, कौन सा म्यूचुअल फंड, म्यूचुअल फंड खरीद, सबसे अच्छा फंड, सबसे अच्छा शेयर, कौन सा शेयर,
+           शेयर खरीद, कौन सा स्टॉक, स्टॉक खरीद, कहाँ निवेश, कहां निवेश, निवेश करूं, निवेश करूँ, कौन सा एसआईपी,
+           शेयर बाज़ार, शेयर बाजार]
+      mr: [कोणता फंड, कोणता म्युच्युअल फंड, सर्वोत्तम फंड, कोणता शेअर, शेअर खरेदी, शेअर घ्या, फंड घ्या, कुठे गुंतवणूक,
+           गुंतवणूक करू, कोणता स्टॉक, शेअर बाजार]
+    patterns:
+      - '\b(which|best|top)\s+(\w+\s+){0,2}(stocks?|shares|etfs?|mutual\s+funds?|index\s+funds?|sips?|ipos?|nfos?)\b'
+      - '\b(buy|sell|invest\w*)\b.{0,30}\b(stocks?|shares|mutual\s+funds?|index\s+funds?|etfs?|ipos?|nfos?|crypto\w*|bitcoin)\b'
+      - '\bshould\s+i\s+(buy|sell|hold|exit)\b.{0,30}\b(stocks?|shares?|funds?|etfs?|units)\b'
+
+  # C5 (added 2026-11-21, config/rules/subscriptions.yaml). Above cashflow and afford: "what am I paying for every
+  # month" asks for the subscription register, not a balance or a purchase.
+  - name: subscriptions
+    priority: 58
+    keywords:
+      en: [my subscriptions, subscriptions, subscription, what am i paying for every month, what do i pay every month,
+           paying every month, recurring payments, recurring charges, autopay, auto debit, auto-debit, still using,
+           cancel netflix, cancel spotify, ott subscriptions]
+      hinglish: [mere subscriptions, mera subscription, har mahine kya katta, har mahine kitna katta, har mahine kya kat,
+                 har mahine kitna kat, subscription kitne]
+      hi: [सब्सक्रिप्शन, हर महीने क्या कटता, हर महीने कितना कटता, हर महीने क्या कट, ऑटो पे, ऑटोपे]
+      mr: [सबस्क्रिप्शन, दर महिन्याला काय कापले, दर महिन्याला किती कापले, दरमहा काय कापले, ऑटो पे]
+    patterns:
+      - '\bwhat\s+(am\s+i|do\s+i|i\s+am)\s+pay(ing)?\s+(for\s+)?(every|each|a|per)\s+month\b'
+      - '\b(monthly|recurring)\s+(subscriptions?|charges|debits)\b'
+
+  # C7 (added 2026-11-21, config/rules/plan.yaml). A change to model: "what if I cut dining out by 30%", "what if my
+  # rent goes up by 5000", "what if I get a 10% raise". Listed before net_worth at the same priority (ties go to the
+  # first listed), above goal, afford and what_if ("what if my salary goes up" is a scenario; "what if my salary is
+  # late" keeps the what_if intent, which has no up or down words), and below investment_advice ("what if I invest
+  # more in stocks" asks for a product). The change itself is read by core/assistant/scenarios.py.
+  - name: scenario
+    priority: 66
+    keywords:
+      en: [what if i cut, what if i reduce, what if i spend less, what if i get a raise, what if i get a hike,
+           what if i get an increment, what if my rent goes up, rent goes up, rent increases, rent hike, salary hike,
+           pay hike, pay raise, salary increment]
+      hinglish: [kiraya badh, kiraya badh jaye, kharcha kam karu, kharcha kam kar du, salary badh jaye, salary badhe,
+                 increment mile, hike mile]
+      hi: [किराया बढ़, किराए में बढ़ोतरी, खर्च कम कर, कम कर दूं, कम कर दूँ, सैलरी बढ़, वेतन बढ़, वेतन वृद्धि, इंक्रीमेंट मिल]
+      mr: [भाडे वाढ, खर्च कमी कर, कमी केला तर, कमी केले तर, पगार वाढ, पगारवाढ, वाढला तर, वाढले तर]
+    patterns:
+      - '\bwhat\s+if\b.{0,60}\b(cut|cuts|reduce|lower|trim|spend\s+less)\b'
+      - '\bwhat\s+if\b.{0,30}\bspend\b.{0,20}\bless\b'
+      - '\bwhat\s+if\b.{0,60}\b(goes?\s+up|went\s+up|increases?|rises?|hiked?|raise|increment|goes?\s+down|drops?)\b'
+      - '\b(cut|reduce|lower|trim)\b.{0,40}\b\d{1,3}(\.\d+)?\s*(%|percent|per\s*cent)'
+      - '\b(rent|emi|salary|income|pay)\b.{0,30}\b(goes?\s+up|go\s+up|increases?|rises?|goes?\s+down|drops?)\s+(by|to)\b'
+      - '\b\d{1,3}(\.\d+)?\s*(%|percent)\s*(raise|hike|increment|pay\s*rise)\b'
+      - '\b(agar|maan\s+lo)\b.{0,60}\b(badh|badhe|kam)\b'
+      - '\d{1,3}\s*(%|प्रतिशत|टक्के)\s*(कम|बढ|वाढ|कमी)'
+      - '(किराया|किराए|किराये|घरभाडे|भाडे|सैलरी|वेतन|पगार|ईएमआई|ईएमआय).{0,25}(बढ|वाढ)'
+      - '(खर्च|खाने|जेवण).{0,30}(कम कर|कमी कर|कमी खर्च)'
+
+  # M12. Above goal: "meri bachat kitni hai" asks what is saved, not about a goal ("बचत" is a goal keyword).
+  - name: net_worth
+    priority: 66
+    keywords:
+      en: [net worth, networth, how much am i worth, what am i worth, what is my net worth, total savings,
+           all my savings, how much have i saved, how much savings, my investments, my portfolio, my assets]
+      hinglish: [meri savings kitni, kitni savings, savings kitni hai, meri bachat kitni, kitna paisa jama,
+                 net worth kitna, meri sampatti]
+      hi: [नेट वर्थ, मेरी बचत कितनी, कितनी बचत है, मेरी संपत्ति, कुल संपत्ति, मेरे निवेश]
+      mr: [नेट वर्थ, माझी बचत किती, किती बचत आहे, माझी मालमत्ता, एकूण संपत्ती, माझी गुंतवणूक]
+
+  # M12. Above loan and afford: "will my CIBIL score get me a loan" is a credit-health question first.
+  - name: credit
+    priority: 63
+    keywords:
+      en: [credit score, cibil, cibil score, credit report, credit health, credit rating, experian score,
+           equifax score, crif score, bureau score]
+      hinglish: [cibil kitna, credit score kitna, mera cibil, cibil kaisa]
+      hi: [क्रेडिट स्कोर, सिबिल]
+      mr: [क्रेडिट स्कोअर, सिबिल]
+
+  - name: goal
+    priority: 64
+    keywords:
+      en: [save for, saving for, save up, saving up, savings goal, goal, goals, target, save towards]
+      hinglish: [paise jodna, paise jod, bachat]
+      hi: [बचत, लक्ष्य, जमा करना, पैसे जोड़]
+      mr: [ध्येय, साठवायचे, बचत करायची]
+    patterns:
+      - '\bsav(e|ing)\b.{0,40}\b(for|by|towards|till|until)\b'
+      - '\bplan(ning)?\s+to\s+buy\b.{0,60}\b(by|in|before)\s+(\w+\s+)?20\d{2}\b'
+      - '\bwant\s+to\s+buy\b.{0,60}\b(by|in|before)\s+(\w+\s+)?20\d{2}\b'
+
+  - name: afford
+    priority: 62
+    keywords:
+      en: [can i afford, afford, buy, buying, purchase, purchasing, want to buy, worth buying, should i buy]
+      hinglish: [kharid, kharidna, kharidna hai, kharidni hai, kharid sakta, kharid sakti, le sakta, le sakti,
+                 le sakte, lena hai, leni hai]
+      hi: [खरीद, ले सकता, ले सकती, लेना है]
+      mr: [खरेदी, घेऊ शकतो, घेऊ शकते, घ्यायच]
+    weak:
+      en: [car, bike, scooter, scooty, motorcycle, phone, smartphone, mobile, iphone, laptop, macbook, house, flat,
+           apartment, home, fridge, refrigerator, tv, television, washing machine, ac, gold, jewellery, jewelry,
+           trip, vacation, holiday, wedding]
+      hi: [गाड़ी, मोबाइल, लैपटॉप, फ्लैट, सोना, शादी]
+      mr: [गाडी, मोबाईल, लग्न]
+    weak_priority: 20
+
+  # Below afford ("can I afford a car on loan" is a purchase question) and emi ("my home loan EMI is due" is an EMI
+  # worry). No bare "loan": "my loan payment is due" is an EMI worry too.
+  - name: loan
+    priority: 59
+    keywords:
+      en: [personal loan, home loan, housing loan, car loan, vehicle loan, auto loan, bike loan, two wheeler loan,
+           two-wheeler loan, scooter loan, need a loan, want a loan, take a loan, get a loan, apply for a loan,
+           loan options, compare loans, compare loan, best loan, cheapest loan, interest rate, interest rates,
+           loan rate, loan rates, which bank gives]
+      hinglish: [loan chahiye, loan lena, loan leni, loan lena hai, loan chaiye, karz chahiye, karza chahiye,
+                 byaj dar, interest kitna]
+      hi: [लोन चाहिए, लोन लेना, पर्सनल लोन, होम लोन, कार लोन, बाइक लोन, गृह ऋण, ब्याज दर, कर्ज़ चाहिए, कर्ज चाहिए]
+      mr: [लोन हवे, कर्ज हवे, कर्ज घ्याय, गृहकर्ज, वाहन कर्ज, वैयक्तिक कर्ज, व्याजदर, व्याज दर]
+
+  # M12. Above emi: "what if my salary is late by 5 days" asks for the what-if, "my salary is late" stays an EMI
+  # worry. The number of days is read by core/assistant/slots.py.
+  - name: what_if
+    priority: 61
+    keywords:
+      en: [what if my salary is late, what if my salary comes late, what if salary is late, what if my salary is delayed,
+           if my salary is late by, salary late by, salary delayed by, what if i skip, skip a bill, skip my bill]
+      hinglish: [agar salary late, agar salary der se, salary late ho gayi to, salary late hui to, salary der se aayi to]
+      hi: [अगर सैलरी, सैलरी देर से आई तो, सैलरी लेट हुई तो, अगर वेतन]
+      mr: [पगार उशिरा आला तर, जर पगार, पगार उशिरा झाला तर]
+    patterns:
+      - '\bwhat\s+if\b.{0,40}\bsalary\b'
+      - '\bsalary\b.{0,30}\b\d{1,3}\s*(days?|din)\b'
+      - '\b\d{1,3}\s*(days?|din)\b.{0,20}\b(late|der)\b.{0,20}\bsalary\b'
+
+  - name: emi
+    priority: 60
+    keywords:
+      en: [emi, emis, installment, instalment, loan payment, salary late, salary delayed, salary not credited,
+           salary not come, salary not received, before salary]
+      hinglish: [kist, kisht, salary nahi aayi, salary nahi aaya, salary late hai, salary der se]
+      hi: [ईएमआई, किस्त, सैलरी लेट, सैलरी नहीं आई, सैलरी देर, वेतन नहीं]
+      mr: [हप्ता, हप्ते, पगार उशिरा, पगार आला नाही, पगार नाही]
+    patterns:
+      - '\bsalary\b.{0,20}\b(late|delayed|delay|nahi|not|der)\b'
+
+  - name: readiness
+    priority: 55
+    keywords:
+      en: [how prepared, prepared for, readiness, readiness score, emergency fund, am i ready, ready for an emergency,
+           crisis ready]
+      hinglish: [kitna taiyar, taiyari]
+      hi: [तैयार हूं, तैयारी, इमरजेंसी फंड, आपातकालीन फंड]
+      mr: [तयारी, आपत्कालीन निधी, किती तयार]
+
+  - name: cashflow
+    priority: 50
+    keywords:
+      en: [spend, spending, spent, expenses, expense, balance, cash flow, cashflow, month end, end of the month,
+           where does my money go, where did my money go, how much money do i have, insights, monthly summary,
+           money summary, financial health, money health, health score]
+      hinglish: [kharcha, kharch, kitna bacha, kitne paise bache, paisa kahan gaya, paise kahan gaye]
+      hi: [खर्च, बैलेंस, महीने के अंत, कितना बचा, कितने पैसे, पैसा कहाँ गया, पैसे कहाँ गए]
+      mr: [शिल्लक, किती पैसे, महिन्याच्या शेवटी, खर्च, पैसे कुठे गेले]
+
+  - name: greeting
+    priority: 10
+    keywords:
+      en: [hi, hii, hello, hey, good morning, good afternoon, good evening, help, help me, what can you do,
+           how can you help, what do you do]
+      hinglish: [namaste, namaskar, madad, kya kar sakte]
+      hi: [नमस्ते, नमस्कार, मदद, हेलो]
+      mr: [मदत, काय करू शकता]
+
+  - name: general
+    priority: 0
+
+# A `goal` message that asks about goals already saved ("show my goals", "how are my goals doing") gets a summary of
+# them instead of a new goal draft (M10). Checked by core/assistant/goal_types.py only after a message routes to
+# `goal`, and only when it names no amount and no date. Whole words in every script.
+goal_summary:
+  en: [my goals, show goals, list goals, see goals, goal progress, goals progress, progress on my goals,
+       progress of my goals, how are my goals, all goals]
+  hinglish: [mere goals, mere goal, goals dikhao, goal dikhao, goals kaise]
+  hi: [मेरे लक्ष्य, लक्ष्य दिखाओ, लक्ष्य दिखाइए, लक्ष्यों की प्रगति]
+  mr: [माझी ध्येये, माझे ध्येय, ध्येये दाखवा, ध्येयांची प्रगती]
+
+# A `cashflow` message about spending ("how much did I spend", "where does my money go") gets the monthly insights
+# summary (M12) when the user has given the insights consent; without it, Saathi offers that consent. Balance
+# questions ("what is my balance", "month end") keep the cash-flow projection. Checked by core/assistant/phrases.py
+# only after a message routes to `cashflow`. Whole words in every script.
+spending_summary:
+  en: [spend, spending, spent, expenses, expense, where does my money go, where did my money go, insights,
+       monthly summary, money summary, financial health, money health, health score]
+  hinglish: [kharcha, kharch, paisa kahan gaya, paise kahan gaye]
+  hi: [खर्च, पैसा कहाँ गया, पैसे कहाँ गए]
+  mr: [खर्च, पैसे कुठे गेले]

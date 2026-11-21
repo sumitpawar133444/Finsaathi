@@ -1,0 +1,11 @@
+# Option scoring for resolution plans. Inputs are cost, risk, time and effort only: never commission, payout or
+# margin (AGENTS rule 3; core/decision/options.py rejects any other input).
+source: >-
+  Ported from the v1 decision engine (services/api/src/decision.ts: SCORE_WEIGHTS, RISK_POINTS, rankOptions).
+last_verified: "2026-11-07"
+
+weights: { cost: "0.35", risk: "0.30", time: "0.20", effort: "0.15" }
+risk_points: { low: 100, medium: 60, high: 20 }
+# Score lost per day until funds reach the payee, and per step the user has to take.
+time_points_per_day: 10
+effort_points_per_step: 15

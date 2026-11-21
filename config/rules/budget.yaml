@@ -1,0 +1,49 @@
+# Budget plans (FinSaathi Coach C6). Read by core/decision/budget.py. A plan is a monthly amount per variable-spending
+# category; fixed costs are in the profile. The default for a category is its average monthly spend over
+# config/rules/profile.yaml average_months, rounded to the nearest step for its size (halves round up).
+source: >-
+  FinSaathi product policy for default budget plans (docs/COACH_BUILD_PLAN.md C6): round numbers people can remember,
+  from the user's own 3-month average. Internal policy, not regulatory numbers.
+last_verified: "2026-11-21"
+
+rounding:
+  - { up_to: 2000, step: 100 }
+  - { up_to: 20000, step: 500 }
+  - { up_to: null, step: 1000 }
+# The largest monthly amount for one category, in rupees.
+max_amount: 10000000
+# How many categories one plan can hold.
+max_categories: 40
+# The plan is checked against the profile: income - fixed costs - plan - goal contributions must be at least this.
+min_left_over: 0
+
+# Off-plan nudges (FinSaathi Coach C8). Read by core/signals/drift.py. For each planned category, spending so far
+# this month is compared with the plan scaled to the share of the month gone (the pace), and projected to the month
+# end at the same rate. Internal policy, not regulatory numbers.
+drift:
+  # No nudge in the first days of a month: one early purchase says little. Checked from this day of the month on.
+  from_day: 8
+  # Off plan when spending so far is at least this share of the pace (per cent) ...
+  pace_pct: 120
+  # ... or the month is projected to end at least this many rupees over the plan.
+  projected_over: 1000
+  # ... or the projected overspend, if not made up, delays a goal by at least this many months.
+  goal_slip_months: 1
+  # Spending below this many rupees so far never counts as off plan.
+  min_spent: 500
+
+nudges:
+  # At most one nudge per category (or per goal) in this many days, whatever happens to the alert in between.
+  per_key_days: 7
+  # At most this many new nudges in one run of the daily job, the biggest overspend first.
+  max_new_per_run: 3
+  # No new nudge between these times (IST); one already shown is still updated.
+  quiet_hours: { start: "21:00", end: "08:00" }
+  # Severity: the first band whose test passes. `pace_pct` or `goal_slip_months` at or above the value.
+  severity:
+    - { level: high, pace_pct: 150, goal_slip_months: 2 }
+    - { level: medium, pace_pct: 120, goal_slip_months: 1 }
+    - { level: low }
+  # The one modelled option each nudge offers: cut the category by this many per cent (never more than the planner's
+  # cap for it in config/rules/plan.yaml; categories it never cuts get no option).
+  option_cut_pct: 20

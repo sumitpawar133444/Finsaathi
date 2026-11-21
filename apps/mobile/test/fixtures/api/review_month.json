@@ -1,0 +1,1276 @@
+{
+  "month": "2026-11",
+  "label": {
+    "en": "November 2026",
+    "hi": "नवंबर 2026",
+    "mr": "नोव्हेंबर 2026"
+  },
+  "as_of": "2026-12-01",
+  "from": "2026-11-01",
+  "to": "2026-11-30",
+  "data_source": {
+    "purpose": "spending_insights",
+    "sources": [
+      "sms",
+      "statement_pdf"
+    ]
+  },
+  "summary": {
+    "income": "110000.00",
+    "spending": "68552.00",
+    "savings": "41448.00",
+    "transactions": 39
+  },
+  "categories": [
+    {
+      "category": "rent",
+      "label": {
+        "en": "Rent",
+        "hi": "किराया",
+        "mr": "भाडे"
+      },
+      "spent": "25000.00",
+      "spent_variable": "25000.00",
+      "spent_fixed": "0.00",
+      "plan": "25000.00",
+      "plan_budget": null,
+      "plan_fixed": "25000.00",
+      "difference": "0.00",
+      "status": "on_plan"
+    },
+    {
+      "category": "emi",
+      "label": {
+        "en": "EMI",
+        "hi": "ईएमआई",
+        "mr": "ईएमआय"
+      },
+      "spent": "11500.00",
+      "spent_variable": "0.00",
+      "spent_fixed": "11500.00",
+      "plan": "11500.00",
+      "plan_budget": null,
+      "plan_fixed": "11500.00",
+      "difference": "0.00",
+      "status": "on_plan"
+    },
+    {
+      "category": "shopping",
+      "label": {
+        "en": "Shopping",
+        "hi": "खरीदारी",
+        "mr": "खरेदी"
+      },
+      "spent": "6532.00",
+      "spent_variable": "6532.00",
+      "spent_fixed": "0.00",
+      "plan": "5000.00",
+      "plan_budget": "5000.00",
+      "plan_fixed": null,
+      "difference": "1532.00",
+      "status": "over"
+    },
+    {
+      "category": "groceries",
+      "label": {
+        "en": "Groceries",
+        "hi": "किराना",
+        "mr": "किराणा"
+      },
+      "spent": "5390.00",
+      "spent_variable": "5390.00",
+      "spent_fixed": "0.00",
+      "plan": "6500.00",
+      "plan_budget": "6500.00",
+      "plan_fixed": null,
+      "difference": "-1110.00",
+      "status": "under"
+    },
+    {
+      "category": "family",
+      "label": {
+        "en": "Family",
+        "hi": "परिवार",
+        "mr": "कुटुंब"
+      },
+      "spent": "5000.00",
+      "spent_variable": "0.00",
+      "spent_fixed": "5000.00",
+      "plan": "5000.00",
+      "plan_budget": null,
+      "plan_fixed": "5000.00",
+      "difference": "0.00",
+      "status": "on_plan"
+    },
+    {
+      "category": "other",
+      "label": {
+        "en": "Other",
+        "hi": "अन्य",
+        "mr": "इतर"
+      },
+      "spent": "3750.00",
+      "spent_variable": "3750.00",
+      "spent_fixed": "0.00",
+      "plan": "4500.00",
+      "plan_budget": "4500.00",
+      "plan_fixed": null,
+      "difference": "-750.00",
+      "status": "under"
+    },
+    {
+      "category": "utilities",
+      "label": {
+        "en": "Bills and utilities",
+        "hi": "बिल और यूटिलिटी",
+        "mr": "बिले आणि युटिलिटी"
+      },
+      "spent": "3208.00",
+      "spent_variable": "0.00",
+      "spent_fixed": "3208.00",
+      "plan": "3208.00",
+      "plan_budget": null,
+      "plan_fixed": "3208.00",
+      "difference": "0.00",
+      "status": "on_plan"
+    },
+    {
+      "category": "food",
+      "label": {
+        "en": "Food and dining",
+        "hi": "खाना और रेस्टोरेंट",
+        "mr": "जेवण आणि हॉटेल"
+      },
+      "spent": "2450.00",
+      "spent_variable": "2450.00",
+      "spent_fixed": "0.00",
+      "plan": "4000.00",
+      "plan_budget": "4000.00",
+      "plan_fixed": null,
+      "difference": "-1550.00",
+      "status": "under"
+    },
+    {
+      "category": "transport",
+      "label": {
+        "en": "Transport",
+        "hi": "यात्रा",
+        "mr": "प्रवास"
+      },
+      "spent": "2265.00",
+      "spent_variable": "2265.00",
+      "spent_fixed": "0.00",
+      "plan": "2500.00",
+      "plan_budget": "2500.00",
+      "plan_fixed": null,
+      "difference": "-235.00",
+      "status": "under"
+    },
+    {
+      "category": "insurance",
+      "label": {
+        "en": "Insurance",
+        "hi": "बीमा",
+        "mr": "विमा"
+      },
+      "spent": "1800.00",
+      "spent_variable": "0.00",
+      "spent_fixed": "1800.00",
+      "plan": "1800.00",
+      "plan_budget": null,
+      "plan_fixed": "1800.00",
+      "difference": "0.00",
+      "status": "on_plan"
+    },
+    {
+      "category": "subscription",
+      "label": {
+        "en": "Subscriptions",
+        "hi": "सब्सक्रिप्शन",
+        "mr": "सबस्क्रिप्शन"
+      },
+      "spent": "1017.00",
+      "spent_variable": "139.00",
+      "spent_fixed": "878.00",
+      "plan": "1226.00",
+      "plan_budget": "100.00",
+      "plan_fixed": "1126.00",
+      "difference": "-209.00",
+      "status": "under"
+    },
+    {
+      "category": "health",
+      "label": {
+        "en": "Health",
+        "hi": "स्वास्थ्य",
+        "mr": "आरोग्य"
+      },
+      "spent": "640.00",
+      "spent_variable": "640.00",
+      "spent_fixed": "0.00",
+      "plan": "200.00",
+      "plan_budget": "200.00",
+      "plan_fixed": null,
+      "difference": "440.00",
+      "status": "over"
+    }
+  ],
+  "planned": {
+    "spent": "68552.00",
+    "plan": "70434.00"
+  },
+  "changes": {
+    "previous_month": "2026-10",
+    "items": [
+      {
+        "category": "food",
+        "label": {
+          "en": "Food and dining",
+          "hi": "खाना और रेस्टोरेंट",
+          "mr": "जेवण आणि हॉटेल"
+        },
+        "now": "2450.00",
+        "then": "4000.00",
+        "delta": "-1550.00",
+        "direction": "down"
+      },
+      {
+        "category": "shopping",
+        "label": {
+          "en": "Shopping",
+          "hi": "खरीदारी",
+          "mr": "खरेदी"
+        },
+        "now": "6532.00",
+        "then": "5000.00",
+        "delta": "1532.00",
+        "direction": "up"
+      },
+      {
+        "category": "groceries",
+        "label": {
+          "en": "Groceries",
+          "hi": "किराना",
+          "mr": "किराणा"
+        },
+        "now": "5390.00",
+        "then": "6300.00",
+        "delta": "-910.00",
+        "direction": "down"
+      }
+    ]
+  },
+  "subscriptions": {
+    "has_data": true,
+    "added": [],
+    "price_changed": [
+      {
+        "id": "e2406d76-4080-5863-9de3-33b389197030",
+        "merchant": "Spotify",
+        "amount": "139.00",
+        "cadence": "monthly",
+        "yearly_cost": "1668.00",
+        "status": "price_changed",
+        "first_seen": "2025-11-12",
+        "price_change": {
+          "from": "119.00",
+          "to": "139.00",
+          "extra": "20.00"
+        }
+      }
+    ],
+    "unused": []
+  },
+  "goals": [
+    {
+      "id": "92c53ac8-0ef3-44bf-94d1-7865f3eff2b0",
+      "name": "Goa trip",
+      "type": "travel",
+      "target_amount": "60000.00",
+      "current_savings": "21000.00",
+      "target_date": "2027-03-31",
+      "progress_pct": 35,
+      "remaining": "39000.00",
+      "required_monthly": "13000.00",
+      "expected_completion": "2027-04-01",
+      "on_track": false,
+      "month_delta_months": 0
+    },
+    {
+      "id": "27b26066-91f3-4459-9c45-2b15753e2f6b",
+      "name": "Home down payment",
+      "type": "home",
+      "target_amount": "1500000.00",
+      "current_savings": "300000.00",
+      "target_date": "2029-12-31",
+      "progress_pct": 20,
+      "remaining": "1200000.00",
+      "required_monthly": "33400.00",
+      "expected_completion": "2031-12-01",
+      "on_track": false,
+      "month_delta_months": 0
+    }
+  ],
+  "emergency_fund": {
+    "months": "1.61",
+    "target_months": "6",
+    "liquid": "102423.00",
+    "essential_monthly": "63630.00"
+  },
+  "health": {
+    "score": 74,
+    "max": 100,
+    "band": "fair",
+    "previous_score": 74,
+    "change": 0
+  },
+  "wins": [
+    {
+      "category": "food",
+      "label": {
+        "en": "Food and dining",
+        "hi": "खाना और रेस्टोरेंट",
+        "mr": "जेवण आणि हॉटेल"
+      },
+      "under": "1550.00"
+    },
+    {
+      "category": "groceries",
+      "label": {
+        "en": "Groceries",
+        "hi": "किराना",
+        "mr": "किराणा"
+      },
+      "under": "1110.00"
+    },
+    {
+      "category": "other",
+      "label": {
+        "en": "Other",
+        "hi": "अन्य",
+        "mr": "इतर"
+      },
+      "under": "750.00"
+    },
+    {
+      "category": "transport",
+      "label": {
+        "en": "Transport",
+        "hi": "यात्रा",
+        "mr": "प्रवास"
+      },
+      "under": "235.00"
+    },
+    {
+      "category": "subscription",
+      "label": {
+        "en": "Subscriptions",
+        "hi": "सब्सक्रिप्शन",
+        "mr": "सबस्क्रिप्शन"
+      },
+      "under": "209.00"
+    }
+  ],
+  "suggested_scenario": {
+    "category": "shopping",
+    "pct": "-20",
+    "saving": "1000.00",
+    "label": "Shopping −20%",
+    "labels": {
+      "en": "Shopping −20%",
+      "hi": "खरीदारी −20%",
+      "mr": "खरेदी −20%"
+    },
+    "scenarios": [
+      {
+        "type": "category_change",
+        "category": "shopping",
+        "pct": "-20"
+      }
+    ],
+    "route": "plan",
+    "params": {
+      "scenarios": [
+        {
+          "type": "category_change",
+          "category": "shopping",
+          "pct": "-20"
+        }
+      ]
+    },
+    "goals": [
+      {
+        "goal_id": "27b26066-91f3-4459-9c45-2b15753e2f6b",
+        "name": "Home down payment",
+        "delta_months": -2,
+        "baseline_completion": "2031-12-01",
+        "scenario_completion": "2031-10-01"
+      }
+    ]
+  },
+  "disclosure": {
+    "en": "FinSaathi educates and models scenarios; it does not recommend specific investments. Not investment advice.",
+    "hi": "FinSaathi जानकारी देता है और अनुमान दिखाता है; यह किसी ख़ास निवेश की सिफारिश नहीं करता। यह निवेश सलाह नहीं है।",
+    "mr": "FinSaathi माहिती देते आणि अंदाज दाखवते; ते कोणत्याही विशिष्ट गुंतवणुकीची शिफारस करत नाही. हा गुंतवणूक सल्ला नाही."
+  },
+  "rules": {
+    "source": "config/coach/review.yaml",
+    "last_verified": "2026-11-21"
+  },
+  "facts": [
+    {
+      "key": "month",
+      "label": "Month reviewed",
+      "value": "2026-11",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:compose (month)",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "income",
+      "label": "Money in (not transfers, refunds or interest)",
+      "value": "110000.00",
+      "source": "sms, statement_pdf",
+      "source_ref": "transactions 2026-11-01..2026-11-30 (39 transactions)",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "spending",
+      "label": "Spending (not transfers or investments)",
+      "value": "68552.00",
+      "source": "sms, statement_pdf",
+      "source_ref": "transactions 2026-11-01..2026-11-30 (39 transactions)",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "savings",
+      "label": "Kept (money in - spending)",
+      "value": "41448.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:savings",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_rent_spent",
+      "label": "Spent on rent",
+      "value": "25000.00",
+      "source": "sms, statement_pdf",
+      "source_ref": "transactions 2026-11-01..2026-11-30 (39 transactions), category rent",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_rent_plan_fixed",
+      "label": "Usual fixed costs in rent",
+      "value": "25000.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:profile fixed costs",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_rent_plan",
+      "label": "Plan for rent",
+      "value": "25000.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:plan (budget + fixed costs)",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_rent_difference",
+      "label": "rent: against plan",
+      "value": "0.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:spent - plan",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_emi_spent",
+      "label": "Spent on emi",
+      "value": "11500.00",
+      "source": "sms, statement_pdf",
+      "source_ref": "transactions 2026-11-01..2026-11-30 (39 transactions), category emi",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_emi_plan_fixed",
+      "label": "Usual fixed costs in emi",
+      "value": "11500.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:profile fixed costs",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_emi_plan",
+      "label": "Plan for emi",
+      "value": "11500.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:plan (budget + fixed costs)",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_emi_difference",
+      "label": "emi: against plan",
+      "value": "0.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:spent - plan",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_shopping_spent",
+      "label": "Spent on shopping",
+      "value": "6532.00",
+      "source": "sms, statement_pdf",
+      "source_ref": "transactions 2026-11-01..2026-11-30 (39 transactions), category shopping",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_shopping_plan_budget",
+      "label": "Budget plan for shopping",
+      "value": "5000.00",
+      "source": "user_input",
+      "source_ref": "budget_plans/shopping",
+      "observed_at": "2026-11-05T03:30:00+00:00"
+    },
+    {
+      "key": "cat_shopping_plan",
+      "label": "Plan for shopping",
+      "value": "5000.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:plan (budget + fixed costs)",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_shopping_difference",
+      "label": "shopping: against plan",
+      "value": "1532.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:spent - plan",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_groceries_spent",
+      "label": "Spent on groceries",
+      "value": "5390.00",
+      "source": "sms, statement_pdf",
+      "source_ref": "transactions 2026-11-01..2026-11-30 (39 transactions), category groceries",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_groceries_plan_budget",
+      "label": "Budget plan for groceries",
+      "value": "6500.00",
+      "source": "user_input",
+      "source_ref": "budget_plans/groceries",
+      "observed_at": "2026-11-05T03:30:00+00:00"
+    },
+    {
+      "key": "cat_groceries_plan",
+      "label": "Plan for groceries",
+      "value": "6500.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:plan (budget + fixed costs)",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_groceries_difference",
+      "label": "groceries: against plan",
+      "value": "-1110.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:spent - plan",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_family_spent",
+      "label": "Spent on family",
+      "value": "5000.00",
+      "source": "sms, statement_pdf",
+      "source_ref": "transactions 2026-11-01..2026-11-30 (39 transactions), category family",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_family_plan_fixed",
+      "label": "Usual fixed costs in family",
+      "value": "5000.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:profile fixed costs",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_family_plan",
+      "label": "Plan for family",
+      "value": "5000.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:plan (budget + fixed costs)",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_family_difference",
+      "label": "family: against plan",
+      "value": "0.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:spent - plan",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_other_spent",
+      "label": "Spent on other",
+      "value": "3750.00",
+      "source": "sms, statement_pdf",
+      "source_ref": "transactions 2026-11-01..2026-11-30 (39 transactions), category other",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_other_plan_budget",
+      "label": "Budget plan for other",
+      "value": "4500.00",
+      "source": "user_input",
+      "source_ref": "budget_plans/other",
+      "observed_at": "2026-11-05T03:30:00+00:00"
+    },
+    {
+      "key": "cat_other_plan",
+      "label": "Plan for other",
+      "value": "4500.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:plan (budget + fixed costs)",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_other_difference",
+      "label": "other: against plan",
+      "value": "-750.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:spent - plan",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_utilities_spent",
+      "label": "Spent on bills and utilities",
+      "value": "3208.00",
+      "source": "sms, statement_pdf",
+      "source_ref": "transactions 2026-11-01..2026-11-30 (39 transactions), category utilities",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_utilities_plan_fixed",
+      "label": "Usual fixed costs in bills and utilities",
+      "value": "3208.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:profile fixed costs",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_utilities_plan",
+      "label": "Plan for bills and utilities",
+      "value": "3208.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:plan (budget + fixed costs)",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_utilities_difference",
+      "label": "bills and utilities: against plan",
+      "value": "0.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:spent - plan",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_food_spent",
+      "label": "Spent on food and dining",
+      "value": "2450.00",
+      "source": "sms, statement_pdf",
+      "source_ref": "transactions 2026-11-01..2026-11-30 (39 transactions), category food",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_food_plan_budget",
+      "label": "Budget plan for food and dining",
+      "value": "4000.00",
+      "source": "user_input",
+      "source_ref": "budget_plans/food",
+      "observed_at": "2026-11-05T03:30:00+00:00"
+    },
+    {
+      "key": "cat_food_plan",
+      "label": "Plan for food and dining",
+      "value": "4000.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:plan (budget + fixed costs)",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_food_difference",
+      "label": "food and dining: against plan",
+      "value": "-1550.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:spent - plan",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_transport_spent",
+      "label": "Spent on transport",
+      "value": "2265.00",
+      "source": "sms, statement_pdf",
+      "source_ref": "transactions 2026-11-01..2026-11-30 (39 transactions), category transport",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_transport_plan_budget",
+      "label": "Budget plan for transport",
+      "value": "2500.00",
+      "source": "user_input",
+      "source_ref": "budget_plans/transport",
+      "observed_at": "2026-11-05T03:30:00+00:00"
+    },
+    {
+      "key": "cat_transport_plan",
+      "label": "Plan for transport",
+      "value": "2500.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:plan (budget + fixed costs)",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_transport_difference",
+      "label": "transport: against plan",
+      "value": "-235.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:spent - plan",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_insurance_spent",
+      "label": "Spent on insurance",
+      "value": "1800.00",
+      "source": "sms, statement_pdf",
+      "source_ref": "transactions 2026-11-01..2026-11-30 (39 transactions), category insurance",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_insurance_plan_fixed",
+      "label": "Usual fixed costs in insurance",
+      "value": "1800.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:profile fixed costs",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_insurance_plan",
+      "label": "Plan for insurance",
+      "value": "1800.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:plan (budget + fixed costs)",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_insurance_difference",
+      "label": "insurance: against plan",
+      "value": "0.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:spent - plan",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_subscription_spent",
+      "label": "Spent on subscriptions",
+      "value": "1017.00",
+      "source": "sms, statement_pdf",
+      "source_ref": "transactions 2026-11-01..2026-11-30 (39 transactions), category subscription",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_subscription_plan_budget",
+      "label": "Budget plan for subscriptions",
+      "value": "100.00",
+      "source": "user_input",
+      "source_ref": "budget_plans/subscription",
+      "observed_at": "2026-11-05T03:30:00+00:00"
+    },
+    {
+      "key": "cat_subscription_plan_fixed",
+      "label": "Usual fixed costs in subscriptions",
+      "value": "1126.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:profile fixed costs",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_subscription_plan",
+      "label": "Plan for subscriptions",
+      "value": "1226.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:plan (budget + fixed costs)",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_subscription_difference",
+      "label": "subscriptions: against plan",
+      "value": "-209.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:spent - plan",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_health_spent",
+      "label": "Spent on health",
+      "value": "640.00",
+      "source": "sms, statement_pdf",
+      "source_ref": "transactions 2026-11-01..2026-11-30 (39 transactions), category health",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_health_plan_budget",
+      "label": "Budget plan for health",
+      "value": "200.00",
+      "source": "user_input",
+      "source_ref": "budget_plans/health",
+      "observed_at": "2026-11-05T03:30:00+00:00"
+    },
+    {
+      "key": "cat_health_plan",
+      "label": "Plan for health",
+      "value": "200.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:plan (budget + fixed costs)",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "cat_health_difference",
+      "label": "health: against plan",
+      "value": "440.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:spent - plan",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "planned_spent",
+      "label": "Spent in planned categories",
+      "value": "68552.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:sum of spent",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "planned_total",
+      "label": "Plan for those categories",
+      "value": "70434.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:sum of plans",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "previous_month",
+      "label": "Month compared with",
+      "value": "2026-10",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:compose",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "change_food_then",
+      "label": "food and dining last month",
+      "value": "4000.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:month_figures",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "change_food_delta",
+      "label": "food and dining: change on last month",
+      "value": "-1550.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:now - then",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "change_shopping_then",
+      "label": "shopping last month",
+      "value": "5000.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:month_figures",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "change_shopping_delta",
+      "label": "shopping: change on last month",
+      "value": "1532.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:now - then",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "change_groceries_then",
+      "label": "groceries last month",
+      "value": "6300.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:month_figures",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "change_groceries_delta",
+      "label": "groceries: change on last month",
+      "value": "-910.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:now - then",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "sub_changed_e2406d76-4080-5863-9de3-33b389197030_amount",
+      "label": "Charged on 12 Nov 2026",
+      "value": "139.00",
+      "date": "2026-11-12",
+      "source": "statement_pdf",
+      "source_ref": "imports/2c69f8c6-7151-4634-ba75-fd0ef2cccb63#page=1&line=19",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "sub_changed_e2406d76-4080-5863-9de3-33b389197030_yearly_cost",
+      "label": "Cost a year",
+      "value": "1668.00",
+      "source": "core.signals.subscriptions",
+      "source_ref": "amount x 12 (monthly)",
+      "observed_at": "2026-12-01T00:00:00+05:30"
+    },
+    {
+      "key": "sub_changed_e2406d76-4080-5863-9de3-33b389197030_price_from",
+      "label": "Price before",
+      "value": "119.00",
+      "source": "core.signals.subscriptions",
+      "source_ref": "median of the earlier charges",
+      "observed_at": "2026-12-01T00:00:00+05:30"
+    },
+    {
+      "key": "sub_changed_e2406d76-4080-5863-9de3-33b389197030_price_extra",
+      "label": "Price rise",
+      "value": "20.00",
+      "source": "core.signals.subscriptions",
+      "source_ref": "latest charge - price before",
+      "observed_at": "2026-12-01T00:00:00+05:30"
+    },
+    {
+      "key": "subscriptions_added",
+      "label": "Subscriptions added",
+      "value": 0,
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:subscription register",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "subscriptions_changed",
+      "label": "Subscriptions changed",
+      "value": 1,
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:subscription register",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "subscriptions_unused",
+      "label": "Subscriptions unused",
+      "value": 0,
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:subscription register",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "month_net_over",
+      "label": "Planned spending against plan this month",
+      "value": "-1634.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:sum of (spent - plan)",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "goal_92c53ac8-0ef3-44bf-94d1-7865f3eff2b0_target_amount",
+      "label": "Target",
+      "value": "60000.00",
+      "source": "user_input",
+      "source_ref": "goals/92c53ac8-0ef3-44bf-94d1-7865f3eff2b0#target_amount",
+      "observed_at": "2026-11-05T03:30:00+00:00"
+    },
+    {
+      "key": "goal_92c53ac8-0ef3-44bf-94d1-7865f3eff2b0_target_date",
+      "label": "Target date",
+      "value": "2027-03-31",
+      "source": "user_input",
+      "source_ref": "goals/92c53ac8-0ef3-44bf-94d1-7865f3eff2b0#target_date",
+      "observed_at": "2026-11-05T03:30:00+00:00"
+    },
+    {
+      "key": "goal_92c53ac8-0ef3-44bf-94d1-7865f3eff2b0_current_savings",
+      "label": "Saved so far",
+      "value": "21000.00",
+      "source": "user_input",
+      "source_ref": "goals/92c53ac8-0ef3-44bf-94d1-7865f3eff2b0#current_savings",
+      "observed_at": "2026-11-05T03:30:00+00:00"
+    },
+    {
+      "key": "goal_92c53ac8-0ef3-44bf-94d1-7865f3eff2b0_monthly_contribution",
+      "label": "You put aside each month",
+      "value": "10000.00",
+      "source": "user_input",
+      "source_ref": "goals/92c53ac8-0ef3-44bf-94d1-7865f3eff2b0#monthly_contribution",
+      "observed_at": "2026-11-05T03:30:00+00:00"
+    },
+    {
+      "key": "goal_92c53ac8-0ef3-44bf-94d1-7865f3eff2b0_remaining",
+      "label": "Still to save",
+      "value": "39000.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:remaining",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "goal_92c53ac8-0ef3-44bf-94d1-7865f3eff2b0_progress_pct",
+      "label": "Progress (%)",
+      "value": 35,
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:progress_pct",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "goal_92c53ac8-0ef3-44bf-94d1-7865f3eff2b0_months_left",
+      "label": "Whole months left",
+      "value": 3,
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:months_left",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "goal_92c53ac8-0ef3-44bf-94d1-7865f3eff2b0_required_monthly",
+      "label": "Needed each month (rounded up to the next ₹100)",
+      "value": "13000.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:required_monthly",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "goal_92c53ac8-0ef3-44bf-94d1-7865f3eff2b0_expected_completion",
+      "label": "Expected to finish",
+      "value": "2027-04-01",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:expected_completion",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "goal_92c53ac8-0ef3-44bf-94d1-7865f3eff2b0_on_track",
+      "label": "On track",
+      "value": false,
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:on_track",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "goal_27b26066-91f3-4459-9c45-2b15753e2f6b_target_amount",
+      "label": "Target",
+      "value": "1500000.00",
+      "source": "user_input",
+      "source_ref": "goals/27b26066-91f3-4459-9c45-2b15753e2f6b#target_amount",
+      "observed_at": "2026-11-05T03:30:00+00:00"
+    },
+    {
+      "key": "goal_27b26066-91f3-4459-9c45-2b15753e2f6b_target_date",
+      "label": "Target date",
+      "value": "2029-12-31",
+      "source": "user_input",
+      "source_ref": "goals/27b26066-91f3-4459-9c45-2b15753e2f6b#target_date",
+      "observed_at": "2026-11-05T03:30:00+00:00"
+    },
+    {
+      "key": "goal_27b26066-91f3-4459-9c45-2b15753e2f6b_current_savings",
+      "label": "Saved so far",
+      "value": "300000.00",
+      "source": "user_input",
+      "source_ref": "goals/27b26066-91f3-4459-9c45-2b15753e2f6b#current_savings",
+      "observed_at": "2026-11-05T03:30:00+00:00"
+    },
+    {
+      "key": "goal_27b26066-91f3-4459-9c45-2b15753e2f6b_monthly_contribution",
+      "label": "You put aside each month",
+      "value": "20000.00",
+      "source": "user_input",
+      "source_ref": "goals/27b26066-91f3-4459-9c45-2b15753e2f6b#monthly_contribution",
+      "observed_at": "2026-11-05T03:30:00+00:00"
+    },
+    {
+      "key": "goal_27b26066-91f3-4459-9c45-2b15753e2f6b_remaining",
+      "label": "Still to save",
+      "value": "1200000.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:remaining",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "goal_27b26066-91f3-4459-9c45-2b15753e2f6b_progress_pct",
+      "label": "Progress (%)",
+      "value": 20,
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:progress_pct",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "goal_27b26066-91f3-4459-9c45-2b15753e2f6b_months_left",
+      "label": "Whole months left",
+      "value": 36,
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:months_left",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "goal_27b26066-91f3-4459-9c45-2b15753e2f6b_required_monthly",
+      "label": "Needed each month (rounded up to the next ₹100)",
+      "value": "33400.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:required_monthly",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "goal_27b26066-91f3-4459-9c45-2b15753e2f6b_expected_completion",
+      "label": "Expected to finish",
+      "value": "2031-12-01",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:expected_completion",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "goal_27b26066-91f3-4459-9c45-2b15753e2f6b_on_track",
+      "label": "On track",
+      "value": false,
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:on_track",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "liquid",
+      "label": "Bank balances",
+      "value": "102423.00",
+      "source": "sms, statement, statement_csv, statement_pdf",
+      "source_ref": "latest balances of accounts XXXX4417, XXXX5520",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "emergency_months",
+      "label": "Months of essential spending your bank balance covers",
+      "value": "1.61",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.profile:emergency_months (bank balances / essential spending)",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "emergency_fund_target_months",
+      "label": "Emergency fund target (months)",
+      "value": "6",
+      "source": "saathi_config",
+      "source_ref": "config/rules/profile.yaml:emergency_fund.target_months_default",
+      "observed_at": "2026-11-21"
+    },
+    {
+      "key": "health_max",
+      "label": "Health score out of",
+      "value": 100,
+      "source": "saathi_config",
+      "source_ref": "config/rules/health.yaml:weights",
+      "observed_at": "2026-11-15"
+    },
+    {
+      "key": "health_score",
+      "label": "Financial health score",
+      "value": 74,
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:core.signals.health",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "health_previous",
+      "label": "Health score last month",
+      "value": 74,
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:core.signals.health",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "health_change",
+      "label": "Change in health score",
+      "value": 0,
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:score - last month's",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "win_food_under",
+      "label": "food: under plan by",
+      "value": "1550.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:plan - spent",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "win_groceries_under",
+      "label": "groceries: under plan by",
+      "value": "1110.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:plan - spent",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "win_other_under",
+      "label": "other: under plan by",
+      "value": "750.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:plan - spent",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "win_transport_under",
+      "label": "transport: under plan by",
+      "value": "235.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:plan - spent",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "win_subscription_under",
+      "label": "subscription: under plan by",
+      "value": "209.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:plan - spent",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "scenario_pct",
+      "label": "Modelled cut (%)",
+      "value": "20",
+      "source": "saathi_config",
+      "source_ref": "config/rules/budget.yaml:nudges.option_cut_pct",
+      "observed_at": "2026-11-21"
+    },
+    {
+      "key": "scenario_saving",
+      "label": "Freed a month by the cut",
+      "value": "1000.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:plan x cut",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    },
+    {
+      "key": "scenario_goal_27b26066-91f3-4459-9c45-2b15753e2f6b_delta_months",
+      "label": "Home down payment: months with the cut",
+      "value": -2,
+      "source": "saathi_calculation",
+      "source_ref": "core.review.monthly:core.decision.scenarios:simulate",
+      "observed_at": "2026-12-01T03:30:00+00:00"
+    }
+  ],
+  "narration": {
+    "language": "en",
+    "text": "In November 2026, money in was ₹1,10,000 and spending was ₹68,552, so you kept ₹41,448. Your planned categories came to ₹68,552 against a plan of ₹70,434. The biggest change on October 2026: food and dining down ₹1,550. Under plan: food and dining, ₹1,550 under; groceries, ₹1,110 under; other, ₹750 under. Subscriptions: 0 new, 1 changed in price, 0 you said you don't use. Goa trip: 35% saved, expected by 1 Apr 2027. Home down payment: 20% saved, expected by 1 Dec 2031. Your bank balance covers 1.61 months of essential spending; your target is 6 months. Your financial health score is 74/100, the same as October 2026. One scenario to try next month: 'Shopping −20%' in What if.",
+    "texts": {
+      "en": "In November 2026, money in was ₹1,10,000 and spending was ₹68,552, so you kept ₹41,448. Your planned categories came to ₹68,552 against a plan of ₹70,434. The biggest change on October 2026: food and dining down ₹1,550. Under plan: food and dining, ₹1,550 under; groceries, ₹1,110 under; other, ₹750 under. Subscriptions: 0 new, 1 changed in price, 0 you said you don't use. Goa trip: 35% saved, expected by 1 Apr 2027. Home down payment: 20% saved, expected by 1 Dec 2031. Your bank balance covers 1.61 months of essential spending; your target is 6 months. Your financial health score is 74/100, the same as October 2026. One scenario to try next month: 'Shopping −20%' in What if.",
+      "hi": "नवंबर 2026 में आमदनी ₹1,10,000 और ख़र्च ₹68,552 रहा, यानी आपने ₹41,448 बचाए। प्लान वाली श्रेणियों में ख़र्च ₹68,552 रहा, जबकि प्लान ₹70,434 का था। अक्टूबर 2026 के मुक़ाबले सबसे बड़ा बदलाव: खाना और रेस्टोरेंट ₹1,550 घटा। प्लान से कम: खाना और रेस्टोरेंट, ₹1,550 कम; किराना, ₹1,110 कम; अन्य, ₹750 कम। सब्सक्रिप्शन: 0 नए, 1 की क़ीमत बदली, 0 जिन्हें आप इस्तेमाल नहीं करते। Goa trip: 35% जमा, 1 अप्रैल 2027 तक पूरा होने की उम्मीद। Home down payment: 20% जमा, 1 दिसंबर 2031 तक पूरा होने की उम्मीद। आपका बैंक बैलेंस 1.61 महीने के ज़रूरी ख़र्च के बराबर है; आपका लक्ष्य 6 महीने है। आपका फ़ाइनेंशियल हेल्थ स्कोर 74/100 है, अक्टूबर 2026 जितना ही। अगले महीने आज़माने के लिए एक अनुमान: What if में 'खरीदारी −20%'।",
+      "mr": "नोव्हेंबर 2026 मध्ये उत्पन्न ₹1,10,000 आणि खर्च ₹68,552 होता, म्हणजे तुम्ही ₹41,448 वाचवले. प्लानमधील प्रकारांवर खर्च ₹68,552 झाला, तर प्लान ₹70,434 चा होता. ऑक्टोबर 2026 च्या तुलनेत सर्वात मोठा बदल: जेवण आणि हॉटेल ₹1,550 ने कमी झाले. प्लानपेक्षा कमी: जेवण आणि हॉटेल, ₹1,550 कमी; किराणा, ₹1,110 कमी; इतर, ₹750 कमी. सबस्क्रिप्शन: 0 नवीन, 1 ची किंमत बदलली, 0 जी तुम्ही वापरत नाही. Goa trip: 35% जमा, 1 एप्रिल 2027 पर्यंत पूर्ण होण्याची अपेक्षा. Home down payment: 20% जमा, 1 डिसेंबर 2031 पर्यंत पूर्ण होण्याची अपेक्षा. तुमची बँक शिल्लक 1.61 महिन्यांच्या आवश्यक खर्चाइतकी आहे; तुमचे ध्येय 6 महिने आहे. तुमचा आर्थिक आरोग्य स्कोअर 74/100 आहे, ऑक्टोबर 2026 इतकाच. पुढच्या महिन्यात करून पाहण्यासाठी एक अंदाज: What if मध्ये 'खरेदी −20%'."
+    },
+    "narrated_by": "template",
+    "rejected": [
+      "mock LLM cannot draft 'review_narration'"
+    ]
+  }
+}

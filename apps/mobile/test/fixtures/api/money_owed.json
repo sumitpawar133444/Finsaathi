@@ -1,0 +1,27 @@
+[
+  {
+    "id": "809fba29-e3ca-4498-9bc4-a475811ad630",
+    "kind": "failed_upi_merchant",
+    "amount": "20000.00",
+    "payee": "Demo Multispeciality Hospital, Pune (synthetic)",
+    "txn_ref": "SYNUPI2026120900123",
+    "txn_date": "2026-12-09",
+    "tat_deadline": "2026-12-14",
+    "status": "open",
+    "compensation_due": "100.00",
+    "resolved_on": null,
+    "case_id": null,
+    "overdue": true,
+    "rule": {
+      "key": "upi_merchant_debited_not_confirmed",
+      "tat_days": 5,
+      "compensation_per_day": "100",
+      "source": "config/rules/rbi_tat.yaml"
+    },
+    "evidence": {
+      "source": "mcp:payments",
+      "source_ref": "paytm.fetch_order_list#orders:2026-10-16..2026-12-15#SYNUPI2026120900123",
+      "observed_at": "2026-12-15T04:30:00Z"
+    }
+  }
+]

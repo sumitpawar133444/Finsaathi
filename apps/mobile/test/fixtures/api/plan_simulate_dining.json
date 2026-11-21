@@ -1,0 +1,1410 @@
+{
+  "as_of": "2026-12-02",
+  "label": "modelling",
+  "disclosure": {
+    "en": "FinSaathi models scenarios from your own numbers. It is not advice and does not recommend any investment.",
+    "hi": "FinSaathi आपके अपने आंकड़ों से अनुमान दिखाता है। यह सलाह नहीं है और किसी निवेश की सिफारिश नहीं करता।",
+    "mr": "FinSaathi तुमच्याच आकड्यांवरून अंदाज दाखवते. हा सल्ला नाही आणि कोणत्याही गुंतवणुकीची शिफारस करत नाही."
+  },
+  "horizon_months": 24,
+  "scenarios": [
+    {
+      "type": "category_change",
+      "category": "food",
+      "pct": "-30"
+    }
+  ],
+  "allocate_to": null,
+  "inputs": {
+    "income": "92000.00",
+    "fixed": "49098.00",
+    "variable_plan": "44000.00",
+    "liquid": "71000.00",
+    "goal_contributions": "23000.00"
+  },
+  "summary": {
+    "first_month": "2027-01",
+    "last_month": "2028-12",
+    "free_cash_first_month": {
+      "baseline": "-1098.00",
+      "scenario": "102.00",
+      "delta": "1200.00"
+    },
+    "change_month": "2027-01",
+    "free_cash_change_month": {
+      "baseline": "-1098.00",
+      "scenario": "102.00",
+      "delta": "1200.00"
+    },
+    "emergency_months_now": {
+      "baseline": "0.95",
+      "scenario": "0.97",
+      "delta": "0.02"
+    },
+    "emergency_months_end": {
+      "baseline": "-5.45",
+      "scenario": "-5.26",
+      "delta": "0.19"
+    },
+    "liquid_end": {
+      "baseline": "-315352.00",
+      "scenario": "-304552.00",
+      "delta": "10800.00"
+    }
+  },
+  "baseline": {
+    "months": [
+      {
+        "month": "2027-01",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "44000.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "-1098.00",
+        "goal_contributions": "23000.00",
+        "unallocated": "-24098.00",
+        "liquid": "54902.00",
+        "essential": "57849.00",
+        "emergency_months": "0.95"
+      },
+      {
+        "month": "2027-02",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "44000.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "-1098.00",
+        "goal_contributions": "23000.00",
+        "unallocated": "-24098.00",
+        "liquid": "38804.00",
+        "essential": "57849.00",
+        "emergency_months": "0.67"
+      },
+      {
+        "month": "2027-03",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "44000.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "-1098.00",
+        "goal_contributions": "23000.00",
+        "unallocated": "-24098.00",
+        "liquid": "22706.00",
+        "essential": "57849.00",
+        "emergency_months": "0.39"
+      },
+      {
+        "month": "2027-04",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "44000.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "-1098.00",
+        "goal_contributions": "23000.00",
+        "unallocated": "-24098.00",
+        "liquid": "6608.00",
+        "essential": "57849.00",
+        "emergency_months": "0.11"
+      },
+      {
+        "month": "2027-05",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "44000.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "-1098.00",
+        "goal_contributions": "23000.00",
+        "unallocated": "-24098.00",
+        "liquid": "-9490.00",
+        "essential": "57849.00",
+        "emergency_months": "-0.16"
+      },
+      {
+        "month": "2027-06",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "44000.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "-1098.00",
+        "goal_contributions": "23000.00",
+        "unallocated": "-24098.00",
+        "liquid": "-25588.00",
+        "essential": "57849.00",
+        "emergency_months": "-0.44"
+      },
+      {
+        "month": "2027-07",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "44000.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "-1098.00",
+        "goal_contributions": "23000.00",
+        "unallocated": "-24098.00",
+        "liquid": "-41686.00",
+        "essential": "57849.00",
+        "emergency_months": "-0.72"
+      },
+      {
+        "month": "2027-08",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "44000.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "-1098.00",
+        "goal_contributions": "23000.00",
+        "unallocated": "-24098.00",
+        "liquid": "-57784.00",
+        "essential": "57849.00",
+        "emergency_months": "-1.00"
+      },
+      {
+        "month": "2027-09",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "44000.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "-1098.00",
+        "goal_contributions": "23000.00",
+        "unallocated": "-24098.00",
+        "liquid": "-73882.00",
+        "essential": "57849.00",
+        "emergency_months": "-1.28"
+      },
+      {
+        "month": "2027-10",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "44000.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "-1098.00",
+        "goal_contributions": "23000.00",
+        "unallocated": "-24098.00",
+        "liquid": "-89980.00",
+        "essential": "57849.00",
+        "emergency_months": "-1.56"
+      },
+      {
+        "month": "2027-11",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "44000.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "-1098.00",
+        "goal_contributions": "23000.00",
+        "unallocated": "-24098.00",
+        "liquid": "-106078.00",
+        "essential": "57849.00",
+        "emergency_months": "-1.83"
+      },
+      {
+        "month": "2027-12",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "44000.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "-1098.00",
+        "goal_contributions": "17000.00",
+        "unallocated": "-18098.00",
+        "liquid": "-122176.00",
+        "essential": "57849.00",
+        "emergency_months": "-2.11"
+      },
+      {
+        "month": "2028-01",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "44000.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "-1098.00",
+        "goal_contributions": "15000.00",
+        "unallocated": "-16098.00",
+        "liquid": "-138274.00",
+        "essential": "57849.00",
+        "emergency_months": "-2.39"
+      },
+      {
+        "month": "2028-02",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "44000.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "-1098.00",
+        "goal_contributions": "15000.00",
+        "unallocated": "-16098.00",
+        "liquid": "-154372.00",
+        "essential": "57849.00",
+        "emergency_months": "-2.67"
+      },
+      {
+        "month": "2028-03",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "44000.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "-1098.00",
+        "goal_contributions": "15000.00",
+        "unallocated": "-16098.00",
+        "liquid": "-170470.00",
+        "essential": "57849.00",
+        "emergency_months": "-2.95"
+      },
+      {
+        "month": "2028-04",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "44000.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "-1098.00",
+        "goal_contributions": "15000.00",
+        "unallocated": "-16098.00",
+        "liquid": "-186568.00",
+        "essential": "57849.00",
+        "emergency_months": "-3.23"
+      },
+      {
+        "month": "2028-05",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "44000.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "-1098.00",
+        "goal_contributions": "15000.00",
+        "unallocated": "-16098.00",
+        "liquid": "-202666.00",
+        "essential": "57849.00",
+        "emergency_months": "-3.50"
+      },
+      {
+        "month": "2028-06",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "44000.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "-1098.00",
+        "goal_contributions": "15000.00",
+        "unallocated": "-16098.00",
+        "liquid": "-218764.00",
+        "essential": "57849.00",
+        "emergency_months": "-3.78"
+      },
+      {
+        "month": "2028-07",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "44000.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "-1098.00",
+        "goal_contributions": "15000.00",
+        "unallocated": "-16098.00",
+        "liquid": "-234862.00",
+        "essential": "57849.00",
+        "emergency_months": "-4.06"
+      },
+      {
+        "month": "2028-08",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "44000.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "-1098.00",
+        "goal_contributions": "15000.00",
+        "unallocated": "-16098.00",
+        "liquid": "-250960.00",
+        "essential": "57849.00",
+        "emergency_months": "-4.34"
+      },
+      {
+        "month": "2028-09",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "44000.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "-1098.00",
+        "goal_contributions": "15000.00",
+        "unallocated": "-16098.00",
+        "liquid": "-267058.00",
+        "essential": "57849.00",
+        "emergency_months": "-4.62"
+      },
+      {
+        "month": "2028-10",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "44000.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "-1098.00",
+        "goal_contributions": "15000.00",
+        "unallocated": "-16098.00",
+        "liquid": "-283156.00",
+        "essential": "57849.00",
+        "emergency_months": "-4.89"
+      },
+      {
+        "month": "2028-11",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "44000.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "-1098.00",
+        "goal_contributions": "15000.00",
+        "unallocated": "-16098.00",
+        "liquid": "-299254.00",
+        "essential": "57849.00",
+        "emergency_months": "-5.17"
+      },
+      {
+        "month": "2028-12",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "44000.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "-1098.00",
+        "goal_contributions": "15000.00",
+        "unallocated": "-16098.00",
+        "liquid": "-315352.00",
+        "essential": "57849.00",
+        "emergency_months": "-5.45"
+      }
+    ]
+  },
+  "scenario": {
+    "months": [
+      {
+        "month": "2027-01",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "42800.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "102.00",
+        "goal_contributions": "24200.00",
+        "unallocated": "-24098.00",
+        "liquid": "56102.00",
+        "essential": "57849.00",
+        "emergency_months": "0.97"
+      },
+      {
+        "month": "2027-02",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "42800.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "102.00",
+        "goal_contributions": "24200.00",
+        "unallocated": "-24098.00",
+        "liquid": "41204.00",
+        "essential": "57849.00",
+        "emergency_months": "0.71"
+      },
+      {
+        "month": "2027-03",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "42800.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "102.00",
+        "goal_contributions": "24200.00",
+        "unallocated": "-24098.00",
+        "liquid": "26306.00",
+        "essential": "57849.00",
+        "emergency_months": "0.45"
+      },
+      {
+        "month": "2027-04",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "42800.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "102.00",
+        "goal_contributions": "24200.00",
+        "unallocated": "-24098.00",
+        "liquid": "11408.00",
+        "essential": "57849.00",
+        "emergency_months": "0.20"
+      },
+      {
+        "month": "2027-05",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "42800.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "102.00",
+        "goal_contributions": "24200.00",
+        "unallocated": "-24098.00",
+        "liquid": "-3490.00",
+        "essential": "57849.00",
+        "emergency_months": "-0.06"
+      },
+      {
+        "month": "2027-06",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "42800.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "102.00",
+        "goal_contributions": "24200.00",
+        "unallocated": "-24098.00",
+        "liquid": "-18388.00",
+        "essential": "57849.00",
+        "emergency_months": "-0.32"
+      },
+      {
+        "month": "2027-07",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "42800.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "102.00",
+        "goal_contributions": "24200.00",
+        "unallocated": "-24098.00",
+        "liquid": "-33286.00",
+        "essential": "57849.00",
+        "emergency_months": "-0.58"
+      },
+      {
+        "month": "2027-08",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "42800.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "102.00",
+        "goal_contributions": "24200.00",
+        "unallocated": "-24098.00",
+        "liquid": "-48184.00",
+        "essential": "57849.00",
+        "emergency_months": "-0.83"
+      },
+      {
+        "month": "2027-09",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "42800.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "102.00",
+        "goal_contributions": "24200.00",
+        "unallocated": "-24098.00",
+        "liquid": "-63082.00",
+        "essential": "57849.00",
+        "emergency_months": "-1.09"
+      },
+      {
+        "month": "2027-10",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "42800.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "102.00",
+        "goal_contributions": "23400.00",
+        "unallocated": "-23298.00",
+        "liquid": "-79180.00",
+        "essential": "57849.00",
+        "emergency_months": "-1.37"
+      },
+      {
+        "month": "2027-11",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "42800.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "102.00",
+        "goal_contributions": "16200.00",
+        "unallocated": "-16098.00",
+        "liquid": "-95278.00",
+        "essential": "57849.00",
+        "emergency_months": "-1.65"
+      },
+      {
+        "month": "2027-12",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "42800.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "102.00",
+        "goal_contributions": "16200.00",
+        "unallocated": "-16098.00",
+        "liquid": "-111376.00",
+        "essential": "57849.00",
+        "emergency_months": "-1.93"
+      },
+      {
+        "month": "2028-01",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "42800.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "102.00",
+        "goal_contributions": "16200.00",
+        "unallocated": "-16098.00",
+        "liquid": "-127474.00",
+        "essential": "57849.00",
+        "emergency_months": "-2.20"
+      },
+      {
+        "month": "2028-02",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "42800.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "102.00",
+        "goal_contributions": "16200.00",
+        "unallocated": "-16098.00",
+        "liquid": "-143572.00",
+        "essential": "57849.00",
+        "emergency_months": "-2.48"
+      },
+      {
+        "month": "2028-03",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "42800.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "102.00",
+        "goal_contributions": "16200.00",
+        "unallocated": "-16098.00",
+        "liquid": "-159670.00",
+        "essential": "57849.00",
+        "emergency_months": "-2.76"
+      },
+      {
+        "month": "2028-04",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "42800.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "102.00",
+        "goal_contributions": "16200.00",
+        "unallocated": "-16098.00",
+        "liquid": "-175768.00",
+        "essential": "57849.00",
+        "emergency_months": "-3.04"
+      },
+      {
+        "month": "2028-05",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "42800.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "102.00",
+        "goal_contributions": "16200.00",
+        "unallocated": "-16098.00",
+        "liquid": "-191866.00",
+        "essential": "57849.00",
+        "emergency_months": "-3.32"
+      },
+      {
+        "month": "2028-06",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "42800.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "102.00",
+        "goal_contributions": "16200.00",
+        "unallocated": "-16098.00",
+        "liquid": "-207964.00",
+        "essential": "57849.00",
+        "emergency_months": "-3.59"
+      },
+      {
+        "month": "2028-07",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "42800.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "102.00",
+        "goal_contributions": "16200.00",
+        "unallocated": "-16098.00",
+        "liquid": "-224062.00",
+        "essential": "57849.00",
+        "emergency_months": "-3.87"
+      },
+      {
+        "month": "2028-08",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "42800.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "102.00",
+        "goal_contributions": "16200.00",
+        "unallocated": "-16098.00",
+        "liquid": "-240160.00",
+        "essential": "57849.00",
+        "emergency_months": "-4.15"
+      },
+      {
+        "month": "2028-09",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "42800.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "102.00",
+        "goal_contributions": "16200.00",
+        "unallocated": "-16098.00",
+        "liquid": "-256258.00",
+        "essential": "57849.00",
+        "emergency_months": "-4.43"
+      },
+      {
+        "month": "2028-10",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "42800.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "102.00",
+        "goal_contributions": "16200.00",
+        "unallocated": "-16098.00",
+        "liquid": "-272356.00",
+        "essential": "57849.00",
+        "emergency_months": "-4.71"
+      },
+      {
+        "month": "2028-11",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "42800.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "102.00",
+        "goal_contributions": "16200.00",
+        "unallocated": "-16098.00",
+        "liquid": "-288454.00",
+        "essential": "57849.00",
+        "emergency_months": "-4.99"
+      },
+      {
+        "month": "2028-12",
+        "income": "92000.00",
+        "fixed": "49098.00",
+        "variable": "42800.00",
+        "one_off": "0.00",
+        "paused_subscriptions": "0.00",
+        "free_cash": "102.00",
+        "goal_contributions": "16200.00",
+        "unallocated": "-16098.00",
+        "liquid": "-304552.00",
+        "essential": "57849.00",
+        "emergency_months": "-5.26"
+      }
+    ]
+  },
+  "goals": [
+    {
+      "goal_id": "784f9fcd-7238-4fb8-a266-312950a7d23a",
+      "name": "Emergency fund",
+      "type": "emergency_fund",
+      "priority": "high",
+      "target_amount": "150000.00",
+      "target_date": "2027-12-31",
+      "contribution": "8000.00",
+      "required_monthly": "7500.00",
+      "baseline": {
+        "months": 12,
+        "expected_completion": "2027-12-02",
+        "on_track": true,
+        "monthly_at_end": "0.00"
+      },
+      "scenario": {
+        "months": 10,
+        "expected_completion": "2027-10-02",
+        "on_track": true,
+        "monthly_at_end": "0.00"
+      },
+      "delta_months": -2
+    },
+    {
+      "goal_id": "7b8d0016-a70c-4a75-a32c-d490ec65dc3a",
+      "name": "Car",
+      "type": "vehicle",
+      "priority": "medium",
+      "target_amount": "800000.00",
+      "target_date": "2028-12-31",
+      "contribution": "15000.00",
+      "required_monthly": "28400.00",
+      "baseline": {
+        "months": 46,
+        "expected_completion": "2030-10-02",
+        "on_track": false,
+        "monthly_at_end": "15000.00"
+      },
+      "scenario": {
+        "months": 43,
+        "expected_completion": "2030-07-02",
+        "on_track": false,
+        "monthly_at_end": "16200.00"
+      },
+      "delta_months": -3
+    }
+  ],
+  "thirty_day": {
+    "from": "2026-12-03",
+    "to": "2027-01-01",
+    "account": {
+      "masked_number": "XXXXXXXX4521",
+      "as_of": "2026-12-02"
+    },
+    "baseline": {
+      "days": [
+        {
+          "date": "2026-12-03",
+          "balance": "10600.00"
+        },
+        {
+          "date": "2026-12-04",
+          "balance": "10200.00"
+        },
+        {
+          "date": "2026-12-05",
+          "balance": "-4400.00"
+        },
+        {
+          "date": "2026-12-06",
+          "balance": "-4800.00"
+        },
+        {
+          "date": "2026-12-07",
+          "balance": "86800.00"
+        },
+        {
+          "date": "2026-12-08",
+          "balance": "83400.00"
+        },
+        {
+          "date": "2026-12-09",
+          "balance": "75000.00"
+        },
+        {
+          "date": "2026-12-10",
+          "balance": "69600.00"
+        },
+        {
+          "date": "2026-12-11",
+          "balance": "69200.00"
+        },
+        {
+          "date": "2026-12-12",
+          "balance": "66950.00"
+        },
+        {
+          "date": "2026-12-13",
+          "balance": "66550.00"
+        },
+        {
+          "date": "2026-12-14",
+          "balance": "66150.00"
+        },
+        {
+          "date": "2026-12-15",
+          "balance": "64751.00"
+        },
+        {
+          "date": "2026-12-16",
+          "balance": "64351.00"
+        },
+        {
+          "date": "2026-12-17",
+          "balance": "63951.00"
+        },
+        {
+          "date": "2026-12-18",
+          "balance": "39551.00"
+        },
+        {
+          "date": "2026-12-19",
+          "balance": "39151.00"
+        },
+        {
+          "date": "2026-12-20",
+          "balance": "38102.00"
+        },
+        {
+          "date": "2026-12-21",
+          "balance": "37702.00"
+        },
+        {
+          "date": "2026-12-22",
+          "balance": "37302.00"
+        },
+        {
+          "date": "2026-12-23",
+          "balance": "36902.00"
+        },
+        {
+          "date": "2026-12-24",
+          "balance": "36502.00"
+        },
+        {
+          "date": "2026-12-25",
+          "balance": "36102.00"
+        },
+        {
+          "date": "2026-12-26",
+          "balance": "35702.00"
+        },
+        {
+          "date": "2026-12-27",
+          "balance": "35302.00"
+        },
+        {
+          "date": "2026-12-28",
+          "balance": "34902.00"
+        },
+        {
+          "date": "2026-12-29",
+          "balance": "34502.00"
+        },
+        {
+          "date": "2026-12-30",
+          "balance": "34102.00"
+        },
+        {
+          "date": "2026-12-31",
+          "balance": "33702.00"
+        },
+        {
+          "date": "2027-01-01",
+          "balance": "12302.00"
+        }
+      ],
+      "shortfall": {
+        "amount": "4800.00",
+        "first_date": "2026-12-05",
+        "lowest_date": "2026-12-06",
+        "lowest_balance": "-4800.00"
+      }
+    },
+    "scenario": {
+      "days": [
+        {
+          "date": "2026-12-03",
+          "balance": "10640.00"
+        },
+        {
+          "date": "2026-12-04",
+          "balance": "10280.00"
+        },
+        {
+          "date": "2026-12-05",
+          "balance": "-4280.00"
+        },
+        {
+          "date": "2026-12-06",
+          "balance": "-4640.00"
+        },
+        {
+          "date": "2026-12-07",
+          "balance": "87000.00"
+        },
+        {
+          "date": "2026-12-08",
+          "balance": "83640.00"
+        },
+        {
+          "date": "2026-12-09",
+          "balance": "75280.00"
+        },
+        {
+          "date": "2026-12-10",
+          "balance": "69920.00"
+        },
+        {
+          "date": "2026-12-11",
+          "balance": "69560.00"
+        },
+        {
+          "date": "2026-12-12",
+          "balance": "67350.00"
+        },
+        {
+          "date": "2026-12-13",
+          "balance": "66990.00"
+        },
+        {
+          "date": "2026-12-14",
+          "balance": "66630.00"
+        },
+        {
+          "date": "2026-12-15",
+          "balance": "65271.00"
+        },
+        {
+          "date": "2026-12-16",
+          "balance": "64911.00"
+        },
+        {
+          "date": "2026-12-17",
+          "balance": "64551.00"
+        },
+        {
+          "date": "2026-12-18",
+          "balance": "40191.00"
+        },
+        {
+          "date": "2026-12-19",
+          "balance": "39831.00"
+        },
+        {
+          "date": "2026-12-20",
+          "balance": "38822.00"
+        },
+        {
+          "date": "2026-12-21",
+          "balance": "38462.00"
+        },
+        {
+          "date": "2026-12-22",
+          "balance": "38102.00"
+        },
+        {
+          "date": "2026-12-23",
+          "balance": "37742.00"
+        },
+        {
+          "date": "2026-12-24",
+          "balance": "37382.00"
+        },
+        {
+          "date": "2026-12-25",
+          "balance": "37022.00"
+        },
+        {
+          "date": "2026-12-26",
+          "balance": "36662.00"
+        },
+        {
+          "date": "2026-12-27",
+          "balance": "36302.00"
+        },
+        {
+          "date": "2026-12-28",
+          "balance": "35942.00"
+        },
+        {
+          "date": "2026-12-29",
+          "balance": "35582.00"
+        },
+        {
+          "date": "2026-12-30",
+          "balance": "35222.00"
+        },
+        {
+          "date": "2026-12-31",
+          "balance": "34862.00"
+        },
+        {
+          "date": "2027-01-01",
+          "balance": "13502.00"
+        }
+      ],
+      "shortfall": {
+        "amount": "4640.00",
+        "first_date": "2026-12-05",
+        "lowest_date": "2026-12-06",
+        "lowest_balance": "-4640.00"
+      }
+    }
+  },
+  "needs": [],
+  "rules": {
+    "source": "config/rules/plan.yaml",
+    "last_verified": "2026-11-21"
+  },
+  "facts": [
+    {
+      "key": "average_income",
+      "label": "Average monthly income (credits that are not transfers, refunds or interest)",
+      "value": "92000.00",
+      "source": "aa:mock",
+      "source_ref": "core.signals.profile:compute_figures#average_income (3 credits over 2026-09-01..2026-11-30, accounts XXXXXXXX4521, XXXXXXXX7710 / 3 months)",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "liquid",
+      "label": "Bank balances",
+      "value": "71000.00",
+      "source": "aa:mock",
+      "source_ref": "latest balances of accounts XXXXXXXX4521, XXXXXXXX7710",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "override_rent",
+      "label": "Monthly rent you entered",
+      "value": "23400.00",
+      "source": "user_input",
+      "source_ref": "profile_overrides/rent",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "income",
+      "label": "Monthly income used",
+      "value": "92000.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.profile:compute_figures#average_income",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "fixed_22a40e17-5d47-502f-8080-2afa098a0486",
+      "label": "DEMO HOME FINANCE LTD (synthetic) (usual amount)",
+      "value": "14200.00",
+      "source": "aa:mock",
+      "source_ref": "fi_snapshot:2b41f68c-2a49-4eff-9eaf-3b90bdd7d7c5#SYN-HOME_LOAN_EMI-20261105",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "fixed_efb35e8f-dc99-54bc-8d2c-dc261910512b",
+      "label": "Vasant Deshmukh (usual amount)",
+      "value": "8000.00",
+      "source": "aa:mock",
+      "source_ref": "fi_snapshot:2b41f68c-2a49-4eff-9eaf-3b90bdd7d7c5#SYN-TO_BABA-20261109",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "fixed_c1c2a09b-c158-5fc1-9899-1604bb1dd113",
+      "label": "Demo Power Distribution (synthetic) (usual amount)",
+      "value": "1850.00",
+      "source": "aa:mock",
+      "source_ref": "fi_snapshot:2b41f68c-2a49-4eff-9eaf-3b90bdd7d7c5#SYN-ELECTRICITY-20261112",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "fixed_ceb01a03-9ec9-55dd-b739-53abecb765c4",
+      "label": "Demo Fibernet (synthetic) (usual amount)",
+      "value": "999.00",
+      "source": "aa:mock",
+      "source_ref": "fi_snapshot:2b41f68c-2a49-4eff-9eaf-3b90bdd7d7c5#SYN-BROADBAND-20261115",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "fixed_248261a7-8623-5f89-acbc-56992ef1ea2b",
+      "label": "Demo Streaming (synthetic) (usual amount)",
+      "value": "649.00",
+      "source": "aa:mock",
+      "source_ref": "fi_snapshot:2b41f68c-2a49-4eff-9eaf-3b90bdd7d7c5#SYN-STREAMING-20261120",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "fixed_total",
+      "label": "Fixed costs a month",
+      "value": "49098.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.profile:recurring debits by category",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "essential_monthly",
+      "label": "Essential spending a month",
+      "value": "57732.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.profile:essential_spend (config/rules/profile.yaml:essential_categories)",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "plan_credit_card",
+      "label": "Planned spending on credit card",
+      "value": "29000.00",
+      "source": "user_input",
+      "source_ref": "budget_plans/credit_card",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "plan_food",
+      "label": "Planned spending on food and dining",
+      "value": "4000.00",
+      "source": "user_input",
+      "source_ref": "budget_plans/food",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "plan_groceries",
+      "label": "Planned spending on groceries",
+      "value": "5500.00",
+      "source": "user_input",
+      "source_ref": "budget_plans/groceries",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "plan_health",
+      "label": "Planned spending on health",
+      "value": "1400.00",
+      "source": "user_input",
+      "source_ref": "budget_plans/health",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "plan_shopping",
+      "label": "Planned spending on shopping",
+      "value": "1600.00",
+      "source": "user_input",
+      "source_ref": "budget_plans/shopping",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "plan_transport",
+      "label": "Planned spending on transport",
+      "value": "2500.00",
+      "source": "user_input",
+      "source_ref": "budget_plans/transport",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "goal_784f9fcd-7238-4fb8-a266-312950a7d23a_monthly_contribution",
+      "label": "Emergency fund: put aside each month",
+      "value": "8000.00",
+      "source": "user_input",
+      "source_ref": "goals/784f9fcd-7238-4fb8-a266-312950a7d23a#monthly_contribution",
+      "observed_at": "2026-09-05T14:30:00+00:00"
+    },
+    {
+      "key": "goal_7b8d0016-a70c-4a75-a32c-d490ec65dc3a_monthly_contribution",
+      "label": "Car: put aside each month",
+      "value": "15000.00",
+      "source": "user_input",
+      "source_ref": "goals/7b8d0016-a70c-4a75-a32c-d490ec65dc3a#monthly_contribution",
+      "observed_at": "2026-10-12T15:45:00+00:00"
+    },
+    {
+      "key": "scenario_0_pct",
+      "label": "Change 1 (category_change): pct",
+      "value": "-30",
+      "source": "user_input",
+      "source_ref": "request#scenarios[0].pct",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "projection",
+      "label": "Month-by-month projection",
+      "value": null,
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.scenarios:simulate (income - fixed - variable - one-offs; goal money moved by the change in free cash)",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "baseline_free_cash_first_month",
+      "label": "Free cash in Jan 2027 without the change",
+      "value": "-1098.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.scenarios:project#free_cash",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "scenario_free_cash_first_month",
+      "label": "Free cash in Jan 2027 with the change",
+      "value": "102.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.scenarios:project#free_cash",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "baseline_liquid_end",
+      "label": "Bank balance by Dec 2028 without the change",
+      "value": "-315352.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.scenarios:project#liquid",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "scenario_liquid_end",
+      "label": "Bank balance by Dec 2028 with the change",
+      "value": "-304552.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.scenarios:project#liquid",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "baseline_free_cash_change_month",
+      "label": "Free cash in Jan 2027, the first month that changes (baseline)",
+      "value": "-1098.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.scenarios:project#free_cash",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "scenario_free_cash_change_month",
+      "label": "Free cash in Jan 2027, the first month that changes (scenario)",
+      "value": "102.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.scenarios:project#free_cash",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "baseline_emergency_months_end",
+      "label": "Emergency fund months by Dec 2028 (baseline)",
+      "value": "-5.45",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.scenarios:project#emergency_months (bank balance / essential spending)",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "scenario_emergency_months_end",
+      "label": "Emergency fund months by Dec 2028 (scenario)",
+      "value": "-5.26",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.scenarios:project#emergency_months (bank balance / essential spending)",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "goal_784f9fcd-7238-4fb8-a266-312950a7d23a_required_monthly",
+      "label": "Emergency fund: needed each month",
+      "value": "7500.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:compute_goal#required_monthly",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "goal_784f9fcd-7238-4fb8-a266-312950a7d23a_baseline_completion",
+      "label": "Emergency fund: expected to finish (baseline)",
+      "value": "2027-12-02",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.scenarios:project#goal months (core.decision.afford:months_to_finish past the horizon)",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "goal_784f9fcd-7238-4fb8-a266-312950a7d23a_scenario_completion",
+      "label": "Emergency fund: expected to finish (scenario)",
+      "value": "2027-10-02",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.scenarios:project#goal months (core.decision.afford:months_to_finish past the horizon)",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "goal_784f9fcd-7238-4fb8-a266-312950a7d23a_delta_months",
+      "label": "Emergency fund: change in months",
+      "value": -2,
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.scenarios:simulate (scenario months - baseline months)",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "goal_7b8d0016-a70c-4a75-a32c-d490ec65dc3a_required_monthly",
+      "label": "Car: needed each month",
+      "value": "28400.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:compute_goal#required_monthly",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "goal_7b8d0016-a70c-4a75-a32c-d490ec65dc3a_baseline_completion",
+      "label": "Car: expected to finish (baseline)",
+      "value": "2030-10-02",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.scenarios:project#goal months (core.decision.afford:months_to_finish past the horizon)",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "goal_7b8d0016-a70c-4a75-a32c-d490ec65dc3a_scenario_completion",
+      "label": "Car: expected to finish (scenario)",
+      "value": "2030-07-02",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.scenarios:project#goal months (core.decision.afford:months_to_finish past the horizon)",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "goal_7b8d0016-a70c-4a75-a32c-d490ec65dc3a_delta_months",
+      "label": "Car: change in months",
+      "value": -3,
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.scenarios:simulate (scenario months - baseline months)",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "thirty_day_opening_balance",
+      "label": "Balance the 30-day view starts from",
+      "value": "11000.00",
+      "source": "aa:mock",
+      "source_ref": "fi_snapshot:a3c05408-3d86-4ad0-9f92-2641a45e21d9",
+      "observed_at": "2026-12-02T12:45:00+00:00"
+    },
+    {
+      "key": "thirty_day_daily_spend",
+      "label": "Usual daily spend",
+      "value": "400.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.cashflow_forecast:median_daily_spend",
+      "observed_at": "2026-12-02T12:45:00+00:00"
+    },
+    {
+      "key": "thirty_day_min_balance",
+      "label": "Lowest balance allowed",
+      "value": "0",
+      "source": "saathi_config",
+      "source_ref": "config/rules/forecast.yaml:min_balance",
+      "observed_at": "2026-11-15"
+    },
+    {
+      "key": "thirty_day_baseline_shortfall",
+      "label": "30-day shortfall without the change",
+      "value": "4800.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.scenarios:thirty_day (core.signals.what_if:simulate, shortfall_of)",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "thirty_day_scenario_shortfall",
+      "label": "30-day shortfall with the change",
+      "value": "4640.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.scenarios:thirty_day (core.signals.what_if:simulate, shortfall_of)",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "horizon_months_default",
+      "label": "Months shown month by month",
+      "value": 24,
+      "source": "saathi_config",
+      "source_ref": "config/rules/plan.yaml:horizon_months",
+      "observed_at": "2026-11-21"
+    },
+    {
+      "key": "allocation_rule",
+      "label": "Freed money goes to the first goal; a shortfall comes out of the last goal",
+      "value": "high, medium, low",
+      "source": "saathi_config",
+      "source_ref": "config/rules/plan.yaml:allocation.priority_order",
+      "observed_at": "2026-11-21"
+    }
+  ]
+}

@@ -1,0 +1,262 @@
+{
+  "as_of": "2026-12-02",
+  "source": "seed",
+  "categories": [
+    {
+      "category": "credit_card",
+      "label": {
+        "en": "Credit card",
+        "hi": "क्रेडिट कार्ड",
+        "mr": "क्रेडिट कार्ड"
+      },
+      "amount": "29000.00",
+      "average": "29333.00",
+      "source": "seed",
+      "fact_key": "budget_credit_card"
+    },
+    {
+      "category": "food",
+      "label": {
+        "en": "Food and dining",
+        "hi": "खाना और रेस्टोरेंट",
+        "mr": "जेवण आणि हॉटेल"
+      },
+      "amount": "4000.00",
+      "average": "3883.00",
+      "source": "seed",
+      "fact_key": "budget_food"
+    },
+    {
+      "category": "groceries",
+      "label": {
+        "en": "Groceries",
+        "hi": "किराना",
+        "mr": "किराणा"
+      },
+      "amount": "5500.00",
+      "average": "5400.00",
+      "source": "seed",
+      "fact_key": "budget_groceries"
+    },
+    {
+      "category": "health",
+      "label": {
+        "en": "Health",
+        "hi": "स्वास्थ्य",
+        "mr": "आरोग्य"
+      },
+      "amount": "1400.00",
+      "average": "1350.00",
+      "source": "seed",
+      "fact_key": "budget_health"
+    },
+    {
+      "category": "shopping",
+      "label": {
+        "en": "Shopping",
+        "hi": "खरीदारी",
+        "mr": "खरेदी"
+      },
+      "amount": "1600.00",
+      "average": "1567.00",
+      "source": "seed",
+      "fact_key": "budget_shopping"
+    },
+    {
+      "category": "transport",
+      "label": {
+        "en": "Transport",
+        "hi": "यात्रा",
+        "mr": "प्रवास"
+      },
+      "amount": "2500.00",
+      "average": "2533.00",
+      "source": "seed",
+      "fact_key": "budget_transport"
+    }
+  ],
+  "unplanned": [],
+  "total": "44000.00",
+  "check": {
+    "income": "92000.00",
+    "fixed": "49098.00",
+    "plan": "44000.00",
+    "goal_contributions": "23000.00",
+    "left_over": "-24098.00",
+    "fits": false
+  },
+  "warnings": [
+    {
+      "code": "plan_over_income",
+      "fact_key": "budget_warning",
+      "text": "Your plan and goal contributions are ₹24,098 a month more than your income after fixed costs."
+    }
+  ],
+  "needs": [],
+  "rules": {
+    "source": "config/rules/budget.yaml",
+    "last_verified": "2026-11-21"
+  },
+  "facts": [
+    {
+      "key": "budget_credit_card",
+      "label": "Plan for credit card",
+      "value": "29000.00",
+      "source": "user_input",
+      "source_ref": "budget_plans/credit_card (synthetic seed)",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "budget_food",
+      "label": "Plan for food and dining",
+      "value": "4000.00",
+      "source": "user_input",
+      "source_ref": "budget_plans/food (synthetic seed)",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "budget_groceries",
+      "label": "Plan for groceries",
+      "value": "5500.00",
+      "source": "user_input",
+      "source_ref": "budget_plans/groceries (synthetic seed)",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "budget_health",
+      "label": "Plan for health",
+      "value": "1400.00",
+      "source": "user_input",
+      "source_ref": "budget_plans/health (synthetic seed)",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "budget_shopping",
+      "label": "Plan for shopping",
+      "value": "1600.00",
+      "source": "user_input",
+      "source_ref": "budget_plans/shopping (synthetic seed)",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "budget_transport",
+      "label": "Plan for transport",
+      "value": "2500.00",
+      "source": "user_input",
+      "source_ref": "budget_plans/transport (synthetic seed)",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "average_income",
+      "label": "Average monthly income (credits that are not transfers, refunds or interest)",
+      "value": "92000.00",
+      "source": "aa:mock",
+      "source_ref": "core.signals.profile:compute_figures#average_income (3 credits over 2026-09-01..2026-11-30, accounts XXXXXXXX4521, XXXXXXXX7710 / 3 months)",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "variable_credit_card",
+      "label": "Average monthly spending on credit card",
+      "value": "29333.00",
+      "source": "aa:mock",
+      "source_ref": "core.signals.profile:compute_figures#variable (3 debits over 2026-09-01..2026-11-30, accounts XXXXXXXX4521, XXXXXXXX7710 / 3 months)",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "variable_groceries",
+      "label": "Average monthly spending on groceries",
+      "value": "5400.00",
+      "source": "aa:mock",
+      "source_ref": "core.signals.profile:compute_figures#variable (33 debits over 2026-09-01..2026-11-30, accounts XXXXXXXX4521, XXXXXXXX7710 / 3 months)",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "variable_food",
+      "label": "Average monthly spending on food and dining",
+      "value": "3883.00",
+      "source": "aa:mock",
+      "source_ref": "core.signals.profile:compute_figures#variable (25 debits over 2026-09-01..2026-11-30, accounts XXXXXXXX4521, XXXXXXXX7710 / 3 months)",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "variable_transport",
+      "label": "Average monthly spending on transport",
+      "value": "2533.00",
+      "source": "aa:mock",
+      "source_ref": "core.signals.profile:compute_figures#variable (16 debits over 2026-09-01..2026-11-30, accounts XXXXXXXX4521, XXXXXXXX7710 / 3 months)",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "variable_shopping",
+      "label": "Average monthly spending on shopping",
+      "value": "1567.00",
+      "source": "aa:mock",
+      "source_ref": "core.signals.profile:compute_figures#variable (9 debits over 2026-09-01..2026-11-30, accounts XXXXXXXX4521, XXXXXXXX7710 / 3 months)",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "variable_health",
+      "label": "Average monthly spending on health",
+      "value": "1350.00",
+      "source": "aa:mock",
+      "source_ref": "core.signals.profile:compute_figures#variable (8 debits over 2026-09-01..2026-11-30, accounts XXXXXXXX4521, XXXXXXXX7710 / 3 months)",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "income",
+      "label": "Monthly income used",
+      "value": "92000.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.profile:compute_figures#average_income",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "fixed_total",
+      "label": "Fixed costs a month",
+      "value": "49098.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.profile:recurring debits by category",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "variable_total",
+      "label": "Variable spending a month",
+      "value": "44066.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.profile:compute_figures#variable (sum of categories)",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "goal_contributions",
+      "label": "Put towards goals each month",
+      "value": "23000.00",
+      "source": "user_input",
+      "source_ref": "goals#monthly_contribution (active goals)",
+      "observed_at": "2026-10-12T15:45:00+00:00"
+    },
+    {
+      "key": "budget_total",
+      "label": "Plan total",
+      "value": "44000.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.budget:check_plan (income - fixed - plan - goal contributions)",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "budget_left_over",
+      "label": "Left over after the plan and goals",
+      "value": "-24098.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.budget:check_plan (income - fixed - plan - goal contributions)",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "budget_warning",
+      "label": "The plan and goals are more than you have each month by",
+      "value": "24098.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.budget:check_plan (income - fixed - plan - goal contributions)",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    }
+  ]
+}

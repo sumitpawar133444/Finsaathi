@@ -1,0 +1,224 @@
+{
+  "conversation": {
+    "id": "4d4d5d5a-f641-42d5-bce4-1cb149a22638",
+    "title": "Mera EMI Friday ko hai lekin salary Monday ko aayegi",
+    "intent": "emi",
+    "created_at": "2026-12-02T14:00:00Z",
+    "updated_at": "2026-12-02T14:00:00Z",
+    "last_message": "Heads up: your ₹14,200 EMI is due on 5 Dec 2026, but your balance is expected to be ₹9,800 that day, so you may be ₹4,400 short. Let's fix it before it bounces. Your salary usually comes on day 7 of the month, after this EMI is due."
+  },
+  "user": {
+    "id": "29a96d52-4163-47eb-9446-a8e40c0cd5a6",
+    "role": "user",
+    "text": "Mera EMI Friday ko hai lekin salary Monday ko aayegi",
+    "intent": "emi",
+    "created_at": "2026-12-02T14:00:00Z",
+    "facts": [],
+    "actions": [],
+    "card": null
+  },
+  "reply": {
+    "id": "9eb29a68-237e-474f-b08e-966505e41957",
+    "role": "saathi",
+    "text": "Heads up: your ₹14,200 EMI is due on 5 Dec 2026, but your balance is expected to be ₹9,800 that day, so you may be ₹4,400 short. Let's fix it before it bounces. Your salary usually comes on day 7 of the month, after this EMI is due.",
+    "intent": "emi",
+    "created_at": "2026-12-02T14:00:00Z",
+    "facts": [
+      {
+        "key": "starting_balance",
+        "label": "Balance",
+        "value": "11000.00",
+        "source": "aa:mock",
+        "source_ref": "fi_snapshot:0a1134fa-3406-4251-989f-2e2333aadf95",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "emi_amount",
+        "label": "EMI",
+        "value": "14200.00",
+        "source": "aa:mock",
+        "source_ref": "fi_snapshot:0a1134fa-3406-4251-989f-2e2333aadf95#SYN-HOME_LOAN_EMI-20261105",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "emi_due_date",
+        "label": "EMI due",
+        "value": "2026-12-05",
+        "source": "core.signals.cashflow_forecast",
+        "source_ref": "recurring stream 2facfa9b-a71b-5ff3-95a0-00bc745e5498: usually the 5th",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "daily_spend",
+        "label": "Usual daily spend",
+        "value": "400.00",
+        "source": "core.signals.cashflow_forecast",
+        "source_ref": "median daily non-recurring debits 2026-09-04..2026-12-02",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "projected_balance",
+        "label": "Expected balance on the due date",
+        "value": "9800.00",
+        "source": "core.signals.cashflow_forecast",
+        "source_ref": "balance - daily spend x days + expected credits - expected debits",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "buffer",
+        "label": "Buffer",
+        "value": "0",
+        "source": "config/rules/emi_predictor.yaml",
+        "source_ref": "buffer",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "shortfall",
+        "label": "Shortfall",
+        "value": "4400.00",
+        "source": "core.signals.cashflow_forecast",
+        "source_ref": "EMI + buffer - expected balance",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "salary_usual_day",
+        "label": "Salary usually on",
+        "value": 7,
+        "source": "aa:mock",
+        "source_ref": "fi_snapshot:0a1134fa-3406-4251-989f-2e2333aadf95#SYN-SALARY-20261107",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      },
+      {
+        "key": "move_from_balance",
+        "label": "Balance available to move",
+        "value": "60000.00",
+        "source": "aa:mock",
+        "source_ref": "fi_snapshot:0b1d9dd7-a5b8-4a28-8e96-1e13eda3c83e",
+        "observed_at": "2026-12-02T13:30:00+00:00"
+      }
+    ],
+    "actions": [
+      {
+        "kind": "open",
+        "label": "See ways to cover it",
+        "route": "alerts",
+        "params": null,
+        "reply": null
+      }
+    ],
+    "card": {
+      "type": "cashflow",
+      "data": {
+        "account_label": "salary account",
+        "masked_number": "XXXXXXXX4521",
+        "as_of": "2026-12-02",
+        "balance": "11000.00",
+        "daily_spend": "400.00",
+        "lowest": {
+          "date": "2026-12-09",
+          "balance": "-17000.00"
+        },
+        "next_emi": {
+          "date": "2026-12-05",
+          "amount": "14200.00",
+          "lender": "DEMO HOME FINANCE LTD (synthetic)"
+        },
+        "days": [
+          {
+            "date": "2026-12-03",
+            "balance": "10600.00",
+            "emis": [],
+            "credits": []
+          },
+          {
+            "date": "2026-12-04",
+            "balance": "10200.00",
+            "emis": [],
+            "credits": []
+          },
+          {
+            "date": "2026-12-05",
+            "balance": "9800.00",
+            "emis": [
+              "14200.00"
+            ],
+            "credits": []
+          },
+          {
+            "date": "2026-12-06",
+            "balance": "-4800.00",
+            "emis": [],
+            "credits": []
+          },
+          {
+            "date": "2026-12-07",
+            "balance": "-5200.00",
+            "emis": [],
+            "credits": []
+          },
+          {
+            "date": "2026-12-08",
+            "balance": "-8600.00",
+            "emis": [],
+            "credits": []
+          },
+          {
+            "date": "2026-12-09",
+            "balance": "-17000.00",
+            "emis": [],
+            "credits": []
+          },
+          {
+            "date": "2026-12-10",
+            "balance": "69600.00",
+            "emis": [],
+            "credits": [
+              "92000.00"
+            ]
+          },
+          {
+            "date": "2026-12-11",
+            "balance": "69200.00",
+            "emis": [],
+            "credits": []
+          },
+          {
+            "date": "2026-12-12",
+            "balance": "66950.00",
+            "emis": [],
+            "credits": []
+          },
+          {
+            "date": "2026-12-13",
+            "balance": "66550.00",
+            "emis": [],
+            "credits": []
+          },
+          {
+            "date": "2026-12-14",
+            "balance": "66150.00",
+            "emis": [],
+            "credits": []
+          },
+          {
+            "date": "2026-12-15",
+            "balance": "64751.00",
+            "emis": [],
+            "credits": []
+          },
+          {
+            "date": "2026-12-16",
+            "balance": "64351.00",
+            "emis": [],
+            "credits": []
+          }
+        ],
+        "source": "core.signals.cashflow_forecast",
+        "shortfall": {
+          "date": "2026-12-05",
+          "amount": "4400.00"
+        }
+      }
+    }
+  }
+}

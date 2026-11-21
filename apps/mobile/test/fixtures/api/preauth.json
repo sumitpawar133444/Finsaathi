@@ -1,0 +1,13 @@
+{
+  "found": true,
+  "preauth_ref": "SYN-PREAUTH-2026-0001",
+  "status": "approved",
+  "label": "Initial approval",
+  "approved_amount": "110000.00",
+  "since": "2026-12-09T02:10:00+05:30",
+  "evidence": {
+    "source": "mcp:provider_tpa",
+    "source_ref": "provider.get_preauth_status#SYN-PREAUTH-2026-0001:approved",
+    "observed_at": "2026-12-08T20:40:00+00:00"
+  }
+}

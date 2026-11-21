@@ -1,0 +1,455 @@
+# Saathi's chat replies (M9), in English, Hindi and Marathi. Read and validated at startup by
+# core/assistant/replies.py: every template exists in all three languages with the same {placeholders}.
+# Placeholders are filled only from computed facts (amounts, dates, scores), never from LLM output, and templates
+# hold no digits of their own: every number a user sees comes with a fact and its source (AGENTS rule 2).
+source: >-
+  FinSaathi product copy for the Saathi assistant (M9, M10 goals, M11 loans and affordability, M12 insights, net
+  worth, credit health and what-ifs; C0 investment education; docs/V1_TO_V2_PARITY.md §7)
+last_verified: "2026-11-21"
+
+templates:
+  hospital:
+    en: "I'm sorry you're going through this. Let's start a Money SOS: I'll check the insurance cover, what you can pay now and the gap, and plan the rest with you."
+    hi: "यह मुश्किल समय है, मैं आपके साथ हूँ। चलिए Money SOS शुरू करते हैं: मैं बीमा कवर, अभी आप कितना दे सकते हैं और बाकी कमी देखकर आपके साथ पूरा प्लान बनाऊँगा।"
+    mr: "ही कठीण वेळ आहे, मी तुमच्यासोबत आहे. चला Money SOS सुरू करूया: मी विमा कव्हर, तुम्ही आत्ता किती भरू शकता आणि उरलेली तूट तपासून तुमच्यासोबत पूर्ण प्लॅन बनवतो."
+  scam:
+    en: "Act fast, every minute counts. Open Scam SOS: it helps you block your payment channels, report the fraud to the cyber-crime helpline and keep a record."
+    hi: "जल्दी कीजिए, हर मिनट कीमती है। Scam SOS खोलिए: यह आपके पेमेंट चैनल ब्लॉक करने, साइबर क्राइम हेल्पलाइन पर शिकायत करने और रिकॉर्ड रखने में मदद करता है।"
+    mr: "लवकर करा, प्रत्येक मिनिट महत्त्वाचा आहे. Scam SOS उघडा: ते तुमचे पेमेंट चॅनेल ब्लॉक करायला, सायबर क्राइम हेल्पलाइनवर तक्रार करायला आणि नोंद ठेवायला मदत करते."
+  refund_found:
+    en: "I found payments that should come back to you. Open Money owed to see each one, the bank's deadline and any compensation due."
+    hi: "मुझे ऐसे पेमेंट मिले हैं जिनके पैसे आपको वापस मिलने चाहिए। हर पेमेंट, बैंक की समय-सीमा और मिलने वाला मुआवज़ा देखने के लिए Money owed खोलिए।"
+    mr: "तुम्हाला परत मिळायला हवेत असे पेमेंट मला सापडले. प्रत्येक पेमेंट, बँकेची मुदत आणि मिळणारी भरपाई पाहण्यासाठी Money owed उघडा."
+  refund_none:
+    en: "I don't see a failed payment waiting for a refund right now. If money left your account but didn't reach the payee, open Money owed and I'll keep watching for it."
+    hi: "अभी मुझे कोई फेल पेमेंट नहीं दिख रहा जिसका रिफंड बाकी हो। अगर पैसे कटे पर सामने वाले तक नहीं पहुँचे, तो Money owed खोलिए, मैं नज़र रखूँगा।"
+    mr: "सध्या परताव्याची वाट पाहणारे कोणतेही अयशस्वी पेमेंट दिसत नाही. पैसे कापले गेले पण समोरच्याला मिळाले नसतील, तर Money owed उघडा, मी लक्ष ठेवतो."
+  appeal:
+    en: "I can help you appeal a claim deduction. Share the insurer's settlement letter and I'll check the grounds and draft the appeal for you to approve."
+    hi: "मैं क्लेम कटौती के खिलाफ अपील में मदद कर सकता हूँ। बीमा कंपनी का सेटलमेंट लेटर दीजिए, मैं आधार जाँचकर अपील का ड्राफ्ट बनाऊँगा, जिसे आप मंज़ूर करेंगे।"
+    mr: "क्लेममधील कपातीविरुद्ध अपील करायला मी मदत करू शकतो. विमा कंपनीचे सेटलमेंट पत्र द्या, मी कारणे तपासून अपीलचा मसुदा तयार करतो, तो तुम्ही मंजूर करा."
+  cashless:
+    en: "Let's find network hospitals where your policy works cashless, so you pay as little as possible upfront."
+    hi: "चलिए ऐसे नेटवर्क अस्पताल ढूँढते हैं जहाँ आपकी पॉलिसी कैशलेस चलती है, ताकि आपको शुरू में कम से कम पैसे देने पड़ें।"
+    mr: "तुमची पॉलिसी कॅशलेस चालते अशी नेटवर्क रुग्णालये शोधूया, म्हणजे सुरुवातीला कमीत कमी पैसे भरावे लागतील."
+  consent_needed:
+    en: "To check your balance and upcoming EMIs, I need your permission to read your bank data for cash-flow alerts. Give consent, then ask me again."
+    hi: "आपका बैलेंस और आने वाली EMI देखने के लिए मुझे कैश-फ्लो अलर्ट के लिए आपके बैंक डेटा की अनुमति चाहिए। सहमति दीजिए, फिर मुझसे दोबारा पूछिए।"
+    mr: "तुमची शिल्लक आणि येणारे EMI पाहण्यासाठी मला कॅश-फ्लो अलर्टसाठी तुमचा बँक डेटा वाचण्याची परवानगी हवी. संमती द्या आणि मग पुन्हा विचारा."
+  cashflow_no_data:
+    en: "You've given consent, but I don't have recent account data to look ahead from yet. Ask me again after your bank data refreshes."
+    hi: "आपने सहमति दी है, पर अभी मेरे पास आगे का अनुमान लगाने के लिए हाल का खाता डेटा नहीं है। बैंक डेटा अपडेट होने के बाद फिर पूछिए।"
+    mr: "तुम्ही संमती दिली आहे, पण पुढचा अंदाज बांधण्यासाठी माझ्याकडे अजून अलीकडचा खाते डेटा नाही. बँक डेटा अपडेट झाल्यावर पुन्हा विचारा."
+  cashflow_balance:
+    en: "Your balance was {balance} on {as_of}."
+    hi: "{as_of} को आपका बैलेंस {balance} था।"
+    mr: "{as_of} रोजी तुमची शिल्लक {balance} होती."
+  cashflow_lowest:
+    en: "Based on your usual spending and expected credits, it's likely to be lowest at {lowest} on {lowest_day}."
+    hi: "आपके सामान्य खर्च और आने वाली रकम के हिसाब से, {lowest_day} को यह सबसे कम {lowest} रह सकता है।"
+    mr: "तुमचा नेहमीचा खर्च आणि येणारी रक्कम पाहता, {lowest_day} रोजी ती सर्वात कमी {lowest} असू शकते."
+  cashflow_next_emi:
+    en: "Your next EMI of {emi_amount} is due on {emi_day}."
+    hi: "आपकी अगली EMI {emi_amount} की है, जो {emi_day} को देनी है।"
+    mr: "तुमचा पुढचा EMI {emi_amount} चा आहे, तो {emi_day} रोजी भरायचा आहे."
+  emi_shortfall:
+    en: "Heads up: your {emi_amount} EMI is due on {due_day}, but your balance is expected to be {projected} that day, so you may be {shortfall} short. Let's fix it before it bounces."
+    hi: "ध्यान दें: आपकी {emi_amount} की EMI {due_day} को है, लेकिन उस दिन बैलेंस लगभग {projected} रहने का अनुमान है, यानी {shortfall} कम पड़ सकते हैं। बाउंस होने से पहले इसे ठीक करते हैं।"
+    mr: "लक्ष द्या: तुमचा {emi_amount} चा EMI {due_day} रोजी आहे, पण त्या दिवशी शिल्लक सुमारे {projected} असेल, म्हणजे {shortfall} कमी पडू शकतात. बाउन्स होण्याआधी हे सोडवूया."
+  emi_before_salary:
+    en: "Your salary usually comes on day {salary_day} of the month, after this EMI is due."
+    hi: "आपकी सैलरी आमतौर पर महीने की {salary_day} तारीख को आती है, यानी इस EMI के बाद।"
+    mr: "तुमचा पगार साधारणपणे महिन्याच्या {salary_day} तारखेला येतो, म्हणजे या EMI नंतर."
+  emi_ok:
+    en: "Good news: your {emi_amount} EMI is due on {due_day}, and your balance is expected to be {projected} that day, enough to cover it."
+    hi: "अच्छी खबर: आपकी {emi_amount} की EMI {due_day} को है, और उस दिन बैलेंस लगभग {projected} रहने का अनुमान है, जो इसके लिए काफ़ी है।"
+    mr: "चांगली बातमी: तुमचा {emi_amount} चा EMI {due_day} रोजी आहे, आणि त्या दिवशी शिल्लक सुमारे {projected} असेल, जी त्यासाठी पुरेशी आहे."
+  emi_none:
+    en: "I don't see an EMI due in the coming days in the accounts you've linked."
+    hi: "आपके जोड़े गए खातों में आने वाले दिनों में कोई EMI नहीं दिख रही।"
+    mr: "तुम्ही जोडलेल्या खात्यांमध्ये येत्या काही दिवसांत कोणताही EMI दिसत नाही."
+  readiness:
+    en: "Your crisis readiness score is {score}. These fixes would raise it the most."
+    hi: "आपका संकट-तैयारी स्कोर {score} है। ये सुधार इसे सबसे ज़्यादा बढ़ाएँगे।"
+    mr: "तुमचा संकट-तयारी स्कोअर {score} आहे. हे बदल तो सर्वात जास्त वाढवतील."
+  afford_ask_what:
+    en: "Sure, let's check. What do you want to buy, and roughly how much does it cost?"
+    hi: "ज़रूर, देखते हैं। आप क्या खरीदना चाहते हैं, और उसकी कीमत लगभग कितनी है?"
+    mr: "नक्की, पाहूया. तुम्हाला काय खरेदी करायचे आहे, आणि त्याची किंमत साधारण किती आहे?"
+  afford_ask_price:
+    en: "Sure. Roughly how much will the {item} cost? A rough figure is fine."
+    hi: "ज़रूर। {item} की कीमत लगभग कितनी होगी? अंदाज़ा भी चलेगा।"
+    mr: "नक्की. {item} ची किंमत साधारण किती असेल? अंदाज सांगितला तरी चालेल."
+  afford_yes:
+    en: "Yes, you can pay {price} for the {item} from your savings and still keep {buffer} aside for emergencies."
+    hi: "हाँ, आप {item} के लिए {price} अपनी बचत से दे सकते हैं और फिर भी इमरजेंसी के लिए {buffer} बचे रहेंगे।"
+    mr: "हो, तुम्ही {item} साठी {price} तुमच्या बचतीतून भरू शकता आणि तरीही आणीबाणीसाठी {buffer} बाजूला राहतील."
+  afford_plan_loan:
+    en: "Not from savings today, but a loan can work for the {item} at {price}: at {lender}'s published rates the EMI would be {emi_min} to {emi_max} a month for {tenure} months, and it passes the safety checks even at the highest rate."
+    hi: "अभी बचत से नहीं, पर {price} के {item} के लिए लोन चल सकता है: {lender} की प्रकाशित दरों पर EMI {tenure} महीनों तक हर महीने {emi_min} से {emi_max} होगी, और सबसे ऊँची दर पर भी यह सुरक्षा जाँच पास करता है।"
+    mr: "आत्ता बचतीतून नाही, पण {price} च्या {item} साठी कर्ज चालू शकते: {lender} च्या प्रकाशित दरांनुसार EMI {tenure} महिने दर महिन्याला {emi_min} ते {emi_max} असेल, आणि सर्वात जास्त दरानेही ते सुरक्षा तपासणी पास करते."
+  afford_plan_loan_from:
+    en: "Not from savings today, but a loan can work for the {item} at {price}: {lender}'s published rates start at an EMI of {emi_min} a month for {tenure} months. They publish no highest rate, so ask them for yours before you apply."
+    hi: "अभी बचत से नहीं, पर {price} के {item} के लिए लोन चल सकता है: {lender} की प्रकाशित दरों पर EMI {tenure} महीनों तक हर महीने {emi_min} से शुरू होती है। वे सबसे ऊँची दर नहीं बताते, इसलिए आवेदन से पहले अपनी दर पूछ लीजिए।"
+    mr: "आत्ता बचतीतून नाही, पण {price} च्या {item} साठी कर्ज चालू शकते: {lender} च्या प्रकाशित दरांनुसार EMI {tenure} महिने दर महिन्याला {emi_min} पासून सुरू होतो. ते सर्वात जास्त दर सांगत नाहीत, म्हणून अर्ज करण्याआधी तुमचा दर विचारा."
+  afford_down:
+    en: "You'd pay {down} upfront as the down payment."
+    hi: "आपको {down} डाउन पेमेंट के रूप में पहले देने होंगे।"
+    mr: "तुम्हाला {down} डाउन पेमेंट म्हणून आधी भरावे लागतील."
+  afford_plan_wait:
+    en: "Not from savings today, but if you put aside {monthly} a month, you can buy the {item} in {months} months without a loan."
+    hi: "अभी बचत से नहीं, पर अगर आप हर महीने {monthly} अलग रखें, तो {months} महीनों में बिना लोन के {item} खरीद सकते हैं।"
+    mr: "आत्ता बचतीतून नाही, पण दर महिन्याला {monthly} बाजूला ठेवलेत, तर {months} महिन्यांत कर्जाशिवाय {item} घेऊ शकता."
+  afford_not_now_wait:
+    en: "Not now: paying {price} for the {item} would eat into your emergency savings, and the EMIs don't pass the safety checks at the lenders' highest published rates. Saving {monthly} a month would get you there in {months} months."
+    hi: "अभी नहीं: {item} के लिए {price} देने से आपकी इमरजेंसी बचत कम हो जाएगी, और लेंडर्स की सबसे ऊँची प्रकाशित दरों पर EMI सुरक्षा जाँच पास नहीं करती। हर महीने {monthly} बचाकर आप {months} महीनों में वहाँ पहुँच सकते हैं।"
+    mr: "आत्ता नको: {item} साठी {price} भरल्याने तुमची आणीबाणीची बचत कमी होईल, आणि कर्जदारांच्या सर्वात जास्त प्रकाशित दरांवर EMI सुरक्षा तपासणी पास करत नाही. दर महिन्याला {monthly} साठवल्यास {months} महिन्यांत तिथे पोहोचाल."
+  afford_not_now:
+    en: "Not now: paying {price} for the {item} would eat into your emergency savings, and no loan passes the safety checks at the lenders' highest published rates. Let's first free up some cash each month."
+    hi: "अभी नहीं: {item} के लिए {price} देने से आपकी इमरजेंसी बचत कम हो जाएगी, और लेंडर्स की सबसे ऊँची प्रकाशित दरों पर कोई लोन सुरक्षा जाँच पास नहीं करता। पहले हर महीने कुछ पैसे बचाने का रास्ता निकालते हैं।"
+    mr: "आत्ता नको: {item} साठी {price} भरल्याने तुमची आणीबाणीची बचत कमी होईल, आणि कर्जदारांच्या सर्वात जास्त प्रकाशित दरांवर कोणतेही कर्ज सुरक्षा तपासणी पास करत नाही. आधी दर महिन्याला थोडे पैसे मोकळे करूया."
+  afford_goal_delay:
+    en: "This would push your {goal} goal back by {delay} months."
+    hi: "इससे आपका {goal} लक्ष्य {delay} महीने आगे खिसक जाएगा।"
+    mr: "यामुळे तुमचे {goal} ध्येय {delay} महिने पुढे जाईल."
+  afford_needs_input:
+    en: "To check whether the {item} at {price} fits your budget, I need your monthly income and spending. Enter them on the next screen, or link your bank accounts and ask me again."
+    hi: "{price} का {item} आपके बजट में बैठता है या नहीं, यह देखने के लिए मुझे आपकी महीने की आमदनी और खर्च चाहिए। अगली स्क्रीन पर भरिए, या अपने बैंक खाते जोड़कर फिर पूछिए।"
+    mr: "{price} चा {item} तुमच्या बजेटमध्ये बसतो का हे पाहण्यासाठी मला तुमचे महिन्याचे उत्पन्न आणि खर्च हवेत. ते पुढच्या स्क्रीनवर भरा, किंवा तुमची बँक खाती जोडून पुन्हा विचारा."
+  loan_ask_amount:
+    en: "Sure. Roughly how much do you want to borrow for the {loan}? I'll compare lenders' published rates by what the loan really costs you."
+    hi: "ज़रूर। {loan} के लिए आप लगभग कितना उधार लेना चाहते हैं? मैं लेंडर्स की प्रकाशित दरों की तुलना इस हिसाब से करूँगा कि लोन असल में आपको कितने का पड़ेगा।"
+    mr: "नक्की. {loan} साठी तुम्हाला साधारण किती कर्ज हवे आहे? कर्ज तुम्हाला प्रत्यक्षात किती पडेल यानुसार मी कर्जदारांच्या प्रकाशित दरांची तुलना करतो."
+  loan_compare:
+    en: "For a {loan} of {amount} over {tenure} months, {lender} costs the least even at its highest published rate: {emi_min} to {emi_max} a month. These rates are indicative; you apply on the lender's own site."
+    hi: "{tenure} महीनों के लिए {amount} के {loan} पर {lender} अपनी सबसे ऊँची प्रकाशित दर पर भी सबसे सस्ता पड़ता है: हर महीने {emi_min} से {emi_max}। ये अनुमानित दरें हैं; आवेदन लेंडर की अपनी साइट पर होता है।"
+    mr: "{tenure} महिन्यांसाठी {amount} च्या {loan} साठी {lender} त्याच्या सर्वात जास्त प्रकाशित दरानेही सर्वात स्वस्त पडतो: दर महिन्याला {emi_min} ते {emi_max}. हे अंदाजे दर आहेत; अर्ज कर्जदाराच्या स्वतःच्या साइटवर करायचा."
+  loan_compare_from:
+    en: "For a {loan} of {amount} over {tenure} months, {lender}'s published rates start at {emi_min} a month, but they publish no highest rate. Compare the full list; you apply on the lender's own site."
+    hi: "{tenure} महीनों के लिए {amount} के {loan} पर {lender} की प्रकाशित दरें हर महीने {emi_min} से शुरू होती हैं, पर वे सबसे ऊँची दर नहीं बताते। पूरी सूची देखिए; आवेदन लेंडर की अपनी साइट पर होता है।"
+    mr: "{tenure} महिन्यांसाठी {amount} च्या {loan} साठी {lender} चे प्रकाशित दर दर महिन्याला {emi_min} पासून सुरू होतात, पण ते सर्वात जास्त दर सांगत नाहीत. पूर्ण यादी पहा; अर्ज कर्जदाराच्या स्वतःच्या साइटवर करायचा."
+  loan_compare_none:
+    en: "None of the lenders I track offers a {loan} of {amount} over {tenure} months. Try a different amount, or open the comparison to change the length."
+    hi: "मेरी सूची के किसी लेंडर के पास {tenure} महीनों के लिए {amount} का {loan} नहीं है। कोई दूसरी रकम आज़माइए, या अवधि बदलने के लिए तुलना खोलिए।"
+    mr: "माझ्या यादीतील कोणताही कर्जदार {tenure} महिन्यांसाठी {amount} चे {loan} देत नाही. दुसरी रक्कम वापरून पहा, किंवा कालावधी बदलण्यासाठी तुलना उघडा."
+  goal_ask_amount:
+    en: "Nice goal. How much do you want to save for the {item}?"
+    hi: "अच्छा लक्ष्य है। {item} के लिए आप कितने पैसे बचाना चाहते हैं?"
+    mr: "छान ध्येय आहे. {item} साठी तुम्हाला किती पैसे साठवायचे आहेत?"
+  goal_ask_date:
+    en: "By when do you need {amount} for the {item}? Tell me the month and year."
+    hi: "{item} के लिए {amount} आपको कब तक चाहिए? महीना और साल बताइए।"
+    mr: "{item} साठी {amount} तुम्हाला कधीपर्यंत हवे आहेत? महिना आणि वर्ष सांगा."
+  goal_ready:
+    en: "Goal noted: {amount} for the {item} by {target}."
+    hi: "लक्ष्य नोट कर लिया: {target} तक {item} के लिए {amount}।"
+    mr: "ध्येय नोंदवले: {target} पर्यंत {item} साठी {amount}."
+  goal_draft_monthly:
+    en: "To get there, set aside about {monthly} a month until {target}. Tap Create this goal to save it and track your progress."
+    hi: "वहाँ तक पहुँचने के लिए {target} तक हर महीने लगभग {monthly} अलग रखिए। इसे सेव करके प्रगति देखने के लिए 'यह लक्ष्य बनाएँ' दबाइए।"
+    mr: "तिथपर्यंत पोहोचण्यासाठी {target} पर्यंत दर महिन्याला सुमारे {monthly} बाजूला ठेवा. हे जतन करून प्रगती पाहण्यासाठी 'हे ध्येय तयार करा' दाबा."
+  goal_draft_this_month:
+    en: "That's less than a month away, so you'd need the whole {monthly} now. Tap Create this goal to save it, or tell me a later month."
+    hi: "इसमें एक महीने से कम समय है, इसलिए आपको पूरे {monthly} अभी चाहिए होंगे। इसे सेव करने के लिए 'यह लक्ष्य बनाएँ' दबाइए, या आगे का कोई महीना बताइए।"
+    mr: "यासाठी एका महिन्यापेक्षा कमी वेळ आहे, म्हणून पूर्ण {monthly} आत्ताच लागतील. हे जतन करण्यासाठी 'हे ध्येय तयार करा' दाबा, किंवा पुढचा महिना सांगा."
+  goal_too_big:
+    en: "A goal can be up to {cap}. Tell me a smaller amount for the {item}."
+    hi: "एक लक्ष्य ज़्यादा से ज़्यादा {cap} का हो सकता है। {item} के लिए कोई छोटी रकम बताइए।"
+    mr: "एक ध्येय जास्तीत जास्त {cap} चे असू शकते. {item} साठी कमी रक्कम सांगा."
+  goals_summary:
+    en: "Your goals at a glance: {count} active, {remaining} still to save, and about {monthly} a month needed to reach the ones with a date on time."
+    hi: "आपके लक्ष्य एक नज़र में: {count} चालू, {remaining} अभी बचाने बाकी, और तारीख वाले लक्ष्य समय पर पूरे करने के लिए हर महीने लगभग {monthly} चाहिए।"
+    mr: "तुमची ध्येये एका नजरेत: {count} चालू, {remaining} अजून साठवायचे, आणि तारीख असलेली ध्येये वेळेत पूर्ण करण्यासाठी दर महिन्याला सुमारे {monthly} लागतील."
+  goals_none:
+    en: "You don't have any active goals yet. Tell me what you're saving for, how much and by when, and I'll work out the monthly amount."
+    hi: "अभी आपका कोई चालू लक्ष्य नहीं है। बताइए आप किसके लिए, कितना और कब तक बचाना चाहते हैं, मैं हर महीने की रकम निकाल दूँगा।"
+    mr: "सध्या तुमचे कोणतेही चालू ध्येय नाही. कशासाठी, किती आणि कधीपर्यंत साठवायचे आहे ते सांगा, मी दर महिन्याची रक्कम काढून देतो."
+  insights_summary:
+    en: "In {month}, you earned {income} and spent {spending}, so you saved {savings}."
+    hi: "{month} में आपकी आमदनी {income} रही और खर्च {spending}, यानी आपने {savings} बचाए।"
+    mr: "{month} मध्ये तुमचे उत्पन्न {income} होते आणि खर्च {spending}, म्हणजे तुम्ही {savings} वाचवले."
+  insights_overspent:
+    en: "In {month}, you earned {income} but spent {spending}: {overspent} more than came in."
+    hi: "{month} में आपकी आमदनी {income} रही पर खर्च {spending} हुआ: आमदनी से {overspent} ज़्यादा।"
+    mr: "{month} मध्ये तुमचे उत्पन्न {income} होते पण खर्च {spending} झाला: उत्पन्नापेक्षा {overspent} जास्त."
+  insights_change_up:
+    en: "Spending was {pct}% higher than the month before."
+    hi: "खर्च पिछले महीने से {pct}% ज़्यादा रहा।"
+    mr: "खर्च मागच्या महिन्यापेक्षा {pct}% जास्त होता."
+  insights_change_down:
+    en: "Spending was {pct}% lower than the month before."
+    hi: "खर्च पिछले महीने से {pct}% कम रहा।"
+    mr: "खर्च मागच्या महिन्यापेक्षा {pct}% कमी होता."
+  insights_health:
+    en: "Your financial health score is {score} out of {max} ({band})."
+    hi: "आपका फ़ाइनेंशियल हेल्थ स्कोर {max} में से {score} है ({band})।"
+    mr: "तुमचा आर्थिक आरोग्य स्कोअर {max} पैकी {score} आहे ({band})."
+  insights_tips:
+    en: "I noticed {count} things worth a look."
+    hi: "मैंने {count} बातें देखीं जिन पर ध्यान देना चाहिए।"
+    mr: "माझ्या लक्षात {count} गोष्टी आल्या ज्यांकडे लक्ष द्यायला हवे."
+  insights_consent:
+    en: "To show where your money goes each month, I need your permission to read your bank data for spending insights. Give consent, then ask me again."
+    hi: "हर महीने आपका पैसा कहाँ जाता है, यह दिखाने के लिए मुझे खर्च की जानकारी के लिए आपके बैंक डेटा की अनुमति चाहिए। सहमति दीजिए, फिर मुझसे दोबारा पूछिए।"
+    mr: "दर महिन्याला तुमचे पैसे कुठे जातात हे दाखवण्यासाठी मला खर्चाच्या माहितीसाठी तुमचा बँक डेटा वाचण्याची परवानगी हवी. संमती द्या आणि मग पुन्हा विचारा."
+  what_if_ask_days:
+    en: "Sure. By how many days do you expect your salary to be late? I can look at up to {max} days."
+    hi: "ज़रूर। आपकी सैलरी कितने दिन देर से आ सकती है? मैं {max} दिन तक का हिसाब देख सकता हूँ।"
+    mr: "नक्की. तुमचा पगार किती दिवस उशिरा येऊ शकतो? मी {max} दिवसांपर्यंतचा हिशोब पाहू शकतो."
+  what_if_too_long:
+    en: "I can look at a salary up to {max} days late. Tell me a smaller number of days."
+    hi: "मैं ज़्यादा से ज़्यादा {max} दिन देर से आई सैलरी का हिसाब देख सकता हूँ। कम दिन बताइए।"
+    mr: "मी जास्तीत जास्त {max} दिवस उशिरा आलेल्या पगाराचा हिशोब पाहू शकतो. कमी दिवस सांगा."
+  what_if_short:
+    en: "If your salary comes {days} days late, on {payday}, your balance may fall {shortfall} short on {first_day}."
+    hi: "अगर आपकी सैलरी {days} दिन देर से, {payday} को आए, तो {first_day} को आपके बैलेंस में {shortfall} कम पड़ सकते हैं।"
+    mr: "तुमचा पगार {days} दिवस उशिरा, {payday} रोजी आला, तर {first_day} रोजी तुमच्या शिलकीत {shortfall} कमी पडू शकतात."
+  what_if_plan:
+    en: "The cheapest way to cover it costs about {cost}. Open the what-if to see each step."
+    hi: "इसे संभालने का सबसे सस्ता तरीका लगभग {cost} का पड़ेगा। हर कदम देखने के लिए what-if खोलिए।"
+    mr: "हे सांभाळण्याचा सर्वात स्वस्त मार्ग साधारण {cost} चा पडेल. प्रत्येक पायरी पाहण्यासाठी what-if उघडा."
+  what_if_plan_free:
+    en: "You can cover it without paying anything extra, for example from savings above your emergency floor. Open the what-if to see each step."
+    hi: "आप इसे बिना कोई अतिरिक्त खर्च किए संभाल सकते हैं, जैसे इमरजेंसी के लिए रखी रकम से ऊपर की बचत से। हर कदम देखने के लिए what-if खोलिए।"
+    mr: "तुम्ही हे कोणताही जादा खर्च न करता सांभाळू शकता, उदाहरणार्थ आणीबाणीसाठी ठेवलेल्या रकमेपेक्षा जास्तीच्या बचतीतून. प्रत्येक पायरी पाहण्यासाठी what-if उघडा."
+  what_if_plan_fee:
+    en: "The cheapest way to cover it costs about {cost}, plus any fee your lender charges to move the EMI. Open the what-if to see each step."
+    hi: "इसे संभालने का सबसे सस्ता तरीका लगभग {cost} का पड़ेगा, साथ में EMI की तारीख बदलने की लेंडर की फ़ीस, अगर हो। हर कदम देखने के लिए what-if खोलिए।"
+    mr: "हे सांभाळण्याचा सर्वात स्वस्त मार्ग साधारण {cost} चा पडेल, शिवाय EMI ची तारीख बदलण्याची कर्जदाराची फी असल्यास. प्रत्येक पायरी पाहण्यासाठी what-if उघडा."
+  what_if_no_plan:
+    en: "None of the usual fixes covers all of it. Open the what-if to see what helps most, or talk to a Human Saathi."
+    hi: "आम उपायों में से कोई भी पूरी कमी पूरी नहीं करता। सबसे ज़्यादा क्या मदद करेगा, यह देखने के लिए what-if खोलिए, या Human Saathi से बात कीजिए।"
+    mr: "नेहमीच्या उपायांपैकी कोणताही पूर्ण तूट भरून काढत नाही. सर्वात जास्त काय मदत करेल हे पाहण्यासाठी what-if उघडा, किंवा Human Saathi शी बोला."
+  what_if_ok:
+    en: "Even if your salary comes {days} days late, on {payday}, your balance should stay above zero. It's likely to be lowest at {lowest} on {lowest_day}."
+    hi: "सैलरी {days} दिन देर से, {payday} को आए, तब भी आपका बैलेंस शून्य से ऊपर रहना चाहिए। {lowest_day} को यह सबसे कम {lowest} रह सकता है।"
+    mr: "पगार {days} दिवस उशिरा, {payday} रोजी आला तरीही तुमची शिल्लक शून्याच्या वर राहायला हवी. {lowest_day} रोजी ती सर्वात कमी {lowest} असू शकते."
+  what_if_no_salary:
+    en: "I don't see a regular salary in the account you've linked, so I can't move it. Open the what-if to see the coming days and try skipping bills instead."
+    hi: "आपके जोड़े गए खाते में मुझे नियमित सैलरी नहीं दिख रही, इसलिए मैं उसे आगे नहीं खिसका सकता। आने वाले दिन देखने और बिल छोड़कर देखने के लिए what-if खोलिए।"
+    mr: "तुम्ही जोडलेल्या खात्यात मला नियमित पगार दिसत नाही, म्हणून मी तो पुढे ढकलू शकत नाही. पुढचे दिवस पाहण्यासाठी आणि बिले वगळून पाहण्यासाठी what-if उघडा."
+  what_if_consent:
+    en: "To see what happens if your salary is late, I need your permission to read your bank data once for what-ifs. Give consent, then ask me again."
+    hi: "सैलरी देर से आने पर क्या होगा, यह देखने के लिए मुझे what-if के लिए एक बार आपका बैंक डेटा पढ़ने की अनुमति चाहिए। सहमति दीजिए, फिर मुझसे दोबारा पूछिए।"
+    mr: "पगार उशिरा आला तर काय होईल हे पाहण्यासाठी मला what-if साठी एकदा तुमचा बँक डेटा वाचण्याची परवानगी हवी. संमती द्या आणि मग पुन्हा विचारा."
+  net_worth_summary:
+    en: "You own {assets} and owe {liabilities}, so your net worth is {net_worth}. Of what you own, {liquid} is in bank accounts and fixed deposits."
+    hi: "आपके पास {assets} की संपत्ति है और {liabilities} का कर्ज़, यानी आपकी नेट वर्थ {net_worth} है। इसमें से {liquid} बैंक खातों और FD में है।"
+    mr: "तुमच्याकडे {assets} ची मालमत्ता आहे आणि {liabilities} चे कर्ज, म्हणजे तुमची नेट वर्थ {net_worth} आहे. यापैकी {liquid} बँक खाती आणि FD मध्ये आहेत."
+  net_worth_assets_only:
+    en: "Your accounts and investments add up to {assets}, with {liquid} in bank accounts and fixed deposits. To count your loans too, give consent for your credit report."
+    hi: "आपके खाते और निवेश मिलाकर {assets} हैं, जिनमें से {liquid} बैंक खातों और FD में हैं। अपने लोन भी गिनने के लिए क्रेडिट रिपोर्ट की सहमति दीजिए।"
+    mr: "तुमची खाती आणि गुंतवणूक मिळून {assets} आहेत, त्यापैकी {liquid} बँक खाती आणि FD मध्ये आहेत. तुमची कर्जेही मोजण्यासाठी क्रेडिट रिपोर्टसाठी संमती द्या."
+  net_worth_consent:
+    en: "To add up what you own, I need your permission to read the current value of your accounts and investments for your net worth. Give consent, then ask me again."
+    hi: "आपकी कुल संपत्ति जोड़ने के लिए मुझे नेट वर्थ के लिए आपके खातों और निवेश की मौजूदा कीमत पढ़ने की अनुमति चाहिए। सहमति दीजिए, फिर मुझसे दोबारा पूछिए।"
+    mr: "तुमची एकूण मालमत्ता मोजण्यासाठी मला नेट वर्थसाठी तुमच्या खात्यांचे आणि गुंतवणुकीचे सध्याचे मूल्य वाचण्याची परवानगी हवी. संमती द्या आणि मग पुन्हा विचारा."
+  credit_summary:
+    en: "Saathi's estimate of your credit score is {score} ({band}) on the {min} to {max} scale. It isn't your bureau score: lenders use the bureau's own, which can differ."
+    hi: "Saathi के अनुमान से आपका क्रेडिट स्कोर {min} से {max} के पैमाने पर {score} ({band}) है। यह ब्यूरो का स्कोर नहीं है: लेंडर ब्यूरो का अपना स्कोर देखते हैं, जो अलग हो सकता है।"
+    mr: "Saathi च्या अंदाजानुसार तुमचा क्रेडिट स्कोअर {min} ते {max} च्या प्रमाणावर {score} ({band}) आहे. हा ब्युरोचा स्कोअर नाही: कर्जदार ब्युरोचा स्वतःचा स्कोअर पाहतात, जो वेगळा असू शकतो."
+  credit_weakest:
+    en: "The area to work on first: {factor}."
+    hi: "सबसे पहले इस पर ध्यान दीजिए: {factor}।"
+    mr: "सर्वात आधी यावर काम करा: {factor}."
+  credit_consent:
+    en: "To check your credit health, I need your permission to fetch your credit report. Give consent on the credit screen, then ask me again."
+    hi: "आपकी क्रेडिट हेल्थ देखने के लिए मुझे आपकी क्रेडिट रिपोर्ट लाने की अनुमति चाहिए। क्रेडिट स्क्रीन पर सहमति दीजिए, फिर मुझसे दोबारा पूछिए।"
+    mr: "तुमचे क्रेडिट आरोग्य तपासण्यासाठी मला तुमचा क्रेडिट रिपोर्ट आणण्याची परवानगी हवी. क्रेडिट स्क्रीनवर संमती द्या आणि मग पुन्हा विचारा."
+  credit_no_record:
+    en: "The credit bureau has no credit history for you yet, so there's no estimate to show."
+    hi: "क्रेडिट ब्यूरो के पास अभी आपकी कोई क्रेडिट हिस्ट्री नहीं है, इसलिए दिखाने के लिए कोई अनुमान नहीं है।"
+    mr: "क्रेडिट ब्युरोकडे अजून तुमचा कोणताही क्रेडिट इतिहास नाही, म्हणून दाखवण्यासाठी कोणताही अंदाज नाही."
+  credit_unavailable:
+    en: "I can't reach a credit bureau right now. Please try again later."
+    hi: "मैं अभी किसी क्रेडिट ब्यूरो तक नहीं पहुँच पा रहा। कृपया बाद में फिर कोशिश कीजिए।"
+    mr: "मी सध्या कोणत्याही क्रेडिट ब्युरोपर्यंत पोहोचू शकत नाही. कृपया नंतर पुन्हा प्रयत्न करा."
+  protection:
+    en: "Good question. A full term-life and health cover check is coming soon. Meanwhile, Help has the basics, and a Human Saathi can talk it through with you."
+    hi: "अच्छा सवाल है। टर्म लाइफ और हेल्थ कवर की पूरी जाँच जल्द आ रही है। तब तक Help में बुनियादी जानकारी है, और Human Saathi आपसे इस पर बात कर सकते हैं।"
+    mr: "चांगला प्रश्न. टर्म लाइफ आणि आरोग्य कव्हरची पूर्ण तपासणी लवकरच येत आहे. तोपर्यंत Help मध्ये मूलभूत माहिती आहे, आणि Human Saathi तुमच्याशी यावर बोलू शकतात."
+  specialist_helpline:
+    en: "You can talk to a Human Saathi on {helpline}. They can see your case, but they can never move your money."
+    hi: "आप {helpline} पर Human Saathi से बात कर सकते हैं। वे आपका केस देख सकते हैं, पर आपके पैसे कभी नहीं भेज सकते।"
+    mr: "तुम्ही {helpline} वर Human Saathi शी बोलू शकता. ते तुमची केस पाहू शकतात, पण तुमचे पैसे कधीही पाठवू शकत नाहीत."
+  specialist_none:
+    en: "The Human Saathi helpline isn't set up in this build yet. Open Help for other ways to get support."
+    hi: "इस वर्ज़न में Human Saathi हेल्पलाइन अभी सेट नहीं है। मदद के दूसरे तरीकों के लिए Help खोलिए।"
+    mr: "या आवृत्तीत Human Saathi हेल्पलाइन अजून सेट केलेली नाही. मदतीच्या इतर मार्गांसाठी Help उघडा."
+  greeting:
+    en: "Hi, I'm Saathi, your FinSaathi money helper. Tell me any money worry, like a hospital bill, a scam, a failed payment, an EMI before salary or a big purchase. Or tap one of these:"
+    hi: "नमस्ते, मैं Saathi हूँ, FinSaathi में आपका पैसों का साथी। अपनी कोई भी पैसों की चिंता बताइए, जैसे अस्पताल का बिल, धोखाधड़ी, फेल पेमेंट, सैलरी से पहले EMI या कोई बड़ी खरीद। या इनमें से एक चुनिए:"
+    mr: "नमस्कार, मी Saathi, FinSaathi मधला तुमचा पैशांचा साथी. पैशांची कोणतीही काळजी सांगा, जसे रुग्णालयाचे बिल, फसवणूक, अयशस्वी पेमेंट, पगाराआधी EMI किंवा मोठी खरेदी. किंवा यापैकी एक निवडा:"
+  general_fallback:
+    en: "I can't answer that one well yet. I'm best with money worries like these, so tap one to start, or ask me another way:"
+    hi: "इसका अच्छा जवाब मैं अभी नहीं दे पाऊँगा। मैं ऐसी पैसों की चिंताओं में सबसे ज़्यादा मदद करता हूँ, इनमें से एक चुनिए या दूसरे तरीके से पूछिए:"
+    mr: "याचे चांगले उत्तर मी अजून देऊ शकत नाही. अशा पैशांच्या काळज्यांमध्ये मी सर्वात जास्त मदत करतो, यापैकी एक निवडा किंवा वेगळ्या प्रकारे विचारा:"
+  # C0 (config/coach/policy.yaml): "which fund should I buy" gets education and a what-if, never a product. Also
+  # replaces any LLM answer that names a security.
+  investment_advice:
+    en: "I don't name funds, shares or schemes, and I don't guess where markets will go. What I can do is explain how the main kinds of investment differ. Equity (shares) can grow the most over many years but can drop sharply along the way. Debt (deposits and bonds) is steadier and grows more slowly. Gold often holds its value when shares fall, but pays no interest. Cash in a savings account is the safest place for an emergency fund but barely keeps up with prices. The right mix depends on when you need the money and how much of a fall you can live with. Want to see what a monthly amount could add up to for one of your goals? Try a what-if."
+    hi: "मैं किसी फंड, शेयर या स्कीम का नाम नहीं बताता, और बाज़ार कहाँ जाएगा इसका अंदाज़ा भी नहीं लगाता। हाँ, मैं यह समझा सकता हूँ कि निवेश के मुख्य प्रकार कैसे अलग हैं। इक्विटी (शेयर) लंबे समय में सबसे ज़्यादा बढ़ सकती है, पर बीच में तेज़ी से गिर भी सकती है। डेट (जमा और बॉन्ड) ज़्यादा स्थिर है और धीरे बढ़ता है। सोना अक्सर तब अपनी कीमत बचाए रखता है जब शेयर गिरते हैं, पर इस पर ब्याज नहीं मिलता। बचत खाते का पैसा इमरजेंसी फंड के लिए सबसे सुरक्षित है, पर महँगाई से मुश्किल से तालमेल रखता है। सही मिश्रण इस पर निर्भर है कि पैसा कब चाहिए और आप कितनी गिरावट झेल सकते हैं। देखना चाहेंगे कि हर महीने की एक रकम आपके किसी लक्ष्य के लिए कितनी जुड़ सकती है? एक what-if आज़माइए।"
+    mr: "मी कोणत्याही फंड, शेअर किंवा योजनेचे नाव सांगत नाही, आणि बाजार कुठे जाईल याचा अंदाजही बांधत नाही. पण गुंतवणुकीचे मुख्य प्रकार कसे वेगळे आहेत हे मी समजावू शकतो. इक्विटी (शेअर) दीर्घ काळात सर्वात जास्त वाढू शकते, पण मध्येच झपाट्याने घसरूही शकते. डेट (ठेवी आणि बॉन्ड) अधिक स्थिर असते आणि हळू वाढते. शेअर घसरतात तेव्हा सोने अनेकदा आपली किंमत टिकवते, पण त्यावर व्याज मिळत नाही. बचत खात्यातील पैसा आपत्कालीन निधीसाठी सर्वात सुरक्षित आहे, पण महागाईशी जेमतेम बरोबरी करतो. योग्य मिश्रण पैसा कधी लागणार आणि तुम्ही किती घसरण सहन करू शकता यावर ठरते. दर महिन्याची एक रक्कम तुमच्या एखाद्या ध्येयासाठी किती जमू शकते ते पाहायचे आहे? एक what-if करून पहा."
+  # C5 (config/rules/subscriptions.yaml): "my subscriptions", "what am I paying for every month".
+  subscriptions_summary:
+    en: "I found {count} subscriptions in your accounts and statements. Together they cost {monthly} a month, {yearly} a year."
+    hi: "आपके खातों और स्टेटमेंट में मुझे {count} सब्सक्रिप्शन मिले। इनका कुल ख़र्च हर महीने {monthly} है, साल में {yearly}।"
+    mr: "तुमच्या खात्यांमध्ये आणि स्टेटमेंटमध्ये मला {count} सबस्क्रिप्शन सापडली. त्यांचा एकूण खर्च दर महिन्याला {monthly} आहे, वर्षाला {yearly}."
+  subscriptions_attention:
+    en: "{count} of them need a look: a price change, a missed charge, a duplicate or a quick \"still using it?\"."
+    hi: "इनमें से {count} पर एक नज़र डालें: क़ीमत में बदलाव, छूटा भुगतान, एक जैसे दो सब्सक्रिप्शन, या \"क्या अब भी इस्तेमाल करते हैं?\"।"
+    mr: "त्यापैकी {count} कडे एकदा पहा: किंमतीत बदल, चुकलेले पेमेंट, सारखी दोन सबस्क्रिप्शन, किंवा \"अजूनही वापरता का?\"."
+  subscriptions_none:
+    en: "I didn't find any subscriptions in the accounts and statements you've shared. Add a statement or paste your bank SMS and I'll look again."
+    hi: "आपके साझा किए खातों और स्टेटमेंट में मुझे कोई सब्सक्रिप्शन नहीं मिला। स्टेटमेंट जोड़ें या बैंक के SMS पेस्ट करें, मैं फिर से देखूँगा।"
+    mr: "तुम्ही शेअर केलेल्या खात्यांमध्ये आणि स्टेटमेंटमध्ये मला एकही सबस्क्रिप्शन सापडले नाही. स्टेटमेंट जोडा किंवा बँकेचे SMS पेस्ट करा, मी पुन्हा पाहीन."
+  # C7 (config/rules/plan.yaml): "what if I cut dining out by 30%", "what if my rent goes up by 5000", "what if I get
+  # a 10% raise". Modelling from the user's own numbers, never advice. {start} is empty or scenario_from.
+  scenario_category_down:
+    en: "Modelled: {category} spending cut by {value}{start}."
+    hi: "अनुमान: {category} खर्च में {value} की कटौती{start}।"
+    mr: "अंदाज: {category} खर्चात {value} कपात{start}."
+  scenario_category_up:
+    en: "Modelled: {category} spending up by {value}{start}."
+    hi: "अनुमान: {category} खर्च में {value} की बढ़ोतरी{start}।"
+    mr: "अंदाज: {category} खर्चात {value} वाढ{start}."
+  scenario_fixed_up:
+    en: "Modelled: {item} up by {value}{start}."
+    hi: "अनुमान: {item} में {value} की बढ़ोतरी{start}।"
+    mr: "अंदाज: {item} मध्ये {value} वाढ{start}."
+  scenario_fixed_down:
+    en: "Modelled: {item} down by {value}{start}."
+    hi: "अनुमान: {item} में {value} की कमी{start}।"
+    mr: "अंदाज: {item} मध्ये {value} घट{start}."
+  scenario_fixed_new:
+    en: "Modelled: {item} of {value} a month{start}."
+    hi: "अनुमान: हर महीने {value} का {item}{start}।"
+    mr: "अंदाज: दर महिन्याला {value} {item}{start}."
+  scenario_income_up:
+    en: "Modelled: income up by {value}{start}."
+    hi: "अनुमान: आमदनी में {value} की बढ़ोतरी{start}।"
+    mr: "अंदाज: उत्पन्नात {value} वाढ{start}."
+  scenario_income_down:
+    en: "Modelled: income down by {value}{start}."
+    hi: "अनुमान: आमदनी में {value} की कमी{start}।"
+    mr: "अंदाज: उत्पन्नात {value} घट{start}."
+  scenario_income_new:
+    en: "Modelled: an income of {value} a month{start}."
+    hi: "अनुमान: हर महीने {value} की आमदनी{start}।"
+    mr: "अंदाज: दर महिन्याला {value} उत्पन्न{start}."
+  scenario_from:
+    en: " from {month}"
+    hi: ", {month} से"
+    mr: ", {month} पासून"
+  scenario_free_cash:
+    en: "Money left in {month} after spending goes from {before} to {after}."
+    hi: "{month} में खर्च के बाद बचने वाला पैसा {before} से {after} हो जाता है।"
+    mr: "{month} मध्ये खर्चानंतर उरणारे पैसे {before} वरून {after} होतात."
+  scenario_goal_earlier:
+    en: "{goal} would be reached {months} {unit} sooner, around {date}."
+    hi: "{goal} {months} {unit} पहले पूरा होगा, लगभग {date} तक।"
+    mr: "{goal} {months} {unit} आधी पूर्ण होईल, साधारण {date} पर्यंत."
+  scenario_goal_later:
+    en: "{goal} would be reached {months} {unit} later, around {date}."
+    hi: "{goal} {months} {unit} देर से पूरा होगा, लगभग {date} तक।"
+    mr: "{goal} {months} {unit} उशिरा पूर्ण होईल, साधारण {date} पर्यंत."
+  scenario_goal_same:
+    en: "Your goal dates don't move."
+    hi: "आपके लक्ष्यों की तारीख़ें नहीं बदलतीं।"
+    mr: "तुमच्या ध्येयांच्या तारखा बदलत नाहीत."
+  scenario_no_goals:
+    en: "Add a goal with a target date to see how its date would move."
+    hi: "कोई लक्ष्य तारीख़ के साथ जोड़ें, फिर देखें कि उसकी तारीख़ कैसे बदलती है।"
+    mr: "लक्ष्य तारखेसह एखादे ध्येय जोडा, मग त्याची तारीख कशी बदलते ते पहा."
+  scenario_modelling:
+    en: "This is modelling from your own numbers, not advice."
+    hi: "यह आपके अपने आंकड़ों से बना अनुमान है, सलाह नहीं।"
+    mr: "हा तुमच्याच आकड्यांवरून केलेला अंदाज आहे, सल्ला नाही."
+  scenario_ask:
+    en: "Tell me what changes and by how much, for example \"what if I cut dining out by a third\" with a percentage, or \"what if my rent goes up\" with the amount."
+    hi: "बताइए क्या बदलेगा और कितना, जैसे \"अगर मैं बाहर खाने का खर्च कम कर दूं\" के साथ प्रतिशत, या \"अगर मेरा किराया बढ़ जाए\" के साथ रकम।"
+    mr: "काय आणि किती बदलेल ते सांगा, जसे \"जर मी बाहेरच्या जेवणाचा खर्च कमी केला तर\" सोबत टक्के, किंवा \"जर माझे घरभाडे वाढले तर\" सोबत रक्कम."
+  scenario_unknown:
+    en: "I couldn't model that against your plan. Open the planner to choose a category or a payment."
+    hi: "आपके प्लान पर यह अनुमान नहीं बन पाया। कोई श्रेणी या भुगतान चुनने के लिए प्लानर खोलें।"
+    mr: "तुमच्या प्लॅनवर हा अंदाज करता आला नाही. श्रेणी किंवा पेमेंट निवडण्यासाठी प्लॅनर उघडा."
+  scenario_consent:
+    en: "To model this I need your consent to read your spending, or a statement upload. Nothing is read without it."
+    hi: "इसका अनुमान लगाने के लिए मुझे आपका खर्च पढ़ने की सहमति या एक स्टेटमेंट चाहिए। इसके बिना कुछ नहीं पढ़ा जाता।"
+    mr: "याचा अंदाज करण्यासाठी मला तुमचा खर्च वाचण्याची संमती किंवा एक स्टेटमेंट हवे. त्याशिवाय काहीही वाचले जात नाही."
+
+# Labels for actions that open a screen, by route (docs/V1_TO_V2_PARITY.md §7).
+actions:
+  sos: { en: "Start Money SOS", hi: "Money SOS शुरू करें", mr: "Money SOS सुरू करा" }
+  scam_sos: { en: "Open Scam SOS", hi: "Scam SOS खोलें", mr: "Scam SOS उघडा" }
+  money_owed: { en: "Open Money owed", hi: "Money owed खोलें", mr: "Money owed उघडा" }
+  appeal_new: { en: "Start an appeal", hi: "अपील शुरू करें", mr: "अपील सुरू करा" }
+  hospitals: { en: "Find cashless hospitals", hi: "कैशलेस अस्पताल खोजें", mr: "कॅशलेस रुग्णालये शोधा" }
+  consents: { en: "Give consent", hi: "सहमति दें", mr: "संमती द्या" }
+  alerts: { en: "See ways to cover it", hi: "इसे संभालने के तरीके देखें", mr: "हे सांभाळण्याचे मार्ग पहा" }
+  readiness: { en: "See my readiness", hi: "मेरी तैयारी देखें", mr: "माझी तयारी पहा" }
+  help: { en: "Get help", hi: "मदद लें", mr: "मदत घ्या" }
+  goals: { en: "Create this goal", hi: "यह लक्ष्य बनाएँ", mr: "हे ध्येय तयार करा" }
+  afford: { en: "Can I afford it?", hi: "क्या मैं खरीद सकता हूँ?", mr: "मला परवडेल का?" }
+  loans: { en: "Compare loans", hi: "लोन की तुलना करें", mr: "कर्जांची तुलना करा" }
+  insights: { en: "See my spending", hi: "मेरा खर्च देखें", mr: "माझा खर्च पहा" }
+  net_worth: { en: "See my net worth", hi: "मेरी नेट वर्थ देखें", mr: "माझी नेट वर्थ पहा" }
+  credit: { en: "See my credit health", hi: "मेरी क्रेडिट हेल्थ देखें", mr: "माझे क्रेडिट आरोग्य पहा" }
+  what_if: { en: "Open the what-if", hi: "what-if खोलें", mr: "what-if उघडा" }
+  subscriptions: { en: "See my subscriptions", hi: "मेरे सब्सक्रिप्शन देखें", mr: "माझी सबस्क्रिप्शन पहा" }
+  plan: { en: "Open the planner", hi: "प्लानर खोलें", mr: "प्लॅनर उघडा" }
+
+# Quick replies: tapping one sends its text as the next message, which must route to `intent`.
+quick_replies:
+  buy_car: { intent: afford, en: "I want to buy a car", hi: "मुझे कार खरीदनी है", mr: "मला कार खरेदी करायची आहे" }
+  salary_late: { intent: emi, en: "My salary is late", hi: "मेरी सैलरी लेट है", mr: "माझा पगार उशिरा आहे" }
+  hospital: { intent: hospital, en: "Hospital emergency", hi: "अस्पताल में इमरजेंसी है", mr: "रुग्णालयात आणीबाणी आहे" }
+  scammed: { intent: scam, en: "I was scammed", hi: "मेरे साथ धोखा हुआ", mr: "माझी फसवणूक झाली" }
+
+# Words used inside templates when the user has not named the thing yet.
+labels:
+  item_purchase: { en: "purchase", hi: "इस खरीद", mr: "या खरेदी" }
+  item_goal: { en: "goal", hi: "इस लक्ष्य", mr: "या ध्येया" }
+  # The "open goals" action after a goals summary (the route's own label is for a new goal draft).
+  goals_open: { en: "See my goals", hi: "मेरे लक्ष्य देखें", mr: "माझी ध्येये पहा" }
+  # The what-if offered with the investment education reply (C0): it opens the goal planner.
+  investment_what_if: { en: "Try a what-if for a goal", hi: "किसी लक्ष्य के लिए what-if आज़माएँ", mr: "एखाद्या ध्येयासाठी what-if करून पहा" }
+  # A goal draft's name when the user didn't name the thing (M10), by goal type.
+  goal_emergency_fund: { en: "Emergency fund", hi: "इमरजेंसी फंड", mr: "आपत्कालीन निधी" }
+  goal_home: { en: "Home", hi: "घर", mr: "घर" }
+  goal_vehicle: { en: "Vehicle", hi: "गाड़ी", mr: "गाडी" }
+  goal_education: { en: "Education", hi: "पढ़ाई", mr: "शिक्षण" }
+  goal_wedding: { en: "Wedding", hi: "शादी", mr: "लग्न" }
+  goal_travel: { en: "Travel", hi: "यात्रा", mr: "प्रवास" }
+  goal_retirement: { en: "Retirement", hi: "रिटायरमेंट", mr: "निवृत्ती" }
+  goal_debt_repayment: { en: "Debt repayment", hi: "कर्ज़ चुकाना", mr: "कर्जफेड" }
+  goal_custom: { en: "Savings goal", hi: "बचत लक्ष्य", mr: "बचतीचे ध्येय" }
+  # After an afford verdict, the "open afford" action shows every scenario (M11).
+  afford_details: { en: "See all options", hi: "सभी विकल्प देखें", mr: "सर्व पर्याय पहा" }
+
+  month_one: { en: "month", hi: "महीना", mr: "महिना" }
+  month_many: { en: "months", hi: "महीने", mr: "महिने" }
+  # Loan kinds inside loan templates (M11), by catalogue category.
+  loan_personal: { en: "personal loan", hi: "पर्सनल लोन", mr: "वैयक्तिक कर्ज" }
+  loan_car: { en: "car loan", hi: "कार लोन", mr: "कार कर्ज" }
+  loan_two_wheeler: { en: "two-wheeler loan", hi: "टू-व्हीलर लोन", mr: "दुचाकी कर्ज" }
+  loan_home: { en: "home loan", hi: "होम लोन", mr: "गृहकर्ज" }
+  # Bands of the financial health score and of Saathi's credit estimate (M12), and the credit factors.
+  health_band_healthy: { en: "Healthy", hi: "अच्छा", mr: "चांगला" }
+  health_band_fair: { en: "Fair", hi: "ठीक-ठाक", mr: "बरा" }
+  health_band_needs_attention: { en: "Needs attention", hi: "ध्यान देने की ज़रूरत", mr: "लक्ष देण्याची गरज" }
+  credit_band_excellent: { en: "Excellent", hi: "बहुत अच्छा", mr: "उत्कृष्ट" }
+  credit_band_good: { en: "Good", hi: "अच्छा", mr: "चांगला" }
+  credit_band_fair: { en: "Fair", hi: "ठीक-ठाक", mr: "बरा" }
+  credit_band_needs_work: { en: "Needs work", hi: "सुधार चाहिए", mr: "सुधारणा हवी" }
+  credit_band_poor: { en: "Poor", hi: "कमज़ोर", mr: "कमकुवत" }
+  credit_factor_payment_history: { en: "paying on time", hi: "समय पर भुगतान", mr: "वेळेवर परतफेड" }
+  credit_factor_utilisation: { en: "credit card use", hi: "क्रेडिट कार्ड का इस्तेमाल", mr: "क्रेडिट कार्डचा वापर" }
+  credit_factor_credit_age: { en: "credit age", hi: "क्रेडिट की उम्र", mr: "क्रेडिटचे वय" }
+  credit_factor_credit_mix: { en: "credit mix", hi: "क्रेडिट का मेल", mr: "क्रेडिटचे मिश्रण" }
+  credit_factor_new_credit: { en: "new credit", hi: "नया क्रेडिट", mr: "नवे क्रेडिट" }
+
+months:
+  en: [January, February, March, April, May, June, July, August, September, October, November, December]
+  hi: [जनवरी, फ़रवरी, मार्च, अप्रैल, मई, जून, जुलाई, अगस्त, सितंबर, अक्टूबर, नवंबर, दिसंबर]
+  mr: [जानेवारी, फेब्रुवारी, मार्च, एप्रिल, मे, जून, जुलै, ऑगस्ट, सप्टेंबर, ऑक्टोबर, नोव्हेंबर, डिसेंबर]

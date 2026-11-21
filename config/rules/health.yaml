@@ -1,0 +1,29 @@
+# Financial health score, 0 to 100 (M12). Read by core/signals/health.py. Not the crisis readiness score
+# (config/rules/readiness.yaml): readiness asks "how ready is the family for an emergency" (cover, family, vault);
+# this asks "how healthy is the month-to-month money" (saving, EMIs, cushion, cash before salary).
+source: >-
+  v1 product policy (services/api/src/insights.ts, healthScore): weights 30/25/25/20, full savings-rate points at
+  20% of income, no EMI points at 40% of income, full emergency-fund points at six months of spending, and bands
+  at 75 (Healthy) and 50 (Fair). Internal policy, not a regulatory or bureau measure.
+last_verified: "2026-11-15"
+
+weights:
+  savings_rate: 30
+  emi_burden: 25
+  emergency_fund: 25
+  cash_before_salary: 20
+
+# Points rise linearly to the full weight at this savings rate (savings / income).
+savings_rate_full_at: "0.20"
+# Points fall linearly from the full weight at no EMIs to zero at this EMI-to-income ratio.
+emi_burden_zero_at: "0.40"
+# Points rise linearly to the full weight at this many months of spending held in the bank.
+emergency_fund_full_at_months: 6
+# Without a salary seen in the accounts, "before salary" means the next this-many days.
+no_salary_window_days: 30
+
+# Each part is rounded half up to whole points; the score is their sum.
+bands:
+  - { min: 75, band: healthy, label: Healthy }
+  - { min: 50, band: fair, label: Fair }
+  - { min: 0, band: needs_attention, label: Needs attention }

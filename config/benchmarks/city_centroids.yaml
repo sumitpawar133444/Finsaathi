@@ -1,0 +1,11 @@
+# Where to search for hospitals when the phone does not share its location (spec §6.10): the user's city centre.
+source: >-
+  Approximate city-centre coordinates from public map data, rounded to 4 decimals. Used only as a search origin,
+  never shown as anyone's location.
+last_verified: "2026-11-07"
+
+cities:
+  pune: { lat: 18.5204, lng: 73.8567 }
+  mumbai: { lat: 19.0760, lng: 72.8777 }
+  bengaluru: { lat: 12.9716, lng: 77.5946 }
+  delhi: { lat: 28.6139, lng: 77.2090 }

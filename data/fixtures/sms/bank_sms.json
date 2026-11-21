@@ -1,0 +1,971 @@
+{
+  "note": "Synthetic bank and UPI SMS for the C3 tests (scripts/make_statement_fixtures.py). `expected` is what a correct reading gives (null: not a transaction); POST /imports/sms takes sender, body and received_at.",
+  "messages": [
+    {
+      "sender": "VM-PAYTMB",
+      "body": "Paid Rs.1,499.00 to CULT FIT from Paytm Payments Bank a/c XX2210. UPI Ref: 620603551100. Updated Bal: Rs.10,501.00",
+      "received_at": "2026-06-03T07:30:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "1499.00",
+        "date": "2026-06-03",
+        "account": "2210"
+      }
+    },
+    {
+      "sender": "BZ-KOTAKB",
+      "body": "Sent Rs.119.00 from Kotak Bank AC X9012 to spotify@ybl on 12-06-26.UPI Ref 620612340004. Not you, https://kotak.com/KBANKT/Fraud",
+      "received_at": "2026-06-12T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "119.00",
+        "date": "2026-06-12",
+        "account": "9012"
+      }
+    },
+    {
+      "sender": "VM-PAYTMB",
+      "body": "Paid Rs.1,499.00 to CULT FIT from Paytm Payments Bank a/c XX2210. UPI Ref: 620703551100. Updated Bal: Rs.9,002.00",
+      "received_at": "2026-07-03T07:30:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "1499.00",
+        "date": "2026-07-03",
+        "account": "2210"
+      }
+    },
+    {
+      "sender": "VM-HDFCBK",
+      "body": "Sent Rs.99.00\nFrom HDFC Bank A/C *7788\nTo JIOSAAVN\nOn 05/07/26\nRef 6070500009999\nNot You?\nCall 18002586161/SMS BLOCK UPI to 7308080808",
+      "received_at": "2026-07-05T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "99.00",
+        "date": "2026-07-05",
+        "account": "7788"
+      }
+    },
+    {
+      "sender": "CP-BOBTXN",
+      "body": "Rs.149 Dr. from A/C XXXXXX7120 and Cr. to epaper.subscription@okhdfcbank. Ref:6070920001234. AvlBal:Rs9821.00(2026:07:09 07:00:05). Not you? Call 18005700-BOB",
+      "received_at": "2026-07-09T07:00:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "149.00",
+        "date": "2026-07-09",
+        "account": "7120"
+      }
+    },
+    {
+      "sender": "BZ-KOTAKB",
+      "body": "Sent Rs.119.00 from Kotak Bank AC X9012 to spotify@ybl on 12-07-26.UPI Ref 620712340004. Not you, https://kotak.com/KBANKT/Fraud",
+      "received_at": "2026-07-12T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "119.00",
+        "date": "2026-07-12",
+        "account": "9012"
+      }
+    },
+    {
+      "sender": "VM-PAYTMB",
+      "body": "Paid Rs.1,499.00 to CULT FIT from Paytm Payments Bank a/c XX2210. UPI Ref: 620803551100. Updated Bal: Rs.7,503.00",
+      "received_at": "2026-08-03T07:30:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "1499.00",
+        "date": "2026-08-03",
+        "account": "2210"
+      }
+    },
+    {
+      "sender": "VM-HDFCBK",
+      "body": "Sent Rs.99.00\nFrom HDFC Bank A/C *7788\nTo JIOSAAVN\nOn 05/08/26\nRef 6080500009999\nNot You?\nCall 18002586161/SMS BLOCK UPI to 7308080808",
+      "received_at": "2026-08-05T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "99.00",
+        "date": "2026-08-05",
+        "account": "7788"
+      }
+    },
+    {
+      "sender": "CP-BOBTXN",
+      "body": "Rs.149 Dr. from A/C XXXXXX7120 and Cr. to epaper.subscription@okhdfcbank. Ref:6080920001234. AvlBal:Rs9672.00(2026:08:09 07:00:05). Not you? Call 18005700-BOB",
+      "received_at": "2026-08-09T07:00:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "149.00",
+        "date": "2026-08-09",
+        "account": "7120"
+      }
+    },
+    {
+      "sender": "BZ-KOTAKB",
+      "body": "Sent Rs.119.00 from Kotak Bank AC X9012 to spotify@ybl on 12-08-26.UPI Ref 620812340004. Not you, https://kotak.com/KBANKT/Fraud",
+      "received_at": "2026-08-12T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "119.00",
+        "date": "2026-08-12",
+        "account": "9012"
+      }
+    },
+    {
+      "sender": "VM-HDFCBK",
+      "body": "Update! INR 85,000.00 deposited in HDFC Bank A/c XX7788 on 01-SEP-26 for NEFT Cr-GLOBEX SOLUTIONS-SALARY.Avl bal INR 97,000.00. Cheque deposits in A/C are subject to clearing",
+      "received_at": "2026-09-01T09:05:00+05:30",
+      "expected": {
+        "type": "CREDIT",
+        "amount": "85000.00",
+        "date": "2026-09-01",
+        "account": "7788"
+      }
+    },
+    {
+      "sender": "VM-HDFCBK",
+      "body": "Sent Rs.520.00\nFrom HDFC Bank A/C *7788\nTo ZOMATO\nOn 02/09/26\nRef 624500001111\nNot You?\nCall 18002586161/SMS BLOCK UPI to 7308080808",
+      "received_at": "2026-09-02T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "520.00",
+        "date": "2026-09-02",
+        "account": "7788"
+      }
+    },
+    {
+      "sender": "VM-PAYTMB",
+      "body": "Paid Rs.1,499.00 to CULT FIT from Paytm Payments Bank a/c XX2210. UPI Ref: 620903551100. Updated Bal: Rs.6,004.00",
+      "received_at": "2026-09-03T07:30:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "1499.00",
+        "date": "2026-09-03",
+        "account": "2210"
+      }
+    },
+    {
+      "sender": "AD-SBIUPI",
+      "body": "Dear UPI user A/C X4521 debited by 450.0 on date 05Sep26 trf to SWIGGY Refno 624598765432. If not u? call 1800111109. -SBI",
+      "received_at": "2026-09-05T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "450.00",
+        "date": "2026-09-05",
+        "account": "4521"
+      }
+    },
+    {
+      "sender": "VM-HDFCBK",
+      "body": "Sent Rs.99.00\nFrom HDFC Bank A/C *7788\nTo JIOSAAVN\nOn 05/09/26\nRef 6090500009999\nNot You?\nCall 18002586161/SMS BLOCK UPI to 7308080808",
+      "received_at": "2026-09-05T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "99.00",
+        "date": "2026-09-05",
+        "account": "7788"
+      }
+    },
+    {
+      "sender": "CP-BOBTXN",
+      "body": "Rs.149 Dr. from A/C XXXXXX7120 and Cr. to epaper.subscription@okhdfcbank. Ref:6090920001234. AvlBal:Rs9523.00(2026:09:09 07:00:05). Not you? Call 18005700-BOB",
+      "received_at": "2026-09-09T07:00:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "149.00",
+        "date": "2026-09-09",
+        "account": "7120"
+      }
+    },
+    {
+      "sender": "BZ-KOTAKB",
+      "body": "Sent Rs.119.00 from Kotak Bank AC X9012 to spotify@ybl on 12-09-26.UPI Ref 620912340004. Not you, https://kotak.com/KBANKT/Fraud",
+      "received_at": "2026-09-12T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "119.00",
+        "date": "2026-09-12",
+        "account": "9012"
+      }
+    },
+    {
+      "sender": "AD-SBIUPI",
+      "body": "Dear UPI user A/C X4521 debited by 389.0 on date 18Sep26 trf to BLR FRESHMENU Refno 625112233445. If not u? call 1800111109. -SBI",
+      "received_at": "2026-09-18T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "389.00",
+        "date": "2026-09-18",
+        "account": "4521"
+      }
+    },
+    {
+      "sender": "AD-SBIUPI",
+      "body": "Dear UPI user A/C X4521 debited by 130.0 on date 24Sep26 trf to GOOGLE ONE Refno 6092477001234. If not u? call 1800111109. -SBI",
+      "received_at": "2026-09-24T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "130.00",
+        "date": "2026-09-24",
+        "account": "4521"
+      }
+    },
+    {
+      "sender": "AX-SBIINB",
+      "body": "Dear Customer, Rs.5000 withdrawn at SBI ATM PUNE from A/cX4521 on 25Sep26 Transaction Number 7007. Available Balance Rs.106710.50. If not you, call 1800111109 -SBI",
+      "received_at": "2026-09-25T19:40:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "5000.00",
+        "date": "2026-09-25",
+        "account": "4521"
+      }
+    },
+    {
+      "sender": "VM-HDFCBK",
+      "body": "Update! INR 85,000.00 deposited in HDFC Bank A/c XX7788 on 01-OCT-26 for NEFT Cr-GLOBEX SOLUTIONS-SALARY.Avl bal INR 1,75,441.00. Cheque deposits in A/C are subject to clearing",
+      "received_at": "2026-10-01T09:05:00+05:30",
+      "expected": {
+        "type": "CREDIT",
+        "amount": "85000.00",
+        "date": "2026-10-01",
+        "account": "7788"
+      }
+    },
+    {
+      "sender": "CP-BOBTXN",
+      "body": "Bank of Baroda: Get a Car Loan at attractive rates! Offer for a limited period. Visit bankofbaroda.in T&C",
+      "received_at": "2026-10-01T10:15:00+05:30",
+      "expected": null
+    },
+    {
+      "sender": "VK-AXISBK",
+      "body": "INR 399.00 debited\nA/c no. XX3344\n02-10-26, 14:22:10\nUPI/P2M/627512340000/PHONEPE RECHARGE\nNot you? SMS BLOCKUPI Cust ID to 919951860002\nAxis Bank",
+      "received_at": "2026-10-02T14:22:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "399.00",
+        "date": "2026-10-02",
+        "account": "3344"
+      }
+    },
+    {
+      "sender": "BZ-KOTAKB",
+      "body": "Sent Rs.18,000.00 from Kotak Bank AC X9012 to landlord@okaxis on 03-10-26.UPI Ref 627612340002. Not you, https://kotak.com/KBANKT/Fraud",
+      "received_at": "2026-10-03T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "18000.00",
+        "date": "2026-10-03",
+        "account": "9012"
+      }
+    },
+    {
+      "sender": "VM-HDFCBK",
+      "body": "Sent Rs.99.00\nFrom HDFC Bank A/C *7788\nTo JIOSAAVN\nOn 05/10/26\nRef 6100500009999\nNot You?\nCall 18002586161/SMS BLOCK UPI to 7308080808",
+      "received_at": "2026-10-05T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "99.00",
+        "date": "2026-10-05",
+        "account": "7788"
+      }
+    },
+    {
+      "sender": "VM-HDFCBK",
+      "body": "Sent Rs.760.00\nFrom HDFC Bank A/C *7788\nTo ZOMATO\nOn 08/10/26\nRef 627800003333\nNot You?\nCall 18002586161/SMS BLOCK UPI to 7308080808",
+      "received_at": "2026-10-08T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "760.00",
+        "date": "2026-10-08",
+        "account": "7788"
+      }
+    },
+    {
+      "sender": "CP-BOBTXN",
+      "body": "Rs.149 Dr. from A/C XXXXXX7120 and Cr. to epaper.subscription@okhdfcbank. Ref:6100920001234. AvlBal:Rs9374.00(2026:10:09 07:00:05). Not you? Call 18005700-BOB",
+      "received_at": "2026-10-09T07:00:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "149.00",
+        "date": "2026-10-09",
+        "account": "7120"
+      }
+    },
+    {
+      "sender": "AX-SBIINB",
+      "body": "OTP for online purchase of Rs. 2,499.00 at FLIPKART thru State Bank Debit Card ending 3001 is 774411. Do not share this with anyone.",
+      "received_at": "2026-10-11T10:15:00+05:30",
+      "expected": null
+    },
+    {
+      "sender": "BZ-KOTAKB",
+      "body": "Sent Rs.119.00 from Kotak Bank AC X9012 to spotify@ybl on 12-10-26.UPI Ref 621012340004. Not you, https://kotak.com/KBANKT/Fraud",
+      "received_at": "2026-10-12T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "119.00",
+        "date": "2026-10-12",
+        "account": "9012"
+      }
+    },
+    {
+      "sender": "VM-PAYTMB",
+      "body": "Payment of Rs.350.00 to Chai Point failed. Money, if debited, will be refunded to your Paytm Payments Bank a/c XX2210 within 3 working days.",
+      "received_at": "2026-10-13T10:15:00+05:30",
+      "expected": null
+    },
+    {
+      "sender": "VM-PAYTMB",
+      "body": "Paid Rs.180.00 to CHAI POINT from Paytm Payments Bank a/c XX2210. UPI Ref: 628711112222. Updated Bal: Rs.5,824.00",
+      "received_at": "2026-10-14T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "180.00",
+        "date": "2026-10-14",
+        "account": "2210"
+      }
+    },
+    {
+      "sender": "VM-HDFCBK",
+      "body": "482913 is the OTP for txn of INR 1,245.00 at BIGBASKET on HDFC Bank card ending 5678. Valid till 10:42. Do not share OTP for security reasons",
+      "received_at": "2026-10-15T10:12:00+05:30",
+      "expected": null
+    },
+    {
+      "sender": "VM-HDFCBK",
+      "body": "Sent Rs.1,245.00\nFrom HDFC Bank A/C *7788\nTo BIGBASKET\nOn 15/10/26\nRef 628800004444\nNot You?\nCall 18002586161/SMS BLOCK UPI to 7308080808",
+      "received_at": "2026-10-15T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "1245.00",
+        "date": "2026-10-15",
+        "account": "7788"
+      }
+    },
+    {
+      "sender": "AX-SBIINB",
+      "body": "Get instant Personal Loan up to Rs.5,00,000 in your SBI account. Pre-approved offer! Apply on YONO. T&C apply",
+      "received_at": "2026-10-20T10:15:00+05:30",
+      "expected": null
+    },
+    {
+      "sender": "VM-HDFCBK",
+      "body": "Sent Rs.649.00\nFrom HDFC Bank A/C *7788\nTo NETFLIX\nOn 20/10/26\nRef 629300005555\nNot You?\nCall 18002586161/SMS BLOCK UPI to 7308080808",
+      "received_at": "2026-10-20T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "649.00",
+        "date": "2026-10-20",
+        "account": "7788"
+      }
+    },
+    {
+      "sender": "AD-SBIUPI",
+      "body": "Dear UPI user A/C X4521 debited by 130.0 on date 24Oct26 trf to GOOGLE ONE Refno 6102477001234. If not u? call 1800111109. -SBI",
+      "received_at": "2026-10-24T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "130.00",
+        "date": "2026-10-24",
+        "account": "4521"
+      }
+    },
+    {
+      "sender": "JD-ICICIB",
+      "body": "Dear Customer, Acct XX611 is credited with Rs 72,000.00 on 01-Nov-26 from INITECH LABS. UPI:630100001111-ICICI Bank.",
+      "received_at": "2026-11-01T08:45:00+05:30",
+      "expected": {
+        "type": "CREDIT",
+        "amount": "72000.00",
+        "date": "2026-11-01",
+        "account": "611"
+      }
+    },
+    {
+      "sender": "VK-AXISBK",
+      "body": "INR 64000.00 credited\nA/c no. XX3344\n01-11-26, 09:01:15 IST\nNEFT/N223456/HOOLI INDIA/SALARY\nAvl Bal-INR 124321.00\nAxis Bank",
+      "received_at": "2026-11-01T09:01:00+05:30",
+      "expected": {
+        "type": "CREDIT",
+        "amount": "64000.00",
+        "date": "2026-11-01",
+        "account": "3344"
+      }
+    },
+    {
+      "sender": "VM-HDFCBK",
+      "body": "Update! INR 85,000.00 deposited in HDFC Bank A/c XX7788 on 01-NOV-26 for NEFT Cr-GLOBEX SOLUTIONS-SALARY.Avl bal INR 2,55,287.00. Cheque deposits in A/C are subject to clearing",
+      "received_at": "2026-11-01T09:05:00+05:30",
+      "expected": {
+        "type": "CREDIT",
+        "amount": "85000.00",
+        "date": "2026-11-01",
+        "account": "7788"
+      }
+    },
+    {
+      "sender": "AX-SBIINB",
+      "body": "Your A/C XXXXX4521 Credited INR 1,10,000.00 on 01/11/26 -Deposit by transfer from ACME TECHNOLOGIES PVT LTD. Avl Bal INR 2,84,518.50-SBI",
+      "received_at": "2026-11-01T09:30:00+05:30",
+      "expected": {
+        "type": "CREDIT",
+        "amount": "110000.00",
+        "date": "2026-11-01",
+        "account": "4521"
+      }
+    },
+    {
+      "sender": "AX-PNBSMS",
+      "body": "A/c XX5501 credited INR 30,000.00 Dt 01-11-26 10:00:01 thru NEFT. Bal INR 34,000.00 -PNB",
+      "received_at": "2026-11-01T10:00:00+05:30",
+      "expected": {
+        "type": "CREDIT",
+        "amount": "30000.00",
+        "date": "2026-11-01",
+        "account": "5501"
+      }
+    },
+    {
+      "sender": "VM-PAYTMB",
+      "body": "Recharge your mobile with Paytm & win cashback up to Rs.100! Use code SAVE100. T&C apply.",
+      "received_at": "2026-11-02T10:15:00+05:30",
+      "expected": null
+    },
+    {
+      "sender": "AX-PNBSMS",
+      "body": "A/c XX5501 debited INR 1,200.00 Dt 03-11-26 13:22:01 thru UPI:630712345678. Bal INR 22,800.00 Not u?Fwd this SMS to 9264092640 to block UPI.-PNB",
+      "received_at": "2026-11-03T13:22:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "1200.00",
+        "date": "2026-11-03",
+        "account": "5501"
+      }
+    },
+    {
+      "sender": "JD-ICICIB",
+      "body": "ICICI Bank Acct XX611 debited for Rs 450.00 on 04-Nov-26; SWIGGY credited. UPI:630811112222. Call 18002662 for dispute. SMS BLOCK 611 to 9215676766.",
+      "received_at": "2026-11-04T13:10:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "450.00",
+        "date": "2026-11-04",
+        "account": "611"
+      }
+    },
+    {
+      "sender": "VM-HDFCBK",
+      "body": "Sent Rs.99.00\nFrom HDFC Bank A/C *7788\nTo JIOSAAVN\nOn 05/11/26\nRef 6110500009999\nNot You?\nCall 18002586161/SMS BLOCK UPI to 7308080808",
+      "received_at": "2026-11-05T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "99.00",
+        "date": "2026-11-05",
+        "account": "7788"
+      }
+    },
+    {
+      "sender": "VM-PAYTMB",
+      "body": "Received Rs.2,000.00 from RAMESH KUMAR in your Paytm Payments Bank a/c XX2210. UPI Ref: 630911113333. Updated Bal: Rs.7,824.00",
+      "received_at": "2026-11-05T12:00:00+05:30",
+      "expected": {
+        "type": "CREDIT",
+        "amount": "2000.00",
+        "date": "2026-11-05",
+        "account": "2210"
+      }
+    },
+    {
+      "sender": "VM-SWIGGY",
+      "body": "Your Swiggy order #48121 is out for delivery. Track it in the app.",
+      "received_at": "2026-11-07T20:10:00+05:30",
+      "expected": null
+    },
+    {
+      "sender": "VM-HDFCBK",
+      "body": "Dear Customer, you are pre-approved for an HDFC Bank Personal Loan of Rs 5,00,000. Apply now: hdfcbank.com/pl T&C",
+      "received_at": "2026-11-08T10:15:00+05:30",
+      "expected": null
+    },
+    {
+      "sender": "CP-BOBTXN",
+      "body": "Rs.149 Dr. from A/C XXXXXX7120 and Cr. to epaper.subscription@okhdfcbank. Ref:6110920001234. AvlBal:Rs9225.00(2026:11:09 07:00:05). Not you? Call 18005700-BOB",
+      "received_at": "2026-11-09T07:00:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "149.00",
+        "date": "2026-11-09",
+        "account": "7120"
+      }
+    },
+    {
+      "sender": "JD-ICICIB",
+      "body": "INR 1,499.00 spent using ICICI Bank Card XX9001 on 09-Nov-26 on AMAZON. Avl Limit: INR 1,48,501.00. If not you, call 1800 2662/SMS BLOCK 9001 to 9215676766",
+      "received_at": "2026-11-09T21:30:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "1499.00",
+        "date": "2026-11-09",
+        "account": "9001"
+      }
+    },
+    {
+      "sender": "AX-SBIINB",
+      "body": "Your A/C XXXXX4521 has a debit by NACH of Rs 14,200.00 on 10/11/26 towards HDFC BANK LTD CAR LOAN. Avl Bal Rs 2,44,933.50-SBI",
+      "received_at": "2026-11-10T07:10:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "14200.00",
+        "date": "2026-11-10",
+        "account": "4521"
+      }
+    },
+    {
+      "sender": "JM-MSEDCL",
+      "body": "Your electricity bill of Rs 1,840 for consumer no 170012345678 is generated. Due date 25-11-26. Pay on mahadiscom.in",
+      "received_at": "2026-11-10T10:15:00+05:30",
+      "expected": null
+    },
+    {
+      "sender": "BZ-KOTAKB",
+      "body": "Sent Rs.119.00 from Kotak Bank AC X9012 to spotify@ybl on 12-11-26.UPI Ref 621112340004. Not you, https://kotak.com/KBANKT/Fraud",
+      "received_at": "2026-11-12T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "119.00",
+        "date": "2026-11-12",
+        "account": "9012"
+      }
+    },
+    {
+      "sender": "JX-JIOINF",
+      "body": "Recharge now with Rs.299 plan & get 2GB/day. Click jio.com/r",
+      "received_at": "2026-11-12T10:15:00+05:30",
+      "expected": null
+    },
+    {
+      "sender": "VM-HDFCBK",
+      "body": "Sent Rs.312.40\nFrom HDFC Bank A/C *7788\nTo UBER INDIA\nOn 12/11/26\nRef 631200006666\nNot You?\nCall 18002586161/SMS BLOCK UPI to 7308080808",
+      "received_at": "2026-11-12T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "312.40",
+        "date": "2026-11-12",
+        "account": "7788"
+      }
+    },
+    {
+      "sender": "VM-HDFCBK",
+      "body": "Your HDFC Bank NetBanking password was changed on 12-11-26. If not you, call 18002586161.",
+      "received_at": "2026-11-12T22:00:00+05:30",
+      "expected": null
+    },
+    {
+      "sender": "CP-BOBTXN",
+      "body": "Rs.180 Dr. from A/C XXXXXX7120 and Cr. to zomato@hdfcbank. Ref:631911112222. AvlBal:Rs9045.00(2026:11:14 20:11:42). Not you? Call 18005700-BOB",
+      "received_at": "2026-11-14T20:11:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "180.00",
+        "date": "2026-11-14",
+        "account": "7120"
+      }
+    },
+    {
+      "sender": "AD-SBIUPI",
+      "body": "Dear SBI UPI User, your UPI txn of Rs 500.00 to ramesh@oksbi has failed. Amount if debited will be reversed within 48 hours.",
+      "received_at": "2026-11-15T10:15:00+05:30",
+      "expected": null
+    },
+    {
+      "sender": "BZ-KOTAKB",
+      "body": "Sent Rs.410.00 from Kotak Bank AC X9012 to freshmenu@ybl on 16-11-26.UPI Ref 632012340009. Not you, https://kotak.com/KBANKT/Fraud",
+      "received_at": "2026-11-16T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "410.00",
+        "date": "2026-11-16",
+        "account": "9012"
+      }
+    },
+    {
+      "sender": "VM-PAYTMB",
+      "body": "Paid Rs.245.00 to OLA CABS from Paytm Payments Bank a/c XX2210. UPI Ref: 632211114444. Updated Bal: Rs.7,579.00",
+      "received_at": "2026-11-18T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "245.00",
+        "date": "2026-11-18",
+        "account": "2210"
+      }
+    },
+    {
+      "sender": "AX-PNBSMS",
+      "body": "A/c XX5501 debited INR 2,750.00 Dt 19-11-26 18:40:12 thru UPI:632312345678. Bal INR 20,050.00 Not u?Fwd this SMS to 9264092640 to block UPI.-PNB",
+      "received_at": "2026-11-19T18:40:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "2750.00",
+        "date": "2026-11-19",
+        "account": "5501"
+      }
+    },
+    {
+      "sender": "CP-BOBTXN",
+      "body": "Dear Customer, 410077 is the OTP for your Baroda Connect login. Do not share it with anyone.",
+      "received_at": "2026-11-20T10:15:00+05:30",
+      "expected": null
+    },
+    {
+      "sender": "VM-HDFCBK",
+      "body": "Sent Rs.649.00\nFrom HDFC Bank A/C *7788\nTo NETFLIX\nOn 20/11/26\nRef 632400007777\nNot You?\nCall 18002586161/SMS BLOCK UPI to 7308080808",
+      "received_at": "2026-11-20T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "649.00",
+        "date": "2026-11-20",
+        "account": "7788"
+      }
+    },
+    {
+      "sender": "VM-AMAZON",
+      "body": "Your Amazon order of 1 item has been shipped and will arrive by Thursday.",
+      "received_at": "2026-11-20T11:00:00+05:30",
+      "expected": null
+    },
+    {
+      "sender": "VM-DELHIV",
+      "body": "Your parcel AWB 778812 is out for delivery today.",
+      "received_at": "2026-11-21T09:30:00+05:30",
+      "expected": null
+    },
+    {
+      "sender": "BZ-KOTAKB",
+      "body": "482201 is the OTP to make a payment of Rs.2,000.00 to AMAZON from Kotak Bank. OTP valid for 5 mins. DO NOT SHARE it with anyone. -Kotak Bank",
+      "received_at": "2026-11-21T10:15:00+05:30",
+      "expected": null
+    },
+    {
+      "sender": "AD-SBIUPI",
+      "body": "Dear SBI UPI User, ur A/cX4521 credited by Rs1299 on 22Nov26 by AMAZON PAY (Ref no 631255556666)",
+      "received_at": "2026-11-22T16:02:00+05:30",
+      "expected": {
+        "type": "CREDIT",
+        "amount": "1299.00",
+        "date": "2026-11-22",
+        "account": "4521"
+      }
+    },
+    {
+      "sender": "AD-SBIUPI",
+      "body": "Dear UPI user A/C X4521 debited by 130.0 on date 24Nov26 trf to GOOGLE ONE Refno 6112477001234. If not u? call 1800111109. -SBI",
+      "received_at": "2026-11-24T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "130.00",
+        "date": "2026-11-24",
+        "account": "4521"
+      }
+    },
+    {
+      "sender": "AX-PNBSMS",
+      "body": "PNB: 662190 is your OTP for UPI PIN reset. Do not share it with anyone.",
+      "received_at": "2026-11-25T10:15:00+05:30",
+      "expected": null
+    },
+    {
+      "sender": "JD-ICICIB",
+      "body": "Your transaction of INR 12,000.00 on ICICI Bank Credit Card XX9001 at CROMA has been declined due to insufficient credit limit.",
+      "received_at": "2026-11-27T10:15:00+05:30",
+      "expected": null
+    },
+    {
+      "sender": "JD-ICICIB",
+      "body": "Dear Customer, 551203 is the OTP for your transaction of INR 3,250.00 at CROMA RETAIL on ICICI Bank Card XX9001. OTPs are SECRET. Do not disclose it to anyone.",
+      "received_at": "2026-11-28T17:03:00+05:30",
+      "expected": null
+    },
+    {
+      "sender": "JD-ICICIB",
+      "body": "INR 3,250.00 spent using ICICI Bank Card XX9001 on 28-Nov-26 on CROMA RETAIL. Avl Limit: INR 1,45,251.00. If not you, call 1800 2662/SMS BLOCK 9001 to 9215676766",
+      "received_at": "2026-11-28T17:05:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "3250.00",
+        "date": "2026-11-28",
+        "account": "9001"
+      }
+    },
+    {
+      "sender": "VM-HDFCBK",
+      "body": "Avl bal in HDFC Bank A/c XX7788 is INR 2,46,825.60 as on 30-NOV-26",
+      "received_at": "2026-11-30T21:00:00+05:30",
+      "expected": null
+    },
+    {
+      "sender": "VK-AXISBK",
+      "body": "INR 64000.00 credited\nA/c no. XX3344\n01-12-26, 09:01:15 IST\nNEFT/N323456/HOOLI INDIA/SALARY\nAvl Bal-INR 182822.00\nAxis Bank",
+      "received_at": "2026-12-01T09:01:00+05:30",
+      "expected": {
+        "type": "CREDIT",
+        "amount": "64000.00",
+        "date": "2026-12-01",
+        "account": "3344"
+      }
+    },
+    {
+      "sender": "VM-HDFCBK",
+      "body": "Update! INR 85,000.00 deposited in HDFC Bank A/c XX7788 on 01-DEC-26 for NEFT Cr-GLOBEX SOLUTIONS-SALARY.Avl bal INR 3,30,112.60. Cheque deposits in A/C are subject to clearing",
+      "received_at": "2026-12-01T09:05:00+05:30",
+      "expected": {
+        "type": "CREDIT",
+        "amount": "85000.00",
+        "date": "2026-12-01",
+        "account": "7788"
+      }
+    },
+    {
+      "sender": "BZ-KOTAKB",
+      "body": "Received Rs.58,000.00 in your Kotak Bank AC X9012 from WAYNE ENTERPRISES on 01-12-26.UPI Ref:633512340001.",
+      "received_at": "2026-12-01T09:40:00+05:30",
+      "expected": {
+        "type": "CREDIT",
+        "amount": "58000.00",
+        "date": "2026-12-01",
+        "account": "9012"
+      }
+    },
+    {
+      "sender": "AX-PNBSMS",
+      "body": "A/c XX5501 credited INR 30,000.00 Dt 01-12-26 10:00:03 thru NEFT. Bal INR 50,050.00 -PNB",
+      "received_at": "2026-12-01T10:00:00+05:30",
+      "expected": {
+        "type": "CREDIT",
+        "amount": "30000.00",
+        "date": "2026-12-01",
+        "account": "5501"
+      }
+    },
+    {
+      "sender": "CP-BOBTXN",
+      "body": "Rs.25000 Credited to A/c ...7120 thru NEFT UTR SBIN226305123456 by SYNTHETIC EMPLOYER on 01-12-26. Total Bal:Rs.34045.00CR. Avlbl Amt:Rs.34045.00(01-12-2026 10:05:32) - Bank of Baroda",
+      "received_at": "2026-12-01T10:05:00+05:30",
+      "expected": {
+        "type": "CREDIT",
+        "amount": "25000.00",
+        "date": "2026-12-01",
+        "account": "7120"
+      }
+    },
+    {
+      "sender": "JD-ICICIB",
+      "body": "ICICI Bank Credit Card XX9001: Total amount due INR 4,197.00 is due on 15-Dec-26. Pay now via iMobile.",
+      "received_at": "2026-12-01T10:15:00+05:30",
+      "expected": null
+    },
+    {
+      "sender": "VK-AXISBK",
+      "body": "INR 199.00 debited\nA/c no. XX3344\n02-12-26, 08:00:01\nUPI/P2M/635612340000/AUDIBLE\nNot you? SMS BLOCKUPI Cust ID to 919951860002\nAxis Bank",
+      "received_at": "2026-12-02T08:00:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "199.00",
+        "date": "2026-12-02",
+        "account": "3344"
+      }
+    },
+    {
+      "sender": "AD-BLINKT",
+      "body": "Flat 50% off on your first order! Use code NEW50. T&C",
+      "received_at": "2026-12-02T10:15:00+05:30",
+      "expected": null
+    },
+    {
+      "sender": "VK-AXISBK",
+      "body": "Axis Bank: Shop on Flipkart & get 10% cashback up to Rs.1,500 with your Axis Bank Credit Card. Offer valid till 31-12-26. T&C apply",
+      "received_at": "2026-12-03T10:15:00+05:30",
+      "expected": null
+    },
+    {
+      "sender": "BZ-KOTAKB",
+      "body": "ramesh@okaxis has requested money of Rs.1,500.00 on Kotak Bank UPI. Approve only if you know them.",
+      "received_at": "2026-12-04T10:15:00+05:30",
+      "expected": null
+    },
+    {
+      "sender": "AX-PNBSMS",
+      "body": "Your PNB Credit Card bill of Rs.12,450.00 is due on 15-12-26. Pay now to avoid late fee.",
+      "received_at": "2026-12-05T10:15:00+05:30",
+      "expected": null
+    },
+    {
+      "sender": "VM-HDFCBK",
+      "body": "Sent Rs.99.00\nFrom HDFC Bank A/C *7788\nTo JIOSAAVN\nOn 05/12/26\nRef 6120500009999\nNot You?\nCall 18002586161/SMS BLOCK UPI to 7308080808",
+      "received_at": "2026-12-05T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "99.00",
+        "date": "2026-12-05",
+        "account": "7788"
+      }
+    },
+    {
+      "sender": "VM-HDFCBK",
+      "body": "Spent Rs.2,340.00 On HDFC Bank Card 5678 At MYNTRA DESIGNS On 2026-12-06:18:22:10.Not You? To Block+Reissue Call 18002586161/SMS BLOCK CC 5678 to 7308080808",
+      "received_at": "2026-12-06T18:22:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "2340.00",
+        "date": "2026-12-06",
+        "account": "5678"
+      }
+    },
+    {
+      "sender": "AX-PNBSMS",
+      "body": "A/c XX5501 debited INR 640.00 Dt 07-12-26 09:12:44 thru UPI:634112345678. Bal INR 49,410.00 Not u?Fwd this SMS to 9264092640 to block UPI.-PNB",
+      "received_at": "2026-12-07T09:12:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "640.00",
+        "date": "2026-12-07",
+        "account": "5501"
+      }
+    },
+    {
+      "sender": "AD-SBIUPI",
+      "body": "Dear UPI user A/C X4521 debited by 2000.0 on date 07Dec26 trf to RAMESH KUMAR Refno 634112349999. If not u? call 1800111109. -SBI",
+      "received_at": "2026-12-07T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "2000.00",
+        "date": "2026-12-07",
+        "account": "4521"
+      }
+    },
+    {
+      "sender": "VM-IRCTCI",
+      "body": "PNR 4512367890: Train 12127 confirmed, coach B2 seat 45.",
+      "received_at": "2026-12-08T10:15:00+05:30",
+      "expected": null
+    },
+    {
+      "sender": "VM-PAYTMB",
+      "body": "Your OTP for Paytm login is 118922. Don't share it with anyone - Paytm Payments Bank",
+      "received_at": "2026-12-09T10:10:00+05:30",
+      "expected": null
+    },
+    {
+      "sender": "VM-PAYTMB",
+      "body": "Paid Rs.560.00 to DEMO KIRANA STORE from Paytm Payments Bank a/c XX2210. UPI Ref: 634311115555. Updated Bal: Rs.7,019.00",
+      "received_at": "2026-12-09T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "560.00",
+        "date": "2026-12-09",
+        "account": "2210"
+      }
+    },
+    {
+      "sender": "VK-AXISBK",
+      "body": "OTP 229104 for INR 1,180.00 txn at DEMO PHARMACY on Axis Bank card XX3344. Valid for 3 mins. Never share OTP with anyone. -Axis Bank",
+      "received_at": "2026-12-11T14:20:00+05:30",
+      "expected": null
+    },
+    {
+      "sender": "VK-AXISBK",
+      "body": "INR 1,180.00 debited\nA/c no. XX3344\n11-12-26, 14:22:10\nUPI/P2M/636112340000/DEMO PHARMACY\nNot you? SMS BLOCKUPI Cust ID to 919951860002\nAxis Bank",
+      "received_at": "2026-12-11T14:22:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "1180.00",
+        "date": "2026-12-11",
+        "account": "3344"
+      }
+    },
+    {
+      "sender": "BZ-KOTAKB",
+      "body": "Sent Rs.139.00 from Kotak Bank AC X9012 to spotify@ybl on 12-12-26.UPI Ref 635212340004. Not you, https://kotak.com/KBANKT/Fraud",
+      "received_at": "2026-12-12T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "139.00",
+        "date": "2026-12-12",
+        "account": "9012"
+      }
+    },
+    {
+      "sender": "JD-ICICIB",
+      "body": "INR 899.00 spent using ICICI Bank Card XX9001 on 14-Dec-26 on BOOKMYSHOW. Avl Limit: INR 1,44,352.00. If not you, call 1800 2662/SMS BLOCK 9001 to 9215676766",
+      "received_at": "2026-12-14T20:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "899.00",
+        "date": "2026-12-14",
+        "account": "9001"
+      }
+    },
+    {
+      "sender": "VM-PAYTMB",
+      "body": "Received Rs.1,200.00 from ANITA SHARMA in your Paytm Payments Bank a/c XX2210. UPI Ref: 634911117777. Updated Bal: Rs.8,219.00",
+      "received_at": "2026-12-15T12:00:00+05:30",
+      "expected": {
+        "type": "CREDIT",
+        "amount": "1200.00",
+        "date": "2026-12-15",
+        "account": "2210"
+      }
+    },
+    {
+      "sender": "VM-HDFCBK",
+      "body": "Alert: Rs.649.00 will be debited from HDFC Bank A/C *7788 on 20-12-26 towards NETFLIX e-mandate. To cancel, visit hdfcbank.com/emandate",
+      "received_at": "2026-12-17T10:15:00+05:30",
+      "expected": null
+    },
+    {
+      "sender": "VM-HDFCBK",
+      "body": "Sent Rs.649.00\nFrom HDFC Bank A/C *7788\nTo NETFLIX\nOn 20/12/26\nRef 635400008888\nNot You?\nCall 18002586161/SMS BLOCK UPI to 7308080808",
+      "received_at": "2026-12-20T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "649.00",
+        "date": "2026-12-20",
+        "account": "7788"
+      }
+    },
+    {
+      "sender": "CP-BOBTXN",
+      "body": "Rs.260 Dr. from A/C XXXXXX7120 and Cr. to swiggy@icici. Ref:635411113333. AvlBal:Rs33785.00(2026:12:20 20:11:42). Not you? Call 18005700-BOB",
+      "received_at": "2026-12-20T20:11:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "260.00",
+        "date": "2026-12-20",
+        "account": "7120"
+      }
+    },
+    {
+      "sender": "VM-PAYTMB",
+      "body": "Paid Rs.320.00 to CHAI POINT from Paytm Payments Bank a/c XX2210. UPI Ref: 635611116666. Updated Bal: Rs.7,899.00",
+      "received_at": "2026-12-22T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "320.00",
+        "date": "2026-12-22",
+        "account": "2210"
+      }
+    },
+    {
+      "sender": "AD-SBIUPI",
+      "body": "Dear UPI user A/C X4521 debited by 130.0 on date 24Dec26 trf to GOOGLE ONE Refno 6122477001234. If not u? call 1800111109. -SBI",
+      "received_at": "2026-12-24T10:15:00+05:30",
+      "expected": {
+        "type": "DEBIT",
+        "amount": "130.00",
+        "date": "2026-12-24",
+        "account": "4521"
+      }
+    }
+  ]
+}

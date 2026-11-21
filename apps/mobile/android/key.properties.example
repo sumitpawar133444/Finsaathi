@@ -1,0 +1,10 @@
+# Copy to key.properties (same folder; git-ignored) and fill in. Keep the .jks file and passwords out of the repo
+# and backed up: every Play Store update must be signed with this upload key.
+#
+# Create the key once (PowerShell):
+#   keytool -genkey -v -keystore "$env:USERPROFILE\finsaathi-upload.jks" -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+storePassword=CHANGE_ME
+keyPassword=CHANGE_ME
+keyAlias=upload
+# Absolute path, with forward slashes.
+storeFile=C:/Users/YOU/finsaathi-upload.jks

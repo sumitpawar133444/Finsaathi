@@ -1,0 +1,21 @@
+[
+  {
+    "id": "8d5a4ff5-4c15-4765-8015-1800cd869262",
+    "match_kind": "upi_handle",
+    "match_value": "freshmenu@ybl",
+    "txn_type": "DEBIT",
+    "amount_min": null,
+    "amount_max": null,
+    "category": "dining",
+    "category_label": {
+      "en": "Dining",
+      "hi": "Dining",
+      "mr": "Dining"
+    },
+    "created_from_txn": "dc73f1d5-f89f-417c-986a-2ecb8302d01a",
+    "hits": 2,
+    "transactions_now": 2,
+    "created_at": "2026-12-25T20:00:00+00:00",
+    "disabled_at": null
+  }
+]

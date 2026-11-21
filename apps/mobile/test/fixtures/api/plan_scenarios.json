@@ -1,0 +1,23 @@
+{
+  "scenarios": [
+    {
+      "id": "5e5d6aab-8d15-4332-934a-3d1666c685ce",
+      "name": "Dining down, rent up",
+      "scenarios": [
+        {
+          "category": "food",
+          "pct": "-30",
+          "type": "category_change"
+        },
+        {
+          "category": "rent",
+          "delta": "5000.00",
+          "from_month": "2027-04",
+          "type": "fixed_cost_change"
+        }
+      ],
+      "allocate_to": null,
+      "created_at": "2026-12-02T14:00:00+00:00"
+    }
+  ]
+}

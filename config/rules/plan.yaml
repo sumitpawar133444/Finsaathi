@@ -1,0 +1,115 @@
+# Goal planner and what-if simulator (FinSaathi Coach C7). Read by core/decision/scenarios.py, core/profile/plan.py
+# and the assistant's scenario parser (core/assistant/scenarios.py). Modelling only: Saathi shows what the user's
+# own numbers do under a change; it never recommends a product.
+source: >-
+  FinSaathi product policy for the coach planner (docs/COACH_BUILD_PLAN.md C7 and C10): a two-year monthly view, the
+  rule that freed money goes to the first goal and a shortfall comes out of the last one, and per-category limits on
+  modelled cuts (essentials such as health and rent are never cut). Internal policy, not regulatory numbers.
+last_verified: "2026-11-21"
+
+# Months shown month by month from next month; goal dates past the horizon assume the last month carries on.
+horizon_months: 24
+max_horizon_months: 120
+# Scenarios in one request, and named scenarios one person can keep.
+max_scenarios: 10
+max_saved_scenarios: 20
+# Percentage changes allowed (a cut of 100% stops the spending; a raise can at most triple income).
+pct_min: -100
+pct_max: 200
+# The largest rupee amount in a scenario.
+max_amount: 100000000
+
+allocation:
+  # A scenario's change in monthly free cash (income - fixed costs - variable spending - one-offs) moves goal money:
+  # more free cash goes to the first goal in this order until it is funded, then the next; less free cash comes out
+  # of the last goal first, then the one before it, then the bank balance. Goals are ordered by priority (high,
+  # medium, low), then the nearest target date (goals without one last), then name. Base contributions stop when a
+  # goal is funded and are not moved to other goals.
+  priority_order: [high, medium, low]
+
+planner:
+  # Cuts are tried in steps of this many per cent, up to each category's cap.
+  step_pct: 5
+  default_cap_pct: 30
+  caps_pct:
+    groceries: 10
+    transport: 15
+    utilities: 10
+    food: 50
+    dining: 50
+    shopping: 50
+    entertainment: 50
+    subscription: 100
+    credit_card: 20
+    other: 30
+  # Never cut in a modelled plan.
+  never_cut: [health, education, family, emi, rent, insurance, investment, transfer]
+  # A modelled plan touches at most this many categories.
+  max_categories: 3
+
+# The planner's own wording (kept for core/decision/scenarios.py). API responses show the coach disclosure from
+# config/coach/policy.yaml (C10).
+disclosure:
+  en: "FinSaathi models scenarios from your own numbers. It is not advice and does not recommend any investment."
+  hi: "FinSaathi आपके अपने आंकड़ों से अनुमान दिखाता है। यह सलाह नहीं है और किसी निवेश की सिफारिश नहीं करता।"
+  mr: "FinSaathi तुमच्याच आकड्यांवरून अंदाज दाखवते. हा सल्ला नाही आणि कोणत्याही गुंतवणुकीची शिफारस करत नाही."
+
+# What the assistant's scenario parser recognises (whole words for English and Hinglish, substrings for Hindi and
+# Marathi). Spending words name a category from config/rules/categories.yaml.
+assistant:
+  spending_words:
+    food:
+      en: [dining out, dining, eating out, restaurants, restaurant, food delivery, takeaway, takeout, swiggy, zomato, food]
+      hinglish: [bahar khana, khana bahar, bahar ka khana]
+      hi: [बाहर खाना, बाहर खाने, बाहर का खाना, रेस्टोरेंट, खाने पर]
+      mr: [बाहेर जेवण, बाहेरचे जेवण, बाहेरच्या जेवण, हॉटेल]
+    groceries:
+      en: [groceries, grocery, kirana]
+      hinglish: [ration, sabzi]
+      hi: [किराना, राशन]
+      mr: [किराणा]
+    shopping:
+      en: [shopping, clothes, online shopping]
+      hinglish: [shopping kam]
+      hi: [शॉपिंग, खरीदारी]
+      mr: [शॉपिंग, खरेदी]
+    transport:
+      en: [transport, travel, cabs, cab, fuel, petrol, uber, ola, commute]
+      hinglish: [auto rickshaw]
+      hi: [यात्रा, पेट्रोल, कैब]
+      mr: [प्रवास, पेट्रोल]
+    entertainment:
+      en: [entertainment, movies, outings]
+      hinglish: [ghoomna]
+      hi: [मनोरंजन, फिल्म]
+      mr: [मनोरंजन, चित्रपट]
+    subscription:
+      en: [subscriptions, subscription, ott]
+      hinglish: [subscription kam]
+      hi: [सब्सक्रिप्शन]
+      mr: [सबस्क्रिप्शन]
+  rent_words:
+    en: [rent, house rent]
+    hinglish: [kiraya, makaan ka kiraya]
+    hi: [किराया, किराए]
+    mr: [भाडे, घरभाडे]
+  emi_words:
+    en: [emi, loan emi]
+    hinglish: [kist]
+    hi: [ईएमआई, किस्त]
+    mr: [ईएमआय, हप्ता]
+  income_words:
+    en: [raise, hike, increment, salary, income, pay, paycheck]
+    hinglish: [tankhwah, tanakhwah, pagaar]
+    hi: [सैलरी, वेतन, तनख्वाह, आमदनी, इंक्रीमेंट]
+    mr: [पगार, उत्पन्न, पगारवाढ]
+  up_words:
+    en: [goes up, go up, went up, increase, increases, increased, rise, rises, raise, hike, more, higher, extra, up]
+    hinglish: [badh, badhe, badhta, badh jaye, zyada, jyada]
+    hi: [बढ़, ज़्यादा, ज्यादा, वृद्धि, इंक्रीमेंट]
+    mr: [वाढ, जास्त]
+  down_words:
+    en: [cut, cuts, reduce, reduced, lower, less, drop, drops, decrease, decreased, goes down, go down, down, spend less]
+    hinglish: [kam, ghata, ghatau]
+    hi: [कम, घट, कटौती]
+    mr: [कमी, घट, कपात]

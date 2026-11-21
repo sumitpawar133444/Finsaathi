@@ -1,0 +1,173 @@
+[
+  {
+    "id": "salary",
+    "label": {
+      "en": "Salary",
+      "hi": "वेतन",
+      "mr": "पगार"
+    },
+    "source": "system"
+  },
+  {
+    "id": "interest",
+    "label": {
+      "en": "Interest",
+      "hi": "ब्याज",
+      "mr": "व्याज"
+    },
+    "source": "system"
+  },
+  {
+    "id": "refund",
+    "label": {
+      "en": "Refund",
+      "hi": "रिफंड",
+      "mr": "परतावा"
+    },
+    "source": "system"
+  },
+  {
+    "id": "emi",
+    "label": {
+      "en": "EMI",
+      "hi": "ईएमआई",
+      "mr": "ईएमआय"
+    },
+    "source": "system"
+  },
+  {
+    "id": "investment",
+    "label": {
+      "en": "Investment",
+      "hi": "निवेश",
+      "mr": "गुंतवणूक"
+    },
+    "source": "system"
+  },
+  {
+    "id": "insurance",
+    "label": {
+      "en": "Insurance",
+      "hi": "बीमा",
+      "mr": "विमा"
+    },
+    "source": "system"
+  },
+  {
+    "id": "rent",
+    "label": {
+      "en": "Rent",
+      "hi": "किराया",
+      "mr": "भाडे"
+    },
+    "source": "system"
+  },
+  {
+    "id": "credit_card",
+    "label": {
+      "en": "Credit card",
+      "hi": "क्रेडिट कार्ड",
+      "mr": "क्रेडिट कार्ड"
+    },
+    "source": "system"
+  },
+  {
+    "id": "utilities",
+    "label": {
+      "en": "Bills and utilities",
+      "hi": "बिल और यूटिलिटी",
+      "mr": "बिले आणि युटिलिटी"
+    },
+    "source": "system"
+  },
+  {
+    "id": "subscription",
+    "label": {
+      "en": "Subscriptions",
+      "hi": "सब्सक्रिप्शन",
+      "mr": "सबस्क्रिप्शन"
+    },
+    "source": "system"
+  },
+  {
+    "id": "transfer",
+    "label": {
+      "en": "Transfer",
+      "hi": "ट्रांसफर",
+      "mr": "ट्रान्सफर"
+    },
+    "source": "system"
+  },
+  {
+    "id": "family",
+    "label": {
+      "en": "Family",
+      "hi": "परिवार",
+      "mr": "कुटुंब"
+    },
+    "source": "system"
+  },
+  {
+    "id": "health",
+    "label": {
+      "en": "Health",
+      "hi": "स्वास्थ्य",
+      "mr": "आरोग्य"
+    },
+    "source": "system"
+  },
+  {
+    "id": "groceries",
+    "label": {
+      "en": "Groceries",
+      "hi": "किराना",
+      "mr": "किराणा"
+    },
+    "source": "system"
+  },
+  {
+    "id": "food",
+    "label": {
+      "en": "Food and dining",
+      "hi": "खाना और रेस्टोरेंट",
+      "mr": "जेवण आणि हॉटेल"
+    },
+    "source": "system"
+  },
+  {
+    "id": "transport",
+    "label": {
+      "en": "Transport",
+      "hi": "यात्रा",
+      "mr": "प्रवास"
+    },
+    "source": "system"
+  },
+  {
+    "id": "shopping",
+    "label": {
+      "en": "Shopping",
+      "hi": "खरीदारी",
+      "mr": "खरेदी"
+    },
+    "source": "system"
+  },
+  {
+    "id": "other",
+    "label": {
+      "en": "Other",
+      "hi": "अन्य",
+      "mr": "इतर"
+    },
+    "source": "system"
+  },
+  {
+    "id": "dining",
+    "label": {
+      "en": "Dining",
+      "hi": "Dining",
+      "mr": "Dining"
+    },
+    "source": "user"
+  }
+]

@@ -1,0 +1,65 @@
+name: saathi
+description: "FinSaathi mobile app"
+publish_to: 'none'
+
+version: 2.0.0+1
+
+environment:
+  sdk: ^3.13.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # Spec §10 stack
+  flutter_riverpod: ^3.5.0
+  go_router: ^18.1.3
+  dio: ^5.11.1
+  flutter_secure_storage: ^11.2.0
+  local_auth: ^3.0.2
+  webview_flutter: ^4.14.1
+  image_picker: ^1.2.4
+  record: ^7.1.2
+  home_widget: ^0.10.0
+  intl: ^0.20.3
+
+  # Live timeline, files, offline vault, links, settings
+  web_socket_channel: ^3.0.3
+  path_provider: ^2.1.6
+  cryptography: ^2.9.0
+  crypto: ^3.0.8
+  url_launcher: ^6.3.3
+  shared_preferences: ^2.5.6
+  geolocator: ^14.1.2
+  flutter_svg: ^2.3.2
+
+  # Read-aloud (M15): plays the audio from POST /speech/speak
+  audioplayers: ^6.8.1
+  file_picker: ^13.4.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  generate: true
+  assets:
+    - assets/brand/
+    - assets/fonts/OFL-AnekLatin.txt
+    - assets/fonts/OFL-AnekDevanagari.txt
+    - assets/fonts/OFL-Inter.txt
+  # Design system §3. Variable fonts (weight and width axes), SIL Open Font License; see assets/fonts/OFL-*.txt.
+  fonts:
+    - family: AnekLatin
+      fonts:
+        - asset: assets/fonts/AnekLatin-Variable.ttf
+    - family: AnekDevanagari
+      fonts:
+        - asset: assets/fonts/AnekDevanagari-Variable.ttf
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Variable.ttf

@@ -1,0 +1,18 @@
+# Scam SOS (spec §6.6, §7): block what can be blocked through a partner, show steps for the rest, help report to
+# 1930 / cybercrime.gov.in, draft the bank dispute, and track it all on a case. Never claims a block that no partner
+# confirmed.
+playbook: fraud_sos
+version: 1
+title: Scam SOS
+triggers: ["signal:fraud", "intent:scam", sos_button]
+intent_keywords: [scam, fraud, hacked, otp diya, "धोखा", "फ्रॉड"]
+acting_for: forbidden
+aa_consent_template: cashflow_alerts
+context:
+  - paytm.fetch_order_list
+  - paytm.fetch_collect_requests
+rules: [fraud_shield]
+options: [block_and_report]
+actions:
+  - bank.block_channels
+exit: blocked_or_steps_shown AND reported

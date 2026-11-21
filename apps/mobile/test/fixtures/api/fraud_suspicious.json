@@ -1,0 +1,108 @@
+{
+  "payments": [
+    {
+      "txn_ref": "SYNUPI2026122600101",
+      "amount": "9999.00",
+      "payee": "lucky-prize-desk@synupi",
+      "at": "2026-12-26T01:12:00+05:30",
+      "from_account": "XXXXXXXX4521",
+      "evidence": {
+        "source": "mcp:payments",
+        "source_ref": "paytm.fetch_order_list#orders:2026-09-27..2026-12-26#SYNUPI2026122600101",
+        "observed_at": "2026-12-25T20:00:00+00:00"
+      },
+      "flags": [
+        {
+          "code": "new_payee_large",
+          "text": "First payment to this payee, and more than ₹8,000 (95% of your UPI payments are at or below that)"
+        },
+        {
+          "code": "rapid_debits",
+          "text": "3 or more payments within 10 minutes"
+        },
+        {
+          "code": "night_debit",
+          "text": "Paid at 1:12 AM, between midnight and 5 AM"
+        }
+      ]
+    },
+    {
+      "txn_ref": "SYNUPI2026122600102",
+      "amount": "9999.00",
+      "payee": "lucky-prize-desk@synupi",
+      "at": "2026-12-26T01:15:00+05:30",
+      "from_account": "XXXXXXXX4521",
+      "evidence": {
+        "source": "mcp:payments",
+        "source_ref": "paytm.fetch_order_list#orders:2026-09-27..2026-12-26#SYNUPI2026122600102",
+        "observed_at": "2026-12-25T20:00:00+00:00"
+      },
+      "flags": [
+        {
+          "code": "new_payee_large",
+          "text": "First payment to this payee, and more than ₹8,000 (95% of your UPI payments are at or below that)"
+        },
+        {
+          "code": "rapid_debits",
+          "text": "3 or more payments within 10 minutes"
+        },
+        {
+          "code": "night_debit",
+          "text": "Paid at 1:15 AM, between midnight and 5 AM"
+        }
+      ]
+    },
+    {
+      "txn_ref": "SYNUPI2026122600103",
+      "amount": "4999.00",
+      "payee": "lucky-prize-desk@synupi",
+      "at": "2026-12-26T01:18:00+05:30",
+      "from_account": "XXXXXXXX4521",
+      "evidence": {
+        "source": "mcp:payments",
+        "source_ref": "paytm.fetch_order_list#orders:2026-09-27..2026-12-26#SYNUPI2026122600103",
+        "observed_at": "2026-12-25T20:00:00+00:00"
+      },
+      "flags": [
+        {
+          "code": "rapid_debits",
+          "text": "3 or more payments within 10 minutes"
+        },
+        {
+          "code": "night_debit",
+          "text": "Paid at 1:18 AM, between midnight and 5 AM"
+        }
+      ]
+    }
+  ],
+  "collect_requests": [
+    {
+      "request_ref": "SYNCOL2026122600007",
+      "amount": "15000.00",
+      "from_handle": "kyc-update-desk@synupi",
+      "note": "KYC update fee",
+      "at": "2026-12-26T01:25:00+05:30",
+      "evidence": {
+        "source": "mcp:payments",
+        "source_ref": "paytm.fetch_collect_requests#collect:2026-12-26#SYNCOL2026122600007",
+        "observed_at": "2026-12-25T20:00:00+00:00"
+      },
+      "flags": [
+        {
+          "code": "unknown_collect",
+          "text": "kyc-update-desk@synupi asked you for money, and you have never paid them"
+        }
+      ]
+    }
+  ],
+  "flagged_total": "24997.00",
+  "baseline": {
+    "percentile_amount": "8000.00",
+    "payments": 78,
+    "window": [
+      "2026-09-27",
+      "2026-12-26"
+    ],
+    "source": "linked bank data (UPI debits)"
+  }
+}

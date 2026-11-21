@@ -1,0 +1,380 @@
+{
+  "as_of": "2026-12-02",
+  "label": "modelling",
+  "disclosure": {
+    "en": "FinSaathi models scenarios from your own numbers. It is not advice and does not recommend any investment.",
+    "hi": "FinSaathi आपके अपने आंकड़ों से अनुमान दिखाता है। यह सलाह नहीं है और किसी निवेश की सिफारिश नहीं करता।",
+    "mr": "FinSaathi तुमच्याच आकड्यांवरून अंदाज दाखवते. हा सल्ला नाही आणि कोणत्याही गुंतवणुकीची शिफारस करत नाही."
+  },
+  "goal": {
+    "id": "7b8d0016-a70c-4a75-a32c-d490ec65dc3a",
+    "name": "Car",
+    "target_amount": "800000.00",
+    "target_date": "2028-12-31",
+    "contribution": "15000.00"
+  },
+  "required_monthly": "28400.00",
+  "needed_extra": "13400.00",
+  "already_on_track": false,
+  "possible": false,
+  "candidates": [
+    "credit_card",
+    "food",
+    "groceries",
+    "shopping",
+    "transport"
+  ],
+  "cuts": [
+    {
+      "category": "credit_card",
+      "label": {
+        "en": "Credit card",
+        "hi": "क्रेडिट कार्ड",
+        "mr": "क्रेडिट कार्ड"
+      },
+      "pct": "20",
+      "before": "29000.00",
+      "after": "23200.00",
+      "saving": "5800.00",
+      "cap_pct": "20"
+    },
+    {
+      "category": "food",
+      "label": {
+        "en": "Food and dining",
+        "hi": "खाना और रेस्टोरेंट",
+        "mr": "जेवण आणि हॉटेल"
+      },
+      "pct": "50",
+      "before": "4000.00",
+      "after": "2000.00",
+      "saving": "2000.00",
+      "cap_pct": "50"
+    },
+    {
+      "category": "shopping",
+      "label": {
+        "en": "Shopping",
+        "hi": "खरीदारी",
+        "mr": "खरेदी"
+      },
+      "pct": "50",
+      "before": "1600.00",
+      "after": "800.00",
+      "saving": "800.00",
+      "cap_pct": "50"
+    }
+  ],
+  "total_saving": "8600.00",
+  "scenarios": [
+    {
+      "type": "category_change",
+      "category": "credit_card",
+      "pct": "-20"
+    },
+    {
+      "type": "category_change",
+      "category": "food",
+      "pct": "-50"
+    },
+    {
+      "type": "category_change",
+      "category": "shopping",
+      "pct": "-50"
+    }
+  ],
+  "allocate_to": "7b8d0016-a70c-4a75-a32c-d490ec65dc3a",
+  "goal_result": {
+    "goal_id": "7b8d0016-a70c-4a75-a32c-d490ec65dc3a",
+    "name": "Car",
+    "type": "vehicle",
+    "priority": "medium",
+    "target_amount": "800000.00",
+    "target_date": "2028-12-31",
+    "contribution": "15000.00",
+    "required_monthly": "28400.00",
+    "baseline": {
+      "months": 46,
+      "expected_completion": "2030-10-02",
+      "on_track": false,
+      "monthly_at_end": "15000.00"
+    },
+    "scenario": {
+      "months": 29,
+      "expected_completion": "2029-05-02",
+      "on_track": false,
+      "monthly_at_end": "23600.00"
+    },
+    "delta_months": -17
+  },
+  "rules": {
+    "source": "config/rules/plan.yaml",
+    "last_verified": "2026-11-21"
+  },
+  "facts": [
+    {
+      "key": "average_income",
+      "label": "Average monthly income (credits that are not transfers, refunds or interest)",
+      "value": "92000.00",
+      "source": "aa:mock",
+      "source_ref": "core.signals.profile:compute_figures#average_income (3 credits over 2026-09-01..2026-11-30, accounts XXXXXXXX4521, XXXXXXXX7710 / 3 months)",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "liquid",
+      "label": "Bank balances",
+      "value": "71000.00",
+      "source": "aa:mock",
+      "source_ref": "latest balances of accounts XXXXXXXX4521, XXXXXXXX7710",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "override_rent",
+      "label": "Monthly rent you entered",
+      "value": "23400.00",
+      "source": "user_input",
+      "source_ref": "profile_overrides/rent",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "income",
+      "label": "Monthly income used",
+      "value": "92000.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.profile:compute_figures#average_income",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "fixed_22a40e17-5d47-502f-8080-2afa098a0486",
+      "label": "DEMO HOME FINANCE LTD (synthetic) (usual amount)",
+      "value": "14200.00",
+      "source": "aa:mock",
+      "source_ref": "fi_snapshot:2b41f68c-2a49-4eff-9eaf-3b90bdd7d7c5#SYN-HOME_LOAN_EMI-20261105",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "fixed_efb35e8f-dc99-54bc-8d2c-dc261910512b",
+      "label": "Vasant Deshmukh (usual amount)",
+      "value": "8000.00",
+      "source": "aa:mock",
+      "source_ref": "fi_snapshot:2b41f68c-2a49-4eff-9eaf-3b90bdd7d7c5#SYN-TO_BABA-20261109",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "fixed_c1c2a09b-c158-5fc1-9899-1604bb1dd113",
+      "label": "Demo Power Distribution (synthetic) (usual amount)",
+      "value": "1850.00",
+      "source": "aa:mock",
+      "source_ref": "fi_snapshot:2b41f68c-2a49-4eff-9eaf-3b90bdd7d7c5#SYN-ELECTRICITY-20261112",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "fixed_ceb01a03-9ec9-55dd-b739-53abecb765c4",
+      "label": "Demo Fibernet (synthetic) (usual amount)",
+      "value": "999.00",
+      "source": "aa:mock",
+      "source_ref": "fi_snapshot:2b41f68c-2a49-4eff-9eaf-3b90bdd7d7c5#SYN-BROADBAND-20261115",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "fixed_248261a7-8623-5f89-acbc-56992ef1ea2b",
+      "label": "Demo Streaming (synthetic) (usual amount)",
+      "value": "649.00",
+      "source": "aa:mock",
+      "source_ref": "fi_snapshot:2b41f68c-2a49-4eff-9eaf-3b90bdd7d7c5#SYN-STREAMING-20261120",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "fixed_total",
+      "label": "Fixed costs a month",
+      "value": "49098.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.profile:recurring debits by category",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "essential_monthly",
+      "label": "Essential spending a month",
+      "value": "57732.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.profile:essential_spend (config/rules/profile.yaml:essential_categories)",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "plan_credit_card",
+      "label": "Planned spending on credit card",
+      "value": "29000.00",
+      "source": "user_input",
+      "source_ref": "budget_plans/credit_card",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "plan_food",
+      "label": "Planned spending on food and dining",
+      "value": "4000.00",
+      "source": "user_input",
+      "source_ref": "budget_plans/food",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "plan_groceries",
+      "label": "Planned spending on groceries",
+      "value": "5500.00",
+      "source": "user_input",
+      "source_ref": "budget_plans/groceries",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "plan_health",
+      "label": "Planned spending on health",
+      "value": "1400.00",
+      "source": "user_input",
+      "source_ref": "budget_plans/health",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "plan_shopping",
+      "label": "Planned spending on shopping",
+      "value": "1600.00",
+      "source": "user_input",
+      "source_ref": "budget_plans/shopping",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "plan_transport",
+      "label": "Planned spending on transport",
+      "value": "2500.00",
+      "source": "user_input",
+      "source_ref": "budget_plans/transport",
+      "observed_at": "2026-12-02T13:30:00+00:00"
+    },
+    {
+      "key": "goal_784f9fcd-7238-4fb8-a266-312950a7d23a_monthly_contribution",
+      "label": "Emergency fund: put aside each month",
+      "value": "8000.00",
+      "source": "user_input",
+      "source_ref": "goals/784f9fcd-7238-4fb8-a266-312950a7d23a#monthly_contribution",
+      "observed_at": "2026-09-05T14:30:00+00:00"
+    },
+    {
+      "key": "goal_7b8d0016-a70c-4a75-a32c-d490ec65dc3a_monthly_contribution",
+      "label": "Car: put aside each month",
+      "value": "15000.00",
+      "source": "user_input",
+      "source_ref": "goals/7b8d0016-a70c-4a75-a32c-d490ec65dc3a#monthly_contribution",
+      "observed_at": "2026-10-12T15:45:00+00:00"
+    },
+    {
+      "key": "goal_7b8d0016-a70c-4a75-a32c-d490ec65dc3a_required_monthly",
+      "label": "Car: needed each month",
+      "value": "28400.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:compute_goal#required_monthly",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "needed_extra",
+      "label": "Car: more needed each month",
+      "value": "13400.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.scenarios:on_track (required monthly - contribution)",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "cut_credit_card_saving",
+      "label": "Cutting credit_card by 20% saves a month",
+      "value": "5800.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.scenarios:on_track (plan amount x cut)",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "cut_credit_card_cap",
+      "label": "Most a credit_card cut is modelled at (%)",
+      "value": "20",
+      "source": "saathi_config",
+      "source_ref": "config/rules/plan.yaml:planner.caps_pct",
+      "observed_at": "2026-11-21"
+    },
+    {
+      "key": "cut_food_saving",
+      "label": "Cutting food by 50% saves a month",
+      "value": "2000.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.scenarios:on_track (plan amount x cut)",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "cut_food_cap",
+      "label": "Most a food cut is modelled at (%)",
+      "value": "50",
+      "source": "saathi_config",
+      "source_ref": "config/rules/plan.yaml:planner.caps_pct",
+      "observed_at": "2026-11-21"
+    },
+    {
+      "key": "cut_shopping_saving",
+      "label": "Cutting shopping by 50% saves a month",
+      "value": "800.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.scenarios:on_track (plan amount x cut)",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "cut_shopping_cap",
+      "label": "Most a shopping cut is modelled at (%)",
+      "value": "50",
+      "source": "saathi_config",
+      "source_ref": "config/rules/plan.yaml:planner.caps_pct",
+      "observed_at": "2026-11-21"
+    },
+    {
+      "key": "total_saving",
+      "label": "Saved a month by these cuts",
+      "value": "8600.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.scenarios:on_track (sum of cuts)",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "goal_7b8d0016-a70c-4a75-a32c-d490ec65dc3a_required_monthly",
+      "label": "Car: needed each month",
+      "value": "28400.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.goals:compute_goal#required_monthly",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "goal_7b8d0016-a70c-4a75-a32c-d490ec65dc3a_baseline_completion",
+      "label": "Car: expected to finish (baseline)",
+      "value": "2030-10-02",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.scenarios:project#goal months (core.decision.afford:months_to_finish past the horizon)",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "goal_7b8d0016-a70c-4a75-a32c-d490ec65dc3a_scenario_completion",
+      "label": "Car: expected to finish (scenario)",
+      "value": "2029-05-02",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.scenarios:project#goal months (core.decision.afford:months_to_finish past the horizon)",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "goal_7b8d0016-a70c-4a75-a32c-d490ec65dc3a_delta_months",
+      "label": "Car: change in months",
+      "value": -17,
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.scenarios:simulate (scenario months - baseline months)",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "planner_step_pct",
+      "label": "Cuts are tried in steps of (%)",
+      "value": "5",
+      "source": "saathi_config",
+      "source_ref": "config/rules/plan.yaml:planner.step_pct",
+      "observed_at": "2026-11-21"
+    }
+  ]
+}

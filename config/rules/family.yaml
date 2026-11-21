@@ -1,0 +1,13 @@
+# Family Circle (spec §6.3). Scopes themselves are defined in core/family/scopes.py; move_owner_money is never
+# grantable and the database refuses it.
+source: Saathi 2.0 spec §6.3 (invite, owner OTP acceptance, scopes with expiry); durations are product policy
+last_verified: "2026-11-07"
+
+# An invite the owner has not accepted lapses after this long.
+invite_validity_hours: 48
+otp:
+  validity_minutes: 10
+  max_attempts: 5
+# Granted scopes expire after this many days unless the owner renews them. View and act scopes are separate so the
+# owner can grant one without the other.
+scope_validity_days: 365

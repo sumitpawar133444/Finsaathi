@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">फिनसाथी</string>
+    <string name="sos_widget_title">मनी SOS</string>
+    <string name="sos_widget_subtitle">टैप करें और बोलें</string>
+    <string name="sos_widget_description">मनी SOS: फिनसाथी सुनते हुए खुलता है, ताकि आप बता सकें क्या हुआ</string>
+</resources>

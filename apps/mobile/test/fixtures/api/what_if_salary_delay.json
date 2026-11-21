@@ -1,0 +1,796 @@
+{
+  "as_of": "2026-12-02",
+  "horizon_days": 30,
+  "from": "2026-12-03",
+  "to": "2027-01-01",
+  "scenario": {
+    "salary_delay_days": 10,
+    "skip": []
+  },
+  "account": {
+    "account_id": "e6149aea-9cbf-40b8-ab9d-73caa791a010",
+    "label": "salary account",
+    "masked_number": "XXXXXXXX4521",
+    "balance": "11000.00",
+    "as_of": "2026-12-02"
+  },
+  "salary": {
+    "id": "c98b4350-b43f-590c-9c5c-f525bc3f3313",
+    "label": "ACME SOFTWARE PVT LTD (synthetic)",
+    "amount": "92000.00",
+    "usual_date": "2026-12-07",
+    "expected_date": "2026-12-17"
+  },
+  "daily_spend": "400.00",
+  "recurring": [
+    {
+      "id": "3527c8ea-e0a2-5e21-8891-71939701dea0",
+      "label": "Landlord (synthetic)",
+      "category": "rent",
+      "kind": "bill",
+      "amount": "21000.00",
+      "usual_day": 1,
+      "flexible": false,
+      "skipped": false
+    },
+    {
+      "id": "2facfa9b-a71b-5ff3-95a0-00bc745e5498",
+      "label": "DEMO HOME FINANCE LTD (synthetic)",
+      "category": "emi",
+      "kind": "emi",
+      "amount": "14200.00",
+      "usual_day": 5,
+      "flexible": false,
+      "skipped": false
+    },
+    {
+      "id": "c98b4350-b43f-590c-9c5c-f525bc3f3313",
+      "label": "ACME SOFTWARE PVT LTD (synthetic)",
+      "category": "salary",
+      "kind": "salary",
+      "amount": "92000.00",
+      "usual_day": 7,
+      "flexible": false,
+      "skipped": false
+    },
+    {
+      "id": "9c15b07d-b969-5cff-819b-7ecded489e42",
+      "label": "Self - Demo Savings Bank",
+      "category": "transfer",
+      "kind": "bill",
+      "amount": "3000.00",
+      "usual_day": 8,
+      "flexible": true,
+      "skipped": false
+    },
+    {
+      "id": "b61171d0-5e40-5813-b965-7ecfba265af3",
+      "label": "Vasant Deshmukh",
+      "category": "family",
+      "kind": "bill",
+      "amount": "8000.00",
+      "usual_day": 9,
+      "flexible": false,
+      "skipped": false
+    },
+    {
+      "id": "f17f861d-1adf-55f7-ab71-01ed8b8ce159",
+      "label": "Demo Mutual Fund (synthetic)",
+      "category": "investment",
+      "kind": "bill",
+      "amount": "5000.00",
+      "usual_day": 10,
+      "flexible": true,
+      "skipped": false
+    },
+    {
+      "id": "0a78b136-7e59-532d-950e-17592ed975fd",
+      "label": "Demo Power Distribution (synthetic)",
+      "category": "utilities",
+      "kind": "bill",
+      "amount": "1850.00",
+      "usual_day": 12,
+      "flexible": true,
+      "skipped": false
+    },
+    {
+      "id": "c5786a0e-4a18-566e-919d-e93c977182dd",
+      "label": "Demo Fibernet (synthetic)",
+      "category": "utilities",
+      "kind": "bill",
+      "amount": "999.00",
+      "usual_day": 15,
+      "flexible": true,
+      "skipped": false
+    },
+    {
+      "id": "7bdb0c6b-17ca-58d6-b8a6-7af3526398ad",
+      "label": "Demo Card Services (synthetic)",
+      "category": "credit_card",
+      "kind": "card",
+      "amount": "24000.00",
+      "usual_day": 18,
+      "flexible": false,
+      "skipped": false
+    },
+    {
+      "id": "08764c62-0d42-5df0-a4a8-eafe416a7660",
+      "label": "Demo Streaming (synthetic)",
+      "category": "subscription",
+      "kind": "bill",
+      "amount": "649.00",
+      "usual_day": 20,
+      "flexible": true,
+      "skipped": false
+    }
+  ],
+  "days": [
+    {
+      "date": "2026-12-03",
+      "balance": "10600.00",
+      "events": []
+    },
+    {
+      "date": "2026-12-04",
+      "balance": "10200.00",
+      "events": []
+    },
+    {
+      "date": "2026-12-05",
+      "balance": "-4400.00",
+      "events": [
+        {
+          "id": "2facfa9b-a71b-5ff3-95a0-00bc745e5498:2026-12-05",
+          "label": "DEMO HOME FINANCE LTD (synthetic)",
+          "kind": "emi",
+          "amount": "-14200.00"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "balance": "-4800.00",
+      "events": []
+    },
+    {
+      "date": "2026-12-07",
+      "balance": "-5200.00",
+      "events": []
+    },
+    {
+      "date": "2026-12-08",
+      "balance": "-8600.00",
+      "events": [
+        {
+          "id": "9c15b07d-b969-5cff-819b-7ecded489e42:2026-12-08",
+          "label": "Self - Demo Savings Bank",
+          "kind": "bill",
+          "amount": "-3000.00"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-09",
+      "balance": "-17000.00",
+      "events": [
+        {
+          "id": "b61171d0-5e40-5813-b965-7ecfba265af3:2026-12-09",
+          "label": "Vasant Deshmukh",
+          "kind": "bill",
+          "amount": "-8000.00"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "balance": "-22400.00",
+      "events": [
+        {
+          "id": "f17f861d-1adf-55f7-ab71-01ed8b8ce159:2026-12-10",
+          "label": "Demo Mutual Fund (synthetic)",
+          "kind": "bill",
+          "amount": "-5000.00"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "balance": "-22800.00",
+      "events": []
+    },
+    {
+      "date": "2026-12-12",
+      "balance": "-25050.00",
+      "events": [
+        {
+          "id": "0a78b136-7e59-532d-950e-17592ed975fd:2026-12-12",
+          "label": "Demo Power Distribution (synthetic)",
+          "kind": "bill",
+          "amount": "-1850.00"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-13",
+      "balance": "-25450.00",
+      "events": []
+    },
+    {
+      "date": "2026-12-14",
+      "balance": "-25850.00",
+      "events": []
+    },
+    {
+      "date": "2026-12-15",
+      "balance": "-27249.00",
+      "events": [
+        {
+          "id": "c5786a0e-4a18-566e-919d-e93c977182dd:2026-12-15",
+          "label": "Demo Fibernet (synthetic)",
+          "kind": "bill",
+          "amount": "-999.00"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-16",
+      "balance": "-27649.00",
+      "events": []
+    },
+    {
+      "date": "2026-12-17",
+      "balance": "63951.00",
+      "events": [
+        {
+          "id": "c98b4350-b43f-590c-9c5c-f525bc3f3313:2026-12-17",
+          "label": "ACME SOFTWARE PVT LTD (synthetic)",
+          "kind": "salary",
+          "amount": "92000.00"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-18",
+      "balance": "39551.00",
+      "events": [
+        {
+          "id": "7bdb0c6b-17ca-58d6-b8a6-7af3526398ad:2026-12-18",
+          "label": "Demo Card Services (synthetic)",
+          "kind": "card",
+          "amount": "-24000.00"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-19",
+      "balance": "39151.00",
+      "events": []
+    },
+    {
+      "date": "2026-12-20",
+      "balance": "38102.00",
+      "events": [
+        {
+          "id": "08764c62-0d42-5df0-a4a8-eafe416a7660:2026-12-20",
+          "label": "Demo Streaming (synthetic)",
+          "kind": "bill",
+          "amount": "-649.00"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "balance": "37702.00",
+      "events": []
+    },
+    {
+      "date": "2026-12-22",
+      "balance": "37302.00",
+      "events": []
+    },
+    {
+      "date": "2026-12-23",
+      "balance": "36902.00",
+      "events": []
+    },
+    {
+      "date": "2026-12-24",
+      "balance": "36502.00",
+      "events": []
+    },
+    {
+      "date": "2026-12-25",
+      "balance": "36102.00",
+      "events": []
+    },
+    {
+      "date": "2026-12-26",
+      "balance": "35702.00",
+      "events": []
+    },
+    {
+      "date": "2026-12-27",
+      "balance": "35302.00",
+      "events": []
+    },
+    {
+      "date": "2026-12-28",
+      "balance": "34902.00",
+      "events": []
+    },
+    {
+      "date": "2026-12-29",
+      "balance": "34502.00",
+      "events": []
+    },
+    {
+      "date": "2026-12-30",
+      "balance": "34102.00",
+      "events": []
+    },
+    {
+      "date": "2026-12-31",
+      "balance": "33702.00",
+      "events": []
+    },
+    {
+      "date": "2027-01-01",
+      "balance": "12302.00",
+      "events": [
+        {
+          "id": "3527c8ea-e0a2-5e21-8891-71939701dea0:2027-01-01",
+          "label": "Landlord (synthetic)",
+          "kind": "bill",
+          "amount": "-21000.00"
+        }
+      ]
+    }
+  ],
+  "shortfall": {
+    "amount": "27649.00",
+    "first_date": "2026-12-05",
+    "first_amount": "4400.00",
+    "lowest_date": "2026-12-16",
+    "lowest_balance": "-27649.00"
+  },
+  "without_what_if": {
+    "amount": "4800.00",
+    "first_date": "2026-12-05",
+    "first_amount": "4400.00",
+    "lowest_date": "2026-12-06",
+    "lowest_balance": "-4800.00"
+  },
+  "fixes": [
+    {
+      "id": "use_savings",
+      "kind": "use_savings",
+      "title": "Move ₹27,649 from your other accounts",
+      "detail": "Keeps ₹25,000 in them for emergencies.",
+      "cost": "0",
+      "cost_known": true,
+      "relief": "27649.00",
+      "data": {
+        "amount": "27649.00",
+        "spare_savings": "35000.00",
+        "buffer": "25000.00"
+      },
+      "lender": null
+    },
+    {
+      "id": "defer_bill:f17f861d-1adf-55f7-ab71-01ed8b8ce159:2026-12-10",
+      "kind": "defer_bill",
+      "title": "Move Demo Mutual Fund (synthetic) (₹5,000) to after payday",
+      "detail": "Pay the ₹5,000 due on 10 Dec 2026 on 18 Dec 2026 instead.",
+      "cost": "0",
+      "cost_known": true,
+      "relief": "5000.00",
+      "data": {
+        "due_date": "2026-12-10",
+        "moved_to": "2026-12-18",
+        "category": "investment"
+      },
+      "lender": null
+    },
+    {
+      "id": "defer_bill:9c15b07d-b969-5cff-819b-7ecded489e42:2026-12-08",
+      "kind": "defer_bill",
+      "title": "Move Self - Demo Savings Bank (₹3,000) to after payday",
+      "detail": "Pay the ₹3,000 due on 8 Dec 2026 on 18 Dec 2026 instead.",
+      "cost": "0",
+      "cost_known": true,
+      "relief": "3000.00",
+      "data": {
+        "due_date": "2026-12-08",
+        "moved_to": "2026-12-18",
+        "category": "transfer"
+      },
+      "lender": null
+    },
+    {
+      "id": "defer_bill:0a78b136-7e59-532d-950e-17592ed975fd:2026-12-12",
+      "kind": "defer_bill",
+      "title": "Move Demo Power Distribution (synthetic) (₹1,850) to after payday",
+      "detail": "Pay the ₹1,850 due on 12 Dec 2026 on 18 Dec 2026 instead.",
+      "cost": "0",
+      "cost_known": true,
+      "relief": "1850.00",
+      "data": {
+        "due_date": "2026-12-12",
+        "moved_to": "2026-12-18",
+        "category": "utilities"
+      },
+      "lender": null
+    },
+    {
+      "id": "defer_bill:c5786a0e-4a18-566e-919d-e93c977182dd:2026-12-15",
+      "kind": "defer_bill",
+      "title": "Move Demo Fibernet (synthetic) (₹999) to after payday",
+      "detail": "Pay the ₹999 due on 15 Dec 2026 on 18 Dec 2026 instead.",
+      "cost": "0",
+      "cost_known": true,
+      "relief": "999.00",
+      "data": {
+        "due_date": "2026-12-15",
+        "moved_to": "2026-12-18",
+        "category": "utilities"
+      },
+      "lender": null
+    },
+    {
+      "id": "bridge_loan",
+      "kind": "bridge_loan",
+      "title": "Borrow the ₹27,649 shortfall from Punjab National Bank",
+      "detail": "PNB Sahyog Rin (personal loan for public), 6 months. At its highest published rate the EMI is ₹4,826. Borrowing is the last resort.",
+      "cost": "1633.00",
+      "cost_known": true,
+      "relief": "27649.00",
+      "data": {
+        "amount": "27649.00",
+        "lender_id": "pnb",
+        "url": "https://pnb.bank.in/Retail-Advances-interst-rate-on-advances-linked-to-mclr.html"
+      },
+      "lender": {
+        "lender_id": "pnb",
+        "lender_name": "Punjab National Bank",
+        "product": "PNB Sahyog Rin (personal loan for public)",
+        "principal": "27649.00",
+        "tenure_months": 6,
+        "rate_max": "16.05",
+        "emi_max": "4826",
+        "total_cost_max": "1633.00",
+        "url": "https://pnb.bank.in/Retail-Advances-interst-rate-on-advances-linked-to-mclr.html",
+        "last_verified": "2026-11-15"
+      }
+    },
+    {
+      "id": "shift_emi:2facfa9b-a71b-5ff3-95a0-00bc745e5498:2026-12-05",
+      "kind": "shift_emi",
+      "title": "Move the ₹14,200 EMI to after payday",
+      "detail": "Ask DEMO HOME FINANCE LTD (synthetic) to move the EMI due on 5 Dec 2026 to 18 Dec 2026. Ask them about any fee first.",
+      "cost": null,
+      "cost_known": false,
+      "relief": "14200.00",
+      "data": {
+        "due_date": "2026-12-05",
+        "moved_to": "2026-12-18",
+        "lender": "DEMO HOME FINANCE LTD (synthetic)",
+        "fee_known": false,
+        "fee_url": null
+      },
+      "lender": null
+    }
+  ],
+  "unavailable": [],
+  "cheapest_plan": {
+    "fix_ids": [
+      "use_savings"
+    ],
+    "cost": "0",
+    "cost_known": true,
+    "uses_loan": false,
+    "lowest_balance": "0.00",
+    "summary": "Move ₹27,649 from your other accounts: covers the ₹27,649 shortfall for ₹0."
+  },
+  "cheapest_plan_without_loan": {
+    "fix_ids": [
+      "use_savings"
+    ],
+    "cost": "0",
+    "cost_known": true,
+    "uses_loan": false,
+    "lowest_balance": "0.00",
+    "summary": "Move ₹27,649 from your other accounts: covers the ₹27,649 shortfall for ₹0."
+  },
+  "other_accounts": [
+    {
+      "label": "savings",
+      "masked_number": "XXXXXXXX7710",
+      "balance": "60000.00"
+    }
+  ],
+  "spare_savings": "35000.00",
+  "rules_source": "config/rules/forecast.yaml",
+  "method": "Latest balance, minus the usual daily spend, plus expected credits and minus expected bills and EMIs, with the salary moved by the delay and skipped bills left out. No model output.",
+  "facts": [
+    {
+      "key": "starting_balance",
+      "label": "Balance",
+      "value": "11000.00",
+      "source": "aa:mock",
+      "source_ref": "fi_snapshot:7d33bff0-eedc-48c9-bd64-9ab36b0c0550",
+      "observed_at": "2026-12-02T12:45:00+00:00"
+    },
+    {
+      "key": "daily_spend",
+      "label": "Usual daily spend",
+      "value": "400.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.cashflow_forecast:median_daily_spend 2026-09-04..2026-12-02",
+      "observed_at": "2026-12-02T12:45:00+00:00"
+    },
+    {
+      "key": "projected_balance",
+      "label": "Expected balance each day",
+      "value": null,
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.what_if:simulate (balance - daily spend x days + expected credits - debits)",
+      "observed_at": "2026-12-02T12:45:00+00:00"
+    },
+    {
+      "key": "salary_delay_days",
+      "label": "Salary late by (days)",
+      "value": 10,
+      "source": "user_input",
+      "source_ref": "request#salary_delay_days",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "horizon_days",
+      "label": "Days looked ahead",
+      "value": 30,
+      "source": "saathi_config",
+      "source_ref": "config/rules/forecast.yaml:horizon_days",
+      "observed_at": "2026-11-15"
+    },
+    {
+      "key": "min_balance",
+      "label": "Lowest balance allowed",
+      "value": "0",
+      "source": "saathi_config",
+      "source_ref": "config/rules/forecast.yaml:min_balance",
+      "observed_at": "2026-11-15"
+    },
+    {
+      "key": "shortfall",
+      "label": "Shortfall (deepest point below the lowest balance allowed)",
+      "value": "27649.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.what_if:shortfall_of",
+      "observed_at": "2026-12-02T12:45:00+00:00"
+    },
+    {
+      "key": "lowest_balance",
+      "label": "Lowest expected balance, 2026-12-16",
+      "value": "-27649.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.what_if:shortfall_of",
+      "observed_at": "2026-12-02T12:45:00+00:00"
+    },
+    {
+      "key": "baseline_shortfall",
+      "label": "Shortfall without the what-if",
+      "value": "4800.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.what_if:shortfall_of (salary on time, nothing skipped)",
+      "observed_at": "2026-12-02T12:45:00+00:00"
+    },
+    {
+      "key": "first_shortfall",
+      "label": "First short on 2026-12-05",
+      "value": "4400.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.what_if:shortfall_of",
+      "observed_at": "2026-12-02T12:45:00+00:00"
+    },
+    {
+      "key": "salary",
+      "label": "Salary",
+      "value": "92000.00",
+      "source": "aa:mock",
+      "source_ref": "fi_snapshot:7d33bff0-eedc-48c9-bd64-9ab36b0c0550#SYN-SALARY-20261107",
+      "observed_at": "2026-12-02T12:45:00+00:00"
+    },
+    {
+      "key": "payday",
+      "label": "Salary expected (with the delay)",
+      "value": "2026-12-17",
+      "source": "saathi_calculation",
+      "source_ref": "recurring stream c98b4350-b43f-590c-9c5c-f525bc3f3313: usually day 7, 10 days late",
+      "observed_at": "2026-12-02T12:45:00+00:00"
+    },
+    {
+      "key": "fix_use_savings_cost",
+      "label": "Move ₹27,649 from your other accounts: cost",
+      "value": "0",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.what_if:use_savings (no charge)",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "fix_use_savings_relief",
+      "label": "Move ₹27,649 from your other accounts: money freed before payday",
+      "value": "27649.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.what_if:candidate_fixes#use_savings",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "savings_buffer",
+      "label": "Kept in your other accounts",
+      "value": "25000.00",
+      "source": "saathi_config",
+      "source_ref": "config/rules/forecast.yaml:savings_buffer",
+      "observed_at": "2026-11-15"
+    },
+    {
+      "key": "fix_defer_bill:f17f861d-1adf-55f7-ab71-01ed8b8ce159:2026-12-10_cost",
+      "label": "Move Demo Mutual Fund (synthetic) (₹5,000) to after payday: cost",
+      "value": "0",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.what_if:defer_bill (no charge)",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "fix_defer_bill:f17f861d-1adf-55f7-ab71-01ed8b8ce159:2026-12-10_relief",
+      "label": "Move Demo Mutual Fund (synthetic) (₹5,000) to after payday: money freed before payday",
+      "value": "5000.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.what_if:candidate_fixes#defer_bill",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "fix_defer_bill:f17f861d-1adf-55f7-ab71-01ed8b8ce159:2026-12-10_bill",
+      "label": "Move Demo Mutual Fund (synthetic) (₹5,000) to after payday: the payment",
+      "value": "5000.00",
+      "source": "aa:mock",
+      "source_ref": "fi_snapshot:7d33bff0-eedc-48c9-bd64-9ab36b0c0550#SYN-SIP-20261110",
+      "observed_at": "2026-12-02T12:45:00+00:00"
+    },
+    {
+      "key": "fix_defer_bill:9c15b07d-b969-5cff-819b-7ecded489e42:2026-12-08_cost",
+      "label": "Move Self - Demo Savings Bank (₹3,000) to after payday: cost",
+      "value": "0",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.what_if:defer_bill (no charge)",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "fix_defer_bill:9c15b07d-b969-5cff-819b-7ecded489e42:2026-12-08_relief",
+      "label": "Move Self - Demo Savings Bank (₹3,000) to after payday: money freed before payday",
+      "value": "3000.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.what_if:candidate_fixes#defer_bill",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "fix_defer_bill:9c15b07d-b969-5cff-819b-7ecded489e42:2026-12-08_bill",
+      "label": "Move Self - Demo Savings Bank (₹3,000) to after payday: the payment",
+      "value": "3000.00",
+      "source": "aa:mock",
+      "source_ref": "fi_snapshot:7d33bff0-eedc-48c9-bd64-9ab36b0c0550#SYN-TO_SAVINGS-20261108",
+      "observed_at": "2026-12-02T12:45:00+00:00"
+    },
+    {
+      "key": "fix_defer_bill:0a78b136-7e59-532d-950e-17592ed975fd:2026-12-12_cost",
+      "label": "Move Demo Power Distribution (synthetic) (₹1,850) to after payday: cost",
+      "value": "0",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.what_if:defer_bill (no charge)",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "fix_defer_bill:0a78b136-7e59-532d-950e-17592ed975fd:2026-12-12_relief",
+      "label": "Move Demo Power Distribution (synthetic) (₹1,850) to after payday: money freed before payday",
+      "value": "1850.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.what_if:candidate_fixes#defer_bill",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "fix_defer_bill:0a78b136-7e59-532d-950e-17592ed975fd:2026-12-12_bill",
+      "label": "Move Demo Power Distribution (synthetic) (₹1,850) to after payday: the payment",
+      "value": "1850.00",
+      "source": "aa:mock",
+      "source_ref": "fi_snapshot:7d33bff0-eedc-48c9-bd64-9ab36b0c0550#SYN-ELECTRICITY-20261112",
+      "observed_at": "2026-12-02T12:45:00+00:00"
+    },
+    {
+      "key": "fix_defer_bill:c5786a0e-4a18-566e-919d-e93c977182dd:2026-12-15_cost",
+      "label": "Move Demo Fibernet (synthetic) (₹999) to after payday: cost",
+      "value": "0",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.what_if:defer_bill (no charge)",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "fix_defer_bill:c5786a0e-4a18-566e-919d-e93c977182dd:2026-12-15_relief",
+      "label": "Move Demo Fibernet (synthetic) (₹999) to after payday: money freed before payday",
+      "value": "999.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.what_if:candidate_fixes#defer_bill",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "fix_defer_bill:c5786a0e-4a18-566e-919d-e93c977182dd:2026-12-15_bill",
+      "label": "Move Demo Fibernet (synthetic) (₹999) to after payday: the payment",
+      "value": "999.00",
+      "source": "aa:mock",
+      "source_ref": "fi_snapshot:7d33bff0-eedc-48c9-bd64-9ab36b0c0550#SYN-BROADBAND-20261115",
+      "observed_at": "2026-12-02T12:45:00+00:00"
+    },
+    {
+      "key": "fix_bridge_loan_cost",
+      "label": "Borrow the ₹27,649 shortfall from Punjab National Bank: cost",
+      "value": "1633.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.decision.loans:total_cost at the highest published rate and fee",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "fix_bridge_loan_relief",
+      "label": "Borrow the ₹27,649 shortfall from Punjab National Bank: money freed before payday",
+      "value": "27649.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.what_if:candidate_fixes#bridge_loan",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "fix_bridge_loan_rate_max",
+      "label": "Punjab National Bank: highest published rate (% a year)",
+      "value": "16.05",
+      "source": "https://pnb.bank.in/Retail-Advances-interst-rate-on-advances-linked-to-mclr.html",
+      "source_ref": "config/rules/lenders.yaml#pnb/personal/PNB Sahyog Rin (personal loan for public)",
+      "observed_at": "2026-11-15"
+    },
+    {
+      "key": "fix_shift_emi:2facfa9b-a71b-5ff3-95a0-00bc745e5498:2026-12-05_relief",
+      "label": "Move the ₹14,200 EMI to after payday: money freed before payday",
+      "value": "14200.00",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.what_if:candidate_fixes#shift_emi",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "fix_shift_emi:2facfa9b-a71b-5ff3-95a0-00bc745e5498:2026-12-05_bill",
+      "label": "Move the ₹14,200 EMI to after payday: the payment",
+      "value": "14200.00",
+      "source": "aa:mock",
+      "source_ref": "fi_snapshot:7d33bff0-eedc-48c9-bd64-9ab36b0c0550#SYN-HOME_LOAN_EMI-20261105",
+      "observed_at": "2026-12-02T12:45:00+00:00"
+    },
+    {
+      "key": "cheapest_plan_cost",
+      "label": "Cost of the cheapest plan",
+      "value": "0",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.what_if:cheapest_plan (every subset re-projected)",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "cheapest_plan_without_loan_cost",
+      "label": "Cost of the cheapest plan without a new loan",
+      "value": "0",
+      "source": "saathi_calculation",
+      "source_ref": "core.signals.what_if:cheapest_plan (every subset re-projected)",
+      "observed_at": "2026-12-02T14:00:00+00:00"
+    },
+    {
+      "key": "other_XXXXXXXX7710",
+      "label": "Savings balance",
+      "value": "60000.00",
+      "source": "aa:mock",
+      "source_ref": "fi_snapshot:20158810-fe49-4ca0-904e-89ff7c345f1a",
+      "observed_at": "2026-12-02T12:45:00+00:00"
+    }
+  ]
+}

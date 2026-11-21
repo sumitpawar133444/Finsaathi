@@ -1,0 +1,15 @@
+{
+  "access_token": "test-access-token",
+  "refresh_token": "00000000-0000-0000-0000-000000000000.test-refresh",
+  "token_type": "bearer",
+  "expires_in": 900,
+  "user": {
+    "id": "eeaa2dfb-5f2b-4f0a-bd13-fe7b2055e680",
+    "name": "Rahul Deshmukh",
+    "phone": "+91 ••••• 0101",
+    "language": "hinglish",
+    "city": "Pune (Hinjewadi)",
+    "pay_now_cap": "20000.00"
+  },
+  "needs_profile": false
+}

@@ -1,0 +1,229 @@
+{
+  "conversation": {
+    "id": "c17b7ffd-f5ae-428b-9a24-71caf85dadb5",
+    "title": "What am I paying for every month?",
+    "intent": "subscriptions",
+    "created_at": "2026-12-25T20:00:00Z",
+    "updated_at": "2026-12-25T20:00:00Z",
+    "last_message": "I found 6 subscriptions in your accounts and statements. Together they cost ₹1,815 a month, ₹21,780 a year. 6 of them need a look: a price change, a missed charge, a duplicate or a quick \"still using it?\"."
+  },
+  "user": {
+    "id": "d2bb87c4-c318-4cd2-99f8-a3d8d2569b00",
+    "role": "user",
+    "text": "What am I paying for every month?",
+    "intent": "subscriptions",
+    "created_at": "2026-12-25T20:00:00Z",
+    "facts": [],
+    "actions": [],
+    "card": null
+  },
+  "reply": {
+    "id": "8aa22521-fa81-450b-8faf-fa847afa3878",
+    "role": "saathi",
+    "text": "I found 6 subscriptions in your accounts and statements. Together they cost ₹1,815 a month, ₹21,780 a year. 6 of them need a look: a price change, a missed charge, a duplicate or a quick \"still using it?\".",
+    "intent": "subscriptions",
+    "created_at": "2026-12-25T20:00:00Z",
+    "facts": [
+      {
+        "key": "count",
+        "label": "Subscriptions counted",
+        "value": 6,
+        "source": "core.signals.subscriptions",
+        "source_ref": "known cadence, not stopped",
+        "observed_at": "2026-12-26T00:00:00+05:30"
+      },
+      {
+        "key": "yearly_total",
+        "label": "Subscriptions a year",
+        "value": "21780.00",
+        "source": "core.signals.subscriptions",
+        "source_ref": "sum of each subscription's latest price x charges a year",
+        "observed_at": "2026-12-26T00:00:00+05:30"
+      },
+      {
+        "key": "monthly_total",
+        "label": "Subscriptions a month",
+        "value": "1815.00",
+        "source": "core.signals.subscriptions",
+        "source_ref": "yearly total / 12",
+        "observed_at": "2026-12-26T00:00:00+05:30"
+      },
+      {
+        "key": "attention_count",
+        "label": "Subscriptions that need a look",
+        "value": 6,
+        "source": "core.signals.subscriptions",
+        "source_ref": "price changed, missed, stopped, new, duplicate or a check-in due",
+        "observed_at": "2026-12-25T20:00:00+00:00"
+      }
+    ],
+    "actions": [
+      {
+        "kind": "open",
+        "label": "See my subscriptions",
+        "route": "subscriptions",
+        "params": null,
+        "reply": null
+      }
+    ],
+    "card": {
+      "type": "subscriptions",
+      "data": {
+        "as_of": "2026-12-26",
+        "totals": {
+          "count": 6,
+          "monthly": "1815.00",
+          "yearly": "21780.00"
+        },
+        "subscriptions": [
+          {
+            "id": "89cf968e-d634-58f9-8c99-5653c54c8a9d",
+            "merchant": "cult.fit",
+            "category": "fitness",
+            "amount": "1499.00",
+            "cadence": "monthly",
+            "cadence_confirmed": true,
+            "status": "stopped",
+            "new": false,
+            "next_expected": "2026-10-03",
+            "yearly_cost": "17988.00",
+            "price_change": null,
+            "check_in": null,
+            "duplicate_of": []
+          },
+          {
+            "id": "c4d3eac4-e750-52cc-ba0d-c47fcd75a050",
+            "merchant": "Demo Streaming (synthetic)",
+            "category": "video",
+            "amount": "649.00",
+            "cadence": "monthly",
+            "cadence_confirmed": true,
+            "status": "active",
+            "new": false,
+            "next_expected": "2026-12-20",
+            "yearly_cost": "7788.00",
+            "price_change": null,
+            "check_in": null,
+            "duplicate_of": []
+          },
+          {
+            "id": "509f2b27-9427-50be-8589-15311cfc37b8",
+            "merchant": "Netflix",
+            "category": "video",
+            "amount": "649.00",
+            "cadence": "monthly",
+            "cadence_confirmed": true,
+            "status": "marked_unused",
+            "new": false,
+            "next_expected": "2027-01-20",
+            "yearly_cost": "7788.00",
+            "price_change": null,
+            "check_in": null,
+            "duplicate_of": []
+          },
+          {
+            "id": "9673e6ab-dc02-5c74-847a-496af31e5a34",
+            "merchant": "Audible",
+            "category": "books",
+            "amount": "199.00",
+            "cadence": "monthly",
+            "cadence_confirmed": false,
+            "status": "active",
+            "new": true,
+            "next_expected": "2027-01-02",
+            "yearly_cost": "2388.00",
+            "price_change": null,
+            "check_in": null,
+            "duplicate_of": []
+          },
+          {
+            "id": "f59dbf09-998c-515e-91a2-cdc772bd065f",
+            "merchant": "Epaper Subscription",
+            "category": "other",
+            "amount": "149.00",
+            "cadence": "monthly",
+            "cadence_confirmed": true,
+            "status": "missed",
+            "new": false,
+            "next_expected": "2026-12-09",
+            "yearly_cost": "1788.00",
+            "price_change": null,
+            "check_in": null,
+            "duplicate_of": []
+          },
+          {
+            "id": "4e6e4827-2a07-5f82-8ece-88a2f2268ed8",
+            "merchant": "Spotify",
+            "category": "music",
+            "amount": "139.00",
+            "cadence": "monthly",
+            "cadence_confirmed": true,
+            "status": "price_changed",
+            "new": false,
+            "next_expected": "2027-01-12",
+            "yearly_cost": "1668.00",
+            "price_change": {
+              "from": "119.00",
+              "to": "139.00",
+              "extra": "20.00"
+            },
+            "check_in": null,
+            "duplicate_of": [
+              "25551f1a-5a2b-59f1-9228-863d68003ba2"
+            ]
+          },
+          {
+            "id": "64ca0919-00e3-576b-8a7c-3336c49f013a",
+            "merchant": "Google One",
+            "category": "cloud",
+            "amount": "130.00",
+            "cadence": "monthly",
+            "cadence_confirmed": true,
+            "status": "active",
+            "new": false,
+            "next_expected": "2027-01-24",
+            "yearly_cost": "1560.00",
+            "price_change": null,
+            "check_in": {
+              "key": "3m",
+              "reason": "3_months",
+              "due_on": "2026-12-24"
+            },
+            "duplicate_of": []
+          },
+          {
+            "id": "25551f1a-5a2b-59f1-9228-863d68003ba2",
+            "merchant": "JioSaavn",
+            "category": "music",
+            "amount": "99.00",
+            "cadence": "monthly",
+            "cadence_confirmed": true,
+            "status": "active",
+            "new": false,
+            "next_expected": "2027-01-05",
+            "yearly_cost": "1188.00",
+            "price_change": null,
+            "check_in": null,
+            "duplicate_of": [
+              "4e6e4827-2a07-5f82-8ece-88a2f2268ed8"
+            ]
+          }
+        ],
+        "duplicates": [
+          {
+            "kind": "music",
+            "ids": [
+              "4e6e4827-2a07-5f82-8ece-88a2f2268ed8",
+              "25551f1a-5a2b-59f1-9228-863d68003ba2"
+            ],
+            "merchants": [
+              "Spotify",
+              "JioSaavn"
+            ],
+            "yearly": "2856.00"
+          }
+        ]
+      }
+    }
+  }
+}

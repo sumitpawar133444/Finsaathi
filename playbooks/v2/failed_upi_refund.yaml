@@ -1,0 +1,15 @@
+# Money owed back after a failed payment (spec §6.14, §7). The v1 failed_upi_refund journey (playbooks/) keeps
+# working unchanged; this is its 2.0 counterpart, driven by config/rules/rbi_tat.yaml.
+playbook: failed_upi_refund
+version: 2
+title: Failed payment, money owed back
+triggers: ["signal:money_owed", "intent:failed_payment"]
+intent_keywords: [refund, failed payment, paise kat gaye, money debited, not credited, "रिफंड"]
+acting_for: forbidden
+context:
+  - paytm.fetch_order_list
+rules: [rbi_tat]
+options: [raise_dispute]
+actions:
+  - paytm.raise_dispute
+exit: reversal credited

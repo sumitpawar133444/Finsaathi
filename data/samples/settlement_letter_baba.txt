@@ -1,0 +1,17 @@
+SYNTHETIC SAMPLE: invented insurer, people and numbers for the Saathi demo.
+
+Suraksha Health Insurance (synthetic)
+Claim Settlement Letter
+
+Date: 21 Dec 2026
+Claim No: SYN-CLM-2026-0001
+Policy No: XXXX-XX-7781
+Insured person: Vasant Deshmukh
+Hospital: Demo Multispeciality Hospital, Pune (synthetic)
+
+Final bill amount: Rs 1,72,000
+Amount approved: Rs 1,54,000
+Amount deducted: Rs 18,000
+Reason: The room category occupied was higher than the eligible room rent limit, so associated expenses were reduced proportionately as per Clause 4.2 of the policy.
+
+If you are not satisfied with this settlement, you may write to our Grievance Redressal Officer.

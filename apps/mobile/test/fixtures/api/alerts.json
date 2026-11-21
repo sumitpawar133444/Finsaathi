@@ -1,0 +1,916 @@
+[
+  {
+    "id": "d7c3bdc0-0707-47e2-aa91-02b22625370d",
+    "type": "emi_bounce",
+    "severity": "high",
+    "title": "EMI on 5th may bounce — move ₹4,400 from savings?",
+    "body": "Your ₹14,200 EMI to DEMO HOME FINANCE LTD (synthetic) is due on the 5th. We expect ₹9,800 in your salary account that day. Your salary usually arrives on the 7th.",
+    "status": "new",
+    "due_at": "2026-12-05T03:30:00Z",
+    "created_at": "2026-12-02T14:00:00Z",
+    "updated_at": "2026-12-02T14:00:00Z",
+    "data": {
+      "due_date": "2026-12-05",
+      "lead_days": 3,
+      "emi_amount": "14200.00",
+      "projected_balance": "9800.00",
+      "shortfall": "4400.00",
+      "account_id": "b2a319bb-29c9-4bf4-9a16-8284729269ce",
+      "suggestions": [
+        {
+          "kind": "move_funds",
+          "text": "Move ₹4,400 from savings",
+          "amount": "4400.00",
+          "from": "savings"
+        },
+        {
+          "kind": "request_due_date_change",
+          "text": "Ask the lender to move the due date after your salary (usually the 7th)",
+          "amount": null,
+          "from": null
+        },
+        {
+          "kind": "pay_partial_in_advance",
+          "text": "Pay part of the EMI in advance",
+          "amount": null,
+          "from": null
+        }
+      ],
+      "facts": [
+        {
+          "key": "starting_balance",
+          "label": "Balance",
+          "value": "11000.00",
+          "source": "aa:mock",
+          "source_ref": "fi_snapshot:0a1134fa-3406-4251-989f-2e2333aadf95",
+          "observed_at": "2026-12-02T13:30:00+00:00"
+        },
+        {
+          "key": "emi_amount",
+          "label": "EMI",
+          "value": "14200.00",
+          "source": "aa:mock",
+          "source_ref": "fi_snapshot:0a1134fa-3406-4251-989f-2e2333aadf95#SYN-HOME_LOAN_EMI-20261105",
+          "observed_at": "2026-12-02T13:30:00+00:00"
+        },
+        {
+          "key": "emi_due_date",
+          "label": "EMI due",
+          "value": "2026-12-05",
+          "source": "core.signals.cashflow_forecast",
+          "source_ref": "recurring stream 2facfa9b-a71b-5ff3-95a0-00bc745e5498: usually the 5th",
+          "observed_at": "2026-12-02T13:30:00+00:00"
+        },
+        {
+          "key": "daily_spend",
+          "label": "Usual daily spend",
+          "value": "400.00",
+          "source": "core.signals.cashflow_forecast",
+          "source_ref": "median daily non-recurring debits 2026-09-04..2026-12-02",
+          "observed_at": "2026-12-02T13:30:00+00:00"
+        },
+        {
+          "key": "projected_balance",
+          "label": "Expected balance on the due date",
+          "value": "9800.00",
+          "source": "core.signals.cashflow_forecast",
+          "source_ref": "balance - daily spend x days + expected credits - expected debits",
+          "observed_at": "2026-12-02T13:30:00+00:00"
+        },
+        {
+          "key": "buffer",
+          "label": "Buffer",
+          "value": "0",
+          "source": "config/rules/emi_predictor.yaml",
+          "source_ref": "buffer",
+          "observed_at": "2026-12-02T13:30:00+00:00"
+        },
+        {
+          "key": "shortfall",
+          "label": "Shortfall",
+          "value": "4400.00",
+          "source": "core.signals.cashflow_forecast",
+          "source_ref": "EMI + buffer - expected balance",
+          "observed_at": "2026-12-02T13:30:00+00:00"
+        },
+        {
+          "key": "salary_usual_day",
+          "label": "Salary usually on",
+          "value": 7,
+          "source": "aa:mock",
+          "source_ref": "fi_snapshot:0a1134fa-3406-4251-989f-2e2333aadf95#SYN-SALARY-20261107",
+          "observed_at": "2026-12-02T13:30:00+00:00"
+        },
+        {
+          "key": "move_from_balance",
+          "label": "Balance available to move",
+          "value": "60000.00",
+          "source": "aa:mock",
+          "source_ref": "fi_snapshot:0b1d9dd7-a5b8-4a28-8e96-1e13eda3c83e",
+          "observed_at": "2026-12-02T13:30:00+00:00"
+        }
+      ]
+    }
+  },
+  {
+    "id": "53a56de3-10f3-4e92-b154-272af46b6dbe",
+    "type": "coverage_gap",
+    "severity": "medium",
+    "title": "Baba's policy: room-rent cap — consider a top-up",
+    "body": "Room rent is capped at ₹3,000 a day; a typical room in Pune costs ₹5,000, so a claim can be cut in the same ratio.",
+    "status": "new",
+    "due_at": null,
+    "created_at": "2026-12-02T14:00:00Z",
+    "updated_at": "2026-12-02T14:00:00Z",
+    "data": {
+      "policy_id": "c36d172e-2973-49f4-a75b-92b4b71de347",
+      "owner": "Baba",
+      "city": "Pune",
+      "flags": [
+        {
+          "code": "room_rent_cap",
+          "label": "room-rent cap",
+          "detail": "Room rent is capped at ₹3,000 a day; a typical room in Pune costs ₹5,000, so a claim can be cut in the same ratio.",
+          "clause_ref": "4.2",
+          "clause_text": "Room rent: room, boarding and nursing charges are payable up to 1% of the sum insured per day. If the insured person occupies a room category above this limit, all associated medical expenses are payable in the proportion that the eligible room rent bears to the actual room rent, except where the higher category was not chosen by the insured person.",
+          "values": {
+            "cap_per_day": "3000.00",
+            "median_room_rent_per_day": "5000"
+          }
+        }
+      ],
+      "facts": [
+        {
+          "key": "sum_insured",
+          "label": "Sum insured",
+          "value": "300000.00",
+          "text": "₹3,00,000",
+          "source": "vault_upload",
+          "source_ref": "vault:baba_policy_schedule",
+          "observed_at": "2026-11-20T12:35:00+00:00"
+        },
+        {
+          "key": "renewal_date",
+          "label": "Renews on",
+          "value": "2027-03-15",
+          "source": "vault_upload",
+          "source_ref": "vault:baba_policy_schedule",
+          "observed_at": "2026-11-20T12:35:00+00:00"
+        }
+      ]
+    }
+  },
+  {
+    "id": "1672ad87-f17d-4de9-960f-38459b8ebea4",
+    "type": "bill_shock",
+    "severity": "medium",
+    "title": "Credit card bill of ₹38,000 is 1.6× your usual ₹24,000",
+    "body": "You paid ₹38,000 to Demo Card Services (synthetic) on 18 Nov 2026, ₹14,000 more than the usual ₹24,000 (the median of your last 3 bills).",
+    "status": "new",
+    "due_at": null,
+    "created_at": "2026-12-02T14:00:00Z",
+    "updated_at": "2026-12-02T14:00:00Z",
+    "data": {
+      "payee": "Demo Card Services (synthetic)",
+      "category": "credit_card",
+      "latest": "38000.00",
+      "usual": "24000.00",
+      "extra": "14000.00",
+      "ratio": "1.58",
+      "suggestions": [
+        {
+          "kind": "suggestion",
+          "text": "Ask your card issuer to convert the extra ₹14,000 into EMIs (split payment) instead of paying it at once"
+        },
+        {
+          "kind": "suggestion",
+          "text": "Set up an autopay plan for the card so next month's bill is paid on time"
+        }
+      ],
+      "facts": [
+        {
+          "key": "latest_bill",
+          "label": "Paid on 18 Nov 2026",
+          "value": "38000.00",
+          "date": "2026-11-18",
+          "source": "aa:mock",
+          "source_ref": "fi_snapshot:0a1134fa-3406-4251-989f-2e2333aadf95#SYN-CARD_BILL-20261118",
+          "observed_at": "2026-12-02T13:30:00+00:00"
+        },
+        {
+          "key": "earlier_bill_1",
+          "label": "Paid on 18 Aug 2026",
+          "value": "24000.00",
+          "date": "2026-08-18",
+          "source": "aa:mock",
+          "source_ref": "fi_snapshot:0a1134fa-3406-4251-989f-2e2333aadf95#SYN-CARD_BILL-20260818",
+          "observed_at": "2026-12-02T13:30:00+00:00"
+        },
+        {
+          "key": "earlier_bill_2",
+          "label": "Paid on 18 Sep 2026",
+          "value": "24000.00",
+          "date": "2026-09-18",
+          "source": "aa:mock",
+          "source_ref": "fi_snapshot:0a1134fa-3406-4251-989f-2e2333aadf95#SYN-CARD_BILL-20260918",
+          "observed_at": "2026-12-02T13:30:00+00:00"
+        },
+        {
+          "key": "earlier_bill_3",
+          "label": "Paid on 18 Oct 2026",
+          "value": "26000.00",
+          "date": "2026-10-18",
+          "source": "aa:mock",
+          "source_ref": "fi_snapshot:0a1134fa-3406-4251-989f-2e2333aadf95#SYN-CARD_BILL-20261018",
+          "observed_at": "2026-12-02T13:30:00+00:00"
+        },
+        {
+          "key": "usual",
+          "label": "Usual bill",
+          "value": "24000.00",
+          "source_ref": "median of earlier bills",
+          "source": "core.signals.bill_shock",
+          "observed_at": "2026-12-02T13:30:00+00:00"
+        },
+        {
+          "key": "extra",
+          "label": "Above usual",
+          "value": "14000.00",
+          "source_ref": "latest - usual",
+          "source": "core.signals.bill_shock",
+          "observed_at": "2026-12-02T13:30:00+00:00"
+        }
+      ]
+    }
+  },
+  {
+    "id": "b814caae-7b40-4155-a573-00744a238519",
+    "type": "subscription_cancel_reminder",
+    "severity": "medium",
+    "title": "Cancel Netflix to save ₹7,788 a year",
+    "body": "You said you don't use Netflix. It costs ₹649 a month, ₹7,788 a year. Cancel it in the merchant's app or stop the mandate with your bank; this reminder goes once the charges stop.",
+    "status": "new",
+    "due_at": null,
+    "created_at": "2026-12-25T20:00:00Z",
+    "updated_at": "2026-12-25T20:00:00Z",
+    "data": {
+      "subscription_id": "509f2b27-9427-50be-8589-15311cfc37b8",
+      "merchant": "Netflix",
+      "status": "marked_unused",
+      "facts": [
+        {
+          "key": "amount",
+          "label": "Charged on 20 Dec 2026",
+          "value": "649.00",
+          "date": "2026-12-20",
+          "source": "sms",
+          "source_ref": "imports/6d36e645-2287-4c22-83e8-2fcde106d19c#sms=98",
+          "observed_at": "2026-12-25T20:00:00+00:00"
+        },
+        {
+          "key": "first_charge",
+          "label": "First charged on 20 Oct 2026",
+          "value": "649.00",
+          "date": "2026-10-20",
+          "source": "sms",
+          "source_ref": "imports/6d36e645-2287-4c22-83e8-2fcde106d19c#sms=35",
+          "observed_at": "2026-12-25T20:00:00+00:00"
+        },
+        {
+          "key": "usual_amount",
+          "label": "Usual charge",
+          "value": "649.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "median of the recurring charges",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "yearly_cost",
+          "label": "Cost a year",
+          "value": "7788.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "amount x 12 (monthly)",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "next_expected",
+          "label": "Next charge expected",
+          "value": "2027-01-20",
+          "source": "core.signals.subscriptions",
+          "source_ref": "last charge + monthly",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        }
+      ],
+      "yearly_cost": "7788.00",
+      "suggestions": [
+        {
+          "kind": "cancel",
+          "text": "Cancel it in the merchant's app, or stop the mandate with your bank",
+          "texts": {
+            "en": "Cancel it in the merchant's app, or stop the mandate with your bank",
+            "hi": "इसे मर्चेंट के ऐप में रद्द करें, या बैंक से मैंडेट बंद कराएँ",
+            "mr": "ते मर्चंटच्या ॲपमध्ये रद्द करा, किंवा बँकेकडून मँडेट बंद करा"
+          }
+        }
+      ],
+      "text": {
+        "en": {
+          "title": "Cancel Netflix to save ₹7,788 a year",
+          "body": "You said you don't use Netflix. It costs ₹649 a month, ₹7,788 a year. Cancel it in the merchant's app or stop the mandate with your bank; this reminder goes once the charges stop."
+        },
+        "hi": {
+          "title": "Netflix रद्द करें और साल में ₹7,788 बचाएँ",
+          "body": "आपने बताया कि आप Netflix इस्तेमाल नहीं करते। इसका ख़र्च हर महीने ₹649 है, साल में ₹7,788। इसे मर्चेंट के ऐप में रद्द करें या बैंक से मैंडेट बंद कराएँ; भुगतान रुकते ही यह रिमाइंडर हट जाएगा।"
+        },
+        "mr": {
+          "title": "Netflix रद्द करा आणि वर्षाला ₹7,788 वाचवा",
+          "body": "तुम्ही सांगितले की तुम्ही Netflix वापरत नाही. त्याचा खर्च दर महिन्याला ₹649 आहे, वर्षाला ₹7,788. ते मर्चंटच्या ॲपमध्ये रद्द करा किंवा बँकेकडून मँडेट बंद करा; पेमेंट थांबताच हा रिमाइंडर जाईल."
+        }
+      }
+    }
+  },
+  {
+    "id": "a813d2bc-14f5-4e73-a4f5-060cd4ba3df4",
+    "type": "subscription_check_in",
+    "severity": "low",
+    "title": "Still using Google One?",
+    "body": "You've paid Google One ₹130 a month since 24 Sep 2026: ₹1,560 a year. Bank data can't show whether you use it, so tell Saathi.",
+    "status": "new",
+    "due_at": null,
+    "created_at": "2026-12-25T20:00:00Z",
+    "updated_at": "2026-12-25T20:00:00Z",
+    "data": {
+      "subscription_id": "64ca0919-00e3-576b-8a7c-3336c49f013a",
+      "merchant": "Google One",
+      "status": "active",
+      "facts": [
+        {
+          "key": "amount",
+          "label": "Charged on 24 Dec 2026",
+          "value": "130.00",
+          "date": "2026-12-24",
+          "source": "sms",
+          "source_ref": "imports/6d36e645-2287-4c22-83e8-2fcde106d19c#sms=101",
+          "observed_at": "2026-12-25T20:00:00+00:00"
+        },
+        {
+          "key": "first_charge",
+          "label": "First charged on 24 Sep 2026",
+          "value": "130.00",
+          "date": "2026-09-24",
+          "source": "sms",
+          "source_ref": "imports/6d36e645-2287-4c22-83e8-2fcde106d19c#sms=19",
+          "observed_at": "2026-12-25T20:00:00+00:00"
+        },
+        {
+          "key": "usual_amount",
+          "label": "Usual charge",
+          "value": "130.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "median of the recurring charges",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "yearly_cost",
+          "label": "Cost a year",
+          "value": "1560.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "amount x 12 (monthly)",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "next_expected",
+          "label": "Next charge expected",
+          "value": "2027-01-24",
+          "source": "core.signals.subscriptions",
+          "source_ref": "last charge + monthly",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        }
+      ],
+      "check_in": "3_months",
+      "suggestions": [
+        {
+          "kind": "feedback",
+          "text": "I still use it",
+          "texts": {
+            "en": "I still use it",
+            "hi": "हाँ, मैं इसे इस्तेमाल करता हूँ",
+            "mr": "हो, मी हे वापरतो"
+          },
+          "answer": "using"
+        },
+        {
+          "kind": "feedback",
+          "text": "I don't use it: remind me to cancel",
+          "texts": {
+            "en": "I don't use it: remind me to cancel",
+            "hi": "मैं इसे इस्तेमाल नहीं करता: रद्द करने की याद दिलाएँ",
+            "mr": "मी हे वापरत नाही: रद्द करण्याची आठवण करा"
+          },
+          "answer": "not_using"
+        },
+        {
+          "kind": "feedback",
+          "text": "Stop alerts about it",
+          "texts": {
+            "en": "Stop alerts about it",
+            "hi": "इसके बारे में अलर्ट बंद करें",
+            "mr": "याबद्दलचे अलर्ट बंद करा"
+          },
+          "answer": "ignore"
+        }
+      ],
+      "text": {
+        "en": {
+          "title": "Still using Google One?",
+          "body": "You've paid Google One ₹130 a month since 24 Sep 2026: ₹1,560 a year. Bank data can't show whether you use it, so tell Saathi."
+        },
+        "hi": {
+          "title": "क्या आप अब भी Google One इस्तेमाल करते हैं?",
+          "body": "आप 24 सितंबर 2026 से Google One को हर महीने ₹130 दे रहे हैं: साल में ₹1,560। बैंक का डेटा यह नहीं बता सकता कि आप इसे इस्तेमाल करते हैं या नहीं, इसलिए Saathi को बताएँ।"
+        },
+        "mr": {
+          "title": "तुम्ही अजूनही Google One वापरता का?",
+          "body": "तुम्ही 24 सप्टेंबर 2026 पासून Google One ला दर महिन्याला ₹130 देत आहात: वर्षाला ₹1,560. तुम्ही ते वापरता का हे बँकेच्या डेटावरून कळत नाही, म्हणून Saathi ला सांगा."
+        }
+      }
+    }
+  },
+  {
+    "id": "ca48c701-9e0b-4e42-8f25-d7dfab499058",
+    "type": "subscription_duplicate",
+    "severity": "low",
+    "title": "You pay for 2 music subscriptions",
+    "body": "Spotify, JioSaavn together cost ₹2,856 a year. Do you need all of them?",
+    "status": "new",
+    "due_at": null,
+    "created_at": "2026-12-25T20:00:00Z",
+    "updated_at": "2026-12-25T20:00:00Z",
+    "data": {
+      "category": "music",
+      "subscription_ids": [
+        "25551f1a-5a2b-59f1-9228-863d68003ba2",
+        "4e6e4827-2a07-5f82-8ece-88a2f2268ed8"
+      ],
+      "merchants": [
+        "Spotify",
+        "JioSaavn"
+      ],
+      "facts": [
+        {
+          "key": "amount",
+          "label": "Charged on 12 Dec 2026",
+          "value": "139.00",
+          "date": "2026-12-12",
+          "source": "sms",
+          "source_ref": "imports/6d36e645-2287-4c22-83e8-2fcde106d19c#sms=94",
+          "observed_at": "2026-12-25T20:00:00+00:00"
+        },
+        {
+          "key": "yearly_cost",
+          "label": "Cost a year",
+          "value": "1668.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "amount x 12 (monthly)",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "amount",
+          "label": "Charged on 5 Dec 2026",
+          "value": "99.00",
+          "date": "2026-12-05",
+          "source": "sms",
+          "source_ref": "imports/6d36e645-2287-4c22-83e8-2fcde106d19c#sms=85",
+          "observed_at": "2026-12-25T20:00:00+00:00"
+        },
+        {
+          "key": "yearly_cost",
+          "label": "Cost a year",
+          "value": "1188.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "amount x 12 (monthly)",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "duplicate_yearly",
+          "label": "Together a year",
+          "value": "2856.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "sum of their yearly costs",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "duplicate_count",
+          "label": "Subscriptions of this kind",
+          "value": 2,
+          "source": "core.signals.subscriptions",
+          "source_ref": "count",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        }
+      ],
+      "text": {
+        "en": {
+          "title": "You pay for 2 music subscriptions",
+          "body": "Spotify, JioSaavn together cost ₹2,856 a year. Do you need all of them?"
+        },
+        "hi": {
+          "title": "आप 2 म्यूज़िक सब्सक्रिप्शन के पैसे दे रहे हैं",
+          "body": "Spotify, JioSaavn मिलाकर साल में ₹2,856 के हैं। क्या आपको सभी चाहिए?"
+        },
+        "mr": {
+          "title": "तुम्ही 2 संगीत सबस्क्रिप्शनचे पैसे देत आहात",
+          "body": "Spotify, JioSaavn मिळून वर्षाला ₹2,856 होतात. तुम्हाला सगळी हवी आहेत का?"
+        }
+      }
+    }
+  },
+  {
+    "id": "8db796e7-1974-4573-b4c2-1b35df7fda1c",
+    "type": "subscription_missed",
+    "severity": "low",
+    "title": "Epaper Subscription didn't charge around 9 Dec 2026",
+    "body": "Your ₹149 Epaper Subscription payment was expected around 9 Dec 2026 and hasn't come. If you cancelled it, there's nothing to do; if not, check its payment method.",
+    "status": "new",
+    "due_at": null,
+    "created_at": "2026-12-25T20:00:00Z",
+    "updated_at": "2026-12-25T20:00:00Z",
+    "data": {
+      "subscription_id": "f59dbf09-998c-515e-91a2-cdc772bd065f",
+      "merchant": "Epaper Subscription",
+      "status": "missed",
+      "facts": [
+        {
+          "key": "amount",
+          "label": "Charged on 9 Nov 2026",
+          "value": "149.00",
+          "date": "2026-11-09",
+          "source": "sms",
+          "source_ref": "imports/6d36e645-2287-4c22-83e8-2fcde106d19c#sms=49",
+          "observed_at": "2026-12-25T20:00:00+00:00"
+        },
+        {
+          "key": "first_charge",
+          "label": "First charged on 9 Jul 2026",
+          "value": "149.00",
+          "date": "2026-07-09",
+          "source": "sms",
+          "source_ref": "imports/6d36e645-2287-4c22-83e8-2fcde106d19c#sms=5",
+          "observed_at": "2026-12-25T20:00:00+00:00"
+        },
+        {
+          "key": "usual_amount",
+          "label": "Usual charge",
+          "value": "149.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "median of the recurring charges",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "yearly_cost",
+          "label": "Cost a year",
+          "value": "1788.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "amount x 12 (monthly)",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "next_expected",
+          "label": "Next charge expected",
+          "value": "2026-12-09",
+          "source": "core.signals.subscriptions",
+          "source_ref": "last charge + monthly",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "missed_charges",
+          "label": "Expected charges that didn't come",
+          "value": 1,
+          "source": "core.signals.subscriptions",
+          "source_ref": "expected dates + grace days (config/rules/subscriptions.yaml) passed",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        }
+      ],
+      "expected_on": "2026-12-09",
+      "text": {
+        "en": {
+          "title": "Epaper Subscription didn't charge around 9 Dec 2026",
+          "body": "Your ₹149 Epaper Subscription payment was expected around 9 Dec 2026 and hasn't come. If you cancelled it, there's nothing to do; if not, check its payment method."
+        },
+        "hi": {
+          "title": "Epaper Subscription का भुगतान 9 दिसंबर 2026 के आसपास नहीं कटा",
+          "body": "आपका ₹149 का Epaper Subscription भुगतान 9 दिसंबर 2026 के आसपास आना था, पर नहीं आया। अगर आपने इसे बंद किया है तो कुछ करने की ज़रूरत नहीं; नहीं तो भुगतान का तरीका जाँच लें।"
+        },
+        "mr": {
+          "title": "Epaper Subscription चे पैसे 9 डिसेंबर 2026 च्या सुमारास कापले गेले नाहीत",
+          "body": "तुमचे ₹149 चे Epaper Subscription पेमेंट 9 डिसेंबर 2026 च्या सुमारास अपेक्षित होते, पण आले नाही. तुम्ही ते बंद केले असेल तर काही करायची गरज नाही; नसेल तर पेमेंटची पद्धत तपासा."
+        }
+      }
+    }
+  },
+  {
+    "id": "93adb4da-48da-4fe3-8f6c-c83e07853024",
+    "type": "subscription_new",
+    "severity": "low",
+    "title": "New subscription: Audible, ₹199",
+    "body": "Audible first charged you ₹199 on 2 Dec 2026. If you didn't sign up for it, cancel it.",
+    "status": "new",
+    "due_at": null,
+    "created_at": "2026-12-25T20:00:00Z",
+    "updated_at": "2026-12-25T20:00:00Z",
+    "data": {
+      "subscription_id": "9673e6ab-dc02-5c74-847a-496af31e5a34",
+      "merchant": "Audible",
+      "status": "active",
+      "facts": [
+        {
+          "key": "amount",
+          "label": "Charged on 2 Dec 2026",
+          "value": "199.00",
+          "date": "2026-12-02",
+          "source": "sms",
+          "source_ref": "imports/6d36e645-2287-4c22-83e8-2fcde106d19c#sms=80",
+          "observed_at": "2026-12-25T20:00:00+00:00"
+        },
+        {
+          "key": "yearly_cost",
+          "label": "Cost a year",
+          "value": "2388.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "amount x 12 (monthly)",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "next_expected",
+          "label": "Next charge expected",
+          "value": "2027-01-02",
+          "source": "core.signals.subscriptions",
+          "source_ref": "last charge + monthly",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        }
+      ],
+      "suggestions": [
+        {
+          "kind": "feedback",
+          "text": "I still use it",
+          "texts": {
+            "en": "I still use it",
+            "hi": "हाँ, मैं इसे इस्तेमाल करता हूँ",
+            "mr": "हो, मी हे वापरतो"
+          },
+          "answer": "using"
+        },
+        {
+          "kind": "feedback",
+          "text": "I don't use it: remind me to cancel",
+          "texts": {
+            "en": "I don't use it: remind me to cancel",
+            "hi": "मैं इसे इस्तेमाल नहीं करता: रद्द करने की याद दिलाएँ",
+            "mr": "मी हे वापरत नाही: रद्द करण्याची आठवण करा"
+          },
+          "answer": "not_using"
+        },
+        {
+          "kind": "feedback",
+          "text": "Stop alerts about it",
+          "texts": {
+            "en": "Stop alerts about it",
+            "hi": "इसके बारे में अलर्ट बंद करें",
+            "mr": "याबद्दलचे अलर्ट बंद करा"
+          },
+          "answer": "ignore"
+        }
+      ],
+      "text": {
+        "en": {
+          "title": "New subscription: Audible, ₹199",
+          "body": "Audible first charged you ₹199 on 2 Dec 2026. If you didn't sign up for it, cancel it."
+        },
+        "hi": {
+          "title": "नया सब्सक्रिप्शन: Audible, ₹199",
+          "body": "Audible ने पहली बार 2 दिसंबर 2026 को ₹199 काटे। अगर आपने इसके लिए साइन अप नहीं किया, तो इसे रद्द करें।"
+        },
+        "mr": {
+          "title": "नवीन सबस्क्रिप्शन: Audible, ₹199",
+          "body": "Audible ने पहिल्यांदा 2 डिसेंबर 2026 रोजी ₹199 कापले. तुम्ही यासाठी साइन अप केले नसेल तर ते रद्द करा."
+        }
+      }
+    }
+  },
+  {
+    "id": "7968da3c-b0d8-4c3d-88e9-690c9e69515c",
+    "type": "subscription_price_change",
+    "severity": "medium",
+    "title": "Spotify went up from ₹119 to ₹139",
+    "body": "Spotify charged ₹139 on 12 Dec 2026, ₹20 more than the usual ₹119. That is ₹240 more a year.",
+    "status": "new",
+    "due_at": null,
+    "created_at": "2026-12-25T20:00:00Z",
+    "updated_at": "2026-12-25T20:00:00Z",
+    "data": {
+      "subscription_id": "4e6e4827-2a07-5f82-8ece-88a2f2268ed8",
+      "merchant": "Spotify",
+      "status": "price_changed",
+      "facts": [
+        {
+          "key": "amount",
+          "label": "Charged on 12 Dec 2026",
+          "value": "139.00",
+          "date": "2026-12-12",
+          "source": "sms",
+          "source_ref": "imports/6d36e645-2287-4c22-83e8-2fcde106d19c#sms=94",
+          "observed_at": "2026-12-25T20:00:00+00:00"
+        },
+        {
+          "key": "first_charge",
+          "label": "First charged on 12 Jun 2026",
+          "value": "119.00",
+          "date": "2026-06-12",
+          "source": "sms",
+          "source_ref": "imports/6d36e645-2287-4c22-83e8-2fcde106d19c#sms=2",
+          "observed_at": "2026-12-25T20:00:00+00:00"
+        },
+        {
+          "key": "usual_amount",
+          "label": "Usual charge",
+          "value": "119.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "median of the recurring charges",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "yearly_cost",
+          "label": "Cost a year",
+          "value": "1668.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "amount x 12 (monthly)",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "next_expected",
+          "label": "Next charge expected",
+          "value": "2027-01-12",
+          "source": "core.signals.subscriptions",
+          "source_ref": "last charge + monthly",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "price_from",
+          "label": "Price before",
+          "value": "119.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "median of the earlier charges",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "price_extra",
+          "label": "Price rise",
+          "value": "20.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "latest charge - price before",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "yearly_extra",
+          "label": "More a year",
+          "value": "240.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "price rise x 12 (monthly)",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        }
+      ],
+      "from": "119.00",
+      "to": "139.00",
+      "extra": "20.00",
+      "suggestions": [
+        {
+          "kind": "feedback",
+          "text": "I still use it",
+          "texts": {
+            "en": "I still use it",
+            "hi": "हाँ, मैं इसे इस्तेमाल करता हूँ",
+            "mr": "हो, मी हे वापरतो"
+          },
+          "answer": "using"
+        },
+        {
+          "kind": "feedback",
+          "text": "I don't use it: remind me to cancel",
+          "texts": {
+            "en": "I don't use it: remind me to cancel",
+            "hi": "मैं इसे इस्तेमाल नहीं करता: रद्द करने की याद दिलाएँ",
+            "mr": "मी हे वापरत नाही: रद्द करण्याची आठवण करा"
+          },
+          "answer": "not_using"
+        },
+        {
+          "kind": "feedback",
+          "text": "Stop alerts about it",
+          "texts": {
+            "en": "Stop alerts about it",
+            "hi": "इसके बारे में अलर्ट बंद करें",
+            "mr": "याबद्दलचे अलर्ट बंद करा"
+          },
+          "answer": "ignore"
+        }
+      ],
+      "text": {
+        "en": {
+          "title": "Spotify went up from ₹119 to ₹139",
+          "body": "Spotify charged ₹139 on 12 Dec 2026, ₹20 more than the usual ₹119. That is ₹240 more a year."
+        },
+        "hi": {
+          "title": "Spotify की क़ीमत ₹119 से बढ़कर ₹139 हो गई",
+          "body": "Spotify ने 12 दिसंबर 2026 को ₹139 काटे, सामान्य ₹119 से ₹20 ज़्यादा। यानी साल में ₹240 ज़्यादा।"
+        },
+        "mr": {
+          "title": "Spotify ची किंमत ₹119 वरून ₹139 झाली",
+          "body": "Spotify ने 12 डिसेंबर 2026 रोजी ₹139 कापले, नेहमीच्या ₹119 पेक्षा ₹20 जास्त. म्हणजे वर्षाला ₹240 जास्त."
+        }
+      }
+    }
+  },
+  {
+    "id": "be11240c-e8a9-465f-87f0-a0c4c0f3b11f",
+    "type": "subscription_stopped",
+    "severity": "low",
+    "title": "cult.fit seems to have stopped",
+    "body": "No cult.fit charge since 3 Sep 2026: 3 expected payments of ₹1,499 didn't come. Saathi has left it out of your totals.",
+    "status": "new",
+    "due_at": null,
+    "created_at": "2026-12-25T20:00:00Z",
+    "updated_at": "2026-12-25T20:00:00Z",
+    "data": {
+      "subscription_id": "89cf968e-d634-58f9-8c99-5653c54c8a9d",
+      "merchant": "cult.fit",
+      "status": "stopped",
+      "facts": [
+        {
+          "key": "amount",
+          "label": "Charged on 3 Sep 2026",
+          "value": "1499.00",
+          "date": "2026-09-03",
+          "source": "sms",
+          "source_ref": "imports/6d36e645-2287-4c22-83e8-2fcde106d19c#sms=13",
+          "observed_at": "2026-12-25T20:00:00+00:00"
+        },
+        {
+          "key": "first_charge",
+          "label": "First charged on 3 Jun 2026",
+          "value": "1499.00",
+          "date": "2026-06-03",
+          "source": "sms",
+          "source_ref": "imports/6d36e645-2287-4c22-83e8-2fcde106d19c#sms=1",
+          "observed_at": "2026-12-25T20:00:00+00:00"
+        },
+        {
+          "key": "usual_amount",
+          "label": "Usual charge",
+          "value": "1499.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "median of the recurring charges",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "yearly_cost",
+          "label": "Cost a year",
+          "value": "17988.00",
+          "source": "core.signals.subscriptions",
+          "source_ref": "amount x 12 (monthly)",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "next_expected",
+          "label": "Next charge expected",
+          "value": "2026-10-03",
+          "source": "core.signals.subscriptions",
+          "source_ref": "last charge + monthly",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        },
+        {
+          "key": "missed_charges",
+          "label": "Expected charges that didn't come",
+          "value": 3,
+          "source": "core.signals.subscriptions",
+          "source_ref": "expected dates + grace days (config/rules/subscriptions.yaml) passed",
+          "observed_at": "2026-12-26T00:00:00+05:30"
+        }
+      ],
+      "last_seen": "2026-09-03",
+      "missed_charges": 3,
+      "text": {
+        "en": {
+          "title": "cult.fit seems to have stopped",
+          "body": "No cult.fit charge since 3 Sep 2026: 3 expected payments of ₹1,499 didn't come. Saathi has left it out of your totals."
+        },
+        "hi": {
+          "title": "cult.fit बंद हो गया लगता है",
+          "body": "3 सितंबर 2026 के बाद cult.fit का कोई भुगतान नहीं: ₹1,499 के 3 अपेक्षित भुगतान नहीं आए। Saathi ने इसे आपके कुल से हटा दिया है।"
+        },
+        "mr": {
+          "title": "cult.fit बंद झाले असे दिसते",
+          "body": "3 सप्टेंबर 2026 नंतर cult.fit चे एकही पेमेंट नाही: ₹1,499 ची 3 अपेक्षित पेमेंट्स आली नाहीत. Saathi ने ते तुमच्या एकूण रकमेतून वगळले आहे."
+        }
+      }
+    }
+  }
+]

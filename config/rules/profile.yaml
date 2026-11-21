@@ -1,0 +1,52 @@
+# The living financial profile (FinSaathi Coach C6, docs/COACH_BUILD_PLAN.md). Read by core/signals/profile.py and
+# core/profile/service.py. Amounts come only from account data the user consented to (the insights or what-if
+# consent, and statement uploads whose own consent lists that purpose) and from the user's own edits.
+source: >-
+  FinSaathi product policy for the coach profile (docs/COACH_BUILD_PLAN.md C6 and §6): the 3-month average matches
+  insights (config/rules/insights.yaml average_months); the 6-month emergency-fund default is the upper end of the
+  common 3-to-6-month guideline already used in insights.yaml; snapshots are kept 24 months (build plan §6, "Living
+  model data"). Internal policy, not regulatory numbers.
+last_verified: "2026-11-21"
+
+# Variable spending is averaged over this many whole calendar months before the current month.
+average_months: 3
+# Recurring debits in these categories are not fixed costs: transfers to yourself and investments are not spending
+# (as insights), and a credit-card bill pays for variable spending, so it stays in variable spending.
+fixed_excluded_categories: [transfer, investment, credit_card]
+# Essential monthly spend (the emergency fund's yardstick): fixed costs and variable spending in these categories.
+essential_categories: [rent, emi, utilities, groceries, health, insurance, family, transport, education]
+
+emergency_fund:
+  # Months of essential spend to hold, unless the user sets their own target.
+  target_months_default: 6
+  target_months_min: 1
+  target_months_max: 24
+
+overrides:
+  # The largest monthly income or rent the user can enter, in rupees.
+  max_amount: 100000000
+
+snapshots:
+  # Snapshots older than this many months are deleted.
+  keep_months: 24
+
+history:
+  # A change between snapshots is worth a line when it is at least this many rupees (or months, for the fund).
+  min_amount_change: 500
+  min_months_change: "0.1"
+  figures:
+    income: { en: "Income", hi: "आमदनी", mr: "उत्पन्न" }
+    fixed_costs: { en: "Fixed costs", hi: "तय खर्च", mr: "ठरलेले खर्च" }
+    variable_spending: { en: "Variable spending", hi: "बदलता खर्च", mr: "बदलता खर्च" }
+    emergency_fund_months: { en: "Emergency fund", hi: "इमरजेंसी फंड", mr: "आपत्कालीन निधी" }
+    net_worth: { en: "Net worth", hi: "नेट वर्थ", mr: "नेट वर्थ" }
+  months_unit: { en: "months", hi: "महीने", mr: "महिने" }
+  text:
+    up:
+      en: "{figure} up {amount} since {month}{why}"
+      hi: "{month} से {figure} {amount} बढ़ा{why}"
+      mr: "{month} पासून {figure} {amount} ने वाढले{why}"
+    down:
+      en: "{figure} down {amount} since {month}{why}"
+      hi: "{month} से {figure} {amount} घटा{why}"
+      mr: "{month} पासून {figure} {amount} ने कमी झाले{why}"

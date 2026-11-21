@@ -1,0 +1,14 @@
+# Money-owed tracker (spec §6.14): which RBI rule applies to which kind of failure, and how a reversal shows up in
+# bank data. TAT values themselves live in rbi_tat.yaml.
+source: Saathi 2.0 spec §6.14 (internal mapping onto the RBI TAT annex)
+last_verified: "2026-11-07"
+
+rules_by_kind:
+  failed_upi_p2p: upi_p2p_debited_not_credited
+  failed_upi_merchant: upi_merchant_debited_not_confirmed
+  refund: card_online_debited_not_confirmed
+  # claim_payout: insurer timelines, not RBI; no compensation is computed for it.
+# Paytm order statuses that mean "debited but the payee did not get it".
+failed_statuses: [debited_not_confirmed, debited_not_credited]
+# A credit of the same amount on or after the debit whose narration matches one of these closes the item.
+reversal_narration_patterns: ['\bREV(ERSAL)?\b', '\bREFUND\b', '\bRETURN(ED)?\b']
