@@ -8,6 +8,24 @@ This is the **demo deployment** of FinSaathi 2.0:
   Render), so the HttpOnly refresh cookie stays first-party and no CORS is needed. The live case timeline is a
   WebSocket, which Vercel rewrites can't carry, so the website connects straight to Render for it.
 
+## Current deployment
+
+| Part | URL | Notes |
+| --- | --- | --- |
+| API (Render) | `https://finsaathi-9sh6.onrender.com` | Health: `/health`. API docs: `/docs`. |
+| Website (Vercel) | `https://finsaathi-eight.vercel.app` | Calls the API through `/api`. |
+
+These settings must match it:
+
+- **Render (finsaathi-api > Environment):** `SAATHI_API_PUBLIC_URL=https://finsaathi-9sh6.onrender.com` and
+  `SAATHI_WEB_ORIGINS=https://finsaathi-eight.vercel.app`.
+- **Vercel (Settings > Environment Variables):** `VITE_SAATHI_API_ORIGIN=https://finsaathi-9sh6.onrender.com`,
+  `VITE_SITE_URL=https://finsaathi-eight.vercel.app` and `VITE_SAATHI_DEMO_TOOLS=true`. Redeploy after changing them.
+- **`apps/website/vercel.json`:** the `/api` rewrite and the CSP `connect-src` point at
+  `https://finsaathi-9sh6.onrender.com` and `wss://finsaathi-9sh6.onrender.com`.
+
+The rest of this guide explains how to set up a deployment like this one from scratch.
+
 The root `Dockerfile` and the root `vercel.json` belong to the v1 app (see "Deploy to Vercel (v1)" in the README). Don't
 use them for 2.0.
 
@@ -24,8 +42,8 @@ Account Aggregator, bureau and speech providers. See [Limitations](#limitations)
    Singapore. `SAATHI_JWT_SECRET` and `MOCK_AA_WEBHOOK_SECRET` are generated for you.
 3. Render then asks for each `sync: false` variable. Fill them in from the [table below](#environment-variables).
    Render asks only once, when the Blueprint is first created. Change them later under **finsaathi-api > Environment**.
-4. After the first deploy, open the service and copy its URL, e.g. `https://finsaathi-api.onrender.com`. If it isn't
-   exactly that, set `SAATHI_API_PUBLIC_URL` to the real URL and update the website (step 2 below).
+4. After the first deploy, open the service and copy its URL (Render adds a random suffix; the current one is
+   `https://finsaathi-9sh6.onrender.com`). Set `SAATHI_API_PUBLIC_URL` to it and update the website (step 2 below).
 
 ### Option B: by hand
 
@@ -67,8 +85,8 @@ Account Aggregator, bureau and speech providers. See [Limitations](#limitations)
 | `MOCK_AA_WEBHOOK_SECRET` | long random string | Blueprint generates it. |
 | `SPEECH_PROVIDER` | `sarvam` | Needs `SARVAM_API_KEY`, or the API refuses to start. Use `mock` for a demo without voice. |
 | `SARVAM_API_KEY` | your Sarvam AI key | Required while `SPEECH_PROVIDER=sarvam`. |
-| `SAATHI_API_PUBLIC_URL` | `https://finsaathi-api.onrender.com` | The Render URL. The mock AA builds consent-screen links and its webhook target from it. |
-| `SAATHI_WEB_ORIGINS` | `https://<your-project>.vercel.app` | Website origins, comma separated, no trailing slash. The AA may only send the browser back to these. |
+| `SAATHI_API_PUBLIC_URL` | `https://finsaathi-9sh6.onrender.com` | The Render URL. The mock AA builds consent-screen links and its webhook target from it. |
+| `SAATHI_WEB_ORIGINS` | `https://finsaathi-eight.vercel.app` | Website origins, comma separated, no trailing slash. The AA may only send the browser back to these. |
 | `SAATHI_ENCRYPTION_KEYS` | `k1:<base64 key>` | Recommended. Empty uses the public dev key (synthetic data only). |
 | `SAATHI_ENCRYPTION_ACTIVE_KEY` | `k1` | The key ID that encrypts. |
 | `SAATHI_BLIND_INDEX_KEY` | `<base64 key>` | Recommended. Don't change it once data exists: phone lookups break. |
@@ -108,7 +126,7 @@ The error message shows the scheme and host but never the password.
 
 ## 2. Website on Vercel
 
-1. In `apps/website/vercel.json`, replace `https://finsaathi-api.onrender.com` with your Render URL if it differs. It
+1. In `apps/website/vercel.json`, replace `finsaathi-9sh6.onrender.com` with your Render host if it differs. It
    appears three times: in the `/api` rewrite and twice in the CSP `connect-src`. Vercel rewrites can't read
    environment variables, so the origin is written in the file. Commit and push.
 2. In Vercel, choose **Add New > Project** and import the repository. Then set:
@@ -123,8 +141,8 @@ The error message shows the scheme and host but never the password.
    | Variable | Value |
    | --- | --- |
    | `VITE_SAATHI_DEMO_TOOLS` | `true`: the seed and time-travel buttons the demo needs |
-   | `VITE_SITE_URL` | `https://<your-project>.vercel.app`: absolute Open Graph and canonical URLs, and the sitemap |
-   | `VITE_SAATHI_API_ORIGIN` | `https://finsaathi-api.onrender.com`: the live case timeline connects here directly (`wss://`) |
+   | `VITE_SITE_URL` | `https://finsaathi-eight.vercel.app`: absolute Open Graph and canonical URLs, and the sitemap |
+   | `VITE_SAATHI_API_ORIGIN` | `https://finsaathi-9sh6.onrender.com`: the live case timeline connects here directly (`wss://`) |
    | `VITE_SAATHI_HELPLINE` | Optional: shows the call button |
 
 4. Deploy. Then add the Vercel URL to `SAATHI_WEB_ORIGINS` on Render if it isn't there yet.
@@ -166,7 +184,7 @@ nginx (`apps/website/Dockerfile`). On Vercel that fails, and the case page stays
 From `apps/mobile`:
 
 ```bash
-flutter build apk --release --dart-define=SAATHI_API_URL=https://finsaathi-api.onrender.com --dart-define=SAATHI_DEMO_TOOLS=true
+flutter build apk --release --dart-define=SAATHI_API_URL=https://finsaathi-9sh6.onrender.com --dart-define=SAATHI_DEMO_TOOLS=true
 ```
 
 Add `--dart-define=SAATHI_CERT_PINS=<base64 sha256>` for a pinned build, or `--dart-define=SAATHI_HELPLINE=...`. The app
