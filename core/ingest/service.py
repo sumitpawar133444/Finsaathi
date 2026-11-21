@@ -530,12 +530,15 @@ def import_statement(
     profile: str | None = None,
     password: str | None = None,
     llm: RowLocator | None = None,
+    parsed: ParseResult | None = None,
 ) -> StatementImport:
-    """A CSV or PDF statement. `password` opens a protected PDF and is then forgotten (never stored or logged)."""
+    """A CSV or PDF statement. `password` opens a protected PDF and is then forgotten (never stored or logged).
+    `parsed` is `data` already parsed by `parse_upload`, so a caller can parse before it starts writing."""
     kind = check_upload(data)
-    # The row locator never sees the user's name or phone number (integrations/llm/guard.py).
-    with llm_scope(f"import:{user.id}", [user.name, user.phone]):
-        parsed = parse_upload(kind, data, profile=profile, password=password, llm=llm)
+    if parsed is None:
+        # The row locator never sees the user's name or phone number (integrations/llm/guard.py).
+        with llm_scope(f"import:{user.id}", [user.name, user.phone]):
+            parsed = parse_upload(kind, data, profile=profile, password=password, llm=llm)
     return _create(
         session,
         store,

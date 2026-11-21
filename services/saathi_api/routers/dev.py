@@ -3,7 +3,10 @@ Never mounted in production."""
 
 from __future__ import annotations
 
+import threading
 import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
@@ -20,6 +23,22 @@ from saathi_api.seed.priya import seed_priya
 from saathi_api.seed.rahul import seed_rahul
 
 router = APIRouter(prefix="/dev", tags=["dev"])
+
+# One seed at a time: two at once fight over SQLite's write lock and one fails, and a double click is common.
+_seeding = threading.Lock()
+
+
+@contextmanager
+def _one_seed_at_a_time() -> Iterator[None]:
+    if not _seeding.acquire(blocking=False):
+        raise HTTPException(
+            status_code=409,
+            detail={"code": "seed_running", "message": "Demo data is already loading. Wait for it to finish."},
+        )
+    try:
+        yield
+    finally:
+        _seeding.release()
 
 
 class ClockOut(BaseModel):
@@ -67,7 +86,9 @@ def seed_rahul_scenario(
         bool, Query(description="Seed Baba's Family Circle with Rahul. Use false to set it up live in the demo.")
     ] = True,
 ) -> SeedOut:
-    summary = seed_rahul(session, include_family_circle=family_circle)
+    with _one_seed_at_a_time():
+        summary = seed_rahul(session, include_family_circle=family_circle)
+        session.commit()
     return SeedOut(
         fixture_id=summary.fixture_id,
         anchor=summary.anchor,
@@ -112,7 +133,9 @@ def seed_priya_persona(
     ] = "start",
 ) -> PriyaSeedOut:
     """The FinSaathi Coach persona Priya (synthetic). Sign in as +910000000301 with code 123456 outside production."""
-    seeded = seed_priya(session, store, stage=stage)
+    with _one_seed_at_a_time():
+        seeded = seed_priya(session, store, stage=stage)
+        session.commit()
     return PriyaSeedOut(
         fixture_id=seeded.fixture_id,
         user_id=seeded.user_id,
