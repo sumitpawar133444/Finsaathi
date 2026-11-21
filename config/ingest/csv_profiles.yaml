@@ -1,0 +1,140 @@
+# CSV statement layouts (docs/COACH_BUILD_PLAN.md C1). Read by core/ingest/csv_parser.py.
+#
+# Headers are compared after normalising: lower case, every run of non-letters/digits becomes one space ("Withdrawal
+# Amt." -> "withdrawal amt", "Dr / Cr" -> "dr cr"). The parser looks for the header row in the first lines of the
+# file; the first bank profile whose `signature` headers are all on that row wins, else `generic`.
+#
+# Columns: `date` and either `debit`/`credit`, or `amount` (signed, or with a Dr/Cr suffix, or with a `type` column)
+# are needed; `narration` (several columns are joined), `reference`, `value_date` and `balance` are optional. The
+# first column matching an alias is used, and each column is used once.
+source: >-
+  Written from how these banks' downloadable account statements are commonly laid out (net-banking "download as
+  Excel/CSV"). TODO(verify): every bank's exact column names and date formats against real statements (anonymised
+  layouts only, never real statements in the repo, AGENTS rule 9). The fixtures in data/fixtures/statements are
+  synthetic.
+last_verified: "2026-11-21"
+
+# Lines scanned for the header row.
+header_scan_lines: 60
+# Delimiters tried, most likely first.
+delimiters: [",", ";", "\t", "|"]
+
+# Values of a Dr/Cr type column or suffix.
+type_values:
+  debit: [dr, d, debit, withdrawal, wdl]
+  credit: [cr, c, credit, deposit, dep]
+
+# Rows that are not transactions and are skipped without counting as unreadable (case-insensitive regexes over the
+# narration, or the whole row when it has no date).
+balance_rows: ['^\s*(opening|closing)\s+bal(ance)?\b', '\bbrought\s+forward\b', '\bcarried\s+forward\b', '^\s*b/?f\b', '^\s*c/?f\b']
+footer_rows: ['^\s*(grand\s+)?totals?\b', '\btransaction\s+totals?\b', '\bcomputer[\s-]generated\b',
+              '\bpage\s+\d+\s+of\s+\d+\b', '^\s*\*+', '\b(debit|dr)\s+count\b', '\b(credit|cr)\s+count\b',
+              '\bunless\s+the\s+constituent\b', '\babbreviations\b']
+# A row (without a date) after which nothing is a transaction: the summary block, the end marker, the legend.
+stop_rows: ['\bstatement\s+summary\b', '\bend\s+of\s+statement\b', '^\s*legends?\b']
+
+# Where the account number is written above the header ("Account No : XXXXXXXX1234"); only the last four digits
+# are kept.
+account_patterns: ['\b(?:account|a/c|acct)\s*(?:no|number|num)?\.?\s*[:\-]?\s*([0-9Xx\*]{4,})']
+
+# Payment mode from the narration (first match wins), as the AA's `mode`.
+modes:
+  - { mode: UPI, pattern: '\bUPI\b' }
+  - { mode: NACH, pattern: '\b(NACH|ACH|ECS|MANDATE)\b' }
+  - { mode: NEFT, pattern: '\bNEFT\b' }
+  - { mode: IMPS, pattern: '\bIMPS\b' }
+  - { mode: RTGS, pattern: '\bRTGS\b' }
+  - { mode: ATM, pattern: '\b(ATM|ATW|CASH\s?WDL|NWD)\b' }
+  - { mode: CARD, pattern: '\b(POS|DEBIT\s?CARD|ECOM|VPS|VIN)\b' }
+  - { mode: CHEQUE, pattern: '\b(CHQ|CHEQUE|CLG|CLEARING)\b' }
+  - { mode: FT, pattern: '\b(TRANSFER|TRF|FT|BIL/|INB)\b' }
+default_mode: OTHERS
+
+profiles:
+  - id: sbi
+    bank: State Bank of India
+    # TODO(verify): "Txn Date, Value Date, Description, Ref No./Cheque No., Debit, Credit, Balance".
+    signature: [txn date, description, ref no cheque no]
+    columns:
+      date: [txn date]
+      value_date: [value date]
+      narration: [description]
+      reference: [ref no cheque no]
+      debit: [debit]
+      credit: [credit]
+      balance: [balance]
+    date_formats: ["%d %b %Y", "%d-%b-%Y", "%d/%m/%Y", "%d-%m-%Y", "%d %b %y"]
+
+  - id: hdfc
+    bank: HDFC Bank
+    # TODO(verify): "Date, Narration, Chq./Ref.No., Value Dt, Withdrawal Amt., Deposit Amt., Closing Balance".
+    signature: [narration, chq ref no, withdrawal amt]
+    columns:
+      date: [date]
+      value_date: [value dt]
+      narration: [narration]
+      reference: [chq ref no]
+      debit: [withdrawal amt]
+      credit: [deposit amt]
+      balance: [closing balance]
+    date_formats: ["%d/%m/%y", "%d/%m/%Y", "%d-%m-%Y", "%d-%m-%y"]
+
+  - id: icici
+    bank: ICICI Bank
+    # TODO(verify): "S No., Value Date, Transaction Date, Cheque Number, Transaction Remarks, Withdrawal Amount (INR ),
+    # Deposit Amount (INR ), Balance (INR )".
+    signature: [transaction remarks, withdrawal amount inr]
+    columns:
+      date: [transaction date]
+      value_date: [value date]
+      narration: [transaction remarks]
+      reference: [cheque number]
+      debit: [withdrawal amount inr]
+      credit: [deposit amount inr]
+      balance: [balance inr]
+    date_formats: ["%d/%m/%Y", "%d-%m-%Y", "%d-%b-%Y", "%d/%m/%y"]
+
+  - id: axis
+    bank: Axis Bank
+    # TODO(verify): "Tran Date, CHQNO, PARTICULARS, DR, CR, BAL, SOL".
+    signature: [tran date, chqno, particulars]
+    columns:
+      date: [tran date]
+      narration: [particulars]
+      reference: [chqno]
+      debit: [dr]
+      credit: [cr]
+      balance: [bal]
+    date_formats: ["%d-%m-%Y", "%d/%m/%Y", "%d-%m-%y"]
+
+  - id: kotak
+    bank: Kotak Mahindra Bank
+    # TODO(verify): "Sl. No., Transaction Date, Value Date, Description, Chq / Ref No., Amount, Dr / Cr, Balance,
+    # Dr / Cr" (one amount column with a Dr/Cr column; the balance has its own Dr/Cr).
+    signature: [description, chq ref no, amount, dr cr]
+    columns:
+      date: [transaction date]
+      value_date: [value date]
+      narration: [description]
+      reference: [chq ref no]
+      amount: [amount]
+      type: [dr cr]
+      balance: [balance]
+    date_formats: ["%d-%m-%Y", "%d/%m/%Y", "%d %b %Y", "%d-%b-%Y"]
+
+  # Any other layout with a date, a description and amounts.
+  - id: generic
+    bank: null
+    signature: []
+    columns:
+      date: [date, txn date, transaction date, tran date, posting date, booking date, value date]
+      narration: [description, narration, particulars, details, transaction details, remarks, transaction remarks,
+                  memo]
+      reference: [reference, ref no, reference no, cheque no, chq no, ref no cheque no, chq ref no, utr]
+      debit: [debit, withdrawal, withdrawals, debit amount, withdrawal amount, withdrawal amt, dr, paid out]
+      credit: [credit, deposit, deposits, credit amount, deposit amount, deposit amt, cr, paid in]
+      amount: [amount, transaction amount, amount inr, amt]
+      type: [type, dr cr, cr dr, debit credit, transaction type]
+      balance: [balance, closing balance, running balance, available balance, balance inr, bal]
+    date_formats: ["%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y", "%d/%m/%y", "%d-%m-%y", "%d %b %Y", "%d-%b-%Y", "%d %b %y",
+                   "%d-%b-%y", "%d %B %Y", "%Y-%m-%d"]

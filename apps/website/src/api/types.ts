@@ -442,7 +442,10 @@ export type AssistantRoute =
   | 'insights'
   | 'net_worth'
   | 'credit'
-  | 'what_if';
+  | 'what_if'
+  | 'transactions'
+  | 'statements'
+  | 'category_rules';
 
 export interface ChatFact extends Evidence {
   key: string;
@@ -1209,6 +1212,168 @@ export interface WhatIfCardData {
   cheapest_plan_without_loan: WhatIfPlan | null;
   fixes: WhatIfFix[];
   days: WhatIfDay[];
+}
+
+// --- statement uploads, transactions and learned categories (FinSaathi Coach C1, C4) -----------------------------
+
+/** The words the user agrees to before an upload (GET /imports `consent`); the server's own text. */
+export interface ImportConsentTerms {
+  purpose: string;
+  title: string;
+  text: string;
+  used_by: string[];
+}
+
+export interface ImportRows {
+  parsed: number;
+  added: number;
+  duplicate: number;
+  unreadable: number;
+}
+
+export interface StatementImport {
+  id: string;
+  kind: string;
+  status: string;
+  original_name: string | null;
+  content_type: string | null;
+  size_bytes: number | null;
+  sha256: string | null;
+  profile: string | null;
+  bank: string | null;
+  masked_account: string | null;
+  account_id: string | null;
+  imported_at: string;
+  period: { from: string | null; to: string | null } | null;
+  rows: ImportRows;
+  totals: { debit: string; credit: string } | null;
+  closing_balance: string | null;
+  consent: {
+    id: string;
+    purpose: string;
+    used_by: string[];
+    text_version: string | null;
+    granted_at: string | null;
+    revoked_at: string | null;
+  } | null;
+}
+
+export interface UnreadableRow {
+  reason: string;
+  row: number | null;
+  text: string | null;
+}
+
+/** GET /imports/{id} and the 201 of POST /imports: the summary with a fact for every number. */
+export interface StatementImportDetail extends StatementImport {
+  unreadable_rows: UnreadableRow[];
+  consent_text: string | null;
+  facts: MoneyFact[];
+}
+
+export interface ImportList {
+  imports: StatementImport[];
+  consent: ImportConsentTerms;
+  limits: { max_bytes: number; kinds: string[] };
+  profiles: Array<{ id: string; bank: string | null }>;
+}
+
+export interface ImportDeleted {
+  id: string;
+  deleted: { transactions: number; file: boolean; account?: boolean; restored_from_other_uploads?: number };
+}
+
+export type LocalisedLabel = Partial<Record<'en' | 'hi' | 'mr', string>>;
+
+/** `user`: fixed by hand; `learned`: set by one of the user's rules; `rules` / `fallback`: Saathi's own. */
+export type CategorySource = 'rules' | 'fallback' | 'user' | 'learned' | (string & {});
+
+export interface Txn extends Evidence {
+  id: string;
+  date: string;
+  amount: string;
+  type: 'DEBIT' | 'CREDIT';
+  mode: string | null;
+  narration: string | null;
+  counterparty: string | null;
+  category: string | null;
+  category_label: LocalisedLabel | null;
+  category_source: CategorySource | null;
+  category_rule_id: string | null;
+  is_recurring: boolean;
+  account: { id: string; bank: string | null; masked_number: string | null; source: 'statement' | 'aa' | (string & {}) };
+  import_id: string | null;
+  observed_at: string;
+}
+
+export interface TxnPage {
+  items: Txn[];
+  page: number;
+  page_size: number;
+  total: number;
+  has_more: boolean;
+}
+
+export interface TxnQuery {
+  from?: string | null;
+  to?: string | null;
+  category?: string | null;
+  q?: string | null;
+  import_id?: string | null;
+  page?: number;
+  page_size?: number;
+}
+
+export interface CategoryOption {
+  id: string;
+  label: LocalisedLabel;
+  source: 'system' | 'user' | (string & {});
+}
+
+export interface CategoryRuleSpec {
+  match_kind: 'counterparty' | 'narration_contains' | 'upi_handle' | (string & {});
+  match_value: string;
+  txn_type: 'DEBIT' | 'CREDIT' | null;
+  amount_min: string | null;
+  amount_max: string | null;
+}
+
+export interface CategoryRule extends CategoryRuleSpec {
+  id: string;
+  category: string;
+  category_label: LocalisedLabel;
+  created_from_txn: string | null;
+  hits: number;
+  /** How many transactions the rule sets right now: what deleting it would revert. */
+  transactions_now: number | null;
+  created_at: string;
+  disabled_at: string | null;
+}
+
+/** GET /transactions/{id}/similar: what "All similar" would change. */
+export interface SimilarPreview {
+  transaction_id: string;
+  category: string | null;
+  rule: CategoryRuleSpec;
+  count: number;
+  would_change: number;
+  kept_user_fixes: number;
+  sample: Txn[];
+}
+
+export type ApplyTo = 'this' | 'similar';
+
+export interface Recategorised {
+  rule: CategoryRule | null;
+  updated: number;
+  updated_all_copies: number;
+  transaction: Txn;
+}
+
+export interface RuleDeleted {
+  deleted: boolean;
+  reverted: number;
+  rule: CategoryRule;
 }
 
 export interface DevClock {

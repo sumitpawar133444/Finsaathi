@@ -126,6 +126,34 @@ abstract interface class SaathiApi {
   /// [skip]: recurring payment ids to leave out.
   Future<WhatIfResult> whatIf({int salaryDelayDays = 0, List<String> skip = const []});
 
+  // Statement uploads (Coach C1). [agree]: the user read the consent wording and agrees to the upload.
+  /// Throws an [ApiException] with status 413 (too big), 415 (not a CSV) or 422 (nothing readable, or no consent).
+  Future<StatementImport> uploadImport(
+    List<int> bytes,
+    String name, {
+    required bool agree,
+    void Function(int sent, int total)? onProgress,
+  });
+  Future<ImportList> imports();
+  Future<StatementImport> getImport(String id);
+
+  /// Deletes the upload, its file and its transactions; returns how many transactions went.
+  Future<int> deleteImport(String id);
+
+  // Transactions and learned categories (Coach C4)
+  Future<TxnPage> transactions({TxnFilter filter = const TxnFilter(), int page = 1});
+
+  /// What "apply to similar" with [category] would change.
+  Future<SimilarPreview> similarTransactions(String txnId, {String? category});
+
+  /// [applyTo] is "this" or "similar" (which also teaches a rule).
+  Future<RecategoriseResult> recategorise(String txnId, String category, {String applyTo = 'this'});
+  Future<List<TxnCategory>> categories();
+  Future<List<CategoryRule>> categoryRules();
+
+  /// Deletes the rule; returns how many transactions went back to their earlier category.
+  Future<int> deleteCategoryRule(String id);
+
   // Saathi chat
   /// Sends [text]; without [conversationId] a new conversation starts.
   Future<SendResult> sendMessage(String text, {String? conversationId});

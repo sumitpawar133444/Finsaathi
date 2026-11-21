@@ -193,6 +193,44 @@ export async function request<T>(method: string, path: string, options: RequestO
   return (type.includes('json') ? await response.json() : await response.text()) as T;
 }
 
+function sendWithProgress(path: string, form: FormData, onProgress?: (share: number) => void): Promise<Response> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${API_BASE}${path}`);
+    const headers: Record<string, string> = { ...CLIENT_HEADERS, Accept: 'application/json' };
+    if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+    for (const [name, value] of Object.entries(headers)) xhr.setRequestHeader(name, value);
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable && event.total > 0) onProgress?.(Math.min(1, event.loaded / event.total));
+    };
+    xhr.onload = () => {
+      const empty = xhr.status === 204 || xhr.status === 205;
+      const responseHeaders = new Headers();
+      for (const name of ['content-type', 'retry-after']) {
+        const value = xhr.getResponseHeader(name);
+        if (value) responseHeaders.set(name, value);
+      }
+      resolve(new Response(empty ? null : xhr.responseText, { status: xhr.status, headers: responseHeaders }));
+    };
+    xhr.onerror = () => reject(new ApiError("Can't reach Saathi. Check your connection and try again.", { offline: true }));
+    xhr.send(form);
+  });
+}
+
+/** A multipart POST that reports how much of the file has gone up (0 to 1), which fetch cannot. */
+export async function requestUpload<T>(path: string, form: FormData, onProgress?: (share: number) => void): Promise<T> {
+  if (accessToken) {
+    const left = secondsUntilExpiry(accessToken);
+    if (left !== null && left < 30) await refreshSession();
+  }
+  let response = await sendWithProgress(path, form, onProgress);
+  if (response.status === 401 && (await refreshSession())) response = await sendWithProgress(path, form, onProgress);
+  if (!response.ok) throw await errorFrom(response);
+  if (response.status === 204) return undefined as T;
+  const type = response.headers.get('content-type') ?? '';
+  return (type.includes('json') ? await response.json() : await response.text()) as T;
+}
+
 export async function requestBlob(path: string, method = 'GET', options: RequestOptions = {}): Promise<Blob> {
   const response = await authorised(method, path, options);
   if (!response.ok) throw await errorFrom(response);

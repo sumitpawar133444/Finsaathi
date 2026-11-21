@@ -1864,4 +1864,221 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insightsCostUnknown => 'Cost not known';
+
+  @override
+  String get coachStatementsTitle => 'Statements';
+
+  @override
+  String get coachStatementsMoreSubtitle => 'Upload a bank statement (CSV)';
+
+  @override
+  String get coachStatementsIntro =>
+      'Add a bank statement as a CSV file. FinSaathi reads your transactions, skips any it already has and sorts them into categories.';
+
+  @override
+  String get coachStatementsConsent =>
+      'I\'m uploading my own statement; FinSaathi stores it encrypted and deletes it when I delete the import';
+
+  @override
+  String get coachStatementsPick => 'Choose a CSV file';
+
+  @override
+  String coachStatementsUploading(String percent) {
+    return 'Uploading $percent%';
+  }
+
+  @override
+  String get coachStatementsTooBig => 'The file is too big. Download a shorter period from your bank and try again.';
+
+  @override
+  String get coachStatementsWrongType =>
+      'FinSaathi can only read CSV statements for now. Download your statement as CSV from your bank and try again.';
+
+  @override
+  String get coachStatementsSummaryTitle => 'Statement added';
+
+  @override
+  String coachStatementsPeriod(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String get coachImportRowsRead => 'Transactions read';
+
+  @override
+  String get coachImportRowsAdded => 'Added';
+
+  @override
+  String get coachImportRowsDuplicate => 'Duplicates skipped';
+
+  @override
+  String get coachImportRowsUnreadable => 'Rows that couldn\'t be read';
+
+  @override
+  String coachImportUnreadableRow(String row, String reason) {
+    return 'Row $row: $reason';
+  }
+
+  @override
+  String get coachImportsTitle => 'Your statements';
+
+  @override
+  String get coachImportsEmpty => 'No statements yet.';
+
+  @override
+  String coachImportCounts(String added, String duplicates, String unreadable) {
+    return '$added added · $duplicates duplicates · $unreadable unreadable';
+  }
+
+  @override
+  String get coachImportDelete => 'Delete statement';
+
+  @override
+  String get coachImportDeleteConfirm =>
+      'Delete this statement? FinSaathi deletes the file and every transaction read from it.';
+
+  @override
+  String coachImportDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Statement deleted. $count transactions removed.',
+      one: 'Statement deleted. 1 transaction removed.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coachViewTransactions => 'See transactions';
+
+  @override
+  String get coachTransactionsTitle => 'Transactions';
+
+  @override
+  String get coachTransactionsMoreSubtitle => 'Your transactions and their categories';
+
+  @override
+  String get coachTransactionsAllMonths => 'All months';
+
+  @override
+  String get coachTransactionsAllCategories => 'All categories';
+
+  @override
+  String get coachTransactionsMonth => 'Month';
+
+  @override
+  String get coachTransactionsCategory => 'Category';
+
+  @override
+  String get coachTransactionsSearch => 'Search';
+
+  @override
+  String get coachTransactionsEmpty => 'No transactions found. Add a statement to see your transactions here.';
+
+  @override
+  String get coachTransactionsLoadMore => 'Load more';
+
+  @override
+  String get coachTransactionsLearned => 'Learned';
+
+  @override
+  String get coachTransactionsYouSet => 'You set';
+
+  @override
+  String get coachFixTitle => 'Change category';
+
+  @override
+  String get coachFixApplyThis => 'Just this one';
+
+  @override
+  String get coachFixApplySimilar => 'All similar';
+
+  @override
+  String get coachFixApply => 'Apply';
+
+  @override
+  String coachFixPreviewTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Apply to $count past transactions?',
+      one: 'Apply to 1 past transaction?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String coachFixPreviewBody(String match) {
+    return 'FinSaathi will also remember this for new transactions matching $match.';
+  }
+
+  @override
+  String get coachFixSamples => 'For example';
+
+  @override
+  String get coachFixDone => 'Category changed';
+
+  @override
+  String coachFixDoneSimilar(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Category changed for $count more transactions',
+      one: 'Category changed for 1 more transaction',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coachRulesTitle => 'Learned rules';
+
+  @override
+  String get coachRulesMoreSubtitle => 'Categories FinSaathi learned from your fixes';
+
+  @override
+  String get coachRulesEmpty =>
+      'No learned rules yet. Change a transaction\'s category and choose \'All similar\' to teach FinSaathi.';
+
+  @override
+  String coachRuleHits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Used $count times', one: 'Used once');
+    return '$_temp0';
+  }
+
+  @override
+  String get coachRuleKindUpi => 'UPI ID';
+
+  @override
+  String get coachRuleKindCounterparty => 'Payee';
+
+  @override
+  String get coachRuleKindNarration => 'Description contains';
+
+  @override
+  String get coachRuleDelete => 'Delete rule';
+
+  @override
+  String coachRuleDeleteConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Undo the $count changes this rule made?',
+      one: 'Undo the 1 change this rule made?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String coachRuleDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rule deleted. $count transactions changed back.',
+      one: 'Rule deleted. 1 transaction changed back.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coachHomeAddStatement => 'Add a statement';
 }

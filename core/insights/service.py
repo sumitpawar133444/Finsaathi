@@ -9,6 +9,10 @@ a gateway tool that can serve only that purpose and audits the read:
 | Net worth          | net_worth | net_worth         | aa.fetch_holdings      |
 
 Without that consent nothing is called and the caller gets `NeedsConsent` naming the template to offer.
+
+Insights and what-ifs also use the user's statement uploads (C1): each upload has its own `statement_import` consent
+whose `used_by` lists `spending_insights` and `cashflow_what_if` (config/ingest/imports.yaml). With uploads and no
+AA consent, they work from the uploads alone. Net worth does not use uploads.
 """
 
 from __future__ import annotations
@@ -30,12 +34,14 @@ from core.gateway.internal_tools import (
 )
 from core.gateway.registry import default_gateway
 from core.insights.views import InsightsInputError
-from core.signals.context import consents_for
+from core.signals.context import consents_for, statement_consent_for
 from db.models import User
 
 INSIGHTS_TEMPLATE: Final = "insights"
 WHAT_IF_TEMPLATE: Final = "what_if"
 NET_WORTH_TEMPLATE: Final = "net_worth"
+# Tools that also read the user's statement uploads under their statement_import consent (C1).
+STATEMENT_TOOLS: Final = frozenset({INSIGHTS_TOOL, WHAT_IF_TOOL})
 
 
 @dataclass(frozen=True)
@@ -61,7 +67,8 @@ def _read(
     args: dict[str, Any],
     gateway: ToolGateway | None,
 ) -> dict[str, Any] | NeedsConsent:
-    if not consents_for(session, user.id, purpose):
+    uploads = tool in STATEMENT_TOOLS and statement_consent_for(session, user.id, [purpose]) is not None
+    if not consents_for(session, user.id, purpose) and not uploads:
         return NeedsConsent(template, purpose)
     ctx = CallContext(session, user, None, frozenset({tool}), purposes=frozenset({purpose}))
     try:

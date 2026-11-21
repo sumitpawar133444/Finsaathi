@@ -1,6 +1,6 @@
 {
   "conversation": {
-    "id": "10dbc392-06b8-4b23-b19e-118269b86eff",
+    "id": "9998e4ca-0922-439b-80e8-f29e794d971a",
     "title": "Hello",
     "intent": "greeting",
     "created_at": "2026-12-02T14:00:00Z",
@@ -8,7 +8,7 @@
     "last_message": "Hi, I'm Saathi, your FinSaathi money helper. Tell me any money worry, like a hospital bill, a scam, a failed payment, an EMI before salary or a big purchase. Or tap one of these:"
   },
   "user": {
-    "id": "4672d121-731c-430f-a385-2507a7a70710",
+    "id": "a6e46af5-61b9-459a-8744-1faf4ce5fa74",
     "role": "user",
     "text": "Hello",
     "intent": "greeting",
@@ -18,7 +18,7 @@
     "card": null
   },
   "reply": {
-    "id": "5d11fdab-bd55-4e29-a77a-672cf964c5c2",
+    "id": "3b972e77-0446-45e6-9028-2d12fdebda88",
     "role": "saathi",
     "text": "Hi, I'm Saathi, your FinSaathi money helper. Tell me any money worry, like a hospital bill, a scam, a failed payment, an EMI before salary or a big purchase. Or tap one of these:",
     "intent": "greeting",

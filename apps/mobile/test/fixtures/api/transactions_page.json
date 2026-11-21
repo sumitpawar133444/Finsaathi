@@ -1,0 +1,288 @@
+{
+  "items": [
+    {
+      "id": "16dd72e0-9c3e-46b2-8efb-d06e4bdf30c4",
+      "date": "2026-11-22",
+      "amount": "1299.00",
+      "type": "CREDIT",
+      "mode": "UPI",
+      "narration": "UPI/CR/631255556666/AMAZON PAY/amazon@apl/REFUND",
+      "counterparty": null,
+      "category": "refund",
+      "category_label": {
+        "en": "Refund",
+        "hi": "रिफंड",
+        "mr": "परतावा"
+      },
+      "category_source": "rules",
+      "category_rule_id": null,
+      "is_recurring": false,
+      "account": {
+        "id": "47b5651e-6d4e-4eb7-b062-578ab147b467",
+        "bank": "State Bank of India",
+        "masked_number": "XXXX4521",
+        "source": "statement"
+      },
+      "import_id": "3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0",
+      "source": "statement_csv",
+      "source_ref": "imports/3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0#row=29",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "id": "68110522-d466-4a43-9af8-c9498a33647f",
+      "date": "2026-11-14",
+      "amount": "420.00",
+      "type": "DEBIT",
+      "mode": "UPI",
+      "narration": "UPI/DR/631011113333/BLR FRESHMENU/freshmenu@ybl/Lunch",
+      "counterparty": null,
+      "category": "other",
+      "category_label": {
+        "en": "Other",
+        "hi": "अन्य",
+        "mr": "इतर"
+      },
+      "category_source": "fallback",
+      "category_rule_id": null,
+      "is_recurring": false,
+      "account": {
+        "id": "47b5651e-6d4e-4eb7-b062-578ab147b467",
+        "bank": "State Bank of India",
+        "masked_number": "XXXX4521",
+        "source": "statement"
+      },
+      "import_id": "3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0",
+      "source": "statement_csv",
+      "source_ref": "imports/3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0#row=27",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "id": "e94c726c-cf84-4cdd-8192-05b3b5a2834a",
+      "date": "2026-11-10",
+      "amount": "14200.00",
+      "type": "DEBIT",
+      "mode": "NACH",
+      "narration": "NACH/HDFC BANK LTD/CAR LOAN EMI",
+      "counterparty": null,
+      "category": "emi",
+      "category_label": {
+        "en": "EMI",
+        "hi": "ईएमआई",
+        "mr": "ईएमआय"
+      },
+      "category_source": "rules",
+      "category_rule_id": null,
+      "is_recurring": true,
+      "account": {
+        "id": "47b5651e-6d4e-4eb7-b062-578ab147b467",
+        "bank": "State Bank of India",
+        "masked_number": "XXXX4521",
+        "source": "statement"
+      },
+      "import_id": "3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0",
+      "source": "statement_csv",
+      "source_ref": "imports/3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0#row=26",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "id": "ce44be01-9868-4675-b984-51aa947c7f14",
+      "date": "2026-11-07",
+      "amount": "385.00",
+      "type": "DEBIT",
+      "mode": "UPI",
+      "narration": "UPI/DR/630498765432/SWIGGY/swiggy@icici/Food order",
+      "counterparty": null,
+      "category": "food",
+      "category_label": {
+        "en": "Food and dining",
+        "hi": "खाना और रेस्टोरेंट",
+        "mr": "जेवण आणि हॉटेल"
+      },
+      "category_source": "rules",
+      "category_rule_id": null,
+      "is_recurring": false,
+      "account": {
+        "id": "47b5651e-6d4e-4eb7-b062-578ab147b467",
+        "bank": "State Bank of India",
+        "masked_number": "XXXX4521",
+        "source": "statement"
+      },
+      "import_id": "3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0",
+      "source": "statement_csv",
+      "source_ref": "imports/3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0#row=25",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "id": "fe301c0a-456f-4837-9384-8321dfea29bc",
+      "date": "2026-11-03",
+      "amount": "25000.00",
+      "type": "DEBIT",
+      "mode": "UPI",
+      "narration": "UPI/DR/630412345678/RAMESH KUMAR/rent@oksbi/RENT",
+      "counterparty": null,
+      "category": "rent",
+      "category_label": {
+        "en": "Rent",
+        "hi": "किराया",
+        "mr": "भाडे"
+      },
+      "category_source": "rules",
+      "category_rule_id": null,
+      "is_recurring": true,
+      "account": {
+        "id": "47b5651e-6d4e-4eb7-b062-578ab147b467",
+        "bank": "State Bank of India",
+        "masked_number": "XXXX4521",
+        "source": "statement"
+      },
+      "import_id": "3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0",
+      "source": "statement_csv",
+      "source_ref": "imports/3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0#row=24",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "id": "2f3a6ced-7f39-4ac8-8d03-ad45af71c6ed",
+      "date": "2026-11-01",
+      "amount": "110000.00",
+      "type": "CREDIT",
+      "mode": "NEFT",
+      "narration": "NEFT-ACME TECHNOLOGIES PVT LTD-SALARY",
+      "counterparty": null,
+      "category": "salary",
+      "category_label": {
+        "en": "Salary",
+        "hi": "वेतन",
+        "mr": "पगार"
+      },
+      "category_source": "rules",
+      "category_rule_id": null,
+      "is_recurring": true,
+      "account": {
+        "id": "47b5651e-6d4e-4eb7-b062-578ab147b467",
+        "bank": "State Bank of India",
+        "masked_number": "XXXX4521",
+        "source": "statement"
+      },
+      "import_id": "3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0",
+      "source": "statement_csv",
+      "source_ref": "imports/3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0#row=23",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "id": "17e475b3-8371-42b5-981d-23758ca92a29",
+      "date": "2026-10-20",
+      "amount": "1840.00",
+      "type": "DEBIT",
+      "mode": "OTHERS",
+      "narration": "ELECTRICITY BILL MSEDCL BILLDESK",
+      "counterparty": null,
+      "category": "utilities",
+      "category_label": {
+        "en": "Bills and utilities",
+        "hi": "बिल और यूटिलिटी",
+        "mr": "बिले आणि युटिलिटी"
+      },
+      "category_source": "rules",
+      "category_rule_id": null,
+      "is_recurring": false,
+      "account": {
+        "id": "47b5651e-6d4e-4eb7-b062-578ab147b467",
+        "bank": "State Bank of India",
+        "masked_number": "XXXX4521",
+        "source": "statement"
+      },
+      "import_id": "3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0",
+      "source": "statement_csv",
+      "source_ref": "imports/3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0#row=22",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "id": "8e069eee-a06c-4bc5-9141-5e096938e9e0",
+      "date": "2026-10-15",
+      "amount": "540.00",
+      "type": "DEBIT",
+      "mode": "UPI",
+      "narration": "UPI/DR/628011112222/BLR FRESHMENU/freshmenu@ybl/Dinner",
+      "counterparty": null,
+      "category": "other",
+      "category_label": {
+        "en": "Other",
+        "hi": "अन्य",
+        "mr": "इतर"
+      },
+      "category_source": "fallback",
+      "category_rule_id": null,
+      "is_recurring": false,
+      "account": {
+        "id": "47b5651e-6d4e-4eb7-b062-578ab147b467",
+        "bank": "State Bank of India",
+        "masked_number": "XXXX4521",
+        "source": "statement"
+      },
+      "import_id": "3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0",
+      "source": "statement_csv",
+      "source_ref": "imports/3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0#row=21",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "id": "89c431a9-0681-49bf-a1c6-e7b6c144aaad",
+      "date": "2026-10-10",
+      "amount": "14200.00",
+      "type": "DEBIT",
+      "mode": "NACH",
+      "narration": "NACH/HDFC BANK LTD/CAR LOAN EMI",
+      "counterparty": null,
+      "category": "emi",
+      "category_label": {
+        "en": "EMI",
+        "hi": "ईएमआई",
+        "mr": "ईएमआय"
+      },
+      "category_source": "rules",
+      "category_rule_id": null,
+      "is_recurring": true,
+      "account": {
+        "id": "47b5651e-6d4e-4eb7-b062-578ab147b467",
+        "bank": "State Bank of India",
+        "masked_number": "XXXX4521",
+        "source": "statement"
+      },
+      "import_id": "3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0",
+      "source": "statement_csv",
+      "source_ref": "imports/3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0#row=20",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "id": "6d3f3f8e-1dd4-45c3-a258-8dec74f618a7",
+      "date": "2026-10-06",
+      "amount": "612.00",
+      "type": "DEBIT",
+      "mode": "UPI",
+      "narration": "UPI/DR/627798765432/SWIGGY/swiggy@icici/Food order",
+      "counterparty": null,
+      "category": "food",
+      "category_label": {
+        "en": "Food and dining",
+        "hi": "खाना और रेस्टोरेंट",
+        "mr": "जेवण आणि हॉटेल"
+      },
+      "category_source": "rules",
+      "category_rule_id": null,
+      "is_recurring": false,
+      "account": {
+        "id": "47b5651e-6d4e-4eb7-b062-578ab147b467",
+        "bank": "State Bank of India",
+        "masked_number": "XXXX4521",
+        "source": "statement"
+      },
+      "import_id": "3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0",
+      "source": "statement_csv",
+      "source_ref": "imports/3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0#row=19",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    }
+  ],
+  "page": 1,
+  "page_size": 10,
+  "total": 19,
+  "has_more": true
+}

@@ -87,11 +87,26 @@ class HomePage extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: SaathiSpace.m),
-              _QuickAction(
-                icon: Icons.insights_outlined,
-                label: l10n.insightsTitle,
-                color: SaathiColors.cyanDark,
-                onTap: () => context.push('/insights'),
+              Row(
+                children: [
+                  Expanded(
+                    child: _QuickAction(
+                      icon: Icons.insights_outlined,
+                      label: l10n.insightsTitle,
+                      color: SaathiColors.cyanDark,
+                      onTap: () => context.push('/insights'),
+                    ),
+                  ),
+                  const SizedBox(width: SaathiSpace.m),
+                  Expanded(
+                    child: _QuickAction(
+                      icon: Icons.upload_file_outlined,
+                      label: l10n.coachHomeAddStatement,
+                      color: SaathiColors.navy,
+                      onTap: () => context.push('/statements'),
+                    ),
+                  ),
+                ],
               ),
               SectionTitle(
                 l10n.forYou,

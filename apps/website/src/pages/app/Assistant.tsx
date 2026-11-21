@@ -3,7 +3,7 @@
 // (core/assistant); this page only shows them (AGENTS rules 1 and 2).
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { History, Mic, Pencil, Plus, SendHorizontal, ShieldCheck, Square, Trash2 } from 'lucide-react';
+import { GraduationCap, History, Mic, Pencil, Plus, SendHorizontal, ShieldCheck, Square, Trash2 } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 
@@ -305,6 +305,12 @@ function MessageItem({ message, latest, onReply }: { message: Message; latest: b
           </p>
         </ChatMessage>
         <ListenButton text={message.text} />
+        {message.intent === 'investment_advice' && (
+          <p className="flex max-w-[560px] items-start gap-2 rounded-tile bg-paper px-3 py-2 text-app-label text-slate">
+            <GraduationCap {...icSm} className="mt-px shrink-0 text-cyan-ink" />
+            {t('webCoachEducationNote')}
+          </p>
+        )}
         {message.card && <ChatCardView card={message.card} />}
         {opens.length > 0 && (
           <div className="flex flex-wrap gap-2">

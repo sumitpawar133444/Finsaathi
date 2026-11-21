@@ -165,6 +165,8 @@ def _reversal_credit(session: Session, user_id: uuid.UUID, row: MoneyOwed) -> da
         .join(Account)
         .where(
             Account.user_id == user_id,
+            # Bank data only: statement uploads are used only for what their consent lists (C1).
+            Transaction.import_id.is_(None),
             Transaction.type == "CREDIT",
             Transaction.amount == row.amount,
             Transaction.txn_date >= row.txn_date,

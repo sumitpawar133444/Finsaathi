@@ -1,8 +1,12 @@
 """Normalisation (spec §5.5): FI data -> accounts, transactions and policies, with categories and recurring flags.
 
-Deterministic and rules-first. Categories come from config/rules/categories.yaml; an optional `fallback`
-callable (an LLM, later) is consulted only for narrations no rule matches, and `category_source` records which.
-Recurring detection follows config/rules/recurring.yaml.
+Deterministic and rules-first. Categories come from the user's own learned rules first (C4, category_source
+"learned"), then config/rules/categories.yaml; an optional `fallback` callable (an LLM, later) is consulted only for
+narrations no rule matches, and `category_source` records which. Recurring detection follows
+config/rules/recurring.yaml.
+
+`normalise_transactions` turns any source's rows (AA transactions, statement uploads in core/ingest) into
+Transaction rows with categories and recurring groups, so every source is categorised the same way.
 """
 
 from __future__ import annotations
@@ -16,15 +20,16 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal
 from functools import lru_cache
-from typing import Any, Literal
+from typing import Any, Literal, Protocol
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from core.rules import load_rule_file
-from db.models import Account, FISnapshot, Holding, Policy, PolicyClause, Transaction
-from integrations.aa.provider import FIData, FITransaction
+from db.models import Account, FISnapshot, Holding, Policy, PolicyClause, Transaction, UserCategoryRule
+from integrations.aa.provider import FIData
 
-CategorySource = Literal["rules", "llm", "fallback"]
+CategorySource = Literal["rules", "llm", "fallback", "user", "learned"]
 CategoryFallback = Callable[[str, str], str | None]
 
 _RECURRING_NAMESPACE = uuid.UUID("6f1e5a52-6a7f-4b0e-9a55-3f2f6c1d0b11")
@@ -58,24 +63,134 @@ def category_rules() -> CategoryRules:
     return CategoryRules(rules=rules, fallback_category=str(data["fallback_category"]))
 
 
-def categorise(
-    narration: str, txn_type: str, *, rules: CategoryRules | None = None, fallback: CategoryFallback | None = None
-) -> tuple[str, CategorySource]:
+@lru_cache
+def category_names() -> tuple[str, ...]:
+    """Every category the global rules can give, the fallback included, in rule order."""
+    config = category_rules()
+    names = dict.fromkeys(rule.category for rule in config.rules)
+    names[config.fallback_category] = None
+    return tuple(names)
+
+
+@dataclass(frozen=True)
+class UserRule:
+    """One of the user's learned category rules (db UserCategoryRule), as categorise() needs it."""
+
+    id: uuid.UUID
+    match_kind: str
+    match_value: str
+    category: str
+    txn_type: str | None = None
+    amount_min: Decimal | None = None
+    amount_max: Decimal | None = None
+
+    def matches(self, narration: str, txn_type: str, amount: Decimal | None, counterparty: str | None) -> bool:
+        if self.txn_type is not None and self.txn_type != txn_type:
+            return False
+        if self.amount_min is not None or self.amount_max is not None:
+            if amount is None:
+                return False
+            if self.amount_min is not None and amount < self.amount_min:
+                return False
+            if self.amount_max is not None and amount > self.amount_max:
+                return False
+        if self.match_kind == "counterparty":
+            return counterparty_key(narration, counterparty) == _squash(self.match_value)
+        if self.match_kind == "narration_contains":
+            wanted = _squash(self.match_value)
+            return bool(wanted) and f" {wanted} " in f" {_squash(narration)} "
+        if self.match_kind == "upi_handle":
+            return self.match_value.lower() in upi_handles(narration)
+        return False
+
+
+@dataclass(frozen=True)
+class Categorised:
+    category: str
+    source: CategorySource
+    # The learned rule that gave the category (source "learned").
+    rule_id: uuid.UUID | None = None
+
+
+def categorise_detailed(
+    narration: str,
+    txn_type: str,
+    *,
+    amount: Decimal | None = None,
+    counterparty: str | None = None,
+    user_rules: Sequence[UserRule] = (),
+    rules: CategoryRules | None = None,
+    fallback: CategoryFallback | None = None,
+) -> Categorised:
+    """The user's rules first (in the order given), then the global rules, then the fallback."""
+    for user_rule in user_rules:
+        if user_rule.matches(narration, txn_type, amount, counterparty):
+            return Categorised(user_rule.category, "learned", user_rule.id)
     config = rules or category_rules()
     for rule in config.rules:
         if (rule.type is None or rule.type == txn_type) and rule.pattern.search(narration):
-            return rule.category, "rules"
+            return Categorised(rule.category, "rules")
     if fallback is not None:
         guess = fallback(narration, txn_type)
         if guess:
-            return guess, "llm"
-    return config.fallback_category, "fallback"
+            return Categorised(guess, "llm")
+    return Categorised(config.fallback_category, "fallback")
+
+
+def categorise(
+    narration: str,
+    txn_type: str,
+    *,
+    rules: CategoryRules | None = None,
+    fallback: CategoryFallback | None = None,
+    user_rules: Sequence[UserRule] = (),
+    amount: Decimal | None = None,
+    counterparty: str | None = None,
+) -> tuple[str, CategorySource]:
+    found = categorise_detailed(
+        narration,
+        txn_type,
+        amount=amount,
+        counterparty=counterparty,
+        user_rules=user_rules,
+        rules=rules,
+        fallback=fallback,
+    )
+    return found.category, found.source
+
+
+def user_rule_of(row: UserCategoryRule) -> UserRule:
+    return UserRule(
+        id=row.id,
+        match_kind=row.match_kind,
+        match_value=row.match_value,
+        category=row.category,
+        txn_type=row.txn_type,
+        amount_min=row.amount_min,
+        amount_max=row.amount_max,
+    )
+
+
+def active_user_rules(session: Session, user_id: uuid.UUID, *, exclude: uuid.UUID | None = None) -> list[UserRule]:
+    """The user's live rules, newest first: a later correction wins over an older one."""
+    query = select(UserCategoryRule).where(UserCategoryRule.user_id == user_id, UserCategoryRule.disabled_at.is_(None))
+    if exclude is not None:
+        query = query.where(UserCategoryRule.id != exclude)
+    rows = session.execute(query.order_by(UserCategoryRule.created_at.desc(), UserCategoryRule.id)).scalars()
+    return [user_rule_of(row) for row in rows]
 
 
 # --- Counterparties -------------------------------------------------------------------------------------------
 
 _UPI_SLASHED = re.compile(r"^UPI/(?:CR|DR)/[^/]*/(?P<name>[^/]+)", re.IGNORECASE)
 _NOISE = re.compile(r"[^A-Z ]+")
+# No "-" in the name part: bank narrations use it as a separator ("UPI-ZOMATO-zomato@hdfcbank-...").
+_UPI_HANDLE = re.compile(r"(?<![\w.])[a-z0-9][a-z0-9._]{1,63}@[a-z][a-z0-9]{1,31}(?![\w@])", re.IGNORECASE)
+
+
+def upi_handles(narration: str) -> list[str]:
+    """UPI IDs (VPAs) written in a narration, lower case: "UPI/DR/123/SWIGGY/swiggy@icici" -> ["swiggy@icici"]."""
+    return [handle.lower() for handle in _UPI_HANDLE.findall(narration)]
 
 
 def counterparty_key(narration: str, counterparty: str | None = None) -> str:
@@ -237,6 +352,115 @@ class IngestResult:
         return counts
 
 
+class TxnLike(Protocol):
+    """What normalisation needs from a source's row: an AA FITransaction or a statement RawTxn."""
+
+    @property
+    def txn_date(self) -> date: ...
+    @property
+    def amount(self) -> Decimal: ...
+    @property
+    def type(self) -> str: ...
+    @property
+    def mode(self) -> str: ...
+    @property
+    def narration(self) -> str: ...
+    @property
+    def counterparty(self) -> str | None: ...
+
+
+def build_transactions(
+    account: Account,
+    txns: Sequence[TxnLike],
+    *,
+    source: str,
+    source_refs: Sequence[str],
+    observed_at: datetime,
+    fallback: CategoryFallback | None = None,
+    user_rules: Sequence[UserRule] = (),
+) -> list[Transaction]:
+    """Categorised Transaction rows for `account` (not yet recurring-flagged), one per txn with its source_ref."""
+    if len(source_refs) != len(txns):
+        raise ValueError("one source_ref per transaction")
+    rows: list[Transaction] = []
+    for txn, ref in zip(txns, source_refs, strict=True):
+        found = categorise_detailed(
+            txn.narration,
+            txn.type,
+            amount=txn.amount,
+            counterparty=txn.counterparty,
+            user_rules=user_rules,
+            fallback=fallback,
+        )
+        rows.append(
+            Transaction(
+                account_id=account.id,
+                txn_date=txn.txn_date,
+                amount=txn.amount,
+                type=txn.type,
+                mode=txn.mode,
+                narration=txn.narration,
+                counterparty=txn.counterparty,
+                category=found.category,
+                category_source=found.source,
+                category_rule_id=found.rule_id,
+                is_recurring=False,
+                source=source,
+                source_ref=ref,
+                observed_at=observed_at,
+            )
+        )
+    return rows
+
+
+def assign_recurring(rows: Sequence[Transaction], scope: str) -> int:
+    """Flag monthly streams among `rows` (all of one account), replacing earlier flags. Group ids are stable for
+    the same scope, type and counterparty key. Returns the number of streams."""
+    for row in rows:
+        row.is_recurring = False
+        row.recurring_group_id = None
+    groups = detect_recurring(
+        RecurringCandidate(
+            index=i,
+            txn_date=row.txn_date,
+            amount=row.amount,
+            type=row.type,
+            key=counterparty_key(row.narration or "", row.counterparty),
+        )
+        for i, row in enumerate(rows)
+    )
+    for group in groups:
+        group_id = uuid.uuid5(_RECURRING_NAMESPACE, f"{scope}:{group.type}:{group.key}")
+        for member in group.members:
+            rows[member.index].is_recurring = True
+            rows[member.index].recurring_group_id = group_id
+    return len(groups)
+
+
+def normalise_transactions(
+    account: Account,
+    txns: Sequence[TxnLike],
+    *,
+    source: str,
+    source_refs: Sequence[str],
+    observed_at: datetime,
+    recurring_scope: str,
+    fallback: CategoryFallback | None = None,
+    user_rules: Sequence[UserRule] = (),
+) -> tuple[list[Transaction], int]:
+    """Categorised rows with recurring flags, and the number of recurring streams among them."""
+    rows = build_transactions(
+        account,
+        txns,
+        source=source,
+        source_refs=source_refs,
+        observed_at=observed_at,
+        fallback=fallback,
+        user_rules=user_rules,
+    )
+    return rows, assign_recurring(rows, recurring_scope)
+
+
 def normalise_fi_data(
     session: Session,
     *,
@@ -266,27 +490,20 @@ def normalise_fi_data(
         session.add(account)
         session.flush()
         result.accounts += 1
-        rows = _transaction_rows(account, fi.account.transactions, snapshot, source, observed_at, fallback)
-        groups = detect_recurring(
-            RecurringCandidate(
-                index=i,
-                txn_date=txn.txn_date,
-                amount=txn.amount,
-                type=txn.type,
-                key=counterparty_key(txn.narration, txn.counterparty),
-            )
-            for i, txn in enumerate(fi.account.transactions)
+        txns = fi.account.transactions
+        rows, groups = normalise_transactions(
+            account,
+            txns,
+            source=source,
+            source_refs=[f"fi_snapshot:{snapshot.id}#{txn.txn_id}" for txn in txns],
+            observed_at=observed_at,
+            recurring_scope=f"{user_id}:{fi.fip_id}:{fi.account.masked_number}",
+            fallback=fallback,
+            user_rules=active_user_rules(session, user_id),
         )
-        for group in groups:
-            group_id = uuid.uuid5(
-                _RECURRING_NAMESPACE, f"{user_id}:{fi.fip_id}:{fi.account.masked_number}:{group.type}:{group.key}"
-            )
-            for member in group.members:
-                rows[member.index].is_recurring = True
-                rows[member.index].recurring_group_id = group_id
         session.add_all(rows)
         result.transactions += len(rows)
-        result.recurring_groups += len(groups)
+        result.recurring_groups += groups
     if fi.policy is not None:
         policy = Policy(
             id=uuid.uuid4(),
@@ -335,34 +552,3 @@ def normalise_fi_data(
         result.skipped.append(f"{fi.fip_id}:{fi.fi_type}")
     session.flush()
     return result
-
-
-def _transaction_rows(
-    account: Account,
-    transactions: Sequence[FITransaction],
-    snapshot: FISnapshot,
-    source: str,
-    observed_at: datetime,
-    fallback: CategoryFallback | None,
-) -> list[Transaction]:
-    rows: list[Transaction] = []
-    for txn in transactions:
-        category, category_source = categorise(txn.narration, txn.type, fallback=fallback)
-        rows.append(
-            Transaction(
-                account_id=account.id,
-                txn_date=txn.txn_date,
-                amount=txn.amount,
-                type=txn.type,
-                mode=txn.mode,
-                narration=txn.narration,
-                counterparty=txn.counterparty,
-                category=category,
-                category_source=category_source,
-                is_recurring=False,
-                source=source,
-                source_ref=f"fi_snapshot:{snapshot.id}#{txn.txn_id}",
-                observed_at=observed_at,
-            )
-        )
-    return rows

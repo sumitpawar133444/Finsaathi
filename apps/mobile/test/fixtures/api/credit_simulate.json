@@ -212,7 +212,7 @@
       "label": "Demo Home Finance Ltd (synthetic) (home loan): outstanding",
       "value": "395800.00",
       "source": "bureau:mock",
-      "source_ref": "credit_reports/37a116b3-7de0-4e96-8430-185a06b1957d#accounts/XXXXXX5521",
+      "source_ref": "credit_reports/86e5e5aa-a74a-4c7b-a74e-7f5bc8f393a8#accounts/XXXXXX5521",
       "observed_at": "2026-12-01T14:40:00+00:00"
     },
     {
@@ -220,7 +220,7 @@
       "label": "Demo Card Services (synthetic) (credit card): outstanding",
       "value": "31000.00",
       "source": "bureau:mock",
-      "source_ref": "credit_reports/37a116b3-7de0-4e96-8430-185a06b1957d#accounts/XXXXXX0418",
+      "source_ref": "credit_reports/86e5e5aa-a74a-4c7b-a74e-7f5bc8f393a8#accounts/XXXXXX0418",
       "observed_at": "2026-12-01T14:40:00+00:00"
     },
     {
@@ -228,7 +228,7 @@
       "label": "Demo Card Services (synthetic): card limit",
       "value": "150000.00",
       "source": "bureau:mock",
-      "source_ref": "credit_reports/37a116b3-7de0-4e96-8430-185a06b1957d#accounts/XXXXXX0418",
+      "source_ref": "credit_reports/86e5e5aa-a74a-4c7b-a74e-7f5bc8f393a8#accounts/XXXXXX0418",
       "observed_at": "2026-12-01T14:40:00+00:00"
     },
     {
@@ -236,7 +236,7 @@
       "label": "Demo Bank Platinum Card (synthetic) (credit card): outstanding",
       "value": "1500.00",
       "source": "bureau:mock",
-      "source_ref": "credit_reports/37a116b3-7de0-4e96-8430-185a06b1957d#accounts/XXXXXX7702",
+      "source_ref": "credit_reports/86e5e5aa-a74a-4c7b-a74e-7f5bc8f393a8#accounts/XXXXXX7702",
       "observed_at": "2026-12-01T14:40:00+00:00"
     },
     {
@@ -244,7 +244,7 @@
       "label": "Demo Bank Platinum Card (synthetic): card limit",
       "value": "40000.00",
       "source": "bureau:mock",
-      "source_ref": "credit_reports/37a116b3-7de0-4e96-8430-185a06b1957d#accounts/XXXXXX7702",
+      "source_ref": "credit_reports/86e5e5aa-a74a-4c7b-a74e-7f5bc8f393a8#accounts/XXXXXX7702",
       "observed_at": "2026-12-01T14:40:00+00:00"
     },
     {
@@ -252,7 +252,7 @@
       "label": "Demo Finance Ltd (synthetic) (personal loan): outstanding",
       "value": "0.00",
       "source": "bureau:mock",
-      "source_ref": "credit_reports/37a116b3-7de0-4e96-8430-185a06b1957d#accounts/XXXXXX3310",
+      "source_ref": "credit_reports/86e5e5aa-a74a-4c7b-a74e-7f5bc8f393a8#accounts/XXXXXX3310",
       "observed_at": "2026-12-01T14:40:00+00:00"
     },
     {
@@ -260,7 +260,7 @@
       "label": "Late payments on the report",
       "value": 1,
       "source": "bureau:mock",
-      "source_ref": "credit_reports/37a116b3-7de0-4e96-8430-185a06b1957d#payment_history",
+      "source_ref": "credit_reports/86e5e5aa-a74a-4c7b-a74e-7f5bc8f393a8#payment_history",
       "observed_at": "2026-12-01T14:40:00+00:00"
     },
     {
@@ -268,7 +268,7 @@
       "label": "Credit enquiries in the last 6 months",
       "value": 1,
       "source": "bureau:mock",
-      "source_ref": "credit_reports/37a116b3-7de0-4e96-8430-185a06b1957d#enquiries_6m",
+      "source_ref": "credit_reports/86e5e5aa-a74a-4c7b-a74e-7f5bc8f393a8#enquiries_6m",
       "observed_at": "2026-12-01T14:40:00+00:00"
     },
     {

@@ -3,7 +3,8 @@
 Deleting an account:
 - revokes every live Account Aggregator consent (the AA is told; data fetched under it, holdings included, is
   deleted) and the credit-report consent (its reports are deleted);
-- deletes the person's vault files, cases raised by or for them, their Saathi conversations, their goals, and every
+- deletes the person's vault files, cases raised by or for them, their Saathi conversations, their goals, their
+  statement uploads (files, transactions and the accounts made for them), their learned category rules, and every
   row tied to them (database cascades);
 - documents they uploaded into someone else's vault stay with that owner, re-attributed to the owner;
 - keeps the hash-chained audit log, which holds only pseudonymous ids and payload hashes, plus one entry recording
@@ -43,9 +44,11 @@ from db.models import (
     Policy,
     PolicyClause,
     ReadinessScore,
+    StatementImport,
     TimelineEvent,
     Transaction,
     User,
+    UserCategoryRule,
     UserConsent,
     VaultDocument,
 )
@@ -277,6 +280,54 @@ def export_user_data(session: Session, user: User) -> dict[str, Any]:
                 select(UserConsent).where(UserConsent.user_id == user.id).order_by(UserConsent.granted_at)
             ).scalars()
         ],
+        "statement_imports": [
+            {
+                "id": str(i.id),
+                "kind": i.kind,
+                "status": i.status,
+                "original_name": i.original_name,
+                "bank": i.bank,
+                "masked_account": i.masked_account,
+                "profile": i.profile,
+                "sha256": i.file_sha256,
+                "size_bytes": i.size_bytes,
+                "imported_at": _iso(i.imported_at),
+                "period": [_iso(i.date_from), _iso(i.date_to)],
+                "rows": {
+                    "parsed": i.rows_parsed,
+                    "added": i.rows_added,
+                    "duplicate": i.rows_duplicate,
+                    "unreadable": i.rows_unreadable,
+                },
+                "unreadable_rows": list(i.errors or []),
+                "consent_id": str(i.consent_id),
+                "transactions": session.execute(
+                    select(func.count()).select_from(Transaction).where(Transaction.import_id == i.id)
+                ).scalar_one(),
+            }
+            for i in session.execute(
+                select(StatementImport).where(StatementImport.user_id == user.id).order_by(StatementImport.imported_at)
+            ).scalars()
+        ],
+        "category_rules": [
+            {
+                "id": str(r.id),
+                "match_kind": r.match_kind,
+                "match_value": r.match_value,
+                "txn_type": r.txn_type,
+                "amount_min": None if r.amount_min is None else str(r.amount_min),
+                "amount_max": None if r.amount_max is None else str(r.amount_max),
+                "category": r.category,
+                "hits": r.hits,
+                "created_at": _iso(r.created_at),
+                "disabled_at": _iso(r.disabled_at),
+            }
+            for r in session.execute(
+                select(UserCategoryRule)
+                .where(UserCategoryRule.user_id == user.id)
+                .order_by(UserCategoryRule.created_at)
+            ).scalars()
+        ],
         "signed_in_devices": [
             {"device": s.device, "created_at": _iso(s.created_at), "ended_at": _iso(s.revoked_at)}
             for s in session.execute(select(AuthSession).where(AuthSession.user_id == user.id)).scalars()
@@ -297,6 +348,8 @@ def delete_account(session: Session, provider: AAProvider, store: ObjectStore, u
         "conversations_deleted": 0,
         "goals_deleted": 0,
         "credit_reports_deleted": 0,
+        "imports_deleted": 0,
+        "category_rules_deleted": 0,
     }
     for consent in session.execute(
         select(AAConsent).where(AAConsent.user_id == user.id, AAConsent.status.in_(("PENDING", "ACTIVE", "PAUSED")))
@@ -326,6 +379,16 @@ def delete_account(session: Session, provider: AAProvider, store: ObjectStore, u
     for goal in session.execute(select(Goal).where(Goal.user_id == user.id)).scalars():
         session.delete(goal)
         summary["goals_deleted"] += 1
+    # Statement uploads (C1): the encrypted files go now; the rows, their transactions and accounts, and the learned
+    # category rules go with the user (database cascades).
+    for upload in session.execute(select(StatementImport).where(StatementImport.user_id == user.id)).scalars():
+        store.delete(upload.storage_key)
+        summary["imports_deleted"] += 1
+    summary["category_rules_deleted"] = int(
+        session.execute(
+            select(func.count()).select_from(UserCategoryRule).where(UserCategoryRule.user_id == user.id)
+        ).scalar_one()
+    )
     session.flush()
     append_audit(session, action="privacy.account_deleted", actor_user_id=user.id, payload=summary)
     session.delete(user)

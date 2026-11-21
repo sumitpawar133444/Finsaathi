@@ -100,6 +100,27 @@ class MorePage extends ConsumerWidget {
             onTap: () => context.push('/loans'),
           ),
           ListTile(
+            leading: const Icon(Icons.upload_file_outlined),
+            title: Text(l10n.coachStatementsTitle),
+            subtitle: Text(l10n.coachStatementsMoreSubtitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/statements'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.receipt_long_outlined),
+            title: Text(l10n.coachTransactionsTitle),
+            subtitle: Text(l10n.coachTransactionsMoreSubtitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/transactions'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.auto_awesome_outlined),
+            title: Text(l10n.coachRulesTitle),
+            subtitle: Text(l10n.coachRulesMoreSubtitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/category-rules'),
+          ),
+          ListTile(
             leading: const Icon(Icons.toggle_on_outlined),
             title: Text(l10n.consentsTitle),
             trailing: const Icon(Icons.chevron_right),

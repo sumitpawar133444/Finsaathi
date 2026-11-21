@@ -1,6 +1,6 @@
 {
   "conversation": {
-    "id": "0bfa01e7-5fa0-49df-a8d3-37fd91a5840b",
+    "id": "d5fa2ae0-2f66-4adb-91e4-e6546e5ccdf1",
     "title": "Mera EMI Friday ko hai lekin salary Monday ko aayegi",
     "intent": "emi",
     "created_at": "2026-12-02T14:00:00Z",
@@ -8,7 +8,7 @@
     "last_message": "Heads up: your ₹14,200 EMI is due on 5 Dec 2026, but your balance is expected to be ₹9,800 that day, so you may be ₹4,400 short. Let's fix it before it bounces. Your salary usually comes on day 7 of the month, after this EMI is due."
   },
   "user": {
-    "id": "972d894d-7f67-44e9-877b-5782d19f3a9e",
+    "id": "ef237671-477b-4200-83b0-42d08dfc26d3",
     "role": "user",
     "text": "Mera EMI Friday ko hai lekin salary Monday ko aayegi",
     "intent": "emi",
@@ -18,7 +18,7 @@
     "card": null
   },
   "reply": {
-    "id": "fa769400-852a-483d-a7ff-a9b075f9712a",
+    "id": "77aa6a38-0cba-403c-ac08-330302f4430b",
     "role": "saathi",
     "text": "Heads up: your ₹14,200 EMI is due on 5 Dec 2026, but your balance is expected to be ₹9,800 that day, so you may be ₹4,400 short. Let's fix it before it bounces. Your salary usually comes on day 7 of the month, after this EMI is due.",
     "intent": "emi",
@@ -29,7 +29,7 @@
         "label": "Balance",
         "value": "11000.00",
         "source": "aa:mock",
-        "source_ref": "fi_snapshot:97496a41-90b7-4279-a704-b24ee076e9d9",
+        "source_ref": "fi_snapshot:a3f2fa94-d683-458d-a2e3-b8aaf4b5c2d4",
         "observed_at": "2026-12-02T13:30:00+00:00"
       },
       {
@@ -37,7 +37,7 @@
         "label": "EMI",
         "value": "14200.00",
         "source": "aa:mock",
-        "source_ref": "fi_snapshot:97496a41-90b7-4279-a704-b24ee076e9d9#SYN-HOME_LOAN_EMI-20261105",
+        "source_ref": "fi_snapshot:a3f2fa94-d683-458d-a2e3-b8aaf4b5c2d4#SYN-HOME_LOAN_EMI-20261105",
         "observed_at": "2026-12-02T13:30:00+00:00"
       },
       {
@@ -45,7 +45,7 @@
         "label": "EMI due",
         "value": "2026-12-05",
         "source": "core.signals.cashflow_forecast",
-        "source_ref": "recurring stream 44f52260-8c64-5a2b-8e37-f7c1c0b346fe: usually the 5th",
+        "source_ref": "recurring stream 220ca5ca-475b-515a-8792-5a55106d741e: usually the 5th",
         "observed_at": "2026-12-02T13:30:00+00:00"
       },
       {
@@ -85,7 +85,7 @@
         "label": "Salary usually on",
         "value": 7,
         "source": "aa:mock",
-        "source_ref": "fi_snapshot:97496a41-90b7-4279-a704-b24ee076e9d9#SYN-SALARY-20261107",
+        "source_ref": "fi_snapshot:a3f2fa94-d683-458d-a2e3-b8aaf4b5c2d4#SYN-SALARY-20261107",
         "observed_at": "2026-12-02T13:30:00+00:00"
       },
       {
@@ -93,7 +93,7 @@
         "label": "Balance available to move",
         "value": "60000.00",
         "source": "aa:mock",
-        "source_ref": "fi_snapshot:39cb1afe-c5f4-4033-97f3-acea657735e6",
+        "source_ref": "fi_snapshot:e080fdf9-5d37-4e11-8c51-998c45f657d4",
         "observed_at": "2026-12-02T13:30:00+00:00"
       }
     ],

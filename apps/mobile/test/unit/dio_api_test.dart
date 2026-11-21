@@ -328,6 +328,92 @@ void main() {
     );
   });
 
+  test('statement uploads go as multipart with the consent flag; 415 carries the status', () async {
+    await tokens.save(access: fresh, refresh: 'r1');
+    final adapter = FakeAdapter(
+      (options) => switch ((options.method, options.path)) {
+        ('POST', '/imports') => json(fixture('import_detail'), 201),
+        ('DELETE', _) => json({
+          'id': 'x',
+          'deleted': {'transactions': 19, 'file': true},
+        }),
+        _ => json(fixture('imports')),
+      },
+    );
+    final client = api(adapter);
+    final sent = <int>[];
+    final result = await client.uploadImport(
+      utf8.encode('a,b'),
+      'sbi.csv',
+      agree: true,
+      onProgress: (done, _) => sent.add(done),
+    );
+    final form = adapter.requests.last.data as FormData;
+    expect(Map.fromEntries(form.fields), {'agree': 'true'});
+    expect(form.files.single.value.filename, 'sbi.csv');
+    expect(form.files.single.value.contentType.toString(), 'text/csv');
+    expect((result.rowsParsed, result.rowsUnreadable, result.unreadableRows.first.row), (19, 2, 28));
+    expect(result.facts, hasLength(7));
+    final list = await client.imports();
+    expect((list.imports.single.bank, list.maxBytes), ('State Bank of India', 10485760));
+    expect(await client.deleteImport('x'), 19);
+
+    final refused = FakeAdapter((_) => json({'detail': "Images aren't supported."}, 415));
+    await expectLater(
+      api(refused).uploadImport([1], 'photo.jpg', agree: true),
+      throwsA(isA<ApiException>().having((error) => error.status, 'status', 415)),
+    );
+  });
+
+  test('transactions: filters become from/to/category/q; fixes and rules use the C4 endpoints', () async {
+    await tokens.save(access: fresh, refresh: 'r1');
+    final adapter = FakeAdapter(
+      (options) => switch ((options.method, options.path)) {
+        ('GET', '/transactions') => json(fixture('transactions_page')),
+        ('GET', '/categories') => json(fixture('categories')),
+        ('GET', '/category-rules') => json(fixture('category_rules')),
+        ('DELETE', _) => json({'deleted': true, 'reverted': 2}),
+        ('PATCH', _) => json({
+          'rule': (fixture('category_rules')! as List).first,
+          'updated': 1,
+          'transaction': (fixtureMap('transactions_page')['items'] as List)[1],
+        }),
+        _ => json(fixture('transactions_similar')),
+      },
+    );
+    final client = api(adapter);
+    final page = await client.transactions(
+      filter: const TxnFilter(month: '2026-02', category: 'food', query: ' swiggy '),
+      page: 2,
+    );
+    expect(adapter.requests.last.queryParameters, {
+      'from': '2026-02-01',
+      'to': '2026-02-28',
+      'category': 'food',
+      'q': 'swiggy',
+      'page': 2,
+    });
+    expect(page.items, hasLength(10));
+    expect((page.total, page.hasMore), (19, true));
+    expect(page.items.first.isCredit, isTrue);
+    expect(page.items[1].categoryIn('hi'), 'अन्य');
+
+    final preview = await client.similarTransactions('t1', category: 'dining');
+    expect(adapter.requests.last.path, '/transactions/t1/similar');
+    expect(adapter.requests.last.queryParameters, {'category': 'dining'});
+    expect((preview.wouldChange, preview.matchValue, preview.sample.length), (2, 'freshmenu@ybl', 2));
+
+    final fixed = await client.recategorise('t1', 'dining', applyTo: 'similar');
+    expect(adapter.requests.last.data, {'category': 'dining', 'apply_to': 'similar'});
+    expect((fixed.updated, fixed.rule?.matchValue), (1, 'freshmenu@ybl'));
+
+    expect((await client.categories()).last.source, 'user');
+    final rules = await client.categoryRules();
+    expect((rules.single.hits, rules.single.transactionsNow), (2, 2));
+    expect(await client.deleteCategoryRule(rules.single.id), 2);
+    expect(adapter.requests.last.path, '/category-rules/${rules.single.id}');
+  });
+
   test('reads the expiry from a JWT without verifying it', () {
     final now = DateTime.now();
     expect(secondsUntilExpiry(jwt(now.add(const Duration(seconds: 90))), now), inInclusiveRange(89, 90));

@@ -1,6 +1,6 @@
 {
   "conversation": {
-    "id": "00396568-8c3b-4e8a-bc22-d81fc4d8cf9f",
+    "id": "8d03a120-d4ae-4d51-87cc-b839cfc97a2c",
     "title": "What if my salary is late by 10 days?",
     "intent": "what_if",
     "created_at": "2026-12-02T14:00:00Z",
@@ -8,7 +8,7 @@
     "last_message": "If your salary comes 10 days late, on 17 Dec 2026, your balance may fall ₹27,649 short on 5 Dec 2026. You can cover it without paying anything extra, for example from savings above your emergency floor. Open the what-if to see each step."
   },
   "user": {
-    "id": "fb56dfae-79de-4aef-a075-25ebf718dd5b",
+    "id": "b00e5667-75a0-43d6-b618-e01d34df8c55",
     "role": "user",
     "text": "What if my salary is late by 10 days?",
     "intent": "what_if",
@@ -18,7 +18,7 @@
     "card": null
   },
   "reply": {
-    "id": "1fefe248-66a6-4eb6-bb3e-36ffcabfa83d",
+    "id": "b1e48ce2-ead3-498a-a305-bc6237aa58c6",
     "role": "saathi",
     "text": "If your salary comes 10 days late, on 17 Dec 2026, your balance may fall ₹27,649 short on 5 Dec 2026. You can cover it without paying anything extra, for example from savings above your emergency floor. Open the what-if to see each step.",
     "intent": "what_if",
@@ -29,7 +29,7 @@
         "label": "Days late you mentioned",
         "value": 10,
         "source": "user_message",
-        "source_ref": "conversation_messages/fb56dfae-79de-4aef-a075-25ebf718dd5b: '10 days'",
+        "source_ref": "conversation_messages/b00e5667-75a0-43d6-b618-e01d34df8c55: '10 days'",
         "observed_at": "2026-12-02T14:00:00+00:00"
       },
       {
@@ -37,7 +37,7 @@
         "label": "Balance",
         "value": "11000.00",
         "source": "aa:mock",
-        "source_ref": "fi_snapshot:dfa21e34-d42a-4b3a-b18c-be215230ec1b",
+        "source_ref": "fi_snapshot:f6015329-a499-4354-95d1-07003a0c316f",
         "observed_at": "2026-12-02T12:45:00+00:00"
       },
       {
@@ -117,7 +117,7 @@
         "label": "Salary",
         "value": "92000.00",
         "source": "aa:mock",
-        "source_ref": "fi_snapshot:dfa21e34-d42a-4b3a-b18c-be215230ec1b#SYN-SALARY-20261107",
+        "source_ref": "fi_snapshot:f6015329-a499-4354-95d1-07003a0c316f#SYN-SALARY-20261107",
         "observed_at": "2026-12-02T12:45:00+00:00"
       },
       {
@@ -125,7 +125,7 @@
         "label": "Salary expected (with the delay)",
         "value": "2026-12-17",
         "source": "saathi_calculation",
-        "source_ref": "recurring stream 1340fbe1-6773-5aab-96cb-a6d54c997ac2: usually day 7, 10 days late",
+        "source_ref": "recurring stream 7c48a05d-0ba4-50df-bc0a-a57f9829c8db: usually day 7, 10 days late",
         "observed_at": "2026-12-02T12:45:00+00:00"
       },
       {
@@ -153,7 +153,7 @@
         "observed_at": "2026-11-15"
       },
       {
-        "key": "fix_defer_bill:4c467f0b-3322-548b-8d9b-46cd25020e5c:2026-12-10_cost",
+        "key": "fix_defer_bill:4c9427a3-7754-5904-93db-c263d170babc:2026-12-10_cost",
         "label": "Move Demo Mutual Fund (synthetic) (₹5,000) to after payday: cost",
         "value": "0",
         "source": "saathi_calculation",
@@ -161,7 +161,7 @@
         "observed_at": "2026-12-02T14:00:00+00:00"
       },
       {
-        "key": "fix_defer_bill:4c467f0b-3322-548b-8d9b-46cd25020e5c:2026-12-10_relief",
+        "key": "fix_defer_bill:4c9427a3-7754-5904-93db-c263d170babc:2026-12-10_relief",
         "label": "Move Demo Mutual Fund (synthetic) (₹5,000) to after payday: money freed before payday",
         "value": "5000.00",
         "source": "saathi_calculation",
@@ -169,15 +169,15 @@
         "observed_at": "2026-12-02T14:00:00+00:00"
       },
       {
-        "key": "fix_defer_bill:4c467f0b-3322-548b-8d9b-46cd25020e5c:2026-12-10_bill",
+        "key": "fix_defer_bill:4c9427a3-7754-5904-93db-c263d170babc:2026-12-10_bill",
         "label": "Move Demo Mutual Fund (synthetic) (₹5,000) to after payday: the payment",
         "value": "5000.00",
         "source": "aa:mock",
-        "source_ref": "fi_snapshot:dfa21e34-d42a-4b3a-b18c-be215230ec1b#SYN-SIP-20261110",
+        "source_ref": "fi_snapshot:f6015329-a499-4354-95d1-07003a0c316f#SYN-SIP-20261110",
         "observed_at": "2026-12-02T12:45:00+00:00"
       },
       {
-        "key": "fix_defer_bill:dbdebb43-9806-5783-ab01-2933f60aef7b:2026-12-08_cost",
+        "key": "fix_defer_bill:6d588e44-b298-5a94-9fdd-94481b62daf1:2026-12-08_cost",
         "label": "Move Self - Demo Savings Bank (₹3,000) to after payday: cost",
         "value": "0",
         "source": "saathi_calculation",
@@ -185,7 +185,7 @@
         "observed_at": "2026-12-02T14:00:00+00:00"
       },
       {
-        "key": "fix_defer_bill:dbdebb43-9806-5783-ab01-2933f60aef7b:2026-12-08_relief",
+        "key": "fix_defer_bill:6d588e44-b298-5a94-9fdd-94481b62daf1:2026-12-08_relief",
         "label": "Move Self - Demo Savings Bank (₹3,000) to after payday: money freed before payday",
         "value": "3000.00",
         "source": "saathi_calculation",
@@ -193,15 +193,15 @@
         "observed_at": "2026-12-02T14:00:00+00:00"
       },
       {
-        "key": "fix_defer_bill:dbdebb43-9806-5783-ab01-2933f60aef7b:2026-12-08_bill",
+        "key": "fix_defer_bill:6d588e44-b298-5a94-9fdd-94481b62daf1:2026-12-08_bill",
         "label": "Move Self - Demo Savings Bank (₹3,000) to after payday: the payment",
         "value": "3000.00",
         "source": "aa:mock",
-        "source_ref": "fi_snapshot:dfa21e34-d42a-4b3a-b18c-be215230ec1b#SYN-TO_SAVINGS-20261108",
+        "source_ref": "fi_snapshot:f6015329-a499-4354-95d1-07003a0c316f#SYN-TO_SAVINGS-20261108",
         "observed_at": "2026-12-02T12:45:00+00:00"
       },
       {
-        "key": "fix_defer_bill:9872db45-79d4-5091-8e67-08cd5601e6e3:2026-12-12_cost",
+        "key": "fix_defer_bill:b6aa6b9a-e895-5658-bcba-76929734fb9e:2026-12-12_cost",
         "label": "Move Demo Power Distribution (synthetic) (₹1,850) to after payday: cost",
         "value": "0",
         "source": "saathi_calculation",
@@ -209,7 +209,7 @@
         "observed_at": "2026-12-02T14:00:00+00:00"
       },
       {
-        "key": "fix_defer_bill:9872db45-79d4-5091-8e67-08cd5601e6e3:2026-12-12_relief",
+        "key": "fix_defer_bill:b6aa6b9a-e895-5658-bcba-76929734fb9e:2026-12-12_relief",
         "label": "Move Demo Power Distribution (synthetic) (₹1,850) to after payday: money freed before payday",
         "value": "1850.00",
         "source": "saathi_calculation",
@@ -217,15 +217,15 @@
         "observed_at": "2026-12-02T14:00:00+00:00"
       },
       {
-        "key": "fix_defer_bill:9872db45-79d4-5091-8e67-08cd5601e6e3:2026-12-12_bill",
+        "key": "fix_defer_bill:b6aa6b9a-e895-5658-bcba-76929734fb9e:2026-12-12_bill",
         "label": "Move Demo Power Distribution (synthetic) (₹1,850) to after payday: the payment",
         "value": "1850.00",
         "source": "aa:mock",
-        "source_ref": "fi_snapshot:dfa21e34-d42a-4b3a-b18c-be215230ec1b#SYN-ELECTRICITY-20261112",
+        "source_ref": "fi_snapshot:f6015329-a499-4354-95d1-07003a0c316f#SYN-ELECTRICITY-20261112",
         "observed_at": "2026-12-02T12:45:00+00:00"
       },
       {
-        "key": "fix_defer_bill:7010bd82-945c-5b24-bf8b-1894558c9c94:2026-12-15_cost",
+        "key": "fix_defer_bill:caa8b773-6cab-5835-b4dd-e05bae9bc49c:2026-12-15_cost",
         "label": "Move Demo Fibernet (synthetic) (₹999) to after payday: cost",
         "value": "0",
         "source": "saathi_calculation",
@@ -233,7 +233,7 @@
         "observed_at": "2026-12-02T14:00:00+00:00"
       },
       {
-        "key": "fix_defer_bill:7010bd82-945c-5b24-bf8b-1894558c9c94:2026-12-15_relief",
+        "key": "fix_defer_bill:caa8b773-6cab-5835-b4dd-e05bae9bc49c:2026-12-15_relief",
         "label": "Move Demo Fibernet (synthetic) (₹999) to after payday: money freed before payday",
         "value": "999.00",
         "source": "saathi_calculation",
@@ -241,11 +241,11 @@
         "observed_at": "2026-12-02T14:00:00+00:00"
       },
       {
-        "key": "fix_defer_bill:7010bd82-945c-5b24-bf8b-1894558c9c94:2026-12-15_bill",
+        "key": "fix_defer_bill:caa8b773-6cab-5835-b4dd-e05bae9bc49c:2026-12-15_bill",
         "label": "Move Demo Fibernet (synthetic) (₹999) to after payday: the payment",
         "value": "999.00",
         "source": "aa:mock",
-        "source_ref": "fi_snapshot:dfa21e34-d42a-4b3a-b18c-be215230ec1b#SYN-BROADBAND-20261115",
+        "source_ref": "fi_snapshot:f6015329-a499-4354-95d1-07003a0c316f#SYN-BROADBAND-20261115",
         "observed_at": "2026-12-02T12:45:00+00:00"
       },
       {
@@ -273,7 +273,7 @@
         "observed_at": "2026-11-15"
       },
       {
-        "key": "fix_shift_emi:44f52260-8c64-5a2b-8e37-f7c1c0b346fe:2026-12-05_relief",
+        "key": "fix_shift_emi:220ca5ca-475b-515a-8792-5a55106d741e:2026-12-05_relief",
         "label": "Move the ₹14,200 EMI to after payday: money freed before payday",
         "value": "14200.00",
         "source": "saathi_calculation",
@@ -281,11 +281,11 @@
         "observed_at": "2026-12-02T14:00:00+00:00"
       },
       {
-        "key": "fix_shift_emi:44f52260-8c64-5a2b-8e37-f7c1c0b346fe:2026-12-05_bill",
+        "key": "fix_shift_emi:220ca5ca-475b-515a-8792-5a55106d741e:2026-12-05_bill",
         "label": "Move the ₹14,200 EMI to after payday: the payment",
         "value": "14200.00",
         "source": "aa:mock",
-        "source_ref": "fi_snapshot:dfa21e34-d42a-4b3a-b18c-be215230ec1b#SYN-HOME_LOAN_EMI-20261105",
+        "source_ref": "fi_snapshot:f6015329-a499-4354-95d1-07003a0c316f#SYN-HOME_LOAN_EMI-20261105",
         "observed_at": "2026-12-02T12:45:00+00:00"
       },
       {
@@ -309,7 +309,7 @@
         "label": "Savings balance",
         "value": "60000.00",
         "source": "aa:mock",
-        "source_ref": "fi_snapshot:a4bab50c-b819-43d4-8022-48da3df4422b",
+        "source_ref": "fi_snapshot:62cd199a-708f-4bee-ae82-44de6ffca619",
         "observed_at": "2026-12-02T12:45:00+00:00"
       },
       {
@@ -382,7 +382,7 @@
             "relief": "27649.00"
           },
           {
-            "id": "defer_bill:4c467f0b-3322-548b-8d9b-46cd25020e5c:2026-12-10",
+            "id": "defer_bill:4c9427a3-7754-5904-93db-c263d170babc:2026-12-10",
             "kind": "defer_bill",
             "title": "Move Demo Mutual Fund (synthetic) (₹5,000) to after payday",
             "cost": "0",
@@ -390,7 +390,7 @@
             "relief": "5000.00"
           },
           {
-            "id": "defer_bill:dbdebb43-9806-5783-ab01-2933f60aef7b:2026-12-08",
+            "id": "defer_bill:6d588e44-b298-5a94-9fdd-94481b62daf1:2026-12-08",
             "kind": "defer_bill",
             "title": "Move Self - Demo Savings Bank (₹3,000) to after payday",
             "cost": "0",
@@ -398,7 +398,7 @@
             "relief": "3000.00"
           },
           {
-            "id": "defer_bill:9872db45-79d4-5091-8e67-08cd5601e6e3:2026-12-12",
+            "id": "defer_bill:b6aa6b9a-e895-5658-bcba-76929734fb9e:2026-12-12",
             "kind": "defer_bill",
             "title": "Move Demo Power Distribution (synthetic) (₹1,850) to after payday",
             "cost": "0",

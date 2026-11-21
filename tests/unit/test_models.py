@@ -50,6 +50,9 @@ def test_every_spec_table_exists() -> None:
         "holdings",
         "user_consents",
         "credit_reports",
+        # FinSaathi Coach C1 and C4: statement uploads and learned category rules.
+        "statement_imports",
+        "user_category_rules",
     }
 
 
@@ -88,6 +91,9 @@ def test_sensitive_columns_are_encrypted_at_rest() -> None:
         "conversation_messages.payload",
         "goals.name",
         "credit_reports.payload_encrypted",
+        "statement_imports.original_name",
+        "statement_imports.errors",
+        "user_category_rules.match_value",
     }
     for column_ref in encrypted:
         table, column = column_ref.split(".")

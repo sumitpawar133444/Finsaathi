@@ -22,12 +22,12 @@
         "evidence": [
           {
             "source": "aa:mock",
-            "source_ref": "fi_snapshot:97496a41-90b7-4279-a704-b24ee076e9d9",
+            "source_ref": "fi_snapshot:a3f2fa94-d683-458d-a2e3-b8aaf4b5c2d4",
             "observed_at": "2026-12-02T13:30:00+00:00"
           },
           {
             "source": "aa:mock",
-            "source_ref": "fi_snapshot:39cb1afe-c5f4-4033-97f3-acea657735e6",
+            "source_ref": "fi_snapshot:e080fdf9-5d37-4e11-8c51-998c45f657d4",
             "observed_at": "2026-12-02T13:30:00+00:00"
           }
         ]
@@ -47,7 +47,7 @@
         ],
         "policies": [
           {
-            "policy_id": "7b935264-ed09-4d2e-b509-c0f26c30167f",
+            "policy_id": "7b35a0e1-26ad-4d52-b90f-8dd7a0e48284",
             "owner": "Baba",
             "source": "vault_upload",
             "source_ref": "vault:baba_policy_schedule",

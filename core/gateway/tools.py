@@ -62,6 +62,9 @@ class ToolSpec:
     consent_fi_types: tuple[str, ...] = ()
     # When set, the only consent purposes the tool may be used for, whatever else the caller's context allows.
     consent_purposes: frozenset[str] = frozenset()
+    # The tool can also work from the subject's own statement uploads (C1) when their statement_import consent lists
+    # the purpose, without an AA consent. It never widens an AA consent.
+    accepts_statement_imports: bool = False
 
     def __post_init__(self) -> None:
         if self.subject == "owner" and self.family_scope is None:

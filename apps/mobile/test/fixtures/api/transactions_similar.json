@@ -1,0 +1,72 @@
+{
+  "transaction_id": "68110522-d466-4a43-9af8-c9498a33647f",
+  "category": "dining",
+  "rule": {
+    "match_kind": "upi_handle",
+    "match_value": "freshmenu@ybl",
+    "txn_type": "DEBIT",
+    "amount_min": null,
+    "amount_max": null
+  },
+  "count": 2,
+  "would_change": 2,
+  "kept_user_fixes": 0,
+  "sample": [
+    {
+      "id": "8e069eee-a06c-4bc5-9141-5e096938e9e0",
+      "date": "2026-10-15",
+      "amount": "540.00",
+      "type": "DEBIT",
+      "mode": "UPI",
+      "narration": "UPI/DR/628011112222/BLR FRESHMENU/freshmenu@ybl/Dinner",
+      "counterparty": null,
+      "category": "other",
+      "category_label": {
+        "en": "Other",
+        "hi": "अन्य",
+        "mr": "इतर"
+      },
+      "category_source": "fallback",
+      "category_rule_id": null,
+      "is_recurring": false,
+      "account": {
+        "id": "47b5651e-6d4e-4eb7-b062-578ab147b467",
+        "bank": "State Bank of India",
+        "masked_number": "XXXX4521",
+        "source": "statement"
+      },
+      "import_id": "3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0",
+      "source": "statement_csv",
+      "source_ref": "imports/3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0#row=21",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    },
+    {
+      "id": "9a4cca77-4a2c-4a38-a684-0f6d821ee708",
+      "date": "2026-09-18",
+      "amount": "389.00",
+      "type": "DEBIT",
+      "mode": "UPI",
+      "narration": "UPI/DR/625112233445/BLR FRESHMENU/freshmenu@ybl/Lunch",
+      "counterparty": null,
+      "category": "other",
+      "category_label": {
+        "en": "Other",
+        "hi": "अन्य",
+        "mr": "इतर"
+      },
+      "category_source": "fallback",
+      "category_rule_id": null,
+      "is_recurring": false,
+      "account": {
+        "id": "47b5651e-6d4e-4eb7-b062-578ab147b467",
+        "bank": "State Bank of India",
+        "masked_number": "XXXX4521",
+        "source": "statement"
+      },
+      "import_id": "3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0",
+      "source": "statement_csv",
+      "source_ref": "imports/3d30d41c-8743-4d01-9fbe-c0f0e6e3afc0#row=14",
+      "observed_at": "2026-12-25T20:00:00+00:00"
+    }
+  ]
+}

@@ -4,6 +4,7 @@ Drafts cite facts as [F<n>]. `check_draft` rejects a draft when any sentence
 - contains a number but cites no fact, or
 - contains a number that none of its cited facts contains, or
 - cites a fact that does not exist.
+It is also rejected when it trips the coach securities filter (core/assistant/guard.py `find_securities`, C0).
 A rejected LLM draft is replaced by the deterministic template, which always passes.
 """
 
@@ -16,6 +17,7 @@ from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
+from core.assistant.guard import find_securities
 from core.money import format_inr
 from integrations.llm.provider import LLMError, LLMProvider
 
@@ -129,7 +131,7 @@ def compose(llm: LLMProvider, facts: Sequence[dict[str, Any]], context: dict[str
     rejected: list[str] = []
     try:
         text = llm.draft("claim_appeal", facts, context)
-        rejected = check_draft(text, facts)
+        rejected = check_draft(text, facts) + find_securities(text)
     except LLMError as error:
         rejected = [str(error)]
     drafted_by = getattr(llm, "last_provider", None) or llm.name

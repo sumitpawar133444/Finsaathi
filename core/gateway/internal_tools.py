@@ -1,7 +1,8 @@
 """Saathi-internal tools over data Saathi already holds (fetched under Account Aggregator consents).
 
 They go through the gateway like partner tools, so consent and family scopes are enforced the same way, and they
-read only data fetched under a consent given for one of the call's purposes (spec §11 purpose limitation).
+read only data fetched under a consent given for one of the call's purposes (spec §11 purpose limitation). The
+insights and what-if tools also read the user's statement uploads whose own consent lists that purpose (C1).
 """
 
 from __future__ import annotations
@@ -189,6 +190,7 @@ TOOLS = [
         "The caller's own spending insights, tips and financial health score for a month.",
         consent_fi_types=("DEPOSIT",),
         consent_purposes=frozenset({INSIGHTS_PURPOSE}),
+        accepts_statement_imports=True,
     ),
     ToolSpec(
         WHAT_IF_TOOL,
@@ -200,6 +202,7 @@ TOOLS = [
         "The caller's own 30-day cash flow if the salary is late or bills are skipped, and the cheapest fixes.",
         consent_fi_types=("DEPOSIT",),
         consent_purposes=frozenset({WHAT_IF_PURPOSE}),
+        accepts_statement_imports=True,
     ),
     ToolSpec(
         NET_WORTH_TOOL,

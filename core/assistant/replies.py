@@ -113,6 +113,7 @@ TEMPLATE_KEYS: Final = frozenset(
         "specialist_none",
         "greeting",
         "general_fallback",
+        "investment_advice",
     }
 )
 LABEL_KEYS: Final = frozenset(
@@ -120,6 +121,7 @@ LABEL_KEYS: Final = frozenset(
         "item_purchase",
         "item_goal",
         "goals_open",
+        "investment_what_if",
         "afford_details",
         *(f"goal_{goal_type}" for goal_type in GOAL_TYPES),
         *(f"loan_{category}" for category in CATEGORIES),

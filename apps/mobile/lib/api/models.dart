@@ -2533,3 +2533,311 @@ class WhatIfResult {
   final String? method;
   final List<ChatFact> facts;
 }
+
+// --- FinSaathi Coach: statement uploads (C1), transactions and learned categories (C4) ---------------------------
+
+Map<String, String> _labels(Object? value) => {
+  for (final MapEntry(:key, :value) in _map(value).entries)
+    if (value != null) key: '$value',
+};
+
+/// A category's name in the user's language as the server sent it, else English, else the key.
+String categoryName(String id, Map<String, String> labels, String locale) => labels[locale] ?? labels['en'] ?? id;
+
+/// A row of the uploaded file that couldn't be read, and why.
+class UnreadableRow {
+  const UnreadableRow({required this.reason, required this.text, this.row});
+
+  factory UnreadableRow.fromJson(Json json) =>
+      UnreadableRow(reason: _string(json['reason']) ?? '', text: _string(json['text']) ?? '', row: _int(json['row']));
+
+  final String reason;
+  final String text;
+  final int? row;
+}
+
+/// One statement upload: the counts are the server's, with a fact for each in [facts] (detail views only).
+class StatementImport {
+  const StatementImport({
+    required this.id,
+    required this.kind,
+    required this.status,
+    required this.originalName,
+    required this.rowsParsed,
+    required this.rowsAdded,
+    required this.rowsDuplicate,
+    required this.rowsUnreadable,
+    this.bank,
+    this.maskedAccount,
+    this.importedAt,
+    this.periodFrom,
+    this.periodTo,
+    this.unreadableRows = const [],
+    this.facts = const [],
+  });
+
+  factory StatementImport.fromJson(Json json) {
+    final rows = _map(json['rows']);
+    final period = _map(json['period']);
+    return StatementImport(
+      id: '${json['id']}',
+      kind: _string(json['kind']) ?? 'csv',
+      status: _string(json['status']) ?? '',
+      originalName: _string(json['original_name']) ?? '',
+      bank: _string(json['bank']),
+      maskedAccount: _string(json['masked_account']),
+      importedAt: _time(json['imported_at']),
+      periodFrom: _string(period['from']),
+      periodTo: _string(period['to']),
+      rowsParsed: _int(rows['parsed']) ?? 0,
+      rowsAdded: _int(rows['added']) ?? 0,
+      rowsDuplicate: _int(rows['duplicate']) ?? 0,
+      rowsUnreadable: _int(rows['unreadable']) ?? 0,
+      unreadableRows: _maps(json['unreadable_rows']).map(UnreadableRow.fromJson).toList(),
+      facts: _facts(json['facts']),
+    );
+  }
+
+  final String id;
+  final String kind;
+  final String status;
+  final String originalName;
+  final String? bank;
+  final String? maskedAccount;
+  final DateTime? importedAt;
+  final String? periodFrom;
+  final String? periodTo;
+  final int rowsParsed;
+  final int rowsAdded;
+  final int rowsDuplicate;
+  final int rowsUnreadable;
+  final List<UnreadableRow> unreadableRows;
+  final List<ChatFact> facts;
+}
+
+/// GET /imports: the uploads, the consent wording to show before uploading, and the size limit.
+class ImportList {
+  const ImportList({required this.imports, required this.consentText, this.consentTitle, this.maxBytes});
+
+  factory ImportList.fromJson(Json json) {
+    final consent = _map(json['consent']);
+    return ImportList(
+      imports: _maps(json['imports']).map(StatementImport.fromJson).toList(),
+      consentTitle: _string(consent['title']),
+      consentText: _string(consent['text']) ?? '',
+      maxBytes: _int(_map(json['limits'])['max_bytes']),
+    );
+  }
+
+  final List<StatementImport> imports;
+  final String? consentTitle;
+  final String consentText;
+  final int? maxBytes;
+}
+
+/// One of the user's transactions. [categorySource] is "rules", "fallback", "user" (fixed by hand) or "learned"
+/// (a rule the user taught applied it).
+class Txn {
+  const Txn({
+    required this.id,
+    required this.date,
+    required this.amount,
+    required this.type,
+    required this.narration,
+    required this.category,
+    required this.categoryLabels,
+    required this.categorySource,
+    required this.evidence,
+    this.mode,
+    this.bank,
+    this.maskedNumber,
+    this.importId,
+  });
+
+  factory Txn.fromJson(Json json) {
+    final account = _map(json['account']);
+    return Txn(
+      id: '${json['id']}',
+      date: _string(json['date']) ?? '',
+      amount: _string(json['amount']) ?? '0',
+      type: _string(json['type']) ?? 'DEBIT',
+      mode: _string(json['mode']),
+      narration: _string(json['narration']) ?? '',
+      category: _string(json['category']) ?? 'other',
+      categoryLabels: _labels(json['category_label']),
+      categorySource: _string(json['category_source']) ?? '',
+      bank: _string(account['bank']),
+      maskedNumber: _string(account['masked_number']),
+      importId: _string(json['import_id']),
+      evidence: Evidence.fromJson(json),
+    );
+  }
+
+  final String id;
+
+  /// ISO date, e.g. "2026-11-14".
+  final String date;
+
+  /// A positive decimal string; [type] says which way the money went.
+  final String amount;
+  final String type;
+  final String? mode;
+  final String narration;
+  final String category;
+  final Map<String, String> categoryLabels;
+  final String categorySource;
+  final String? bank;
+  final String? maskedNumber;
+  final String? importId;
+  final Evidence evidence;
+
+  bool get isCredit => type == 'CREDIT';
+  bool get learned => categorySource == 'learned';
+  bool get userSet => categorySource == 'user';
+
+  String categoryIn(String locale) => categoryName(category, categoryLabels, locale);
+}
+
+/// GET /transactions: one page, newest first.
+class TxnPage {
+  const TxnPage({required this.items, required this.page, required this.total, required this.hasMore});
+
+  factory TxnPage.fromJson(Json json) => TxnPage(
+    items: _maps(json['items']).map(Txn.fromJson).toList(),
+    page: _int(json['page']) ?? 1,
+    total: _int(json['total']) ?? 0,
+    hasMore: json['has_more'] as bool? ?? false,
+  );
+
+  final List<Txn> items;
+  final int page;
+  final int total;
+  final bool hasMore;
+}
+
+/// The transaction list's filters. [month] is YYYY-MM.
+class TxnFilter {
+  const TxnFilter({this.month, this.category, this.query});
+
+  final String? month;
+  final String? category;
+  final String? query;
+
+  /// The month's first and last day as the API's `from` and `to`.
+  (String, String)? get range {
+    final month = this.month;
+    if (month == null) return null;
+    final parts = month.split('-').map(int.parse).toList();
+    final last = DateTime(parts[0], parts[1] + 1, 0).day;
+    return ('$month-01', '$month-${'$last'.padLeft(2, '0')}');
+  }
+
+  Map<String, Object?> toQuery() {
+    final range = this.range;
+    final q = query?.trim() ?? '';
+    return {'from': ?range?.$1, 'to': ?range?.$2, 'category': ?category, if (q.isNotEmpty) 'q': q};
+  }
+}
+
+/// A category chip: the global ones ("system") and any the user made up ("user").
+class TxnCategory {
+  const TxnCategory({required this.id, required this.labels, required this.source});
+
+  factory TxnCategory.fromJson(Json json) =>
+      TxnCategory(id: '${json['id']}', labels: _labels(json['label']), source: _string(json['source']) ?? 'system');
+
+  final String id;
+  final Map<String, String> labels;
+  final String source;
+
+  String nameIn(String locale) => categoryName(id, labels, locale);
+}
+
+/// GET /transactions/{id}/similar: what "apply to similar" would change, before anything changes.
+class SimilarPreview {
+  const SimilarPreview({
+    required this.transactionId,
+    required this.category,
+    required this.matchKind,
+    required this.matchValue,
+    required this.count,
+    required this.wouldChange,
+    required this.sample,
+  });
+
+  factory SimilarPreview.fromJson(Json json) {
+    final rule = _map(json['rule']);
+    return SimilarPreview(
+      transactionId: '${json['transaction_id']}',
+      category: _string(json['category']) ?? '',
+      matchKind: _string(rule['match_kind']) ?? '',
+      matchValue: _string(rule['match_value']) ?? '',
+      count: _int(json['count']) ?? 0,
+      wouldChange: _int(json['would_change']) ?? 0,
+      sample: _maps(json['sample']).map(Txn.fromJson).toList(),
+    );
+  }
+
+  final String transactionId;
+  final String category;
+  final String matchKind;
+  final String matchValue;
+  final int count;
+  final int wouldChange;
+  final List<Txn> sample;
+}
+
+/// A rule FinSaathi learned from a fix: transactions matching [matchValue] get [category].
+class CategoryRule {
+  const CategoryRule({
+    required this.id,
+    required this.matchKind,
+    required this.matchValue,
+    required this.category,
+    required this.categoryLabels,
+    required this.hits,
+    this.transactionsNow,
+    this.createdAt,
+  });
+
+  factory CategoryRule.fromJson(Json json) => CategoryRule(
+    id: '${json['id']}',
+    matchKind: _string(json['match_kind']) ?? '',
+    matchValue: _string(json['match_value']) ?? '',
+    category: _string(json['category']) ?? '',
+    categoryLabels: _labels(json['category_label']),
+    hits: _int(json['hits']) ?? 0,
+    transactionsNow: _int(json['transactions_now']),
+    createdAt: _time(json['created_at']),
+  );
+
+  final String id;
+
+  /// "counterparty", "narration_contains" or "upi_handle".
+  final String matchKind;
+  final String matchValue;
+  final String category;
+  final Map<String, String> categoryLabels;
+  final int hits;
+
+  /// How many transactions carry the rule's category now: what deleting it changes back.
+  final int? transactionsNow;
+  final DateTime? createdAt;
+
+  String categoryIn(String locale) => categoryName(category, categoryLabels, locale);
+}
+
+/// PATCH /transactions/{id}: the fixed transaction, and the rule and how many others changed for "similar".
+class RecategoriseResult {
+  const RecategoriseResult({required this.transaction, required this.updated, this.rule});
+
+  factory RecategoriseResult.fromJson(Json json) => RecategoriseResult(
+    transaction: Txn.fromJson(_map(json['transaction'])),
+    updated: _int(json['updated']) ?? 0,
+    rule: json['rule'] is Map ? CategoryRule.fromJson(_map(json['rule'])) : null,
+  );
+
+  final Txn transaction;
+  final int updated;
+  final CategoryRule? rule;
+}

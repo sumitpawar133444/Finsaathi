@@ -63,8 +63,14 @@ APPEAL_STAGES: Final = ("insurer", "bima_bharosa", "ombudsman")
 MESSAGE_ROLES: Final = ("user", "saathi")
 # What a holding fetched through the Account Aggregator is (M12 net worth). Bank balances are Account rows.
 HOLDING_CLASSES: Final = ("fixed_deposit", "mutual_fund", "equity", "gold", "retirement")
-# Consents the user gives Saathi directly, outside the Account Aggregator (M12).
-USER_CONSENT_PURPOSES: Final = ("credit_report",)
+# Consents the user gives Saathi directly, outside the Account Aggregator (M12; statement uploads, C1).
+USER_CONSENT_PURPOSES: Final = ("credit_report", "statement_import")
+# Statement uploads (C1: CSV; C2 and C3 add PDF and SMS).
+IMPORT_KINDS: Final = ("csv", "pdf", "sms")
+# "needs_review": parsed, but a check failed (the PDF balance check, C2).
+IMPORT_STATUSES: Final = ("completed", "needs_review", "failed")
+# How a learned category rule recognises a transaction (C4).
+RULE_MATCH_KINDS: Final = ("counterparty", "narration_contains", "upi_handle")
 
 
 def _user_fk(ondelete: str = "CASCADE") -> ForeignKey:
@@ -201,6 +207,9 @@ class FISnapshot(RecordMixin, Base):
 
 
 class Account(RecordMixin, EvidenceMixin, Base):
+    """A bank account: fetched through the AA (consent_id set), or one the user uploaded statements for (source
+    "statement", no consent_id; its transactions belong to the statement imports)."""
+
     __tablename__ = "accounts"
 
     user_id: Mapped[uuid.UUID] = mapped_column(Uuid, _user_fk(), nullable=False, index=True)
@@ -230,10 +239,21 @@ class Transaction(RecordMixin, EvidenceMixin, Base):
     narration: Mapped[str | None] = mapped_column(EncryptedString("transactions.narration"))
     counterparty: Mapped[str | None] = mapped_column(EncryptedString("transactions.counterparty"))
     category: Mapped[str | None] = mapped_column(String(40))
-    # "rules", "llm" or "fixture" (spec §5.5).
+    # "rules", "llm", "fallback" or "fixture" (spec §5.5); "user" when the user fixed this one transaction, "learned"
+    # when one of their category rules set it (C4).
     category_source: Mapped[str | None] = mapped_column(String(20))
     is_recurring: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     recurring_group_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, index=True)
+    # The statement upload this row came from (C1); deleting the import deletes it.
+    import_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("statement_imports.id", ondelete="CASCADE"), index=True
+    )
+    # Duplicate check across uploads (core/ingest/dedupe.py): account, date, amount, normalised narration.
+    fingerprint: Mapped[str | None] = mapped_column(String(64), index=True)
+    # The learned rule that set `category` (category_source "learned"), so deleting the rule reverts only these.
+    category_rule_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("user_category_rules.id", ondelete="SET NULL"), index=True
+    )
 
 
 class Holding(RecordMixin, EvidenceMixin, Base):
@@ -611,6 +631,85 @@ class CreditReport(RecordMixin, EvidenceMixin, Base):
         "payload_encrypted", EncryptedJSON("credit_reports.payload_encrypted"), nullable=False
     )
     fetched_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
+
+
+# --- Statement uploads and learned categories (FinSaathi Coach C1, C4) ----------------------------------------
+
+
+class StatementImport(RecordMixin, Base):
+    """A bank statement the user uploaded, under its own `statement_import` consent (the words they agreed to).
+    Its transactions reference it, so deleting the import deletes them (and the stored file)."""
+
+    __tablename__ = "statement_imports"
+    __table_args__ = (
+        one_of("kind", IMPORT_KINDS),
+        one_of("status", IMPORT_STATUSES),
+        Index("ix_statement_imports_user_sha256", "user_id", "file_sha256"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, _user_fk(), nullable=False, index=True)
+    consent_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("user_consents.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    # The account its transactions went to (found or created per bank and account number hint).
+    account_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("accounts.id", ondelete="SET NULL"), index=True
+    )
+    kind: Mapped[str] = mapped_column(String(10), nullable=False)
+    file_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    # The user's file name can carry their name, so it is sealed.
+    original_name: Mapped[str | None] = mapped_column(EncryptedString("statement_imports.original_name"))
+    storage_key: Mapped[str] = mapped_column(String(300), nullable=False, unique=True)
+    content_type: Mapped[str | None] = mapped_column(String(60))
+    size_bytes: Mapped[int] = mapped_column(Integer, nullable=False)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="completed")
+    # The bank layout the file matched (config/ingest/csv_profiles.yaml).
+    profile: Mapped[str | None] = mapped_column(String(40))
+    bank: Mapped[str | None] = mapped_column(String(120))
+    masked_account: Mapped[str | None] = mapped_column(String(40))
+    rows_parsed: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    rows_added: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    rows_duplicate: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    rows_unreadable: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    # Of every row read (duplicates included).
+    debit_total: Mapped[Decimal] = mapped_column(Money(), nullable=False, default=Decimal("0"))
+    credit_total: Mapped[Decimal] = mapped_column(Money(), nullable=False, default=Decimal("0"))
+    date_from: Mapped[date | None] = mapped_column(Date)
+    date_to: Mapped[date | None] = mapped_column(Date)
+    # The balance on the statement's last row, when it has a balance column.
+    closing_balance: Mapped[Decimal | None] = mapped_column(Money())
+    # Rows that couldn't be read, with the reason and the row text (which can hold narrations, so sealed).
+    errors: Mapped[list[dict[str, Any]]] = mapped_column(
+        EncryptedJSON("statement_imports.errors"), nullable=False, default=list
+    )
+    imported_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
+
+
+class UserCategoryRule(RecordMixin, Base):
+    """A category the user taught Saathi (C4): their rules run before the global ones in categories.yaml.
+    Deleting one sets `disabled_at` and reverts only the transactions it categorised."""
+
+    __tablename__ = "user_category_rules"
+    __table_args__ = (
+        one_of("match_kind", RULE_MATCH_KINDS),
+        one_of("txn_type", TXN_TYPES),
+        CheckConstraint("hits >= 0", name="hits_nonnegative"),
+        Index("ix_user_category_rules_user_disabled", "user_id", "disabled_at"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, _user_fk(), nullable=False)
+    match_kind: Mapped[str] = mapped_column(String(20), nullable=False)
+    # A merchant or a person's name, as it appears in their narrations: sealed.
+    match_value: Mapped[str] = mapped_column(EncryptedString("user_category_rules.match_value"), nullable=False)
+    # Only transactions of this type (the corrected one's), when set.
+    txn_type: Mapped[str | None] = mapped_column(String(6))
+    amount_min: Mapped[Decimal | None] = mapped_column(Money())
+    amount_max: Mapped[Decimal | None] = mapped_column(Money())
+    category: Mapped[str] = mapped_column(String(40), nullable=False)
+    # The transaction the user corrected (checked in code, not a database FK: transactions point back at rules).
+    created_from_txn: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    hits: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    disabled_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
 
 
 # --- Audit ledger ---------------------------------------------------------------------------------------------

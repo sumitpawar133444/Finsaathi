@@ -468,6 +468,82 @@ class DioSaathiApi implements SaathiApi {
     query: {'salary_delay_days': salaryDelayDays, if (skip.isNotEmpty) 'skip': skip},
   );
 
+  // --- statement uploads ---
+
+  @override
+  Future<StatementImport> uploadImport(
+    List<int> bytes,
+    String name, {
+    required bool agree,
+    void Function(int sent, int total)? onProgress,
+  }) async {
+    final extension = name.contains('.') ? name.split('.').last.toLowerCase() : '';
+    final contentType = switch (extension) {
+      'csv' => 'text/csv',
+      'pdf' => 'application/pdf',
+      _ => 'application/octet-stream',
+    };
+    try {
+      final response = await _dio.post<Object?>(
+        '/imports',
+        data: FormData.fromMap({
+          'file': MultipartFile.fromBytes(bytes, filename: name, contentType: DioMediaType.parse(contentType)),
+          'agree': '$agree',
+        }),
+        onSendProgress: onProgress,
+      );
+      return StatementImport.fromJson(_json(response.data));
+    } on DioException catch (error) {
+      throw translateError(error);
+    }
+  }
+
+  @override
+  Future<ImportList> imports() => _get('/imports', (data) => ImportList.fromJson(_json(data)));
+
+  @override
+  Future<StatementImport> getImport(String id) => _get('/imports/$id', (data) => StatementImport.fromJson(_json(data)));
+
+  @override
+  Future<int> deleteImport(String id) =>
+      _send('DELETE', '/imports/$id', (data) => (_json(data)['deleted'] as Map?)?['transactions'] as int? ?? 0);
+
+  // --- transactions and learned categories ---
+
+  @override
+  Future<TxnPage> transactions({TxnFilter filter = const TxnFilter(), int page = 1}) => _send(
+    'GET',
+    '/transactions',
+    (data) => TxnPage.fromJson(_json(data)),
+    query: {...filter.toQuery(), 'page': page},
+  );
+
+  @override
+  Future<SimilarPreview> similarTransactions(String txnId, {String? category}) => _send(
+    'GET',
+    '/transactions/$txnId/similar',
+    (data) => SimilarPreview.fromJson(_json(data)),
+    query: {'category': ?category},
+  );
+
+  @override
+  Future<RecategoriseResult> recategorise(String txnId, String category, {String applyTo = 'this'}) => _send(
+    'PATCH',
+    '/transactions/$txnId',
+    (data) => RecategoriseResult.fromJson(_json(data)),
+    body: {'category': category, 'apply_to': applyTo},
+  );
+
+  @override
+  Future<List<TxnCategory>> categories() => _get('/categories', (data) => _list(data, TxnCategory.fromJson));
+
+  @override
+  Future<List<CategoryRule>> categoryRules() => _get('/category-rules', (data) => _list(data, CategoryRule.fromJson));
+
+  @override
+  Future<int> deleteCategoryRule(String id) =>
+      _send('DELETE', '/category-rules/$id', (data) => _json(data)['reverted'] as int? ?? 0);
+
   // --- Saathi chat ---
 
   @override

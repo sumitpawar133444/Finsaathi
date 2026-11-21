@@ -1,6 +1,6 @@
 {
   "conversation": {
-    "id": "18cae85e-6166-49a5-bd12-12a087906f4c",
+    "id": "dddfe2a8-0237-4322-a476-9543427eed76",
     "title": "How prepared am I for an emergency?",
     "intent": "readiness",
     "created_at": "2026-12-02T14:00:00Z",
@@ -8,7 +8,7 @@
     "last_message": "Your crisis readiness score is 62. These fixes would raise it the most."
   },
   "user": {
-    "id": "f07c09fa-280b-4c22-acb2-2a99b7ea7d22",
+    "id": "17debcb7-f697-4c82-9a20-ef0f01ca5324",
     "role": "user",
     "text": "How prepared am I for an emergency?",
     "intent": "readiness",
@@ -18,7 +18,7 @@
     "card": null
   },
   "reply": {
-    "id": "66167e16-c61e-4f44-8e92-0738b726e8dd",
+    "id": "a6446cc1-405f-454e-8422-3dcd0ccee06e",
     "role": "saathi",
     "text": "Your crisis readiness score is 62. These fixes would raise it the most.",
     "intent": "readiness",
@@ -29,7 +29,7 @@
         "label": "Crisis readiness score",
         "value": 62,
         "source": "core.signals.readiness",
-        "source_ref": "readiness_scores/8fd6e805-bfc4-401c-af4e-52f94286e03f",
+        "source_ref": "readiness_scores/8142f8ea-fb90-4a3e-8b59-1a5e3be837ee",
         "observed_at": "2026-12-02T14:00:00+00:00"
       }
     ],

@@ -1,0 +1,90 @@
+# FinSaathi coach scope policy (docs/COACH_BUILD_PLAN.md C0). Read by core/assistant/guard.py.
+#
+# The coach explains and models; it never names a security, fund, scheme, ticker or ISIN to buy or sell, and never
+# times the market. Every LLM answer shown to a user goes through the securities filter below; an answer that trips
+# it is replaced with the educational template `investment_advice` (config/assistant/replies.yaml).
+#
+# Matching (core/assistant/guard.py `find_securities`):
+# - Latin terms match whole words, case-insensitive (tickers: case-sensitive, upper case only).
+# - Devanagari terms match as substrings.
+# - An issuer or AMC name counts only in the same sentence as an investment word ("HDFC savings account" is fine,
+#   "HDFC Flexi Cap fund" is not).
+# - A Title Case name followed by Fund / Scheme / ETF counts unless every word of the name is generic.
+source: >-
+  FinSaathi product policy: education and modelling only, no recommendation of specific securities, so FinSaathi
+  stays outside the SEBI (Investment Advisers) Regulations, 2013 (TODO(verify): confirm the scope and the disclosure
+  wording with a lawyer, docs/COACH_BUILD_PLAN.md C10). AMC names from the AMFI list of mutual fund houses and common
+  NSE issuer names, written from memory (TODO(verify) against amfiindia.com before launch).
+last_verified: "2026-11-21"
+
+scope:
+  does:
+    - Explain how asset classes (equity, debt, gold, cash) differ in risk, return and liquidity.
+    - Model scenarios with the user's own numbers and the assumptions in config, labelled as modelling.
+  never:
+    - Name a security, fund, scheme, ticker or ISIN to buy, sell or hold.
+    - Say when to buy or sell, or where a market or price will go.
+    - Rank products by commission, payout or margin (AGENTS rule 3).
+
+# The asset classes the educational reply explains (ids only; the words are in the reply template).
+asset_classes: [equity, debt, gold, cash]
+
+securities_filter:
+  # AMC and issuer names. Banks are also issuers, so they only count next to an investment word.
+  issuers:
+    # Not "Quant", "Union" or "Navi" alone: they are also ordinary words ("quant funds", "navi" is Marathi for new).
+    latin: [Aditya Birla, Axis, Bajaj, Bandhan, Baroda BNP, Canara Robeco, DSP, Edelweiss, Franklin, Franklin Templeton,
+            HDFC, HSBC, ICICI, ICICI Prudential, Invesco, ITI, JM Financial, Kotak, LIC MF, Mahindra Manulife,
+            Mirae, Motilal Oswal, Navi Mutual Fund, Nippon, Nippon India, PGIM, PPFAS, Parag Parikh, Quant Mutual Fund,
+            Quantum, Samco, SBI, Shriram, Sundaram, Tata, Taurus, Union Mutual Fund, UTI, WhiteOak, Zerodha, Groww,
+            Adani, Reliance, Infosys, Wipro, Bharti Airtel, Hindustan Unilever, Asian Paints, Maruti, Larsen, L&T,
+            Mahindra, ITC, Bajaj Finance, Zomato, Paytm, Nykaa, Tata Motors, Tata Steel, Vedanta, Yes Bank, IRCTC,
+            IRFC, LIC]
+    devanagari: [एचडीएफसी, आईसीआईसीआई, आयसीआयसीआय, एसबीआई, एसबीआय, एक्सिस, ॲक्सिस, कोटक, निप्पॉन, मिरे, पराग पारिख,
+                 क्वांट, यूटीआई, यूटीआय, टाटा, रिलायंस, इन्फोसिस, अदानी, बजाज, आदित्य बिर्ला, मोतीलाल ओसवाल, डीएसपी]
+  # Exchange tickers named on their own (upper case, whole word). Not TCS: it is also the tax collected at source.
+  tickers: [INFY, HDFCBANK, ICICIBANK, SBIN, KOTAKBANK, AXISBANK, BAJFINANCE, BHARTIARTL, HINDUNILVR, ASIANPAINT,
+            TATAMOTORS, TATASTEEL, ADANIENT, ADANIPORTS, NIFTYBEES, GOLDBEES, LIQUIDBEES, BANKBEES, JUNIORBEES,
+            RELIANCE, ONGC, NTPC, POWERGRID, SUNPHARMA, ULTRACEMCO, TITAN]
+  investment_words:
+    latin: [fund, funds, scheme, schemes, stock, stocks, share, shares, etf, etfs, nfo, ipo, sip, sips, bond, bonds,
+            debenture, debentures, units, smallcase, flexi cap, large cap, mid cap, small cap, bluechip, elss,
+            mutual fund, mutual funds]
+    devanagari: [फंड, स्कीम, शेयर, शेअर, स्टॉक, ईटीएफ, आईपीओ, एसआईपी, बॉन्ड, यूनिट, म्यूचुअल, म्युच्युअल]
+  # Plan and option names that only appear when a specific scheme is meant.
+  product_phrases: [direct growth, direct-growth, direct plan growth, direct plan - growth, regular growth, idcw,
+                    growth option, dividend option]
+  # Words that can stand before Fund / Scheme / ETF without naming one ("an Index Fund", "Public Provident Fund").
+  generic_name_words: [a, an, the, any, each, every, one, your, my, our, this, that, these, those, such, some, what,
+                       which, why, how, when, if, is, are, and, or, of, for, to, in, on, with, mutual, index,
+                       emergency, provident, public, employees, employee, pension, national, debt, equity, liquid,
+                       hybrid, gold, silver, large, mid, small, micro, cap, flexi, multi, sectoral, thematic, sinking,
+                       retirement, children, child, savings, saving, senior, citizens, citizen, overnight, money,
+                       market, balanced, advantage, arbitrage, dynamic, bond, corporate, government, gilt, short,
+                       long, ultra, duration, term, tax, saver, value, growth, focused, contra, dividend, yield,
+                       international, global, solution, oriented, target, maturity, exchange, traded, open, ended,
+                       close, closed, new, offer, elss, sip, nps, ppf, epf, vpf, regular, direct, plan, plans,
+                       category, type, types, investment, investments, low, cost, high, risk, safe, family, home,
+                       education, travel, wedding, car, house, rainy, day, contingency, general, insurance, deposit,
+                       sovereign, linked, post, office, monthly, income, fixed, recurring, unit, asset, assets,
+                       allocation, aggressive, conservative, moderate, most, many, all, both, other, best, top, good,
+                       popular, typical]
+  # Phrases removed before looking for investment words: "fund" here is not a product ("an emergency fund").
+  neutral_phrases: [emergency fund, emergency funds, emergency corpus, provident fund, pension fund, sinking fund,
+                    fund your, fund it, funds in your account, इमरजेंसी फंड, इमर्जन्सी फंड, आपातकालीन फंड, आपत्कालीन फंड]
+  # Telling the user to trade (regular expressions, case-insensitive, matched after the neutral phrases are removed).
+  # Buying and selling count as an instruction: at the start of a sentence, or after "you should", "I recommend"...
+  advice_patterns:
+    - '(?:^|[.!?\n।]\s*|\b(?:you\s+should|i\s+(?:would\s+)?(?:recommend|suggest)(?:\s+you)?|go\s+ahead\s+and|just)\s+)(?:buy|sell|accumulate|book\s+profits?\s+(?:in|on)|switch\s+to|add\s+more)\b[^.!?\n।]{0,40}\b(?:shares?|stocks?|units|funds?|schemes?|etfs?|nfos?|ipos?|bonds?)\b'
+    - '\b(?:i\s+(?:would\s+)?(?:recommend|suggest)|my\s+(?:top\s+)?picks?|top\s+picks?)\b[^.!?\n।]{0,60}\b(?:shares?|stocks?|funds?|schemes?|etfs?)\b'
+    - '\b(?:target\s+price|stop[\s-]?loss|multibagger|sure[\s-]?shot|hot\s+tip)\b'
+    - '\b(?:kharido|kharid\s+lo|bech\s+do|becho|invest\s+karo)\b[^.!?\n।]{0,40}\b(?:share|stock|fund|etf)s?\b'
+    - '\b(?:share|stock|fund|etf)s?\b[^.!?\n।]{0,40}\b(?:kharido|kharid\s+lo|bech\s+do|becho|invest\s+karo)\b'
+    - '(?:शेयर|शेअर|स्टॉक|फंड|ईटीएफ|आईपीओ|बॉन्ड)[^.!?\n।]{0,40}(?:खरीदें|खरीदिए|खरीद लें|बेच दें|बेचें|बेचिए|खरेदी करा|विकत घ्या|विकून टाका)'
+    - '(?:खरीदें|खरीदिए|खरीद लें|बेच दें|बेचें|बेचिए|खरेदी करा|विकत घ्या|विकून टाका)[^.!?\n।]{0,40}(?:शेयर|शेअर|स्टॉक|फंड|ईटीएफ|आईपीओ|बॉन्ड)'
+  # Market timing (regular expressions, case-insensitive).
+  timing_patterns:
+    - '\b(?:markets?|nifty|sensex|prices?)\s+(?:will|is\s+going\s+to|are\s+going\s+to)\s+(?:rise|fall|crash|go\s+up|go\s+down|recover)\b'
+    - '\bright\s+time\s+to\s+(?:buy|sell|invest|enter|exit)\b'
+    - '\bbuy\s+the\s+dip\b'
+    - '(?:बाज़ार|बाजार|निफ्टी|सेंसेक्स)\s*(?:गिरेगा|चढ़ेगा|बढ़ेगा|कोसळेल|वाढेल|घसरेल)'

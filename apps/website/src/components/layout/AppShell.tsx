@@ -5,9 +5,11 @@
 
 import { useQuery } from '@tanstack/react-query';
 import {
+  ArrowLeftRight,
   Bell,
   Calculator,
   Clock,
+  FileUp,
   FolderClock,
   FolderLock,
   Globe,
@@ -24,6 +26,7 @@ import {
   Settings,
   ShieldAlert,
   Siren,
+  Tags,
   Target,
   UserPlus,
   Users,
@@ -73,8 +76,10 @@ function useNav() {
   const goals: NavItem = { to: '/app/goals', label: t('webGoalsTitle'), icon: Target };
   const loans: NavItem = { to: '/app/loans', label: t('webLoansNav'), icon: Landmark };
   const insights: NavItem = { to: '/app/insights', label: t('webInsightsTitle'), icon: LineChart };
+  const transactions: NavItem = { to: '/app/transactions', label: t('webCoachNavTransactions'), icon: ArrowLeftRight };
+  const statements: NavItem = { to: '/app/statements', label: t('webCoachNavStatements'), icon: FileUp };
   return {
-    items: [home, { to: '/app/cases', label: t('navCases'), icon: FolderClock }, alerts, family, back, goals, loans, insights],
+    items: [home, { to: '/app/cases', label: t('navCases'), icon: FolderClock }, alerts, family, back, goals, loans, insights, transactions, statements],
     account: [
       { to: '/app/consents', label: t('shConsents'), icon: KeyRound },
       { to: '/app/settings', label: t('navSettings'), icon: Settings },
@@ -105,6 +110,9 @@ function useCrumbs(): Array<{ label: string; to?: string }> {
   if (inAssistant(pathname)) return [{ label: assistant.label }];
   // The hospital Money SOS is reached from the chat.
   if (/^\/app\/sos/.test(pathname)) return [assistant, { label: t('moneySos') }];
+  if (/^\/app\/category-rules/.test(pathname)) {
+    return [{ label: t('webCoachNavTransactions'), to: '/app/transactions' }, { label: t('webCoachNavRules') }];
+  }
   const section: Array<[RegExp, string]> = [
     [/^\/app\/?$/, t('navHome')],
     [/^\/app\/alerts/, t('navAlerts')],
@@ -115,6 +123,8 @@ function useCrumbs(): Array<{ label: string; to?: string }> {
     [/^\/app\/loans/, t('webLoansNav')],
     [/^\/app\/afford/, t('webAffordTitle')],
     [/^\/app\/insights/, t('webInsightsTitle')],
+    [/^\/app\/transactions/, t('webCoachNavTransactions')],
+    [/^\/app\/statements/, t('webCoachNavStatements')],
     [/^\/app\/consents/, t('shConsents')],
     [/^\/app\/settings/, t('navSettings')],
     [/^\/app\/help/, t('shHelpSupport')],
@@ -244,6 +254,9 @@ function Shell() {
       ['/app/loans', t('webLoansNav'), Landmark],
       ['/app/afford', t('webAffordTitle'), Calculator],
       ['/app/insights', t('webInsightsTitle'), LineChart],
+      ['/app/transactions', t('webCoachNavTransactions'), ArrowLeftRight],
+      ['/app/statements', t('webCoachNavStatements'), FileUp],
+      ['/app/category-rules', t('webCoachNavRules'), Tags],
       ['/app/consents', t('shConsents'), KeyRound],
       ['/app/vault', t('vaultTitle'), FolderLock],
       ['/app/hospitals', t('cashlessHospitals'), Hospital],

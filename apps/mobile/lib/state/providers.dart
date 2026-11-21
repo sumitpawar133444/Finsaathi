@@ -53,6 +53,8 @@ final audioPlaybackProvider = Provider<AudioPlayback>((ref) => DeviceAudioPlayba
 
 final photoSourceProvider = Provider<PhotoSource>((ref) => DevicePhotoSource());
 
+final statementPickerProvider = Provider<StatementPicker>((ref) => DeviceStatementPicker());
+
 final localVaultProvider = Provider<EncryptedStore>(
   (ref) => LocalVault(
     keys: ref.watch(secureStoreProvider),
@@ -123,4 +125,12 @@ final creditProvider = FutureProvider.autoDispose<CreditHealth>((ref) => ref.wat
 
 final conversationsProvider = FutureProvider.autoDispose<List<ConversationSummary>>(
   (ref) => ref.watch(apiProvider).conversations(),
+);
+
+final importsProvider = FutureProvider.autoDispose<ImportList>((ref) => ref.watch(apiProvider).imports());
+
+final categoriesProvider = FutureProvider.autoDispose<List<TxnCategory>>((ref) => ref.watch(apiProvider).categories());
+
+final categoryRulesProvider = FutureProvider.autoDispose<List<CategoryRule>>(
+  (ref) => ref.watch(apiProvider).categoryRules(),
 );

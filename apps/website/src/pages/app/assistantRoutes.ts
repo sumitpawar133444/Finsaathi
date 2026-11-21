@@ -43,6 +43,9 @@ const PATHS: Partial<Record<AssistantRoute, (params: Params) => string>> = {
   net_worth: () => '/app/insights?tab=net-worth',
   credit: () => '/app/insights?tab=credit',
   what_if: (params) => withQuery('/app/insights', params, ['salary_delay_days'], { tab: 'what-if' }),
+  transactions: (params) => withQuery('/app/transactions', params, ['month', 'category', 'q']),
+  statements: () => '/app/statements',
+  category_rules: () => '/app/category-rules',
 };
 
 /** The page an "open" action goes to, or null when the website has no screen for it (the button is not shown). */

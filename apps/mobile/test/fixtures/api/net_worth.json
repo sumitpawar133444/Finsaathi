@@ -195,7 +195,7 @@
       "label": "Savings XXXXXXXX7710 (Demo Savings Bank (synthetic))",
       "value": "60000.00",
       "source": "aa:mock",
-      "source_ref": "fi_snapshot:0bc5e583-20da-40dc-b5ce-39e764ed7bfd",
+      "source_ref": "fi_snapshot:de72f2fa-d9a0-450c-a74c-f81301671398",
       "observed_at": "2026-12-02T13:30:00+00:00"
     },
     {
@@ -203,7 +203,7 @@
       "label": "Savings XXXXXXXX4521 (Demo Salary Bank (synthetic))",
       "value": "11000.00",
       "source": "aa:mock",
-      "source_ref": "fi_snapshot:ec522358-8313-4a7e-97cb-c9d4a62ab6bd",
+      "source_ref": "fi_snapshot:8dec111b-a677-44c5-9567-eace88168cff",
       "observed_at": "2026-12-02T13:30:00+00:00"
     },
     {
@@ -211,7 +211,7 @@
       "label": "Fixed deposit (synthetic) (Demo Savings Bank (synthetic))",
       "value": "105400.00",
       "source": "aa:mock",
-      "source_ref": "fi_snapshot:d47a564d-9bc8-4db9-b14f-b3927f4acbcd",
+      "source_ref": "fi_snapshot:b136dc5c-bc3f-44c2-bd50-48fec08c38cf",
       "observed_at": "2026-12-02T13:30:00+00:00"
     },
     {
@@ -219,7 +219,7 @@
       "label": "Demo Flexi Cap Fund - Direct Growth (synthetic) (Demo Registrar and Transfer Agent (synthetic))",
       "value": "248600.00",
       "source": "aa:mock",
-      "source_ref": "fi_snapshot:5e0448b8-af16-4335-8988-1fbf11dfa928",
+      "source_ref": "fi_snapshot:9ed92fa9-7461-43ba-9a11-e1b71f65e2d0",
       "observed_at": "2026-12-02T13:30:00+00:00"
     },
     {
@@ -227,7 +227,7 @@
       "label": "Demo Infra Ltd (synthetic) (Demo Depository (synthetic))",
       "value": "22800.00",
       "source": "aa:mock",
-      "source_ref": "fi_snapshot:ae7ca207-1727-472f-94a4-01c604784dce",
+      "source_ref": "fi_snapshot:7c576fd7-d967-4da3-add1-c470a3dc5915",
       "observed_at": "2026-12-02T13:30:00+00:00"
     },
     {
@@ -235,7 +235,7 @@
       "label": "Demo Foods Ltd (synthetic) (Demo Depository (synthetic))",
       "value": "13750.00",
       "source": "aa:mock",
-      "source_ref": "fi_snapshot:b25bdb9d-c3dd-489f-b7eb-234df3e68bf2",
+      "source_ref": "fi_snapshot:714f8b5e-c943-4966-821a-e0fce40bad19",
       "observed_at": "2026-12-02T13:30:00+00:00"
     },
     {
@@ -243,7 +243,7 @@
       "label": "Demo Gold Fund of Fund - Direct Growth (synthetic) (Demo Registrar and Transfer Agent (synthetic))",
       "value": "41200.00",
       "source": "aa:mock",
-      "source_ref": "fi_snapshot:2d4345e8-8dd9-4f2d-9868-15dbe8d3cd38",
+      "source_ref": "fi_snapshot:025c73c6-a9e2-40f4-afea-ad0ee85eabb3",
       "observed_at": "2026-12-02T13:30:00+00:00"
     },
     {
@@ -307,7 +307,7 @@
       "label": "Demo Home Finance Ltd (synthetic): outstanding",
       "value": "395800.00",
       "source": "bureau:mock",
-      "source_ref": "credit_reports/37a116b3-7de0-4e96-8430-185a06b1957d#accounts/XXXXXX5521",
+      "source_ref": "credit_reports/86e5e5aa-a74a-4c7b-a74e-7f5bc8f393a8#accounts/XXXXXX5521",
       "observed_at": "2026-12-01T14:40:00+00:00"
     },
     {
@@ -315,7 +315,7 @@
       "label": "Demo Card Services (synthetic): outstanding",
       "value": "31000.00",
       "source": "bureau:mock",
-      "source_ref": "credit_reports/37a116b3-7de0-4e96-8430-185a06b1957d#accounts/XXXXXX0418",
+      "source_ref": "credit_reports/86e5e5aa-a74a-4c7b-a74e-7f5bc8f393a8#accounts/XXXXXX0418",
       "observed_at": "2026-12-01T14:40:00+00:00"
     },
     {
@@ -323,7 +323,7 @@
       "label": "Demo Bank Platinum Card (synthetic): outstanding",
       "value": "1500.00",
       "source": "bureau:mock",
-      "source_ref": "credit_reports/37a116b3-7de0-4e96-8430-185a06b1957d#accounts/XXXXXX7702",
+      "source_ref": "credit_reports/86e5e5aa-a74a-4c7b-a74e-7f5bc8f393a8#accounts/XXXXXX7702",
       "observed_at": "2026-12-01T14:40:00+00:00"
     },
     {

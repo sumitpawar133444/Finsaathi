@@ -8,12 +8,15 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
+from core.assistant.guard import securities_policy
 from core.assistant.intents import intent_rules
 from core.assistant.replies import load_replies
 from core.config import get_settings
 from core.credit.service import consent_settings
 from core.decision.afford import afford_rules
 from core.decision.credit import credit_rules
+from core.ingest.csv_parser import csv_rules
+from core.ingest.service import import_settings
 from core.loans.catalogue import load_catalogue
 from core.observability.errors import configure_sentry
 from core.observability.logging import configure_logging
@@ -42,6 +45,7 @@ from saathi_api.routers import (
     goals,
     health,
     hospitals,
+    imports,
     insights,
     loans,
     me,
@@ -49,6 +53,7 @@ from saathi_api.routers import (
     money_owed,
     readiness,
     speech,
+    transactions,
     vault,
 )
 from saathi_api.scheduler import SignalsScheduler
@@ -67,6 +72,10 @@ def create_app() -> FastAPI:
     forecast_rules()
     credit_rules()
     consent_settings()
+    # And for the coach guardrails and statement uploads (C0, C1).
+    securities_policy()
+    csv_rules()
+    import_settings()
     # And for SPEECH_PROVIDER=sarvam without its key.
     check_speech_settings(settings)
     configure_logging(settings.log_level, settings.log_format)
@@ -121,6 +130,8 @@ def create_app() -> FastAPI:
     app.include_router(loans.router)
     app.include_router(insights.router)
     app.include_router(credit.router)
+    app.include_router(imports.router)
+    app.include_router(transactions.router)
     if not settings.is_production:
         app.include_router(dev.router)
         if settings.aa_provider == "mock":

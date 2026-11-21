@@ -1,6 +1,6 @@
 [
   {
-    "id": "dde34279-e160-4715-a506-bce9a1957bac",
+    "id": "d8ec15e5-2783-42f2-97c7-faef645641aa",
     "template": "affordability",
     "title": "Check what you can afford",
     "purpose_text": "Read your bank balance and the last six months of transactions once, so Saathi can check whether a purchase or a loan fits your budget. Deleted after 30 days.",
@@ -29,7 +29,7 @@
     }
   },
   {
-    "id": "27207c9f-ee9a-41f5-a86e-ff8772da00da",
+    "id": "e1f6e492-9876-4667-ae41-632dec890325",
     "template": "what_if",
     "title": "Salary-late what-ifs",
     "purpose_text": "Read your bank balance and the last six months of transactions once, so Saathi can show your balance over the next 30 days if your salary comes late or you skip a bill, and the cheapest way to cover a shortfall. Deleted after 30 days.",
@@ -58,7 +58,7 @@
     }
   },
   {
-    "id": "65dcc208-8917-413f-b94f-540c28b8e6e4",
+    "id": "a58956bb-2c2a-425d-9498-1c54dfbbc6b8",
     "template": "net_worth",
     "title": "Net worth",
     "purpose_text": "Read the current value of your bank accounts, fixed deposits, mutual funds and shares, refreshed daily, so Saathi can add up what you own and show your net worth. Deleted after 90 days.",
@@ -90,7 +90,7 @@
     }
   },
   {
-    "id": "5a248254-b6ee-4a70-99bd-4fb2834af24f",
+    "id": "a3916af2-ef9c-4fc2-8926-2fb50e59835d",
     "template": "insights",
     "title": "Spending insights",
     "purpose_text": "Read your bank balance and the last six months of transactions, refreshed daily, so Saathi can show where your money goes each month, your upcoming bills and EMIs, tips on what changed and a financial health score. Deleted after 90 days.",
@@ -119,7 +119,7 @@
     }
   },
   {
-    "id": "480a2d23-d13f-4bcc-a603-5e4331ccc998",
+    "id": "31f7ddf8-158e-490d-96c4-f5ea1e64cdc9",
     "template": "cashflow_alerts",
     "title": "Cash-flow alerts",
     "purpose_text": "Watch your bank balance so Saathi can warn you before an EMI bounces, a bill shocks you or a payment looks like fraud, and work out what you can pay now in a Money SOS.",

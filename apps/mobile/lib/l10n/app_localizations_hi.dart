@@ -1865,4 +1865,225 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get insightsCostUnknown => 'लागत पता नहीं';
+
+  @override
+  String get coachStatementsTitle => 'स्टेटमेंट';
+
+  @override
+  String get coachStatementsMoreSubtitle => 'बैंक स्टेटमेंट (CSV) अपलोड करें';
+
+  @override
+  String get coachStatementsIntro =>
+      'अपना बैंक स्टेटमेंट CSV फ़ाइल के रूप में जोड़ें। FinSaathi आपके लेन-देन पढ़ता है, जो पहले से हैं उन्हें छोड़ देता है और उन्हें श्रेणियों में बाँटता है।';
+
+  @override
+  String get coachStatementsConsent =>
+      'मैं अपना ही स्टेटमेंट अपलोड कर रहा/रही हूँ; FinSaathi इसे एन्क्रिप्ट करके रखता है और इम्पोर्ट हटाने पर इसे मिटा देता है';
+
+  @override
+  String get coachStatementsPick => 'CSV फ़ाइल चुनें';
+
+  @override
+  String coachStatementsUploading(String percent) {
+    return 'अपलोड हो रहा है $percent%';
+  }
+
+  @override
+  String get coachStatementsTooBig => 'फ़ाइल बहुत बड़ी है। बैंक से कम अवधि का स्टेटमेंट डाउनलोड करके फिर कोशिश करें।';
+
+  @override
+  String get coachStatementsWrongType =>
+      'अभी FinSaathi सिर्फ़ CSV स्टेटमेंट पढ़ सकता है। बैंक से स्टेटमेंट CSV में डाउनलोड करके फिर कोशिश करें।';
+
+  @override
+  String get coachStatementsSummaryTitle => 'स्टेटमेंट जुड़ गया';
+
+  @override
+  String coachStatementsPeriod(String from, String to) {
+    return '$from से $to';
+  }
+
+  @override
+  String get coachImportRowsRead => 'पढ़े गए लेन-देन';
+
+  @override
+  String get coachImportRowsAdded => 'जोड़े गए';
+
+  @override
+  String get coachImportRowsDuplicate => 'दोहराए गए, छोड़े गए';
+
+  @override
+  String get coachImportRowsUnreadable => 'जो पंक्तियाँ पढ़ी नहीं जा सकीं';
+
+  @override
+  String coachImportUnreadableRow(String row, String reason) {
+    return 'पंक्ति $row: $reason';
+  }
+
+  @override
+  String get coachImportsTitle => 'आपके स्टेटमेंट';
+
+  @override
+  String get coachImportsEmpty => 'अभी कोई स्टेटमेंट नहीं।';
+
+  @override
+  String coachImportCounts(String added, String duplicates, String unreadable) {
+    return '$added जोड़े · $duplicates दोहराए · $unreadable पढ़े नहीं गए';
+  }
+
+  @override
+  String get coachImportDelete => 'स्टेटमेंट हटाएँ';
+
+  @override
+  String get coachImportDeleteConfirm => 'यह स्टेटमेंट हटाएँ? FinSaathi फ़ाइल और उससे पढ़ा गया हर लेन-देन मिटा देगा।';
+
+  @override
+  String coachImportDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'स्टेटमेंट हटाया गया। $count लेन-देन हटाए गए।',
+      one: 'स्टेटमेंट हटाया गया। 1 लेन-देन हटाया गया।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coachViewTransactions => 'लेन-देन देखें';
+
+  @override
+  String get coachTransactionsTitle => 'लेन-देन';
+
+  @override
+  String get coachTransactionsMoreSubtitle => 'आपके लेन-देन और उनकी श्रेणियाँ';
+
+  @override
+  String get coachTransactionsAllMonths => 'सभी महीने';
+
+  @override
+  String get coachTransactionsAllCategories => 'सभी श्रेणियाँ';
+
+  @override
+  String get coachTransactionsMonth => 'महीना';
+
+  @override
+  String get coachTransactionsCategory => 'श्रेणी';
+
+  @override
+  String get coachTransactionsSearch => 'खोजें';
+
+  @override
+  String get coachTransactionsEmpty => 'कोई लेन-देन नहीं मिला। यहाँ लेन-देन देखने के लिए स्टेटमेंट जोड़ें।';
+
+  @override
+  String get coachTransactionsLoadMore => 'और दिखाएँ';
+
+  @override
+  String get coachTransactionsLearned => 'सीखा हुआ';
+
+  @override
+  String get coachTransactionsYouSet => 'आपने चुना';
+
+  @override
+  String get coachFixTitle => 'श्रेणी बदलें';
+
+  @override
+  String get coachFixApplyThis => 'सिर्फ़ यह वाला';
+
+  @override
+  String get coachFixApplySimilar => 'ऐसे सभी';
+
+  @override
+  String get coachFixApply => 'लागू करें';
+
+  @override
+  String coachFixPreviewTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'पिछले $count लेन-देन पर लागू करें?',
+      one: 'पिछले 1 लेन-देन पर लागू करें?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String coachFixPreviewBody(String match) {
+    return '$match से मेल खाने वाले नए लेन-देन के लिए भी FinSaathi यह याद रखेगा।';
+  }
+
+  @override
+  String get coachFixSamples => 'उदाहरण';
+
+  @override
+  String get coachFixDone => 'श्रेणी बदल दी गई';
+
+  @override
+  String coachFixDoneSimilar(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count और लेन-देन की श्रेणी बदली गई',
+      one: '1 और लेन-देन की श्रेणी बदली गई',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coachRulesTitle => 'सीखे गए नियम';
+
+  @override
+  String get coachRulesMoreSubtitle => 'आपके सुधारों से FinSaathi ने जो श्रेणियाँ सीखीं';
+
+  @override
+  String get coachRulesEmpty =>
+      'अभी कोई सीखा हुआ नियम नहीं। किसी लेन-देन की श्रेणी बदलें और \'ऐसे सभी\' चुनें, FinSaathi सीख जाएगा।';
+
+  @override
+  String coachRuleHits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count बार इस्तेमाल हुआ',
+      one: '1 बार इस्तेमाल हुआ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coachRuleKindUpi => 'UPI आईडी';
+
+  @override
+  String get coachRuleKindCounterparty => 'पाने वाला';
+
+  @override
+  String get coachRuleKindNarration => 'विवरण में';
+
+  @override
+  String get coachRuleDelete => 'नियम हटाएँ';
+
+  @override
+  String coachRuleDeleteConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'इस नियम से हुए $count बदलाव वापस लें?',
+      one: 'इस नियम से हुआ 1 बदलाव वापस लें?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String coachRuleDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'नियम हटाया गया। $count लेन-देन पहले जैसे हुए।',
+      one: 'नियम हटाया गया। 1 लेन-देन पहले जैसा हुआ।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coachHomeAddStatement => 'स्टेटमेंट जोड़ें';
 }

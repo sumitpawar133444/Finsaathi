@@ -5,7 +5,7 @@ source: >-
   Saathi internal rules, written against the synthetic Rahul fixture and the narration formats in Setu's
   sandbox samples (https://docs.setu.co/data/account-aggregator/api-integration/data-apis). Bank formats vary;
   extend with real sandbox narrations before launch.
-last_verified: "2026-11-07"
+last_verified: "2026-11-21"
 
 fallback_category: other
 
@@ -27,3 +27,24 @@ rules:
   - { category: food, type: DEBIT, pattern: '\bCAFE\b|RESTAURANT|FOOD|SNACKS|SWIGGY|ZOMATO' }
   - { category: transport, type: DEBIT, pattern: '\bFUEL\b|PETROL|DIESEL|\bAUTO\b|\bCAB\b|RIDES|METRO|\bUBER\b|\bOLA\b' }
   - { category: shopping, type: DEBIT, pattern: 'STATIONER|AMAZON|FLIPKART|MYNTRA|STORE' }
+
+# Names for the app's category chips (GET /categories, C4), in English, Hindi and Marathi. Not used for matching.
+labels:
+  salary: { en: Salary, hi: वेतन, mr: पगार }
+  interest: { en: Interest, hi: ब्याज, mr: व्याज }
+  refund: { en: Refund, hi: रिफंड, mr: परतावा }
+  emi: { en: EMI, hi: ईएमआई, mr: ईएमआय }
+  investment: { en: Investment, hi: निवेश, mr: गुंतवणूक }
+  insurance: { en: Insurance, hi: बीमा, mr: विमा }
+  rent: { en: Rent, hi: किराया, mr: भाडे }
+  credit_card: { en: Credit card, hi: क्रेडिट कार्ड, mr: क्रेडिट कार्ड }
+  utilities: { en: Bills and utilities, hi: बिल और यूटिलिटी, mr: बिले आणि युटिलिटी }
+  subscription: { en: Subscriptions, hi: सब्सक्रिप्शन, mr: सबस्क्रिप्शन }
+  transfer: { en: Transfer, hi: ट्रांसफर, mr: ट्रान्सफर }
+  family: { en: Family, hi: परिवार, mr: कुटुंब }
+  health: { en: Health, hi: स्वास्थ्य, mr: आरोग्य }
+  groceries: { en: Groceries, hi: किराना, mr: किराणा }
+  food: { en: Food and dining, hi: खाना और रेस्टोरेंट, mr: जेवण आणि हॉटेल }
+  transport: { en: Transport, hi: यात्रा, mr: प्रवास }
+  shopping: { en: Shopping, hi: खरीदारी, mr: खरेदी }
+  other: { en: Other, hi: अन्य, mr: इतर }

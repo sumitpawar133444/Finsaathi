@@ -92,8 +92,48 @@ function matcher(key: string): { method: string; pattern: RegExp; names: string[
   return { method, pattern, names };
 }
 
-/** Replaces fetch with the given routes (relative to /api). Unknown routes fail loudly with 599. */
+/** XMLHttpRequest (uploads with progress) answered by the faked fetch, with one progress event at 100%. */
+class FakeXhr {
+  status = 0;
+  responseText = '';
+  upload: { onprogress: ((event: { lengthComputable: boolean; loaded: number; total: number }) => void) | null } = { onprogress: null };
+  onload: (() => void) | null = null;
+  onerror: (() => void) | null = null;
+  private method = 'GET';
+  private url = '';
+  private headers: Record<string, string> = {};
+  private responseHeaders = new Headers();
+
+  open(method: string, url: string) {
+    this.method = method;
+    this.url = url;
+  }
+
+  setRequestHeader(name: string, value: string) {
+    this.headers[name] = value;
+  }
+
+  getResponseHeader(name: string): string | null {
+    return this.responseHeaders.get(name);
+  }
+
+  send(body: XMLHttpRequestBodyInit | null) {
+    fetch(this.url, { method: this.method, headers: this.headers, body }).then(
+      async (response) => {
+        this.upload.onprogress?.({ lengthComputable: true, loaded: 1, total: 1 });
+        this.status = response.status;
+        this.responseHeaders = response.headers;
+        this.responseText = await response.text();
+        this.onload?.();
+      },
+      () => this.onerror?.(),
+    );
+  }
+}
+
+/** Replaces fetch (and XMLHttpRequest) with the given routes (relative to /api). Unknown routes fail loudly with 599. */
 export function fakeApi(routes: Record<string, Reply>): Call[] {
+  vi.stubGlobal('XMLHttpRequest', FakeXhr);
   const calls: Call[] = [];
   const table = Object.entries(routes).map(([key, reply]) => ({ ...matcher(key), reply }));
   vi.stubGlobal('fetch', async (input: RequestInfo | URL, init: RequestInit = {}) => {

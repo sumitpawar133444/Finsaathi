@@ -7,7 +7,8 @@ Checks, in order, on every call; any failure is denied and audited:
    caller must be an active Family Circle member holding the tool's scope, unexpired (move_owner_money never);
 4. consent: the subject has an ACTIVE Account Aggregator consent covering the tool's FI types, given for one of the
    call's purposes (narrowed to the tool's own `consent_purposes` when it declares them); the handler reads only
-   data fetched for those purposes;
+   data fetched for those purposes. Tools marked `accepts_statement_imports` may instead run on the subject's own
+   statement uploads whose `statement_import` consent lists the purpose (C1);
 5. writes: a fresh approval for this case, by this caller, for an option that includes this tool, plus an
    idempotency key (a repeated key returns the first result instead of acting twice).
 Every audit entry carries the owner the case acts for (`on_behalf_of_user_id`).
@@ -34,6 +35,7 @@ from core.gateway.audit import append_audit
 from core.gateway.tools import ToolCall, ToolEvidence, ToolResult, ToolSpec
 from core.observability.tracing import tracer
 from core.rules import load_rule_file
+from core.signals.context import statement_consent_for
 from db.models import AAConsent, Action, Approval, Case, CaseOption, User
 
 _STATUS = {
@@ -157,13 +159,18 @@ class ToolGateway:
         purposes = ctx.purposes & spec.consent_purposes if spec.consent_purposes else ctx.purposes
         if spec.consent_fi_types:
             consent = _active_consent(session, subject.id, spec.consent_fi_types, purposes)
-            if consent is None:
+            uploads = (
+                statement_consent_for(session, subject.id, purposes)
+                if consent is None and spec.accepts_statement_imports
+                else None
+            )
+            if consent is None and uploads is None:
                 raise deny(
                     "consent_required",
                     f"{name} needs an active Account Aggregator consent for {', '.join(spec.consent_fi_types)}"
                     " given for this purpose.",
                 )
-            consent_id = consent.id
+            consent_id = consent.id if consent is not None else uploads
 
         action: Action | None = None
         if spec.kind == "write":

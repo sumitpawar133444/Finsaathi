@@ -13,8 +13,10 @@ Each message is routed to an intent (core/assistant/intents.py) and answered fro
 - goal: the same slots, then a goal draft card with the monthly amount from core/decision/goals.py and a button to
   create it; "show my goals" gets a summary of the saved goals instead (M10);
 - protection, specialist, greeting: fixed replies;
+- investment_advice ("which fund should I buy"): how asset classes differ and a what-if, never a product (C0);
 - general: a short educational LLM answer, kept only if it passes core/assistant/guard.py; otherwise (and with no
-  real LLM configured) a safe template with quick replies.
+  real LLM configured) a safe template with quick replies. An answer (or question) naming a security gets the
+  investment_advice education instead.
 Every number in a reply comes with a fact holding its source, source_ref and observed_at (AGENTS rule 2).
 """
 
@@ -34,7 +36,7 @@ from sqlalchemy.orm import Session
 from core.assistant.amounts import parse_amounts
 from core.assistant.goal_types import FALLBACK as FALLBACK_GOAL_TYPE
 from core.assistant.goal_types import asks_about_goals, goal_type_of
-from core.assistant.guard import check_general_answer
+from core.assistant.guard import POLICY_SOURCE, check_general_answer, find_securities
 from core.assistant.intents import SLOT_INTENTS, Intent, IntentMatch, match
 from core.assistant.language import LANGUAGE_NAMES, reply_language
 from core.assistant.phrases import asks_about_spending
@@ -1247,10 +1249,22 @@ def _goal(turn: Turn) -> Reply:
 # --- general questions: LLM with a number guard ---------------------------------------------------------------
 
 
+def _investment_advice(turn: Turn, rejected: list[str] | None = None) -> Reply:
+    """Education about asset classes and a what-if, never a product (C0, config/coach/policy.yaml)."""
+    label = turn.replies.label("investment_what_if", turn.language)
+    meta: dict[str, Any] = {"answered_by": "template", "policy": POLICY_SOURCE}
+    if rejected:
+        meta["rejected"] = rejected
+    return Reply(_say(turn, "investment_advice"), actions=[_open(turn, "goals", label=label)], meta=meta)
+
+
 def _general(turn: Turn) -> Reply:
     problems: list[str] = []
     answer = ""
     answered_by = "template"
+    if named := find_securities(turn.text):
+        # The question names a security ("is INF... a good fund?"): no LLM call, the answer is education.
+        return _investment_advice(turn, [f"question {problem}" for problem in named])
     if turn.llm is None:
         problems.append("no LLM")
     else:
@@ -1263,6 +1277,8 @@ def _general(turn: Turn) -> Reply:
             if answered_by == "mock":
                 problems.append("no real LLM is configured")
             else:
+                if securities := find_securities(answer):
+                    return _investment_advice(turn, securities)
                 problems += check_general_answer(answer, user_text=turn.text)
         except LLMError as error:
             problems.append(str(error))
@@ -1286,6 +1302,7 @@ HANDLERS: Final[dict[Intent, Callable[[Turn], Reply]]] = {
     Intent.WHAT_IF: _what_if,
     Intent.NET_WORTH: _net_worth,
     Intent.CREDIT: _credit,
+    Intent.INVESTMENT_ADVICE: _investment_advice,
     Intent.GOAL: _goal,
     Intent.PROTECTION: _protection,
     Intent.SPECIALIST: _specialist,

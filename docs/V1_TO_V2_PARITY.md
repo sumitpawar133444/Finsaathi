@@ -347,3 +347,68 @@ every number is a fact with `source`, `source_ref` and `observed_at`.
   usual_payday, shortfall, without_what_if, cheapest_plan, cheapest_plan_without_loan, fixes (first 4), days: [{date,
   balance}]}}` and the action `{route: "what_if", params: {salary_delay_days}}`. Without the what-if consent:
   `{route: "consents", params: {template: "what_if"}}`.
+
+### FinSaathi Coach: guardrails, statement uploads and learned categories (C0, C1, C4)
+
+**Guardrails (C0).** `config/coach/policy.yaml`: Saathi explains and models; it never names a security, fund,
+scheme, ticker or ISIN to buy or sell, and never times the market. `core/assistant/guard.py` `find_securities` checks
+every LLM text a user sees (general chat answers, appeal drafts): ISINs, exchange tickers, Title Case fund/scheme
+names, AMC/issuer names next to an investment word, scheme options ("Direct Growth", IDCW), buy/sell instructions and
+market timing. A general answer (or question) that trips it gets the `investment_advice` template instead; an appeal
+draft falls back to its deterministic template. Intent `investment_advice` (priority 67, above `net_worth`, `goal`
+and `afford`; "which fund should I buy", "kaunsa mutual fund", "कौन सा शेयर", "कोणता फंड") answers with how equity,
+debt, gold and cash differ, no numbers, and the action `{route: "goals", label: "Try a what-if for a goal"}`.
+
+**Purpose mapping for statement uploads (C1).** Each upload is the user's own data under its own `user_consents`
+record (purpose `statement_import`, the words agreed to in `config/ingest/imports.yaml`). Uploads never widen an AA
+consent: AA data stays under its template's `used_by`, and uploads add to a feature only when their consent lists the
+feature's purpose.
+
+| Feature | AA data read under | Statement uploads read under (`statement_import.used_by`) |
+|---|---|---|
+| Transaction list, category fixes (`GET /transactions`) | templates listing `spending_insights` (`insights`) | `transactions_view` |
+| Insights (`aa.fetch_insights_data`) | `spending_insights` | `spending_insights` |
+| What-ifs (`aa.fetch_what_if_data`) | `cashflow_what_if` | `cashflow_what_if` |
+| Net worth, affordability, EMI predictor, alerts, readiness, money owed, Scam SOS | their own templates | not used |
+
+The insights and what-if gateway tools (`accepts_statement_imports`) run on uploads alone when there is no AA
+consent; the audit entry carries the upload consent's id. `core/signals/context.py` `load_finance` adds an upload's
+account and transactions only when its consent is active and lists the purpose. Deleting an upload deletes its
+transactions and file and marks its consent revoked.
+
+- `POST /imports` (multipart `file`, `agree=true`, optional `profile`) → 201 `{id, kind: "csv", status:
+  completed | needs_review | failed, original_name, content_type, size_bytes, sha256, profile, bank, masked_account,
+  account_id, imported_at, period: {from, to}, rows: {parsed, added, duplicate, unreadable}, totals: {debit, credit},
+  closing_balance, consent: {id, purpose, used_by, text_version, granted_at, revoked_at}, unreadable_rows: [{row,
+  reason, text}], consent_text, facts}`. 413 over 10 MB; 415 for PDF, Excel, images or binary (PDF is C2, SMS C3);
+  422 without `agree` (with `consent`), for an empty file or when no header row with a date and amounts is found.
+  Profiles (`config/ingest/csv_profiles.yaml`, column names `TODO(verify)`): `sbi`, `hdfc`, `icici`, `axis`,
+  `kotak`, `generic`, detected from the header row. Rows become transactions with `source: "statement_csv"`,
+  `source_ref: "imports/<id>#row=<n>"`, `observed_at` the upload time, in an account per (bank, last four digits)
+  with `source: "statement"`. A row already held for that account (same date ±1 day, type, amount and normalised
+  narration; one-to-one) is a duplicate.
+- `GET /imports` → `{imports: [summary], consent: {purpose, title, text, used_by}, limits: {max_bytes, kinds},
+  profiles: [{id, bank}]}`. `GET /imports/{id}` → the summary plus `unreadable_rows`, `consent_text` and `facts`.
+  `DELETE /imports/{id}` → `{id, deleted: {transactions, file, account?, restored_from_other_uploads?}}` (rows another
+  upload skipped as duplicates of this one are added back from that upload's file).
+
+**Learned categories (C4).** `category_source` is `rules`, `fallback`, `llm`, `user` (fixed by hand) or `learned` (a
+rule set it, `category_rule_id`). The user's rules run before `config/rules/categories.yaml` for uploads and AA
+fetches; a hand fix is never overridden.
+- `GET /transactions?from=&to=&category=&q=&import_id=&page=&page_size=` (≤ 200) → `{items: [{id, date, amount,
+  type, mode, narration, counterparty, category, category_label: {en, hi, mr}, category_source, category_rule_id,
+  is_recurring, account: {id, bank, masked_number, source: aa | statement}, import_id, source, source_ref,
+  observed_at}], page, page_size, total, has_more}`, newest first.
+- `GET /transactions/{id}/similar?category=&amount_min=&amount_max=` → `{transaction_id, category, rule:
+  {match_kind: upi_handle | counterparty, match_value, txn_type, amount_min, amount_max}, count, would_change,
+  kept_user_fixes, sample: [transaction] (≤ 5)}`. Nothing changes.
+- `PATCH /transactions/{id}` `{category, apply_to: "this" | "similar", amount_min?, amount_max?}` → `{transaction,
+  rule | null, updated (in the list), updated_all_copies (every copy of AA data too)}`. Categories are 2-40
+  lower-case letters, digits or `_`; new ones become the user's own. A newer rule for the same match replaces the
+  older one. Audited: `transaction.category_changed`, `category_rule.created | replaced | applied`.
+- `GET /categories` → `[{id, label: {en, hi, mr}, source: system | user}]`. `GET /category-rules` → `[{id, match_kind,
+  match_value, txn_type, amount_min, amount_max, category, category_label, created_from_txn, hits, transactions_now,
+  created_at, disabled_at}]`. `DELETE /category-rules/{id}` → `{deleted, reverted, rule}`: the rule is disabled and
+  only the transactions it set are categorised again (`category_rule.deleted`).
+- Export (`GET /me/export`) adds `statement_imports` and `category_rules`; account deletion deletes upload files and
+  reports `imports_deleted` and `category_rules_deleted`.

@@ -201,6 +201,34 @@ def main() -> None:
         save("fraud_suspicious", ok(client.get("/fraud/suspicious", headers=rahul)))
         save("fraud_sos", ok(client.post("/fraud/sos", headers=rahul, json={"method": "biometric"})))
 
+        # FinSaathi Coach (C0, C1, C4), last so the upload changes no earlier capture: the investment-advice reply,
+        # an SBI statement upload, its transactions, a "fix similar" preview, the learned rule and the category chips.
+        save("assistant_investment_advice", chat("Which mutual fund should I buy?"))
+        statement = REPO / "data" / "fixtures" / "statements" / "sbi_statement.csv"
+        uploaded = ok(
+            client.post(
+                "/imports",
+                headers=rahul,
+                files={"file": (statement.name, statement.read_bytes(), "text/csv")},
+                data={"agree": "true"},
+            )
+        )
+        save("imports", ok(client.get("/imports", headers=rahul)))
+        save("import_detail", ok(client.get(f"/imports/{uploaded['id']}", headers=rahul)))
+        save(
+            "transactions_page",
+            ok(client.get("/transactions", headers=rahul, params={"import_id": uploaded["id"], "page_size": 10})),
+        )
+        freshmenu = ok(client.get("/transactions", headers=rahul, params={"q": "freshmenu", "import_id": uploaded["id"]}))
+        fix = freshmenu["items"][0]["id"]
+        save(
+            "transactions_similar",
+            ok(client.get(f"/transactions/{fix}/similar", headers=rahul, params={"category": "dining"})),
+        )
+        ok(client.patch(f"/transactions/{fix}", headers=rahul, json={"category": "dining", "apply_to": "similar"}))
+        save("category_rules", ok(client.get("/category-rules", headers=rahul)))
+        save("categories", ok(client.get("/categories", headers=rahul)))
+
 
 if __name__ == "__main__":
     main()

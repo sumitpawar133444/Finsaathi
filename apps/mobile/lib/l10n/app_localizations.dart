@@ -3392,6 +3392,324 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cost not known'**
   String get insightsCostUnknown;
+
+  /// No description provided for @coachStatementsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Statements'**
+  String get coachStatementsTitle;
+
+  /// No description provided for @coachStatementsMoreSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a bank statement (CSV)'**
+  String get coachStatementsMoreSubtitle;
+
+  /// No description provided for @coachStatementsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a bank statement as a CSV file. FinSaathi reads your transactions, skips any it already has and sorts them into categories.'**
+  String get coachStatementsIntro;
+
+  /// No description provided for @coachStatementsConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m uploading my own statement; FinSaathi stores it encrypted and deletes it when I delete the import'**
+  String get coachStatementsConsent;
+
+  /// No description provided for @coachStatementsPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a CSV file'**
+  String get coachStatementsPick;
+
+  /// No description provided for @coachStatementsUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading {percent}%'**
+  String coachStatementsUploading(String percent);
+
+  /// No description provided for @coachStatementsTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is too big. Download a shorter period from your bank and try again.'**
+  String get coachStatementsTooBig;
+
+  /// No description provided for @coachStatementsWrongType.
+  ///
+  /// In en, this message translates to:
+  /// **'FinSaathi can only read CSV statements for now. Download your statement as CSV from your bank and try again.'**
+  String get coachStatementsWrongType;
+
+  /// No description provided for @coachStatementsSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement added'**
+  String get coachStatementsSummaryTitle;
+
+  /// No description provided for @coachStatementsPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String coachStatementsPeriod(String from, String to);
+
+  /// No description provided for @coachImportRowsRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions read'**
+  String get coachImportRowsRead;
+
+  /// No description provided for @coachImportRowsAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get coachImportRowsAdded;
+
+  /// No description provided for @coachImportRowsDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicates skipped'**
+  String get coachImportRowsDuplicate;
+
+  /// No description provided for @coachImportRowsUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Rows that couldn\'t be read'**
+  String get coachImportRowsUnreadable;
+
+  /// No description provided for @coachImportUnreadableRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}: {reason}'**
+  String coachImportUnreadableRow(String row, String reason);
+
+  /// No description provided for @coachImportsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your statements'**
+  String get coachImportsTitle;
+
+  /// No description provided for @coachImportsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No statements yet.'**
+  String get coachImportsEmpty;
+
+  /// No description provided for @coachImportCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{added} added · {duplicates} duplicates · {unreadable} unreadable'**
+  String coachImportCounts(String added, String duplicates, String unreadable);
+
+  /// No description provided for @coachImportDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete statement'**
+  String get coachImportDelete;
+
+  /// No description provided for @coachImportDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this statement? FinSaathi deletes the file and every transaction read from it.'**
+  String get coachImportDeleteConfirm;
+
+  /// No description provided for @coachImportDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Statement deleted. 1 transaction removed.} other{Statement deleted. {count} transactions removed.}}'**
+  String coachImportDeleted(int count);
+
+  /// No description provided for @coachViewTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'See transactions'**
+  String get coachViewTransactions;
+
+  /// No description provided for @coachTransactionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions'**
+  String get coachTransactionsTitle;
+
+  /// No description provided for @coachTransactionsMoreSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your transactions and their categories'**
+  String get coachTransactionsMoreSubtitle;
+
+  /// No description provided for @coachTransactionsAllMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'All months'**
+  String get coachTransactionsAllMonths;
+
+  /// No description provided for @coachTransactionsAllCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All categories'**
+  String get coachTransactionsAllCategories;
+
+  /// No description provided for @coachTransactionsMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get coachTransactionsMonth;
+
+  /// No description provided for @coachTransactionsCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get coachTransactionsCategory;
+
+  /// No description provided for @coachTransactionsSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get coachTransactionsSearch;
+
+  /// No description provided for @coachTransactionsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions found. Add a statement to see your transactions here.'**
+  String get coachTransactionsEmpty;
+
+  /// No description provided for @coachTransactionsLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get coachTransactionsLoadMore;
+
+  /// No description provided for @coachTransactionsLearned.
+  ///
+  /// In en, this message translates to:
+  /// **'Learned'**
+  String get coachTransactionsLearned;
+
+  /// No description provided for @coachTransactionsYouSet.
+  ///
+  /// In en, this message translates to:
+  /// **'You set'**
+  String get coachTransactionsYouSet;
+
+  /// No description provided for @coachFixTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change category'**
+  String get coachFixTitle;
+
+  /// No description provided for @coachFixApplyThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Just this one'**
+  String get coachFixApplyThis;
+
+  /// No description provided for @coachFixApplySimilar.
+  ///
+  /// In en, this message translates to:
+  /// **'All similar'**
+  String get coachFixApplySimilar;
+
+  /// No description provided for @coachFixApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get coachFixApply;
+
+  /// No description provided for @coachFixPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Apply to 1 past transaction?} other{Apply to {count} past transactions?}}'**
+  String coachFixPreviewTitle(int count);
+
+  /// No description provided for @coachFixPreviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'FinSaathi will also remember this for new transactions matching {match}.'**
+  String coachFixPreviewBody(String match);
+
+  /// No description provided for @coachFixSamples.
+  ///
+  /// In en, this message translates to:
+  /// **'For example'**
+  String get coachFixSamples;
+
+  /// No description provided for @coachFixDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Category changed'**
+  String get coachFixDone;
+
+  /// No description provided for @coachFixDoneSimilar.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Category changed for 1 more transaction} other{Category changed for {count} more transactions}}'**
+  String coachFixDoneSimilar(int count);
+
+  /// No description provided for @coachRulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Learned rules'**
+  String get coachRulesTitle;
+
+  /// No description provided for @coachRulesMoreSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories FinSaathi learned from your fixes'**
+  String get coachRulesMoreSubtitle;
+
+  /// No description provided for @coachRulesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No learned rules yet. Change a transaction\'s category and choose \'All similar\' to teach FinSaathi.'**
+  String get coachRulesEmpty;
+
+  /// No description provided for @coachRuleHits.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Used once} other{Used {count} times}}'**
+  String coachRuleHits(int count);
+
+  /// No description provided for @coachRuleKindUpi.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI ID'**
+  String get coachRuleKindUpi;
+
+  /// No description provided for @coachRuleKindCounterparty.
+  ///
+  /// In en, this message translates to:
+  /// **'Payee'**
+  String get coachRuleKindCounterparty;
+
+  /// No description provided for @coachRuleKindNarration.
+  ///
+  /// In en, this message translates to:
+  /// **'Description contains'**
+  String get coachRuleKindNarration;
+
+  /// No description provided for @coachRuleDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete rule'**
+  String get coachRuleDelete;
+
+  /// No description provided for @coachRuleDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Undo the 1 change this rule made?} other{Undo the {count} changes this rule made?}}'**
+  String coachRuleDeleteConfirm(int count);
+
+  /// No description provided for @coachRuleDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Rule deleted. 1 transaction changed back.} other{Rule deleted. {count} transactions changed back.}}'**
+  String coachRuleDeleted(int count);
+
+  /// No description provided for @coachHomeAddStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a statement'**
+  String get coachHomeAddStatement;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

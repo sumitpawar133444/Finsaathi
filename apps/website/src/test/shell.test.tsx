@@ -28,6 +28,8 @@ describe('app shell', () => {
         'Goals',
         'Compare loans',
         'Insights',
+        'Transactions',
+        'Statements',
         'Data and consents',
         'Settings',
         'Help',
@@ -35,6 +37,8 @@ describe('app shell', () => {
     );
     expect(within(sidebar).getByRole('link', { name: 'Goals' })).toHaveAttribute('href', '/app/goals');
     expect(within(sidebar).getByRole('link', { name: 'Compare loans' })).toHaveAttribute('href', '/app/loans');
+    expect(within(sidebar).getByRole('link', { name: 'Transactions' })).toHaveAttribute('href', '/app/transactions');
+    expect(within(sidebar).getByRole('link', { name: 'Statements' })).toHaveAttribute('href', '/app/statements');
     expect(screen.getAllByRole('link', { name: 'Money SOS' })[0]).toHaveAttribute('href', '/app/assistant');
     expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent('Home');
   });

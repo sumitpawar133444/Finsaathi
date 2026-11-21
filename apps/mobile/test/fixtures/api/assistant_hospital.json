@@ -1,6 +1,6 @@
 {
   "conversation": {
-    "id": "6fd3b82c-2a1d-421e-9290-5ebf2fb5989f",
+    "id": "c99310dc-5289-41e2-ba87-670f868ac419",
     "title": "Baba ko hospital le gaye, surgery hai. Deposit maang rahe ha",
     "intent": "hospital",
     "created_at": "2026-12-02T14:00:00Z",
@@ -8,7 +8,7 @@
     "last_message": "I'm sorry you're going through this. Let's start a Money SOS: I'll check the insurance cover, what you can pay now and the gap, and plan the rest with you."
   },
   "user": {
-    "id": "78a0fd09-8042-4aff-b17f-06b9246b4b47",
+    "id": "2a638938-97c5-4583-b675-350461f026fe",
     "role": "user",
     "text": "Baba ko hospital le gaye, surgery hai. Deposit maang rahe hain.",
     "intent": "hospital",
@@ -18,7 +18,7 @@
     "card": null
   },
   "reply": {
-    "id": "baf9ae1f-5608-4826-93b0-2e2b9dca969b",
+    "id": "aa77841f-ae34-4731-9f11-f0ac63ccac40",
     "role": "saathi",
     "text": "I'm sorry you're going through this. Let's start a Money SOS: I'll check the insurance cover, what you can pay now and the gap, and plan the rest with you.",
     "intent": "hospital",

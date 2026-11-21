@@ -16,8 +16,9 @@ Object? fixture(String name) => jsonDecode(File('test/fixtures/api/$name.json').
 
 Json fixtureMap(String name) => Map<String, dynamic>.from(fixture(name)! as Map);
 
-List<Json> fixtureList(String name) =>
-    (fixture(name)! as List).map((item) => Map<String, dynamic>.from(item as Map)).toList();
+List<Json> fixtureList(String name) => fixtureMaps(fixture(name));
+
+List<Json> fixtureMaps(Object? list) => (list! as List).map((item) => Map<String, dynamic>.from(item as Map)).toList();
 
 /// Answers from the fixtures and records every call, so tests can check what the app asked the server to do.
 class FakeSaathiApi implements SaathiApi {
@@ -452,6 +453,126 @@ class FakeSaathiApi implements SaathiApi {
     return WhatIfResult.fromJson(fixtureMap('what_if_salary_delay'));
   }
 
+  // --- statement uploads ---
+
+  /// The uploads the server holds, as GET /imports returned them.
+  List<Json> importRows = fixtureMaps(fixtureMap('imports')['imports']);
+
+  /// Makes the next uploads fail while set, e.g. with the server's 413 or 415.
+  ApiException? uploadError;
+
+  @override
+  Future<StatementImport> uploadImport(
+    List<int> bytes,
+    String name, {
+    required bool agree,
+    void Function(int sent, int total)? onProgress,
+  }) async {
+    _record('uploadImport', {'name': name, 'bytes': bytes.length, 'agree': agree});
+    if (!agree) throw const ApiException('Agree to the statement upload consent first.', status: 422);
+    if (uploadError != null) throw uploadError!;
+    onProgress?.call(bytes.length ~/ 2, bytes.length);
+    onProgress?.call(bytes.length, bytes.length);
+    final detail = fixtureMap('import_detail');
+    importRows = [
+      detail,
+      for (final row in importRows)
+        if (row['id'] != detail['id']) row,
+    ];
+    return StatementImport.fromJson(detail);
+  }
+
+  @override
+  Future<ImportList> imports() async => ImportList.fromJson({...fixtureMap('imports'), 'imports': importRows});
+
+  @override
+  Future<StatementImport> getImport(String id) async {
+    _record('getImport', id);
+    return StatementImport.fromJson(fixtureMap('import_detail'));
+  }
+
+  @override
+  Future<int> deleteImport(String id) async {
+    _record('deleteImport', id);
+    final row = importRows.firstWhere((row) => row['id'] == id);
+    importRows = [
+      for (final other in importRows)
+        if (other['id'] != id) other,
+    ];
+    return (row['rows'] as Map)['added'] as int;
+  }
+
+  // --- transactions and learned categories ---
+
+  /// The transactions the server holds (one page, as GET /transactions returned it).
+  List<Json> txnRows = fixtureMaps(fixtureMap('transactions_page')['items']);
+  List<Json> ruleRows = fixtureList('category_rules');
+
+  /// Every transactions request, in order: (filter, page).
+  final txnRequests = <(TxnFilter, int)>[];
+
+  Json _categoryLabel(String category) =>
+      fixtureList('categories').firstWhere((row) => row['id'] == category)['label'] as Json;
+
+  @override
+  Future<TxnPage> transactions({TxnFilter filter = const TxnFilter(), int page = 1}) async {
+    txnRequests.add((filter, page));
+    return TxnPage.fromJson({...fixtureMap('transactions_page'), 'items': txnRows, 'page': page});
+  }
+
+  @override
+  Future<SimilarPreview> similarTransactions(String txnId, {String? category}) async {
+    _record('similarTransactions', {'id': txnId, 'category': category});
+    return SimilarPreview.fromJson({
+      ...fixtureMap('transactions_similar'),
+      'transaction_id': txnId,
+      'category': ?category,
+    });
+  }
+
+  /// Like the server: the transaction becomes "user"; for "similar" the others paid to the same UPI ID become
+  /// "learned".
+  @override
+  Future<RecategoriseResult> recategorise(String txnId, String category, {String applyTo = 'this'}) async {
+    _record('recategorise', {'id': txnId, 'category': category, 'apply_to': applyTo});
+    final handle = fixtureMap('transactions_similar')['rule']['match_value'] as String;
+    final label = _categoryLabel(category);
+    bool similar(Json row) =>
+        applyTo == 'similar' && row['id'] != txnId && (row['narration'] as String).contains(handle);
+    final updated = txnRows.where(similar).length;
+    txnRows = [
+      for (final row in txnRows)
+        if (row['id'] == txnId)
+          {...row, 'category': category, 'category_label': label, 'category_source': 'user'}
+        else if (similar(row))
+          {...row, 'category': category, 'category_label': label, 'category_source': 'learned'}
+        else
+          row,
+    ];
+    return RecategoriseResult.fromJson({
+      'transaction': txnRows.firstWhere((row) => row['id'] == txnId),
+      'updated': updated,
+      'rule': applyTo == 'similar' ? ruleRows.first : null,
+    });
+  }
+
+  @override
+  Future<List<TxnCategory>> categories() async => fixtureList('categories').map(TxnCategory.fromJson).toList();
+
+  @override
+  Future<List<CategoryRule>> categoryRules() async => ruleRows.map(CategoryRule.fromJson).toList();
+
+  @override
+  Future<int> deleteCategoryRule(String id) async {
+    _record('deleteCategoryRule', id);
+    final rule = ruleRows.firstWhere((row) => row['id'] == id);
+    ruleRows = [
+      for (final row in ruleRows)
+        if (row['id'] != id) row,
+    ];
+    return rule['transactions_now'] as int;
+  }
+
   // --- Saathi chat ---
 
   /// The fixture holding the real API's answer to each message (tool/export_fixtures.py). Other messages get the
@@ -472,6 +593,7 @@ class FakeSaathiApi implements SaathiApi {
     'What is my net worth?': 'assistant_net_worth',
     'What is my credit score?': 'assistant_credit',
     'What if my salary is late by 10 days?': 'assistant_what_if',
+    'Which mutual fund should I buy?': 'assistant_investment_advice',
   };
 
   /// Every message sent, in order: (text, conversation id).
@@ -602,6 +724,18 @@ class FakePlayback implements AudioPlayback {
     final playing = _playing;
     _playing = null;
     if (playing != null && !playing.isCompleted) playing.complete();
+  }
+}
+
+/// The file the user "chooses"; null as if they cancelled. [picks] counts how often the picker opened.
+class FakeStatementPicker implements StatementPicker {
+  PickedDocument? file = PickedDocument(name: 'sbi_statement.csv', bytes: utf8.encode('Txn Date,Description,Debit'));
+  int picks = 0;
+
+  @override
+  Future<PickedDocument?> pick() async {
+    picks++;
+    return file;
   }
 }
 

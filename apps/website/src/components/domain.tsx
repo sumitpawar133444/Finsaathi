@@ -37,6 +37,7 @@ const SOURCE_KEYS: Array<[RegExp, string]> = [
   [/^user_message$/, 'webChatSourceYou'],
   [/^vault/, 'source_vault'],
   [/^document:/, 'source_document'],
+  [/^statement_/, 'webCoachSourceStatement'],
 ];
 
 export function useSourceName() {

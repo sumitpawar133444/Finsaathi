@@ -43,6 +43,7 @@ class Harness {
   final secure = MemorySecureStore();
   final location = FakeLocation();
   final sms = FakeSmsCodes();
+  final statements = FakeStatementPicker();
 
   /// The Account Aggregator page: the URL the app opened, and whether the user approves there.
   String? aaOpened;
@@ -88,6 +89,7 @@ class Harness {
           voiceRecorderProvider.overrideWithValue(recorder),
           audioPlaybackProvider.overrideWithValue(playback),
           photoSourceProvider.overrideWithValue(FakePhotos()),
+          statementPickerProvider.overrideWithValue(statements),
           caseStreamClientProvider.overrideWithValue(stream),
           localVaultProvider.overrideWithValue(vault),
           locationSourceProvider.overrideWithValue(location),

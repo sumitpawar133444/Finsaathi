@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
@@ -118,5 +119,27 @@ class DevicePhotoSource implements PhotoSource {
     final bytes = await file.readAsBytes();
     final isPng = file.name.toLowerCase().endsWith('.png');
     return PickedFile(bytes: bytes, contentType: isPng ? 'image/png' : 'image/jpeg');
+  }
+}
+
+class PickedDocument {
+  const PickedDocument({required this.name, required this.bytes});
+
+  final String name;
+  final List<int> bytes;
+}
+
+/// A bank statement file the user chooses (CSV for now).
+abstract interface class StatementPicker {
+  /// Null when the user cancels.
+  Future<PickedDocument?> pick();
+}
+
+class DeviceStatementPicker implements StatementPicker {
+  @override
+  Future<PickedDocument?> pick() async {
+    final file = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: const ['csv']);
+    if (file == null) return null;
+    return PickedDocument(name: file.name, bytes: await file.readAsBytes());
   }
 }

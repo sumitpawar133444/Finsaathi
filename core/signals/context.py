@@ -27,8 +27,10 @@ from db.models import (
     FamilyScope,
     Policy,
     PolicyClause,
+    StatementImport,
     Transaction,
     User,
+    UserConsent,
     VaultDocument,
 )
 
@@ -147,25 +149,50 @@ def consents_for(session: Session, user_id: uuid.UUID, purpose: str) -> list[uui
     return allowed
 
 
+def _statement_imports(session: Session, user_id: uuid.UUID, purposes: Collection[str]) -> list[StatementImport]:
+    wanted = set(purposes)
+    rows = session.execute(
+        select(StatementImport, UserConsent.used_by)
+        .join(UserConsent, StatementImport.consent_id == UserConsent.id)
+        .where(StatementImport.user_id == user_id, UserConsent.revoked_at.is_(None))
+        .order_by(StatementImport.imported_at.desc())
+    ).all()
+    return [row for row, used_by in rows if wanted & set(used_by or [])]
+
+
+def import_ids_for(session: Session, user_id: uuid.UUID, purposes: Collection[str]) -> list[uuid.UUID]:
+    """The user's statement uploads (C1) whose `statement_import` consent is active and lists one of `purposes` in
+    `used_by`. Uploads are the user's own data under their own consent; they never widen an AA consent."""
+    return [row.id for row in _statement_imports(session, user_id, purposes)]
+
+
+def statement_consent_for(session: Session, user_id: uuid.UUID, purposes: Collection[str]) -> uuid.UUID | None:
+    """The newest active statement_import consent (with an upload) that allows one of `purposes`, if any."""
+    found = _statement_imports(session, user_id, purposes)
+    return found[0].consent_id if found else None
+
+
 def load_finance(session: Session, user_id: uuid.UUID, purpose: str | Collection[str] | None = None) -> UserFinance:
     """The user's accounts and transactions. With a purpose (or several), only data fetched under a consent given
-    for one of them."""
+    for one of them: AA accounts under an AA consent whose template allows it, and transactions from statement
+    uploads whose own consent allows it (C1)."""
     query = select(Account).where(Account.user_id == user_id)
+    imports: list[uuid.UUID] = []
     if purpose is not None:
         purposes = [purpose] if isinstance(purpose, str) else sorted(purpose)
         allowed = {consent_id for name in purposes for consent_id in consents_for(session, user_id, name)}
-        query = query.where(Account.consent_id.in_(allowed))
+        imports = import_ids_for(session, user_id, purposes)
+        if imports:
+            uploaded = select(StatementImport.account_id).where(StatementImport.id.in_(imports))
+            query = query.where(or_(Account.consent_id.in_(allowed), Account.id.in_(uploaded)))
+        else:
+            query = query.where(Account.consent_id.in_(allowed))
     accounts = session.execute(query).scalars().all()
     account_ids = [account.id for account in accounts]
-    rows = (
-        session.execute(
-            select(Transaction).where(Transaction.account_id.in_(account_ids)).order_by(Transaction.txn_date)
-        )
-        .scalars()
-        .all()
-        if account_ids
-        else []
-    )
+    txn_query = select(Transaction).where(Transaction.account_id.in_(account_ids))
+    if imports:
+        txn_query = txn_query.where(or_(Transaction.import_id.is_(None), Transaction.import_id.in_(imports)))
+    rows = session.execute(txn_query.order_by(Transaction.txn_date)).scalars().all() if account_ids else []
     views = tuple(
         AccountView(
             id=account.id,

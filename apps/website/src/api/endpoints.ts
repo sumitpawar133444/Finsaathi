@@ -1,12 +1,15 @@
-import { ApiError, request, requestBlob, setAccessToken } from './client';
+import { ApiError, request, requestBlob, requestUpload, setAccessToken } from './client';
 import type {
   AffordInput,
   AffordResult,
   Appeal,
+  ApplyTo,
   AuthResult,
   CaseDocument,
   CaseView,
   Cashflow,
+  CategoryOption,
+  CategoryRule,
   ChatTurn,
   Consent,
   ConsentCreated,
@@ -26,6 +29,8 @@ import type {
   GoalInput,
   GoalPatch,
   HospitalSearch,
+  ImportDeleted,
+  ImportList,
   Insights,
   InviteResult,
   LenderCatalogue,
@@ -38,9 +43,15 @@ import type {
   PolicySummary,
   PreauthStatus,
   Readiness,
+  Recategorised,
+  RuleDeleted,
   SaathiAlert,
   ScamSosResult,
+  SimilarPreview,
+  StatementImportDetail,
   Transcript,
+  TxnPage,
+  TxnQuery,
   VaultDoc,
   WhatIf,
   WhatIfQuery,
@@ -155,6 +166,38 @@ export const api = {
         query: { salary_delay_days: query.salary_delay_days, skip: query.skip?.length ? query.skip.join(',') : undefined },
       }),
     ),
+
+  // --- statement uploads (Coach C1). `agree`: the user ticked the consent wording from GET /imports ---
+  imports: () => request<ImportList>('GET', '/imports'),
+  importDetail: (id: string) => request<StatementImportDetail>('GET', `/imports/${id}`),
+  uploadStatement(file: File, onProgress?: (share: number) => void) {
+    const form = new FormData();
+    form.append('file', file, file.name);
+    form.append('agree', 'true');
+    return requestUpload<StatementImportDetail>('/imports', form, onProgress);
+  },
+  deleteImport: (id: string) => request<ImportDeleted>('DELETE', `/imports/${id}`),
+
+  // --- transactions and learned categories (Coach C4) ---
+  transactions: (query: TxnQuery = {}) =>
+    request<TxnPage>('GET', '/transactions', {
+      query: {
+        from: query.from,
+        to: query.to,
+        category: query.category,
+        q: query.q?.trim() || undefined,
+        import_id: query.import_id,
+        page: query.page,
+        page_size: query.page_size,
+      },
+    }),
+  similarTransactions: (id: string, category: string) =>
+    request<SimilarPreview>('GET', `/transactions/${id}/similar`, { query: { category } }),
+  recategorise: (id: string, category: string, applyTo: ApplyTo) =>
+    request<Recategorised>('PATCH', `/transactions/${id}`, { body: { category, apply_to: applyTo } }),
+  categories: () => request<CategoryOption[]>('GET', '/categories'),
+  categoryRules: () => request<CategoryRule[]>('GET', '/category-rules'),
+  deleteCategoryRule: (id: string) => request<RuleDeleted>('DELETE', `/category-rules/${id}`),
 
   // --- voice (M15). `consent`: the user agreed that the audio or text goes to the speech service (Sarvam AI) ---
   transcribe(audio: Blob, languageHint?: string, consent = false) {
