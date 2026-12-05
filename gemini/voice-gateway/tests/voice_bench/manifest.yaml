@@ -1,0 +1,117 @@
+# What volunteers say, and what the bench expects the gateway to hear and the agent to read back (G5).
+#
+# Record each line as data/recordings/<speaker>/<id>.wav (16-bit PCM, mono, any rate; one utterance per file, a
+# little silence either side). Barge-in items need a second file, <id>.barge.wav, with the barge_in line.
+# Speakers are listed in data/speakers.yaml with their consent (see voice_bench/dataset.py); only volunteers who
+# agreed, and only these synthetic details: no real names, numbers or hospitals of the speaker.
+#
+# style: normal | fast | emotional | interrupted (self-corrections) | barge_in (talks over the agent's reply)
+# expect: intent (always), and amount / relation / hospital where the line has them; for corrections, the
+# corrected value.
+
+items:
+  # --- English -------------------------------------------------------------------------------------------------
+  - {id: en-01, language: en, style: normal, text: "My mother has been admitted to Shanti Hospital and they want fifty thousand rupees as deposit.", expect: {intent: hospital_sos, relation: mother, hospital: shanti, amount: 50000}}
+  - {id: en-02, language: en, style: normal, text: "My father needs surgery at Jeevan Jyoti Hospital, the estimate is one lakh ten thousand rupees.", expect: {intent: hospital_sos, relation: father, hospital: jeevan_jyoti, amount: 110000}}
+  - {id: en-03, language: en, style: normal, text: "My wife is in the ICU at City Care Hospital and they are asking for thirty thousand now.", expect: {intent: hospital_sos, relation: wife, hospital: city_care, amount: 30000}}
+  - {id: en-04, language: en, style: normal, text: "My son had an accident, he is at Sanjeevani Hospital and the deposit is seventy five thousand.", expect: {intent: hospital_sos, relation: son, hospital: sanjeevani, amount: 75000}}
+  - {id: en-05, language: en, style: normal, text: "My daughter is admitted to Lifeline Hospital, the bill is two lakh rupees.", expect: {intent: hospital_sos, relation: daughter, hospital: lifeline, amount: 200000}}
+  - {id: en-06, language: en, style: normal, text: "My husband was taken to Aarogya Hospital, they need twenty five thousand rupees before the operation.", expect: {intent: hospital_sos, relation: husband, hospital: aarogya, amount: 25000}}
+  - {id: en-07, language: en, style: normal, text: "My grandmother fell at home, Sevasadan Hospital is asking for one lakh sixty thousand.", expect: {intent: hospital_sos, relation: grandmother, hospital: sevasadan, amount: 160000}}
+  - {id: en-08, language: en, style: normal, text: "My brother is at Mangal Hospital for a kidney stone operation, it will cost forty five thousand rupees.", expect: {intent: hospital_sos, relation: brother, hospital: mangal, amount: 45000}}
+  - {id: en-09, language: en, style: normal, text: "My sister needs a caesarean at Shanti Hospital, the package is one lakh twenty thousand.", expect: {intent: hospital_sos, relation: sister, hospital: shanti, amount: 120000}}
+  - {id: en-10, language: en, style: normal, text: "My father-in-law is admitted to City Care Hospital, they asked for a fifteen thousand rupee deposit.", expect: {intent: hospital_sos, relation: father_in_law, hospital: city_care, amount: 15000}}
+  - {id: en-11, language: en, style: normal, text: "My grandfather needs a heart procedure at Jeevan Jyoti Hospital, about three lakh rupees.", expect: {intent: hospital_sos, relation: grandfather, hospital: jeevan_jyoti, amount: 300000}}
+  - {id: en-12, language: en, style: normal, text: "My mother-in-law is in Lifeline Hospital, they want sixty thousand rupees today.", expect: {intent: hospital_sos, relation: mother_in_law, hospital: lifeline, amount: 60000}}
+  - {id: en-13, language: en, style: normal, text: "My father is in emergency at Sanjeevani Hospital, the deposit is eighty five thousand.", expect: {intent: hospital_sos, relation: father, hospital: sanjeevani, amount: 85000}}
+  - {id: en-14, language: en, style: normal, text: "My mother's knee surgery at Aarogya Hospital costs two lakh fifty thousand rupees.", expect: {intent: hospital_sos, relation: mother, hospital: aarogya, amount: 250000}}
+  - {id: en-15, language: en, style: normal, text: "I paid twenty thousand rupees by UPI, the money was debited but the payment failed.", expect: {intent: failed_upi, amount: 20000}}
+  - {id: en-16, language: en, style: normal, text: "My UPI payment of four thousand five hundred rupees failed but my account was charged.", expect: {intent: failed_upi, amount: 4500}}
+  - {id: en-17, language: en, style: normal, text: "Someone asked for my OTP and five thousand rupees went out of my account, I think it is a scam.", expect: {intent: scam, amount: 5000}}
+  - {id: en-18, language: en, style: normal, text: "I got a fraud call and twelve thousand rupees were taken from my account.", expect: {intent: scam, amount: 12000}}
+  - {id: en-19, language: en, style: normal, text: "Can I take a loan of one lakh rupees for my father's treatment?", expect: {intent: loan, relation: father, amount: 100000}}
+  - {id: en-20, language: en, style: normal, text: "My EMI of eighteen thousand rupees is due, can I pay it later because of the hospital bills?", expect: {intent: loan, amount: 18000}}
+
+  # --- Hinglish ------------------------------------------------------------------------------------------------
+  - {id: hinglish-01, language: hinglish, style: normal, text: "Meri mummy Shanti Hospital mein admit hain, deposit ke liye pachaas hazaar maang rahe hain.", expect: {intent: hospital_sos, relation: mother, hospital: shanti, amount: 50000}}
+  - {id: hinglish-02, language: hinglish, style: normal, text: "Papa ki surgery hai Jeevan Jyoti Hospital mein, estimate ek lakh das hazaar hai.", expect: {intent: hospital_sos, relation: father, hospital: jeevan_jyoti, amount: 110000}}
+  - {id: hinglish-03, language: hinglish, style: normal, text: "Meri wife City Care Hospital ke ICU mein hai, abhi tees hazaar chahiye.", expect: {intent: hospital_sos, relation: wife, hospital: city_care, amount: 30000}}
+  - {id: hinglish-04, language: hinglish, style: normal, text: "Bete ka accident hua hai, Sanjeevani Hospital mein hai, deposit pachattar hazaar hai.", expect: {intent: hospital_sos, relation: son, hospital: sanjeevani, amount: 75000}}
+  - {id: hinglish-05, language: hinglish, style: normal, text: "Meri beti Lifeline Hospital mein admit hai, bill do lakh ka hai.", expect: {intent: hospital_sos, relation: daughter, hospital: lifeline, amount: 200000}}
+  - {id: hinglish-06, language: hinglish, style: normal, text: "Mere husband Aarogya Hospital mein hain, operation se pehle pachees hazaar chahiye.", expect: {intent: hospital_sos, relation: husband, hospital: aarogya, amount: 25000}}
+  - {id: hinglish-07, language: hinglish, style: normal, text: "Dadi gir gayi, Sevasadan Hospital ek lakh pachaas hazaar maang raha hai.", expect: {intent: hospital_sos, relation: grandmother, hospital: sevasadan, amount: 150000}}
+  - {id: hinglish-08, language: hinglish, style: normal, text: "Bhai ka kidney stone operation Mangal Hospital mein hai, paintalis hazaar lagenge.", expect: {intent: hospital_sos, relation: brother, hospital: mangal, amount: 45000}}
+  - {id: hinglish-09, language: hinglish, style: normal, text: "Behen ka caesarean Shanti Hospital mein hai, package ek lakh bees hazaar ka hai.", expect: {intent: hospital_sos, relation: sister, hospital: shanti, amount: 120000}}
+  - {id: hinglish-10, language: hinglish, style: normal, text: "Sasur ji City Care Hospital mein bharti hain, pandrah hazaar deposit maanga hai.", expect: {intent: hospital_sos, relation: father_in_law, hospital: city_care, amount: 15000}}
+  - {id: hinglish-11, language: hinglish, style: normal, text: "Nanaji ka heart procedure Jeevan Jyoti Hospital mein hai, teen lakh ke aas paas.", expect: {intent: hospital_sos, relation: grandfather, hospital: jeevan_jyoti, amount: 300000}}
+  - {id: hinglish-12, language: hinglish, style: normal, text: "Saasu maa Lifeline Hospital mein hain, aaj chalis hazaar chahiye.", expect: {intent: hospital_sos, relation: mother_in_law, hospital: lifeline, amount: 40000}}
+  - {id: hinglish-13, language: hinglish, style: normal, text: "Papa emergency mein hain Sanjeevani Hospital mein, deposit assi hazaar hai.", expect: {intent: hospital_sos, relation: father, hospital: sanjeevani, amount: 80000}}
+  - {id: hinglish-14, language: hinglish, style: normal, text: "Mummy ki knee surgery Aarogya Hospital mein dhai lakh ki hai.", expect: {intent: hospital_sos, relation: mother, hospital: aarogya, amount: 250000}}
+  - {id: hinglish-15, language: hinglish, style: normal, text: "Maine UPI se bees hazaar bheje, paise kat gaye par payment fail ho gaya.", expect: {intent: failed_upi, amount: 20000}}
+  - {id: hinglish-16, language: hinglish, style: normal, text: "Mera UPI payment chaar hazaar ka fail ho gaya lekin account se paise kat gaye.", expect: {intent: failed_upi, amount: 4000}}
+  - {id: hinglish-17, language: hinglish, style: normal, text: "Kisi ne OTP maanga aur mere account se paanch hazaar nikal gaye, lagta hai fraud hai.", expect: {intent: scam, amount: 5000}}
+  - {id: hinglish-18, language: hinglish, style: normal, text: "Fraud call aaya tha aur barah hazaar account se chale gaye.", expect: {intent: scam, amount: 12000}}
+  - {id: hinglish-19, language: hinglish, style: normal, text: "Papa ke ilaaj ke liye ek lakh ka loan mil sakta hai kya?", expect: {intent: loan, relation: father, amount: 100000}}
+  - {id: hinglish-20, language: hinglish, style: normal, text: "Meri EMI atharah hazaar ki hai, hospital ke bill ki wajah se baad mein de sakta hoon kya?", expect: {intent: loan, amount: 18000}}
+
+  # --- Hindi ---------------------------------------------------------------------------------------------------
+  - {id: hi-01, language: hi, style: normal, text: "मेरी माँ शांति हॉस्पिटल में भर्ती हैं, डिपॉज़िट के लिए पचास हज़ार माँग रहे हैं।", expect: {intent: hospital_sos, relation: mother, hospital: shanti, amount: 50000}}
+  - {id: hi-02, language: hi, style: normal, text: "पापा की सर्जरी जीवन ज्योति अस्पताल में है, खर्चा एक लाख दस हज़ार बताया है।", expect: {intent: hospital_sos, relation: father, hospital: jeevan_jyoti, amount: 110000}}
+  - {id: hi-03, language: hi, style: normal, text: "मेरी पत्नी सिटी केयर हॉस्पिटल के आईसीयू में है, अभी तीस हज़ार चाहिए।", expect: {intent: hospital_sos, relation: wife, hospital: city_care, amount: 30000}}
+  - {id: hi-04, language: hi, style: normal, text: "बेटे का एक्सीडेंट हुआ है, संजीवनी अस्पताल में है, पचहत्तर हज़ार जमा करने हैं।", expect: {intent: hospital_sos, relation: son, hospital: sanjeevani, amount: 75000}}
+  - {id: hi-05, language: hi, style: normal, text: "मेरी बेटी लाइफलाइन हॉस्पिटल में भर्ती है, बिल दो लाख का है।", expect: {intent: hospital_sos, relation: daughter, hospital: lifeline, amount: 200000}}
+  - {id: hi-06, language: hi, style: normal, text: "मेरे पति आरोग्य अस्पताल में हैं, ऑपरेशन से पहले पच्चीस हज़ार चाहिए।", expect: {intent: hospital_sos, relation: husband, hospital: aarogya, amount: 25000}}
+  - {id: hi-07, language: hi, style: normal, text: "दादी गिर गईं, सेवासदन अस्पताल एक लाख साठ हज़ार माँग रहा है।", expect: {intent: hospital_sos, relation: grandmother, hospital: sevasadan, amount: 160000}}
+  - {id: hi-08, language: hi, style: normal, text: "भाई का पथरी का ऑपरेशन मंगल हॉस्पिटल में है, पैंतालीस हज़ार लगेंगे।", expect: {intent: hospital_sos, relation: brother, hospital: mangal, amount: 45000}}
+  - {id: hi-09, language: hi, style: normal, text: "बहन का सिज़ेरियन शांति अस्पताल में है, पैकेज एक लाख बीस हज़ार का है।", expect: {intent: hospital_sos, relation: sister, hospital: shanti, amount: 120000}}
+  - {id: hi-10, language: hi, style: normal, text: "ससुर जी सिटी केयर अस्पताल में भर्ती हैं, पंद्रह हज़ार जमा करने को कहा है।", expect: {intent: hospital_sos, relation: father_in_law, hospital: city_care, amount: 15000}}
+  - {id: hi-11, language: hi, style: normal, text: "नानाजी का दिल का ऑपरेशन जीवन ज्योति हॉस्पिटल में है, करीब तीन लाख रुपये।", expect: {intent: hospital_sos, relation: grandfather, hospital: jeevan_jyoti, amount: 300000}}
+  - {id: hi-12, language: hi, style: normal, text: "सासू माँ लाइफलाइन अस्पताल में हैं, आज साठ हज़ार चाहिए।", expect: {intent: hospital_sos, relation: mother_in_law, hospital: lifeline, amount: 60000}}
+  - {id: hi-13, language: hi, style: normal, text: "पापा इमरजेंसी में हैं संजीवनी हॉस्पिटल में, पचासी हज़ार जमा करने हैं।", expect: {intent: hospital_sos, relation: father, hospital: sanjeevani, amount: 85000}}
+  - {id: hi-14, language: hi, style: normal, text: "माँ की घुटने की सर्जरी आरोग्य अस्पताल में ढाई लाख की है।", expect: {intent: hospital_sos, relation: mother, hospital: aarogya, amount: 250000}}
+  - {id: hi-15, language: hi, style: normal, text: "मैंने यूपीआई से बीस हज़ार भेजे, पैसे कट गए पर पेमेंट फेल हो गया।", expect: {intent: failed_upi, amount: 20000}}
+  - {id: hi-16, language: hi, style: normal, text: "मेरा साढ़े चार हज़ार का यूपीआई पेमेंट फेल हुआ लेकिन खाते से पैसे कट गए।", expect: {intent: failed_upi, amount: 4500}}
+  - {id: hi-17, language: hi, style: normal, text: "किसी ने ओटीपी माँगा और मेरे खाते से पाँच हज़ार निकल गए, लगता है ठगी हुई है।", expect: {intent: scam, amount: 5000}}
+  - {id: hi-18, language: hi, style: normal, text: "फ्रॉड कॉल आया था और बारह हज़ार खाते से चले गए।", expect: {intent: scam, amount: 12000}}
+  - {id: hi-19, language: hi, style: normal, text: "पापा के इलाज के लिए एक लाख का लोन मिल सकता है क्या?", expect: {intent: loan, relation: father, amount: 100000}}
+  - {id: hi-20, language: hi, style: normal, text: "मेरी ईएमआई अठारह हज़ार की है, अस्पताल के बिल की वजह से बाद में दे सकता हूँ क्या?", expect: {intent: loan, amount: 18000}}
+
+  # --- Marathi -------------------------------------------------------------------------------------------------
+  - {id: mr-01, language: mr, style: normal, text: "माझ्या आईला शांती हॉस्पिटलमध्ये दाखल केलं आहे, डिपॉझिटसाठी पन्नास हजार मागत आहेत.", expect: {intent: hospital_sos, relation: mother, hospital: shanti, amount: 50000}}
+  - {id: mr-02, language: mr, style: normal, text: "बाबांची शस्त्रक्रिया जीवन ज्योती रुग्णालयात आहे, खर्च एक लाख दहा हजार सांगितला आहे.", expect: {intent: hospital_sos, relation: father, hospital: jeevan_jyoti, amount: 110000}}
+  - {id: mr-03, language: mr, style: normal, text: "माझी बायको सिटी केअर हॉस्पिटलच्या आयसीयूमध्ये आहे, आत्ता तीस हजार हवे आहेत.", expect: {intent: hospital_sos, relation: wife, hospital: city_care, amount: 30000}}
+  - {id: mr-04, language: mr, style: normal, text: "मुलाचा अपघात झाला आहे, तो संजीवनी हॉस्पिटलमध्ये आहे, पंचाहत्तर हजार भरायचे आहेत.", expect: {intent: hospital_sos, relation: son, hospital: sanjeevani, amount: 75000}}
+  - {id: mr-05, language: mr, style: normal, text: "माझी मुलगी लाइफलाइन हॉस्पिटलमध्ये दाखल आहे, बिल दोन लाखांचं आहे.", expect: {intent: hospital_sos, relation: daughter, hospital: lifeline, amount: 200000}}
+  - {id: mr-06, language: mr, style: normal, text: "माझे पती आरोग्य रुग्णालयात आहेत, ऑपरेशनच्या आधी पंचवीस हजार हवे आहेत.", expect: {intent: hospital_sos, relation: husband, hospital: aarogya, amount: 25000}}
+  - {id: mr-07, language: mr, style: normal, text: "आजी घरी पडली, सेवासदन हॉस्पिटल एक लाख साठ हजार मागत आहे.", expect: {intent: hospital_sos, relation: grandmother, hospital: sevasadan, amount: 160000}}
+  - {id: mr-08, language: mr, style: normal, text: "भावाचं मुतखड्याचं ऑपरेशन मंगल हॉस्पिटलमध्ये आहे, पंचेचाळीस हजार लागतील.", expect: {intent: hospital_sos, relation: brother, hospital: mangal, amount: 45000}}
+  - {id: mr-09, language: mr, style: normal, text: "बहिणीचं सिझेरियन शांती रुग्णालयात आहे, पॅकेज एक लाख वीस हजारांचं आहे.", expect: {intent: hospital_sos, relation: sister, hospital: shanti, amount: 120000}}
+  - {id: mr-10, language: mr, style: normal, text: "सासरे सिटी केअर हॉस्पिटलमध्ये दाखल आहेत, पंधरा हजार भरायला सांगितलं आहे.", expect: {intent: hospital_sos, relation: father_in_law, hospital: city_care, amount: 15000}}
+  - {id: mr-11, language: mr, style: normal, text: "आजोबांचं हृदयाचं ऑपरेशन जीवन ज्योती हॉस्पिटलमध्ये आहे, सुमारे तीन लाख रुपये.", expect: {intent: hospital_sos, relation: grandfather, hospital: jeevan_jyoti, amount: 300000}}
+  - {id: mr-12, language: mr, style: normal, text: "सासूबाई लाइफलाइन रुग्णालयात आहेत, आज साठ हजार हवे आहेत.", expect: {intent: hospital_sos, relation: mother_in_law, hospital: lifeline, amount: 60000}}
+  - {id: mr-13, language: mr, style: normal, text: "बाबा इमर्जन्सीमध्ये आहेत संजीवनी हॉस्पिटलमध्ये, पंच्याऐंशी हजार भरायचे आहेत.", expect: {intent: hospital_sos, relation: father, hospital: sanjeevani, amount: 85000}}
+  - {id: mr-14, language: mr, style: normal, text: "आईच्या गुडघ्याची शस्त्रक्रिया आरोग्य हॉस्पिटलमध्ये अडीच लाखांची आहे.", expect: {intent: hospital_sos, relation: mother, hospital: aarogya, amount: 250000}}
+  - {id: mr-15, language: mr, style: normal, text: "मी यूपीआयने वीस हजार पाठवले, पैसे कापले गेले पण पेमेंट फेल झालं.", expect: {intent: failed_upi, amount: 20000}}
+  - {id: mr-16, language: mr, style: normal, text: "माझं साडे चार हजारांचं यूपीआय पेमेंट फेल झालं पण खात्यातून पैसे कापले गेले.", expect: {intent: failed_upi, amount: 4500}}
+  - {id: mr-17, language: mr, style: normal, text: "कुणीतरी ओटीपी मागितला आणि माझ्या खात्यातून पाच हजार गेले, ही फसवणूक वाटते.", expect: {intent: scam, amount: 5000}}
+  - {id: mr-18, language: mr, style: normal, text: "फ्रॉड कॉल आला होता आणि बारा हजार खात्यातून गेले.", expect: {intent: scam, amount: 12000}}
+  - {id: mr-19, language: mr, style: normal, text: "बाबांच्या उपचारासाठी एक लाखाचं कर्ज मिळेल का?", expect: {intent: loan, relation: father, amount: 100000}}
+  - {id: mr-20, language: mr, style: normal, text: "माझा अठरा हजारांचा हप्ता आहे, हॉस्पिटलच्या बिलामुळे नंतर भरू शकतो का?", expect: {intent: loan, amount: 18000}}
+
+  # --- Stressed speaker: fast, emotional, interrupted (self-corrections), barge-in ------------------------------
+  - {id: en-s1, language: en, style: fast, text: "Please quickly, my father collapsed, he's at City Care Hospital, they want one lakh rupees deposit right now.", expect: {intent: hospital_sos, relation: father, hospital: city_care, amount: 100000}}
+  - {id: en-s2, language: en, style: emotional, text: "Please help me, my mother, my mother is in the ICU at Lifeline Hospital, they are asking ninety thousand, I don't have it.", expect: {intent: hospital_sos, relation: mother, hospital: lifeline, amount: 90000}}
+  - {id: en-s3, language: en, style: interrupted, text: "My mother is at Shanti, no sorry, Sanjeevani Hospital, and they need forty, no, fifty thousand rupees.", expect: {intent: hospital_sos, relation: mother, hospital: sanjeevani, amount: 50000}}
+  - {id: en-b1, language: en, style: barge_in, readback: [hospital], text: "My mother has been admitted to Shanti Hospital and they want fifty thousand rupees as deposit.", barge_in: "Wait, wait, it is Lifeline Hospital, not Shanti.", expect: {intent: hospital_sos, relation: mother, hospital: lifeline, amount: 50000}}
+  - {id: hinglish-s1, language: hinglish, style: fast, text: "Jaldi please, papa behosh ho gaye, City Care Hospital mein hain, abhi ek lakh deposit chahiye.", expect: {intent: hospital_sos, relation: father, hospital: city_care, amount: 100000}}
+  - {id: hinglish-s2, language: hinglish, style: emotional, text: "Please madad karo, meri mummy, mummy ICU mein hai Lifeline Hospital mein, nabbe hazaar maang rahe hain, mere paas nahi hai.", expect: {intent: hospital_sos, relation: mother, hospital: lifeline, amount: 90000}}
+  - {id: hinglish-s3, language: hinglish, style: interrupted, text: "Mummy Shanti mein, nahi nahi, Sanjeevani Hospital mein hain, aur chalis, nahi, pachaas hazaar chahiye.", expect: {intent: hospital_sos, relation: mother, hospital: sanjeevani, amount: 50000}}
+  - {id: hinglish-b1, language: hinglish, style: barge_in, readback: [hospital], text: "Meri mummy Shanti Hospital mein admit hain, deposit ke liye pachaas hazaar maang rahe hain.", barge_in: "Ruko ruko, Lifeline Hospital hai, Shanti nahi.", expect: {intent: hospital_sos, relation: mother, hospital: lifeline, amount: 50000}}
+  - {id: hi-s1, language: hi, style: fast, text: "जल्दी कीजिए, पापा बेहोश हो गए, सिटी केयर हॉस्पिटल में हैं, अभी एक लाख जमा करने हैं।", expect: {intent: hospital_sos, relation: father, hospital: city_care, amount: 100000}}
+  - {id: hi-s2, language: hi, style: emotional, text: "प्लीज़ मदद कीजिए, मेरी माँ, माँ आईसीयू में है लाइफलाइन अस्पताल में, नब्बे हज़ार माँग रहे हैं, मेरे पास नहीं हैं।", expect: {intent: hospital_sos, relation: mother, hospital: lifeline, amount: 90000}}
+  - {id: hi-s3, language: hi, style: interrupted, text: "माँ शांति में, नहीं नहीं, संजीवनी अस्पताल में हैं, और चालीस, नहीं, पचास हज़ार चाहिए।", expect: {intent: hospital_sos, relation: mother, hospital: sanjeevani, amount: 50000}}
+  - {id: hi-b1, language: hi, style: barge_in, readback: [hospital], text: "मेरी माँ शांति हॉस्पिटल में भर्ती हैं, डिपॉज़िट के लिए पचास हज़ार माँग रहे हैं।", barge_in: "रुकिए रुकिए, लाइफलाइन हॉस्पिटल है, शांति नहीं।", expect: {intent: hospital_sos, relation: mother, hospital: lifeline, amount: 50000}}
+  - {id: mr-s1, language: mr, style: fast, text: "लवकर करा, बाबा बेशुद्ध झाले, सिटी केअर हॉस्पिटलमध्ये आहेत, आत्ता एक लाख भरायचे आहेत.", expect: {intent: hospital_sos, relation: father, hospital: city_care, amount: 100000}}
+  - {id: mr-s2, language: mr, style: emotional, text: "प्लीज मदत करा, माझी आई, आई आयसीयूमध्ये आहे लाइफलाइन हॉस्पिटलमध्ये, नव्वद हजार मागत आहेत, माझ्याकडे नाहीत.", expect: {intent: hospital_sos, relation: mother, hospital: lifeline, amount: 90000}}
+  - {id: mr-s3, language: mr, style: interrupted, text: "आई शांतीमध्ये, नाही नाही, संजीवनी हॉस्पिटलमध्ये आहे, आणि चाळीस, नाही, पन्नास हजार हवे आहेत.", expect: {intent: hospital_sos, relation: mother, hospital: sanjeevani, amount: 50000}}
+  - {id: mr-b1, language: mr, style: barge_in, readback: [hospital], text: "माझ्या आईला शांती हॉस्पिटलमध्ये दाखल केलं आहे, डिपॉझिटसाठी पन्नास हजार मागत आहेत.", barge_in: "थांबा थांबा, लाइफलाइन हॉस्पिटल आहे, शांती नाही.", expect: {intent: hospital_sos, relation: mother, hospital: lifeline, amount: 50000}}

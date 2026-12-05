@@ -1,0 +1,54 @@
+# Voice bench settings (G5, docs/GEMINI_PROTOTYPE_PLAN.md §4). Read by voice_bench/dataset.py.
+source: docs/GEMINI_PROTOTYPE_PLAN.md §4 G5 (voice under stress and noise)
+last_verified: "2026-12-02"
+
+# Noise beds expected in data/noise/<name>.wav (any rate, mono or stereo, 16-bit PCM).
+noise_beds: [hospital_corridor, traffic, crowded_room]
+# Levels as speech-to-noise ratio in dB over the speech itself: lower is louder noise. "clean" runs without a bed.
+levels:
+  low: 20
+  medium: 10
+  high: 0
+
+timing:
+  frame_ms: 100            # what the apps send (G1)
+  lead_in_ms: 600          # background only, before the speaker starts
+  max_reply_wait_s: 20     # from end of speech to the reply's turn_complete
+  barge_in_after_ms: 900   # how long into the agent's reply a barge-in clip starts
+  speech_floor_dbfs: -45   # frames quieter than this never count as speech when finding where speech ends
+
+# Lexical scoring of what the gateway heard and what the agent said back. Aliases are matched after the same
+# normalisation as spoken confirmations (core/approvals/spoken.py). Devanagari aliases also match inflected forms
+# (आईला, बाबांची, हॉस्पिटलमध्ये); Latin aliases match whole words.
+relations:
+  mother: [mother, mom, mummy, mumma, maa, ma, amma, ammi, aai, aayi, "आई", "माँ", "मां", "मम्मी", "अम्मा", "माता"]
+  father: [father, dad, papa, pappa, baba, pitaji, pita, "बाबा", "पापा", "पिताजी", "पिता", "वडील", "वडिलां"]
+  wife: [wife, patni, biwi, "पत्नी", "बीवी", "बायको"]
+  husband: [husband, pati, "पति", "पती", "नवरा", "नवऱ्या"]
+  son: [son, beta, bete, mulga, "बेटा", "बेटे", "मुलगा", "मुला"]
+  daughter: [daughter, beti, mulgi, "बेटी", "मुलगी"]
+  brother: [brother, bhai, bhaiya, bhau, "भाई", "भैया", "भाऊ", "भावा", "भावाचं"]
+  sister: [sister, behen, bahen, didi, tai, "बहन", "दीदी", "बहीण", "बहिण", "ताई"]
+  grandmother: [grandmother, grandma, dadi, nani, aaji, "दादी", "नानी", "आजी"]
+  grandfather: [grandfather, grandpa, dada, dadaji, nana, nanaji, ajoba, "दादा", "दादाजी", "नाना", "नानाजी", "आजोबा"]
+  father_in_law: [father-in-law, father in law, sasur, sasurji, sasre, "ससुर", "सासरे", "सासऱ्या"]
+  mother_in_law: [mother-in-law, mother in law, saas, saasu, saasuma, "सास", "सासू"]
+
+# Fictional hospital names used by the scripts, with the spellings a transcript may use.
+hospitals:
+  shanti: [shanti, shaanti, "शांति", "शान्ति", "शांती"]
+  jeevan_jyoti: [jeevan jyoti, jivan jyoti, jeevanjyoti, "जीवन ज्योति", "जीवन ज्योती", "जीवनज्योति"]
+  city_care: [city care, citycare, "सिटी केयर", "सिटी केअर", "सिटीकेयर"]
+  sanjeevani: [sanjeevani, sanjivani, "संजीवनी"]
+  lifeline: [lifeline, life line, "लाइफलाइन", "लाईफलाईन", "लाइफ लाइन"]
+  aarogya: [aarogya, arogya, "आरोग्य"]
+  sevasadan: [sevasadan, seva sadan, "सेवासदन", "सेवा सदन"]
+  mangal: [mangal, "मंगल"]
+
+intents:
+  hospital_sos: [hospital, admitted, admit, surgery, operation, icu, emergency, deposit, accident, aspatal, haspatal,
+                 bharti, "अस्पताल", "हॉस्पिटल", "हस्पताल", "दवाखान", "रुग्णालय", "ऑपरेशन", "भर्ती", "दाखल",
+                 "शस्त्रक्रिया", "सर्जरी", "आईसीयू", "आयसीयू", "इमरजेंसी", "इमर्जन्सी"]
+  failed_upi: [upi, payment, refund, debited, charged, kat, "यूपीआई", "यूपीआय", "पेमेंट", "कट", "कापले"]
+  scam: [fraud, scam, otp, cheat, thagi, "ठगी", "धोखा", "फसवणूक", "फ्रॉड", "ओटीपी"]
+  loan: [loan, emi, kist, "लोन", "कर्ज", "ईएमआई", "हप्ता", "किस्त"]
