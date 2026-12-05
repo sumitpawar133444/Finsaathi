@@ -778,7 +778,11 @@ class CaseView {
       actingForUserId: actingFor?['user_id'] as String?,
       plan: CasePlan.fromJson(_map(json['plan'])),
       facts: _maps(json['facts']).map(CaseFact.fromJson).toList(),
-      options: _maps(json['options']).map(CaseOption.fromJson).toList(),
+      // A re-plan keeps the options it replaced, flagged superseded, as the record; they are not choices.
+      options: _maps(json['options'])
+          .where((option) => !((option['flags'] as List?) ?? const []).contains('superseded'))
+          .map(CaseOption.fromJson)
+          .toList(),
       timeline: _maps(json['timeline']).map(TimelineEntry.fromJson).toList(),
       approval: ApprovalView.maybe(json['approval']),
       raw: json,
