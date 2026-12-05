@@ -1,5 +1,623 @@
 # Changelog
 
+## Cleanup: unused code and configuration removed
+
+### Removed
+- **Two placeholder services:** `gemini/approvals` and the `gemini/integrations` service (`main.py`, Dockerfile).
+  They served only `/health`. Approvals run in saathi-api (`core/approvals`), and the AA webhook and NHCX callbacks
+  are saathi-api routes. Also removed from `gemini/dev.py`, compose, `make docker-gemini`, the CI image matrix and
+  `.env.example`, together with the settings only they read:
+  - `GeminiSettings` Setu, ABDM and NHCX fields, and `missing_aa()` / `missing_nhcx()`;
+  - `GOOGLE_CLOUD_REGION`.
+
+  `gemini/integrations/aa/evidence.py`, the agents' bank-balance evidence, stays.
+- **Unused Python:**
+  - the empty `gemini/integrations/nhcx` package;
+  - constants nothing read: `PATTERNS_SOURCE`, `GENERIC`, two `PROFILES_SOURCE`, `subscriptions.STATUSES`,
+    `speech.LANGUAGES`;
+  - the `grievance.set_status` hook no test or demo called;
+  - `TraceContext.child`;
+  - voice bench `dbfs`, `silence` and `Style`.
+- **Unused configuration:** `config/rules/gateway.yaml` (no reader; approvals are configured in `approvals.yaml`),
+  and `COGNEE_API_KEY` and `MOCHA_TRADE_API_KEY` in `.env.example`.
+- **Unused website code:** `components/Logo.tsx`, `Stat`, `DsButtonLink`, `PRERENDERED`, the `getGoal` API call,
+  and 47 translation keys no screen uses (in English, Hindi and Marathi).
+- **Website packages:** dropped the unused `@fontsource-variable/anek-devanagari` package. The two fonts used only
+  by `npm run og-image` are now dev dependencies.
+- **Mobile:** one test fixture no test read, and its export line.
+- **Repository clutter:**
+  - IDE settings (`.idea/`) are no longer tracked; `.idea/` and `.vscode/` are now ignored;
+  - the duplicate root copy of the Gemini plan (its one newer line, Setu as the AA provider, moved into
+    `docs/GEMINI_PROTOTYPE_PLAN.md`);
+  - a stale `.vercelignore` entry;
+  - a changelog section that appeared twice.
+- **Pitch and status material:** `PPT_IDEA/` (slide screenshots) and the v1 build-status report
+  (`docs/PAYTM_SAATHI_BUILD_STATUS.html` and `.pdf`).
+- **The Render and Vercel demo deployment:** `render.yaml`, `docs/DEPLOY.md` and `apps/website/vercel.json`. The
+  Google Cloud deployment (plan §8) replaces them.
+- **Placeholders:**
+  - the Redis service, its volume and `REDIS_URL` / `REDIS_PORT` (nothing read them);
+  - the v1 API's unused `DATABASE_URL` and its wait on Postgres in compose;
+  - the empty `apps/console`.
+- **The website's read-aloud feature,** which used Sarvam text-to-speech: the Listen button, its consent and Settings
+  section, the `speak` call, 14 translation keys and the CSP's `media-src blob:`. Voice on the website is Gemini Live
+  only.
+  - The API's speech endpoints stay behind their interface, switched off (`SPEECH_PROVIDER=mock`, the default), as
+    AGENTS.md asks.
+  - The mobile app's Listen button and voice notes are unchanged.
+
+### Changed
+- Duplicated helpers now have one home:
+  - `saathi_api/deps.get_session` uses `db.session.session_scope`;
+  - the evidence `fact()` builder lives in `core/insights/views` (credit no longer has its own copy);
+  - `category_label` lives in `core/transactions/service` next to the category labels;
+  - routers share `saathi_api/denials.http_denied`.
+- `make voice-bench` takes `USER_ID=` (`USER` is always set on macOS and Linux).
+- CI builds and smoke-tests the claims-exchange image.
+- `pdfminer.six` is declared, since the PDF parser imports it.
+- `.env.example` lists the claims-exchange and FHIR-validator ports.
+
+## FinSaathi Voice G7: hardening and demo data
+
+### Added
+- **Voice session limits** (`gemini/voice-gateway/voice_gateway/limits.py`, `config/rules/voice_session.yaml`):
+  - **Cost meter:** prices each turn's billed tokens at Google's Gemini 3.8 Live rates (Vertex AI pricing page, read
+    2 Dec 2026):
+    - input: text $0.75, audio $3.00, video $1.00 per 1M tokens;
+    - output: text $4.50, audio $12.00 per 1M tokens.
+  - **How it counts:** the Live API bills every turn for the whole context window, so the meter adds up the usage
+    each turn reports. A turn with no report (an interrupted one) is estimated from the audio the gateway measured,
+    at Google's 25 tokens a second, context included.
+  - **Caps per session:** $0.40, 15 minutes, 10 minutes of user audio, 60 turns.
+    - Near a cap: at 80%, the client gets `session_limit_warning` and the agent is told to wrap up.
+    - At a cap: user input stops going to the model, the client gets `session_limit` with the reason, and the socket
+      closes with 4408 after the reply in progress (6 s at most).
+  - **Admission before a session opens:**
+    - connection attempts per address (4429);
+    - sessions per user per hour, counted in the new `voice_sessions` table so the limit holds across instances
+      (4429);
+    - at most 2 open sessions per user on an instance (4429);
+    - the day's estimated spend across all users against a $15 budget (1013, "Voice is paused for today").
+  - **Session records:** every session is recorded with its trace ID, turns, audio seconds, tokens by kind, cost and
+    whether that cost came from usage, an estimate or both.
+  - **Other limits:** typed messages in a voice session are rate-limited too.
+- **Rate limits** (`config/rules/rate_limits.yaml`): demo starts per address, staff calls per staff member, voice
+  connections per address, voice sessions per user, and typed messages per voice session. These are in addition to
+  the existing sign-in, API and speech limits. `RATE_LIMITS_ENABLED=false` turns the request-rate limits off for
+  local load tools; cost caps and the daily budget always apply.
+- **Trace IDs in every log line** (`core/observability/trace_context.py`):
+  - **Where the trace comes from:** each API request and voice session takes its trace from the caller's
+    `traceparent`, else Cloud Run's `X-Cloud-Trace-Context`, else a new one.
+  - **What the logs carry:** JSON logs now carry `severity`, `trace_id` and `span_id`. With `GOOGLE_CLOUD_PROJECT`
+    set, they also carry `logging.googleapis.com/trace` and `logging.googleapis.com/spanId`, so Cloud Logging groups
+    a request's or session's lines.
+  - **Where it travels:** API responses return `traceparent`. The voice gateway's `ready` message has `trace_id` and
+    the session's caps. Voice log lines also carry the session ID as `request_id`. The staff agent forwards the
+    current OpenTelemetry trace to saathi-api.
+- **"Try the demo"** (`services/saathi_api/demo.py`, `/demo`, `config/rules/demo.yaml`; on with `DEMO_MODE=true`):
+  - **Endpoints:** `POST /demo/start` gives each visitor their own copy of the Rahul scenario and signs them in as
+    Rahul. It answers like OTP verify (the website gets the refresh cookie), plus `demo`. Also `GET /demo`,
+    `POST /demo/switch` (act as Baba) and the public `GET /demo/available`.
+  - **Isolation:** each family lives on demo numbers in the invalid +91 0 range (`+9109WWWWW` plus the persona's
+    suffix), with workspace-tagged consent handles and vault keys, so visitors never see each other's cases. The
+    mock hospital, insurer, AA and bureau map demo numbers back to their persona (`core/demo/phones.py`).
+  - **Expiry:** families expire after 24 hours and are deleted with their files when the next visitor starts. At
+    most 300 live at once.
+  - **AA sandbox links:** each synthetic person is linked to an Account Aggregator sandbox test account: Setu
+    sandbox, test bank Setu FIP-2 (static OTP 123456).
+    - With Setu connected, demo families get no seeded bank data. Linking a bank creates a Setu consent for the
+      linked test mobile, with the test bank pre-selected through Setu's documented `fipId` context key
+      (`core/demo/sandbox.py`).
+    - Without Setu, the family's bank data is the synthetic fixture, labelled "Synthetic bank data (AA sandbox not
+      connected)".
+  - **Production sign-in:** production refuses OTP sign-in to numbers in the synthetic range.
+- **"Try the demo" in the website and the app:**
+  - **The button:** shown only when `/demo/available` says it is on (the landing page; the app's Welcome and phone
+    screens). Starting the demo is treated like an OTP sign-in.
+  - **The demo banner or card:** "Demo family · synthetic people · ends <time>", who you are, an "Act as" button
+    for each other person, and a "Bank linking in the demo" panel. The panel names the sandbox test bank and its
+    OTP, or says the bank data is synthetic.
+  - **Errors and languages:** refusals are shown in the visitor's language. Everything is in English, Hindi and
+    Marathi.
+  - **Tests:** the website has 14 new tests (249 in total) and the app has 23 (307 in total).
+- **Migration `0018`:** `voice_sessions` and `demo_workspaces`.
+- **README rewritten for the FinSaathi build:** the pitch, what is live versus sandbox versus simulated, the
+  architecture diagram, hardening, the voice bench results, setup and layout. The old README (the v1 guide and the
+  2.0 API reference) is now `docs/REFERENCE.md`. The 2 Dec synthetic smoke report is committed as harness output in
+  `docs/voice_bench/smoke-2026-12-02/`.
+- **Tests:**
+  - **Meter (`tests/unit/test_voice_limits.py`):** prices; both usage shapes; per-turn pricing; estimates with
+    context; caps and the warning.
+  - **Gateway (`tests/unit/test_voice_gateway.py`):** the trace and caps in `ready`; the session record; cost-cap
+    close 4408; the wrap-up warning reaching the agent; the listening cap with no turns; concurrency, hourly, daily
+    budget and per-address refusals; session logs carrying the trace.
+  - **Trace context (`tests/unit/test_observability.py`):** parsing; Cloud Logging fields; API responses continuing
+    the caller's trace.
+  - **Demo (`tests/integration/test_demo.py`):**
+    - off by default;
+    - one family per visitor;
+    - isolation;
+    - the SOS plan on demo numbers;
+    - switching person;
+    - expiry deleting people and files;
+    - the per-address limit;
+    - in sandbox mode, consents going to the linked test mobile with `setu-fip-2`.
+  - **Setu adapter:** sends `fipId`.
+
+### Changed
+- AA consents: `ConsentRequest.fip_ids` (empty by default) and `ConsentTemplate.build_request(fip_ids=...)`.
+- `voice_gateway.create_app` takes a `sessions` store (the database by default; `MemorySessions` for tests).
+  `VoiceBridge.run()` returns why the session ended.
+
+### Fixed
+- **Usage reports could end a voice call:** ADK's events carry usage as `GenerateContentResponseUsageMetadata`
+  (`candidates_*`, not the Live API's `response_*`). This was found on a real session; the meter reads both shapes,
+  and a usage report it can't read is logged and estimated instead of ending the call.
+
+### Measured (2 Dec 2026, live `gemini-3.8-live` through the gateway, 6 sessions)
+- **Usage is reported once per turn**, and its prompt counts include the accumulated context. In a two-turn
+  barge-in session the second report re-billed the first turn's 140 input-audio tokens (325 in total), while output
+  tokens did not accumulate. So summing per-turn reports follows Google's per-turn billing.
+- **Cost:** a one-turn session (about 16 s of audio in, 8–9 s out) cost $0.0040–0.0043 by reported usage. An
+  interrupted turn sent no usage report and was estimated.
+- **Logs:** the trace ID appeared in every session line, in Cloud Logging's format.
+
+### TODO(verify)
+- Setu's sandbox test mobile: `config/rules/demo.yaml` uses 9999999999, from Setu's examples. Whether Setu's sandbox
+  texts its own sign-in OTP to that number is not documented; FIP-2's OTP is static.
+
+## FinSaathi Voice G6: FinSaathi for frontline staff on Agent Engine and Gemini Enterprise
+
+### Added
+- **Staff agent** (`gemini/agent_engine/finsaathi_staff`): one ADK agent with two tools for a hospital billing desk or
+  an insurer helpline, with no sub-agent hops (the Gemini Enterprise latency guidance).
+  - `look_up_case` finds a family's case by the reference they give (`SAATHI-` and 20 characters) and returns the role's
+    figures, each with source, source_ref and observed_at.
+  - `prepare_preauth_draft` saves the desk's details and builds the NHCX pre-authorisation without sending it.
+  - There is no write tool. Nothing the agent can call approves, files, sends or pays: the family still approves on
+    their own device with a spoken confirmation and a device signature (G4).
+  - **Amount guardrail:** after each tool call the agent remembers the amounts in the result. A reply that states a
+    rupee amount no tool returned is replaced before staff see it.
+  - Model calls go to the `global` endpoint (`gemini-3.8-flash`). Calls to saathi-api are bounded (a 10 s timeout and
+    one retry, for reads only).
+  - The package imports nothing from the repo, so Agent Engine can unpickle it from its requirements alone.
+- **Staff endpoints on saathi-api** (`/staff/me`, `GET /staff/cases/{reference}`,
+  `PUT /staff/cases/{reference}/preauth-draft`). They are read and draft only.
+  - **Who may call:** the agent forwards the staff member's own Google access token, which Gemini Enterprise obtains
+    through our OAuth client. saathi-api checks it with Google's tokeninfo endpoint (token in the POST body, cached
+    until expiry) and requires all of the following:
+    - the token was issued to `STAFF_OAUTH_CLIENT_ID`;
+    - it carries the email scope, with a verified address;
+    - the address is in `SAATHI_STAFF` (`email=role`).
+  - A family sign-in does not open these routes.
+  - **What each role sees** is set in `config/rules/staff.yaml`:
+    - The desk sees the estimate, the cashless cover and the family's pay-now amount.
+    - The helpline sees the estimate, the cover and the sum insured.
+    - Both see the insurer's pre-auth and eligibility answers and a filtered timeline.
+    - Neither sees bank balances, bills, loans, the gap or the options the family chose between.
+    - Only hospital-bill cases are shown.
+  - **The draft:** it uses the plan's estimate as the amount, is built with the same `fhir.preauth_bundle`, and is
+    checked against the NRCeS ClaimBundle profile. While the plan awaits approval, it is re-planned so the family's
+    approval sends this request over NHCX. Once the claim has been sent, a new draft is refused.
+  - **Records:** every view and draft is audited (`staff.case_viewed`, `staff.preauth_draft_prepared`, tool
+    `staff:<role>`). The family's timeline shows "Hospital billing desk opened this case" (once per staff member) and
+    "Cashless request prepared by the hospital desk".
+- **Case reference for families:** the reference is now in the case view and shown on the case page on the website and
+  in the app (English, Hindi, Marathi), so families can read it out at the desk.
+- **Deploy** (`gemini/agent_engine/deploy.py`, `make agent-engine-deploy API_URL=...`):
+  - deploys `AdkApp` with `agent_engines.create`, or `update` when an engine named "FinSaathi staff" already exists;
+  - pins google-adk, google-cloud-aiplatform and cloudpickle (and google-genai, httpx and pydantic) to the versions
+    installed locally;
+  - ships the package with `extra_packages` and the settings as `env_vars`, and refuses an API URL that isn't HTTPS;
+  - finishes with a smoke turn, and writes the resource name to `data/agent_engine/deployed.json` (git-ignored).
+- **Registration** (`gemini/agent_engine/register.py`, `make gemini-enterprise-register APP=...`), following
+  "Register and manage ADK agents hosted on Agent Runtime":
+  - creates the `serverSideOauth2` authorization resource. The authorization URI follows the doc's template, the
+    scopes are `openid` plus the email scope, and the client id and secret come from the environment or `.env`, never
+    from arguments;
+  - registers the agent with `adkAgentDefinition.provisionedReasoningEngine` and
+    `authorizationConfig.toolAuthorizations`, or updates it with PATCH when an agent of the same name exists;
+  - lists and deletes agents;
+  - checks the app and Agent Engine locations against the doc's table.
+- **Dependencies:** the `gemini` extra adds `google-cloud-aiplatform[agent_engines,adk]==2.10.0` and
+  `cloudpickle==3.1.3`.
+- **Tests:**
+  - **API (`tests/integration/test_staff_channel.py`):**
+    - each role's view and that no bank data reaches it;
+    - every refusal: no token, forged, another client, not listed, unverified, no email scope, not configured;
+    - unknown references;
+    - that staff routes are read and draft only;
+    - a conforming draft that creates no action, approval token or exchange message, and that only the family's
+      approval sends.
+  - **Agent (`tests/unit/test_staff_agent.py`):**
+    - real ADK turns with a scripted model and a fake saathi-api: the token comes from session state, an unsupported
+      amount is replaced, and nothing is fetched without a token;
+    - pickling round trip;
+    - the deploy pins;
+    - the registration requests, against the doc.
+
+### Changed
+- `nhcx.save_details` records frontline staff as well as the person who raised the case.
+
+### Deployed (2 Dec 2026)
+- **Agent Engine:** `projects/777867108299/locations/us-central1/reasoningEngines/2331412426995531776` ("FinSaathi
+  staff"), with the staging bucket `gs://finsaathi-516411-agent-engine`.
+- **Smoke turn on the deployed engine, without a staff token:** the model called `look_up_case`, got `not_signed_in`,
+  and asked the user to authorise FinSaathi.
+- **API URL:** deployed with `https://saathi-api.invalid`, because saathi-api has no public URL yet (Cloud Run is not
+  enabled). Re-running `deploy.py --api-url <Cloud Run URL>` updates this engine in place.
+- **Discovery Engine API:** enabled.
+- **Not done yet:** the authorization resource and the Gemini Enterprise registration. They need a Gemini Enterprise
+  app (created in the console, with a Standard or Plus licence for whoever registers, since Frontline licences give no
+  agent-creation quota) and the OAuth Web client with the two redirect URIs.
+
+### TODO(verify)
+- The staff token's key in session state: the bare authorization id with google-cloud-aiplatform 1.126 or later
+  (adk-python#3274 and Google's Snowflake blog; the registration doc doesn't say). `temp:<id>` is also accepted.
+- The doc gives no update call for authorization resources: `register.py` leaves an existing one unchanged.
+
+## FinSaathi Voice G5: voice bench under stress and noise
+
+### Added
+- **Voice bench** (`gemini/voice-gateway/tests/voice_bench`, `make voice-bench-plan`, `make voice-bench`). It plays
+  recorded utterances through the gateway's real WebSocket (`/ws/voice`) in real time, in 100 ms frames.
+  - **Noise:** each recording is mixed into a noise bed at a set speech-to-noise ratio (clean; hospital corridor,
+    traffic and crowded room at 20, 10 and 0 dB). The background keeps playing after the speech, so the gateway's own
+    end-of-speech detection decides when the turn ends.
+  - **Latency:** end of speech (known from the recording) to the first audio byte, timed on the client and kept
+    next to the gateway's own timing.
+  - **Early replies ("cut in early"):** replies that start before the speaker finishes are counted separately and
+    left out of the latency percentiles.
+  - **Details heard:** whether the gateway's transcript of the speaker contains the amount, relation, hospital and
+    intent.
+  - **Read-back:** whether the agent states the expected details and names no other amount or hospital, so a
+    correction read back with the superseded value fails. After a barge-in, only the corrected detail is required.
+  - **Barge-in:** whether the gateway sent `interrupted`, and how long after the speaker started.
+  - **Reports:** a Markdown report and per-run and summary CSVs, grouped by language and noise level and by
+    stressed style, with p50 and p95. `run --publish` writes `docs/VOICE_BENCH.md` and `docs/voice_bench/*.csv`, and
+    refuses if any speaker or noise bed is synthetic.
+- **Recording script** (`manifest.yaml`): 96 lines with the details each should yield. That is 20 per language
+  (English, Hinglish, Hindi, Marathi), plus a stressed set for each language: fast, emotional, self-correcting, and
+  barge-in with a second clip that talks over the agent.
+  - Recordings go in `data/recordings/<speaker>/<id>.wav`, used only for speakers listed with `consent: true`.
+  - `data/` and `out/` are git-ignored.
+  - Vocabularies for relations, hospitals and intents in all four languages are in `bench.yaml`.
+  - Scoring reuses the deterministic amount parser from G4.
+- **`synthesize`:** a labelled synthetic smoke set, spoken by Gemini TTS voices (`gemini-3.8-flash-tts`), plus
+  synthetic noise beds (babble from TTS chatter, brown-noise traffic, a corridor with monitor beeps).
+  - The TTS speaks any style instruction aloud, so lines are plain text: "fast" is sped up 1.3×, and "emotional" is
+    plain speech that only volunteers can provide properly.
+- **Amount parser:** now reads Marathi and Hindi inflected scale words ("दोन लाखांचं"), Hinglish "do lakh" (only
+  before a scale, so "kar do" stays words), and Hinglish 75 and 85.
+- **Tests:** every scripted line must score correctly from its own words, so a scoring gap can't count against the
+  system. Also covered: mixing hits the requested SNR, percentiles, scoring, and full runs through the real gateway app
+  with a scripted agent (latency, barge-in, an early reply).
+
+### Measured (synthetic smoke run, 2 Dec 2026; not the benchmark)
+Two Gemini TTS voices, 48 utterances, 240 runs against live `gemini-3.8-live` from a Windows laptop in India, three
+sessions at a time:
+- Clean audio: end of speech to first audio p50 1,600 ms, p95 1,751 ms; every detail heard; read-back correct in
+  81% of runs.
+- Traffic at 0–10 dB and crowd at 10 dB: p50 about 1,410 ms with every detail heard, so these noises had no visible
+  effect.
+- Crowd babble at 0 dB: the gateway cut in before the speaker finished in 29% of replies (67–86% for fast, emotional
+  and self-correcting speech). The amount was heard in 62% of runs and read-back was correct in 44%.
+- Barge-in: stopped in 100% of runs, about 430–530 ms after the speaker started, except in 0 dB babble (25%).
+- The gateway's own timing (median 0–5 ms) shows its end-of-speech signal arrives with the reply, which is why the
+  bench times from the client.
+- End-of-speech sensitivity `high` made no difference to latency (p50 1,606 vs 1,611 ms on the clean lines).
+- 11 runs in the first pass failed with Live API abnormal closures (1006) in one window of a few minutes. A rerun of
+  the same lines succeeded.
+
+## FinSaathi Voice G4: strict approvals (plan §5)
+
+### Changed
+- **Every write tool needs a single-use approval token.** The tool gateway runs a write only with a token bound to
+  exactly that intent: same tool, arguments, case, caller and idempotency key, signed off by the right person. The
+  token is consumed atomically and recorded on the action (`actions.approval_token_id`). An approval record alone,
+  as created by the old one-tap approval, authorises nothing any more. Write tools must declare what an approval of
+  them commits to (`ToolSpec.intent`), or the registry refuses to build. All eight write tools do.
+- **All four journeys now prepare first, then execute on a signed approval:** Money SOS, Scam SOS, money owed
+  disputes and appeals sent to the insurer.
+  - `POST /cases/{id}/approve`, `/fraud/sos`, `/money-owed/{id}/raise` and `/appeals/{id}/approve-send` keep their
+    response bodies and add `approval`.
+  - The actions run in `POST /approvals/{id}/signature`, whose `result` is the body those endpoints used to return.
+  - The old `method` field is ignored.
+  - Appeal stages that only prepare a complaint for the user to file, and Scam SOS with no account to block, still
+    complete at once.
+
+### Added
+- **The approval protocol** (`core/approvals`, `/approvals`; rules in `config/rules/approvals.yaml`):
+  - Intents: canonical intents with exactly the plan's fields, and their SHA-256 hashes (migration `0017`). One
+    approval covers one or more intents through a bundle hash.
+  - Read-back: built by code, with amounts formatted by code.
+  - Loans: the Key Fact Statement must be acknowledged first.
+  - Spoken confirmation, checked by code (`core/approvals/spoken.py`): an approval phrase in English, Hinglish, Hindi
+    or Marathi, no negation, and exactly the plan's amounts. Amounts are read from Indian or Western digits,
+    Devanagari digits, number words in each language, Indian scales, and fractions such as डेढ़ लाख. A wrong,
+    missing or extra amount is refused, and after five attempts the approval is cancelled. The transcript is stored
+    encrypted with its hash and the audio's hash.
+  - Device signature: over `saathi-approval-v1\n<bundle hash>\n<challenge>`, with a fresh 120-second challenge,
+    verified against the registered public key.
+  - Tokens: one random token per intent, single use, valid 120 seconds, stored only as a hash.
+  - Audit: every step is in the audit ledger (`approval.prepared`, `kfs_acknowledged`, `spoken`, `signed`,
+    `executed`, `refused`), including the intent hashes, transcript and audio hashes, signature hash, device ID and
+    token IDs.
+- **Device keys** (`/approvals/devices`):
+  - Android Keystore and iOS Secure Enclave keys: EC P-256, as SPKI DER or the iOS X9.63 point. Registration needs a
+    signature over a registration challenge, which proves the key and its biometric.
+  - WebAuthn passkeys with user verification required, verified with `webauthn` 3.0.1. A passkey signs SHA-256 of the
+    same payload a phone key signs. New settings: `WEBAUTHN_RP_ID`, `WEBAUTHN_RP_NAME`.
+- **Family rule:** a member can approve claims within their scopes (checked when the approval starts and again at
+  the write). Money from the owner's own account needs the owner's approval on the owner's device: the approval names
+  the owner as `required_approver`, and anyone else's confirmation or signature is refused and audited.
+- **Voice:** when an approval is waiting for the user's spoken confirmation, the voice gateway sends their final
+  transcript to the same deterministic check (never to the model). It then sends the client an `approval` message
+  and gives the agent a short system note to ask for the biometric or read the confirmation again.
+- **`core/approvals/softdevice.py`:** a software signing key that drives the protocol over HTTP, for tests, the
+  scripted demo run and the mobile fixture exporter. The demo now shows a wrong amount being refused before the
+  correct approval.
+- **Website:** an approval sheet (`src/approvals/`) walks through the KFS, the spoken confirmation and the passkey.
+  - Spoken step: live voice; it listens for the gateway's `approval` message and polls the approval, with typed text
+    only in dev builds.
+  - Passkey step: registered through WebAuthn, then used to sign.
+  - It handles cancelled, expired and owner-must-approve cases.
+  - Settings lists approval devices.
+  - All four journeys use it, and a refused signature no longer triggers a session refresh and resend.
+- **App:** an approval sheet with the same steps, using a native key plugin (`in.finsaathi.app/approval_keys`).
+  - Android: `ApprovalKeys.kt`, an EC P-256 Keystore key requiring user authentication and BiometricPrompt with
+    `BIOMETRIC_STRONG`, plus key attestation and a StrongBox attempt.
+  - iOS: `AppDelegate.swift`, a Secure Enclave key with `.biometryCurrentSet`.
+  - More has an "Approval devices" page. The old tap-to-approve widget is gone.
+  - Android plugin modules now compile against API 36 at least, which fixes the debug APK build broken by
+    `flutter_pcm_sound` (API 33).
+- **Tests:** a wrong amount spoken, a replayed token, an expired token, a token for a different action, a family
+  member approving a parent's money, and a write without a token are all rejected. A correct approval executes each
+  action once, and approving again replays the results. Also covered: replayed signatures, KFS order, device-key
+  proofs, other users' devices, a passkey approval through a software authenticator, a tampered assertion, and the
+  spoken matcher in four languages.
+
+## FinSaathi Voice G3 fallback: standards-compliant claim exchange (sandbox access pending)
+
+### Added
+- **Local claim exchange** (`gemini/claims_exchange`, `make dev-claims-exchange`, the `claims-exchange` service on
+  :8404):
+  - It stands in for NHCX while sandbox access is pending, on the sandbox's own paths: the ABDM-style session token,
+    `/fetch/certs`, `/v1/coverageeligibility/check` and `/v1/preauth/submit`.
+  - Saathi's NHCX client runs against it unchanged.
+  - It checks what NHCX documents: the participant's session token, sender equals the authenticated caller, a
+    registered recipient, a unique `api_call_id`, and the algorithms.
+  - It routes on the protected header without decrypting.
+  - Its payer participant decrypts with its own key, validates the bundle, answers from the synthetic fixtures, and
+    seals the answer to the provider's registered certificate.
+  - Callbacks carry an RS256 JWT signed by the exchange, so the API verifies the caller, unlike the in-process
+    offline exchange.
+  - Keys are generated on first start into a git-ignored folder.
+  - Every fact says "Standards-compliant claim exchange (sandbox access pending)".
+  - `NHCX_TARGET=local` selects it (the default in the Docker stack); `NHCX_TARGET=sandbox` switches to the real
+    sandbox once credentials arrive.
+- **NRCeS profile checks** (`config/fhir/nrces_profiles.json`, built by `scripts/build_nrces_profiles.py` from the
+  official `ndhm.in` 6.5.0 package in the FHIR registry; `integrations/nhcx/profiles.py`):
+  - What it checks: required and prohibited elements, fixed and pattern values, Bundle entry slices, and that each
+    declared profile exists.
+  - The synthetic payer refuses bundles that fail it, or that break the NHCX rules (item IDs `PAYR-1027`,
+    practitioner HPR ID `PAYR-1083`, one focal insurance, the CLN case number, net and total arithmetic).
+  - An optional HAPI FHIR validator (`--profile fhir-validator`) can run full validation.
+- `scripts/nhcx_sandbox_check.py` now checks whichever target is configured. Over real HTTP against the local
+  exchange, the session token, both certificates and our key all checked OK.
+
+### Fixed
+- **Bundles now conform to the NRCeS profiles:**
+  - They declare `ClaimBundle` and `CoverageEligibilityRequestBundle`, which answers a G3 `TODO(verify)`.
+  - Eligibility requests carry the mandatory `enterer` (the doctor's `Practitioner`).
+  - Identifier type codings carry the displays the profiles require.
+  - `Location` no longer claims an NRCeS profile that does not exist.
+  - The synthetic payer's answers are profile-compliant too: ClaimResponse with type, patient and insurer, and
+    echoed parties.
+
+## FinSaathi Voice G3: cashless pre-authorisation over NHCX (provider side)
+
+### Added
+- **NHCX client** (`integrations/nhcx/`), built from docs.abdm.gov.in/docs/nhcx/v1 and the NRCeS FHIR R4 profiles
+  as NHCX applies them (read 1 Dec):
+  - ABDM gateway session token (`POST /api/hiecm/gateway/v3/sessions` with `REQUEST-ID`, `TIMESTAMP`, `X-CM-ID`),
+    reused until about 18 of its 20 minutes, retried once with a fresh token on a 401, and sent as `bearer_auth`.
+  - Recipient keys from the participant registry (`/fetch/certs`): certificate or bare public key, cached 24 hours,
+    fetched again once on `PAYR-1001` (a rotated key).
+  - Compact JWE with `RSA-OAEP-256` and `A256GCM` (`jwcrypto`), with the `x-hcx-` envelope in the protected header.
+  - FHIR bundles for `CoverageEligibilityRequest` (all four purposes) and the pre-authorisation `Claim`
+    (workflow 12), and readers for `CoverageEligibilityResponse` and `ClaimResponse` that follow the reference's
+    rules (outcome read with the claim-level reason, totals by category, items by sequence, `allowedMoney` as the
+    cover left). Amounts stay `Decimal` until they are written to the wire.
+- **NHCX on Money SOS** (`core/claims/nhcx.py`). Two gateway tools: `nhcx.check_eligibility` (read, needs
+  `view_policy`) and `nhcx.submit_preauth` (write, needs `raise_claim`, a fresh approval and an idempotency key). Once
+  the hospital's details are saved for a case (`PUT /cases/{id}/nhcx/details`, stored encrypted) and NHCX is set up,
+  the plan sends the cashless request over NHCX instead of `insurer.submit_cashless_request`, for the estimate the
+  decision engine planned with.
+- **Callbacks** in the 2.0 API at `/nhcx/v1/coverageeligibility/on_check`, `/nhcx/v1/preauth/on_submit` and
+  `/nhcx/v1/error`. Each delivery gets the documented 202 receipt. Callbacks are idempotent on `x-hcx-api_call_id`,
+  matched to our request by correlation id, checked for our recipient code, stored whole, and still receipted if
+  processing fails.
+- **Payer answers mapped into the case:**
+  - Eligibility becomes a `coverage_eligibility` fact (in force, cover left, documents needed).
+  - Acknowledged, queried, approved and rejected pre-authorisations update the case timeline, its status and a
+    `preauth_status` fact with the conditions.
+  - An approval or rejection becomes the `cashless_approved` fact with NHCX as its source. If the amount differs from
+    the plan's, Money SOS re-plans pay-now and the gap through `core.decision`. Steps already carried out (such as
+    the payment link) are not offered again, and the case goes to `needs_review`.
+- **Message ledger:** every NHCX message sent or received is an `nhcx_messages` row (migration `0016`) with its IDs,
+  workflow, status and outcome in the clear, and its FHIR content encrypted. Each row points to an `nhcx.sent` or
+  `nhcx.received` audit entry whose hash covers those fields. See `GET /cases/{id}/nhcx/messages`.
+- **Offline exchange** (`INTEGRATIONS_MODE=offline` only, refused in production): a local stand-in with a synthetic
+  payer that answers from the policy fixtures through the real JWE and callback path, like the sandbox's dummy payer
+  (acknowledge on 20, decide on 21 or 23). Its facts are labelled "Offline exchange (synthetic payer)".
+- **`scripts/nhcx_sandbox_check.py`** (`make nhcx-sandbox-check`): checks the ABDM session token, both certificates
+  and that our private key opens messages sealed to our registered certificate. It sends no claim and refuses
+  non-sandbox hosts.
+
+### Changed
+- **Case facts:** facts replaced by a re-plan now point to their replacement (`superseded_by`). The case view shows
+  the current one of each kind, since timestamps tie under a frozen fixture clock, and flags the replaced ones.
+- **Settings:** the NHCX settings are now `ABDM_CLIENT_ID`, `ABDM_CLIENT_SECRET`, `NHCX_PARTICIPANT_CODE`,
+  `NHCX_PRIVATE_KEY_PEM`, `NHCX_PAYER_CODE`, the sandbox base URLs and the callback-key settings (`.env.example`).
+  `NHCX_BASE_URL` is gone. Without NHCX credentials, Money SOS behaves exactly as before.
+- **Callback verification:** NHCX signs its callbacks with an RS256 JWT but publishes neither the key nor the
+  header. Until `NHCX_CALLBACK_PUBLIC_KEY_PEM` is set, callbacks are accepted and marked unverified (in
+  `nhcx_messages`, the audit log and `caller_verified` on every fact). Production refuses to start NHCX without the
+  key.
+
+## FinSaathi Voice G2: live Account Aggregator through Setu's sandbox
+
+### Changed
+- **The AA sandbox is the default:** `INTEGRATIONS_MODE` (shared with `gemini/`, default `sandbox`) now chooses the
+  2.0 API's AA provider. `sandbox` uses Setu, and `offline` uses the mock as a fallback only, refused in production.
+  An explicit `AA_PROVIDER` still wins, so Render (`AA_PROVIDER=mock`) and the tests are unchanged. Without Setu
+  credentials, AA calls now fail with a message that names the missing settings and the offline fallback.
+- **Setu adapter checked against the docs** (`integrations/aa/setu.py`, read 1 Dec): base URLs, paths, the consent
+  body and context keys, session data, account statuses and both notification payloads match. Setu decrypts FI
+  data itself with `format: json`, so no key exchange is needed. **Fixed:** the access token came from an outdated
+  endpoint. It is now `POST /users/login` with `client: bridge` and `grant_type: client_credentials`, reading
+  `access_token`; refresh follows the JWT's `exp`, and a 401 still forces a new token. Refused credentials are a
+  clear `AAError`, not a private exception. `SETU_TOKEN_URL` is now optional.
+
+### Added
+- **Evidence tool for the agents:** `check_bank_balance` on the `evidence` specialist
+  (`gemini/agents/finsaathi/tools.py`, `gemini/integrations/aa/evidence.py`). It returns balances and bills due
+  from consented data through the 2.0 API's tool gateway, so it needs an active consent used by Money SOS, the
+  owner's `view_accounts` permission for a family member, and an audit entry on every allow and deny. Every figure
+  carries its source; each bill's spoken date (`due`) is formatted in code, after a live run where the model gave
+  5 Dec 2026 the wrong weekday. The voice gateway puts the signed-in user's id in each session's state. The
+  voice-gateway and agents images now carry the API's packages, and in Docker they share its database.
+- **`scripts/setu_sandbox_check.py`** (`make aa-sandbox-check`): checks the Bridge credentials (`--token-only`), or
+  runs consent, the consent screen (Setu FIP-2, OTP 123456), approval, a data session and the fetch by polling. It
+  needs no public webhook URL and writes nothing to the database.
+- Measured on 1 Dec with real `gemini-3.8-live` against the Rahul fixture data (offline AA): "What is my bank
+  balance…?" by voice got "seventy-one thousand rupees … EMI of fourteen thousand two hundred rupees", matching the
+  gateway's figures, about 11 s after the end of speech (the specialist adds two text-model round trips).
+
+## FinSaathi Voice G1: live voice in the website and the app
+
+### Changed
+- **Speaking to Saathi is now a live conversation** through the voice gateway (`WS /ws/voice`), replacing
+  record-a-clip-then-`POST /speech/transcribe`. It covers Money SOS and the Saathi chat in the website and the app,
+  Home's hold-to-talk Money SOS (now opens the chat talking) and the home-screen widget (`/sos?mic=1`). The microphone
+  runs with echo cancellation, noise suppression and automatic gain control (Android: voice-communication source in
+  communication mode) and streams 100 ms frames of 16 kHz PCM. The agent's voice plays as it arrives and stops at
+  once when the user talks over it. A live transcript shows both sides, with the gateway's measured reply time.
+  "Use what I said" puts the user's words into the form with the existing "check this is what you said" hint, so
+  Money SOS still opens cases from text the user has seen. Read-aloud ("Listen") is unchanged.
+- **Push-to-talk** for very noisy places: a switch reconnects with `vad=manual`, and a hold button (pointer,
+  keyboard, or screen-reader tap to start and stop) sends `activity_start`/`activity_end`, so only audio said while
+  holding goes out. Switching during a conversation starts a new one on the server.
+- **Separate live voice consent** (en/hi/mr), asked before the first conversation: audio streams to Google's
+  Gemini on Google Cloud, which may process it outside India, and Saathi keeps neither audio nor transcript. Settings
+  shows and withdraws it (website Settings card, app More switch); the read-aloud consent is untouched.
+
+### Added
+- Website: `src/voice` (PCM resampling and framing, an AudioWorklet in `public/voice/pcm-capture.js`, a gapless
+  player, the `useLiveVoice` hook and `LiveVoicePanel`). The Vite dev proxy and nginx forward `/ws/voice` to the
+  gateway (`SAATHI_VOICE_URL`, `SAATHI_VOICE_UPSTREAM`; the Docker stack sets it), with an optional
+  `VITE_SAATHI_VOICE_ORIGIN`.
+- App: `core/live_voice.dart` (record's PCM stream, `flutter_pcm_sound` playback, a pinned WebSocket with the
+  access token as a header), `LiveVoiceController`, and the live voice sheet. New dart-defines `SAATHI_VOICE_URL` and
+  `SAATHI_VOICE_CERT_PINS`. The Android manifest now has `MODIFY_AUDIO_SETTINGS` (granted at install).
+- Measured on 1 Dec through the website's dev proxy to the real gateway and `gemini-3.8-live`: a 9.6 s spoken
+  English request got a read-back reply 686 ms after the end-of-speech signal (gateway), and 1,480 ms after the last
+  frame was sent (client).
+
+### Removed
+- The website's `useVoice` and `api.transcribe`, and the app's `VoiceRecorder`. The API's `/speech/transcribe` is
+  unchanged.
+
+## FinSaathi Voice: text and voice on both credential routes
+
+### Fixed
+- **Text calls on gcloud credentials returned 404:** `gemini-3.8-flash` is served only in `global` (404 in
+  `us-central1` and `asia-south1`), while `gemini-3.8-live` needs a region (`global` refused it). The new
+  `GEMINI_TEXT_LOCATION` (default `global`) sends text calls there when using gcloud credentials, and Live sessions
+  keep `GOOGLE_CLOUD_LOCATION`. With `GOOGLE_API_KEY`, text calls still use the express endpoint with no location.
+  Verified against `finsaathi-516411` on 1 Dec with the key and with gcloud credentials. On each, a text turn
+  through the agent stack answered, and a spoken Hinglish request through the gateway got a read-back reply. The
+  first reply audio came 632 ms (key) and 711 ms (gcloud) after the end-of-speech signal.
+- Removed the `TODO(verify)` on Live API voice activity signals: `gemini-3.8-live` sent them in every run with no
+  extra session config.
+
+## FinSaathi Voice: one speaking agent on the voice channel
+
+### Changed
+- **Voice no longer hands the call between agents:** `build_voice_agent` makes one agent on `GEMINI_LIVE_MODEL`.
+  It handles intake, the read-back and the guardrail rules itself, and calls `evidence`, `planner` and `action` as
+  ADK `AgentTool`s on `GEMINI_MODEL`. The voice rules are now part of its instruction, so `GlobalInstructionPlugin` is
+  gone. Before, each `transfer_to_agent` opened a new Live connection: through the gateway, the first reply audio came
+  4.7-6.5 s after the Live API's end-of-speech signal (2 runs), and the agent skipped the read-back. Now it comes
+  568-580 ms after that signal (4 runs, English and Hinglish, `gemini-3.8-live` in `us-central1` against
+  `finsaathi-516411`, measured on 1 Dec), and the agent read back the hospital, amount and relation every time. The
+  text channel (`root_agent`) keeps the orchestrator with sub-agent hand-offs.
+
+## FinSaathi Voice: Vertex AI API keys and honest credential checks
+
+### Added
+- **`GOOGLE_API_KEY`** (optional): a Vertex AI express-mode key bound to a service account, used instead of gcloud
+  ADC, or a Gemini Developer API key when `GOOGLE_GENAI_USE_VERTEXAI=FALSE`. Every agent's ADK `Gemini` model
+  passes it explicitly, because in Vertex AI mode an environment project would otherwise override an environment key.
+  Voice agents add `GOOGLE_CLOUD_LOCATION`, since a `gemini-3.8-live` session in `global` was refused ("Invalid
+  resource field value"). Text agents use the global express endpoint, because a regional one has no project to bill
+  and answers 403 `CONSUMER_INVALID` ("Permission denied on resource project None"). With no key, nothing changes:
+  the SDKs use ADC. Measured against `finsaathi-516411` on 1 Dec: text and Live voice both work with the key.
+
+### Fixed
+- **Vertex AI health was optimistic:** `/health` on voice-gateway and agents reported Vertex AI as configured
+  whenever `GOOGLE_CLOUD_PROJECT` was set. It now also requires credentials: an API key, a
+  `GOOGLE_APPLICATION_CREDENTIALS` file, the gcloud ADC file, or Cloud Run. It checks for these without
+  `google.auth.default()`'s metadata-server probe, which took 12 s locally. Voice refuses to start (close 1013)
+  for the same reason, rather than failing mid-call.
+
+## FinSaathi Voice G1: Gemini Live voice gateway
+
+### Added
+- **`WS /ws/voice`** (`gemini/voice-gateway`): streams 16 kHz mono PCM from the client to a Gemini Live API session
+  through ADK's live runner (`Runner.run_live`), so the FinSaathi orchestrator and its sub-agents run inside the
+  session on `GEMINI_LIVE_MODEL`. It streams the agent's 24 kHz PCM back, along with JSON messages for user and agent
+  transcripts, voice activity, barge-in (`interrupted`, so the client drops queued audio) and `turn_complete`. The full
+  protocol is in `voice_gateway/bridge.py`.
+- **Sign-in:** the same access tokens as the 2.0 API, sent as `Authorization: Bearer` or, from browsers, the
+  `saathi.bearer` subprotocol. `X-Saathi-User` works outside production only. Close codes: 4401 not signed in, 4400 bad
+  settings, 1013 voice not configured, 1011 voice session failed. Each ADK session is deleted when its socket closes.
+- **Barge-in and voice activity detection:** the user's speech interrupts the reply. Start and end sensitivity,
+  prefix padding and silence come from `VOICE_VAD_*`, with per-connection overrides (`?vad_start=`, `?vad_end=`).
+  `?vad=manual` is push-to-talk, using `activity_start`/`activity_end` messages. Session resumption carries a
+  conversation past the Live API's 10-minute connection limit.
+- **Languages and read-back:** a voice instruction, added to every agent with ADK's `GlobalInstructionPlugin`, limits
+  speech to English, Hindi, Marathi and Hinglish. It makes the agent read back every amount, relation and hospital
+  name, ask the user to repeat when unsure, and never work out an amount. Input transcription gets a vocabulary of
+  relations and claim terms.
+- **Per-turn timings:** each agent turn logs `speech_end_to_first_audio_ms` (gateway-observed), the end-of-speech
+  signal it used (push-to-talk release, typed text, Live API voice activity end, or final transcript), reply length,
+  tool calls and whether it was interrupted. The logs carry no transcript text. The same timing goes to the client in
+  `turn_complete`.
+
+### Changed
+- The orchestrator is built by `build_root_agent(model)`: the text channel runs it on `GEMINI_MODEL`, and voice runs
+  the same tree on the Live model, since every agent that speaks under `run_live()` needs one.
+
+## FinSaathi Voice G0: the Gemini workspace
+
+### Added
+- **`gemini/` workspace** (docs/GEMINI_PROTOTYPE_PLAN.md): `voice-gateway/` (FastAPI, for the Gemini Live WebSocket in
+  G1), `agents/` (the ADK `finsaathi` orchestrator with `intake`, `evidence`, `planner`, `action` and `guardrail`
+  sub-agents, no tools yet, served by ADK's FastAPI server), `approvals/`, and `integrations/` with `aa/` and `nhcx/`.
+  Each service has its own Dockerfile (non-root, `PORT` from Cloud Run) and answers `GET /health` with the
+  integrations mode and the names of any settings it still needs. It never shows their values and never calls a
+  provider.
+- **Settings** (`gemini/settings.py`, `.env.example`): `INTEGRATIONS_MODE` (`sandbox` by default; `offline` is refused
+  in production), `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_REGION` (`asia-south1`), `GOOGLE_CLOUD_LOCATION` for Vertex AI,
+  `GEMINI_MODEL` (`gemini-3.8-flash`), `GEMINI_LIVE_MODEL` (`gemini-3.8-live`), and NHCX sandbox placeholders. The AA
+  sandbox reuses the existing `SETU_*` credentials.
+- **Running it:** `make dev` now also starts the four services on :8400–8403 (`infra/docker-compose.gemini.yml`,
+  gcloud Application Default Credentials mounted read-only). `make dev-gemini` runs them without Docker, and
+  `make check-gemini` starts them, checks every `/health` and stops them (also in CI, which now builds and smoke-tests
+  each image too). `make install-py` installs the new `gemini` extra (`google-adk==2.15.1`, `google-genai`).
+
 ## Pasted SMS without a sender; the What if 30 days and goal rows; nudges that match What if
 
 ### Fixed

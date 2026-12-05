@@ -6,7 +6,6 @@ node_modules
 **/node_modules
 apps/web/dist
 data/*.sqlite3*
-PPT_IDEA
 *.pdf
 # Synthetic statement PDFs the demo seeds (Priya) and the coach demo run import.
 !data/fixtures/**/*.pdf
