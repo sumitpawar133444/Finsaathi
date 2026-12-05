@@ -1,5 +1,17 @@
 # Changelog
 
+## Fixes found while recording the demo
+
+- **Voice reply latency (website):** "Reply started N s after you stopped" is now timed on the device, from the end
+  of the user's speech (a level above the background-noise floor) to the first reply audio. The gateway's turn timing
+  is used only when the device could not time the turn. It used to show "0 s" when the gateway reported no timing.
+- **Superseded options (website and app):** after a re-plan, for example when the hospital desk saves the pre-auth
+  details, the case page listed the options it replaced again as "Not possible now". The API still returns them,
+  flagged `superseded`, as the record; the website and the app no longer show them as choices.
+- **Deployment restored:** `render.yaml` (API on Render, now from `main`, with the API's speech provider off) and
+  `apps/website/vercel.json` (website on Vercel: the `/api` rewrite to Render, app routes and security headers) are
+  back, so pushes to `main` deploy again. The README has a Deploy section in place of `docs/DEPLOY.md`.
+
 ## Cleanup: unused code and configuration removed
 
 ### Removed

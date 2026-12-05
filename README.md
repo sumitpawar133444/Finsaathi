@@ -216,6 +216,21 @@ Other entry points:
 - `make test-mobile`: `flutter analyze` and the app's tests.
 - `make demo`: plays the Rahul story offline and checks every figure.
 
+## Deploy
+
+Pushes to `main` deploy the demo:
+- **API on Render** ([`render.yaml`](render.yaml)): `services/saathi_api` as a Docker web service with a free
+  PostgreSQL database, in dev mode with the mock AA. Migrations run on start. Secrets and URLs
+  (`SAATHI_API_PUBLIC_URL`, `SAATHI_WEB_ORIGINS`, encryption keys) are set in the Render dashboard.
+- **Website on Vercel** ([`apps/website/vercel.json`](apps/website/vercel.json)): project root `apps/website`.
+  `/api/*` is rewritten to the Render API, so the sign-in cookie stays first-party. If the Render host changes,
+  update it in the rewrite and in the CSP `connect-src`. Build-time variables: `VITE_SITE_URL`,
+  `VITE_SAATHI_API_ORIGIN` (the Render URL, for the live case timeline), `VITE_SAATHI_DEMO_TOOLS=true`, and
+  `VITE_SAATHI_VOICE_ORIGIN` once a voice gateway is hosted. Add the gateway's `wss://` origin to `connect-src`.
+
+The voice gateway, agents and claims exchange are not part of this deployment; they run locally (`make dev`) or on
+Google Cloud.
+
 ## Repository layout
 
 | Path | What |

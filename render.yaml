@@ -1,0 +1,83 @@
+# Render Blueprint for the FinSaathi demo deployment: the FastAPI API (services/saathi_api/Dockerfile) and a free
+# PostgreSQL database, both in Singapore. The website is on Vercel (apps/website/vercel.json). Field names follow
+# https://render.com/docs/blueprint-spec.
+#
+# The root Dockerfile and vercel.json are the v1 app and are not used here. The Gemini voice gateway, agents and claims
+# exchange are not part of this deployment (see the README).
+
+databases:
+  - name: finsaathi-db
+    plan: free
+    region: singapore
+    databaseName: saathi
+    user: saathi
+
+services:
+  - type: web
+    name: finsaathi-api
+    runtime: docker
+    dockerfilePath: ./services/saathi_api/Dockerfile
+    dockerContext: .
+    plan: free
+    region: singapore
+    branch: main
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    buildFilter:
+      paths:
+        - services/saathi_api/**
+        - core/**
+        - db/**
+        - integrations/**
+        - mcp_servers/**
+        - config/**
+        - playbooks/**
+        - data/fixtures/**
+        - data/samples/**
+        - infra/docker/saathi-api-entrypoint.sh
+        - pyproject.toml
+        - alembic.ini
+        - .dockerignore
+    envVars:
+      # Demo mode: production refuses the mock AA and bureau and cannot send sign-in codes yet. Dev mode also serves
+      # /docs and the open /dev routes (seed, time travel), and uses the fixed sign-in code 123456.
+      - key: SAATHI_ENV
+        value: dev
+      - key: DATABASE_URL
+        fromDatabase:
+          name: finsaathi-db
+          property: connectionString
+      - key: MIGRATE_ON_START
+        value: "true"
+      # One process: the mock AA keeps consents in memory, and rate limits and the signals job are per process.
+      - key: WEB_CONCURRENCY
+        value: "1"
+      # Render's proxy is the only way in; trust its X-Forwarded-For so rate limits see real clients.
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"
+      - key: AA_PROVIDER
+        value: mock
+      - key: SIGNALS_SCHEDULER_ENABLED
+        value: "true"
+      - key: LOG_LEVEL
+        value: INFO
+      - key: SAATHI_JWT_SECRET
+        generateValue: true
+      - key: MOCK_AA_WEBHOOK_SECRET
+        generateValue: true
+      # Voice is Gemini Live through the voice gateway; the API's own speech provider stays off.
+      - key: SPEECH_PROVIDER
+        value: mock
+      # Prompted once when the Blueprint is created; later edits happen in the dashboard.
+      - key: SAATHI_ENCRYPTION_KEYS
+        sync: false
+      - key: SAATHI_ENCRYPTION_ACTIVE_KEY
+        sync: false
+      - key: SAATHI_BLIND_INDEX_KEY
+        sync: false
+      - key: SAATHI_API_PUBLIC_URL
+        sync: false
+      - key: SAATHI_WEB_ORIGINS
+        sync: false
+      - key: SAATHI_HELPLINE
+        sync: false
