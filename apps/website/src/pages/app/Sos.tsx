@@ -1,15 +1,16 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Camera, Check, Loader2, Mic, Square, X } from 'lucide-react';
+import { Camera, Check, Loader2, Mic, X } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 
 import { ApiError } from '../../api/client';
 import { api } from '../../api/endpoints';
 import { Button, Card, Field, PageHeader, Textarea, cn, errorMessage, useTitle } from '../../components/ui';
-import { useVoice } from '../../components/useVoice';
 import { useI18n } from '../../i18n/I18nProvider';
 import { canActFor, ownerLabel } from '../../lib/family';
 import { useActingFor } from '../../state/actingFor';
+import { LiveVoicePanel } from '../../voice/LiveVoicePanel';
+import { useLiveVoice } from '../../voice/useLiveVoice';
 
 const STEPS = ['analysingPolicy', 'analysingEstimate', 'analysingCash', 'analysingOptions'];
 
@@ -60,10 +61,13 @@ export function Sos() {
   const [photo, setPhoto] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<ApiError | Error | null>(null);
-  const voice = useVoice((heard) => {
-    setText(heard);
-    setFromVoice(true);
-  });
+  const voice = useLiveVoice();
+  const [voiceOpen, setVoiceOpen] = useState(false);
+
+  function closeVoice() {
+    voice.stop();
+    setVoiceOpen(false);
+  }
 
   useEffect(() => {
     setForWhom(params.get('for') ?? acting.selected);
@@ -156,21 +160,18 @@ export function Sos() {
             )}
           </Field>
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            {voice.supported &&
-              (voice.state === 'listening' ? (
-                <Button variant="danger" onClick={voice.stop} icon={<Square className="size-4" aria-hidden />}>
-                  {t('micStop')}
-                </Button>
-              ) : (
-                <Button
-                  variant="secondary"
-                  onClick={() => void voice.start()}
-                  loading={voice.state === 'transcribing'}
-                  icon={<Mic className="size-4" aria-hidden />}
-                >
-                  {voice.state === 'transcribing' ? t('transcribing') : t('micStart')}
-                </Button>
-              ))}
+            {voice.supported && !voiceOpen && (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setVoiceOpen(true);
+                  void voice.start();
+                }}
+                icon={<Mic className="size-4" aria-hidden />}
+              >
+                {t('liveVoiceStart')}
+              </Button>
+            )}
             {photo ? (
               <span className="inline-flex items-center gap-2 rounded-full bg-green-soft px-3 py-2 text-sm font-semibold text-green-ink">
                 <Check className="size-4" aria-hidden />
@@ -193,13 +194,17 @@ export function Sos() {
               </label>
             )}
           </div>
-          {voice.state === 'listening' && (
-            <p role="status" className="mt-3 flex items-center gap-2 text-sm font-semibold text-red-ink">
-              <span className="size-2.5 animate-pulse rounded-full bg-red" aria-hidden />
-              {t('listening')}
-            </p>
+          {voiceOpen && (
+            <LiveVoicePanel
+              voice={voice}
+              onClose={closeVoice}
+              onUseWords={(words) => {
+                setText(words);
+                setFromVoice(true);
+                closeVoice();
+              }}
+            />
           )}
-          {voice.error && <p className="mt-3 text-sm text-red-ink">{voice.error}</p>}
         </Card>
 
         {problem && (

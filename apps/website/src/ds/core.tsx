@@ -5,7 +5,6 @@ import {
   forwardRef,
   useEffect,
   useState,
-  type AnchorHTMLAttributes,
   type ButtonHTMLAttributes,
   type HTMLAttributes,
   type ReactNode,
@@ -141,23 +140,6 @@ export const DsButton = forwardRef<HTMLButtonElement, DsButtonProps>(function Ds
     </button>
   );
 });
-
-export function DsButtonLink({
-  variant = 'ink',
-  size = 'md',
-  icon,
-  full,
-  className,
-  children,
-  ...rest
-}: AnchorHTMLAttributes<HTMLAnchorElement> & { variant?: DsButtonVariant; size?: DsButtonSize; icon?: ReactNode; full?: boolean }) {
-  return (
-    <a className={dsButton(variant, size, cx(full && 'w-full', className))} {...rest}>
-      {icon}
-      {children}
-    </a>
-  );
-}
 
 // --- status pill ------------------------------------------------------------------------------------------------
 

@@ -1,14 +1,13 @@
-// Voice consent (M15): before the first voice use (the microphone or Listen), Saathi explains that the recording or the
-// text goes to Sarvam AI for processing and that Saathi doesn't store the audio, and asks once. The answer is kept in
-// this browser and sent with every voice request (the API refuses an external provider without it); Settings shows
-// and withdraws it.
+// Live voice consent: before the first live conversation, Saathi explains that what the user says streams to Google's
+// Gemini on Google Cloud (which may process it outside India) and that Saathi keeps neither the audio nor the
+// transcript, and asks once. Kept in this browser; Settings shows and withdraws it.
 
 import { useCallback, useSyncExternalStore } from 'react';
 
+import { useConfirm } from '../components/feedback';
 import { useI18n } from '../i18n/I18nProvider';
-import { useConfirm } from './feedback';
 
-const KEY = 'saathi.voiceConsent';
+const KEY = 'saathi.liveVoiceConsent';
 const listeners = new Set<() => void>();
 
 function stored(): boolean {
@@ -24,7 +23,7 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-export function setVoiceConsent(allowed: boolean): void {
+export function setLiveVoiceConsent(allowed: boolean): void {
   try {
     if (allowed) localStorage.setItem(KEY, 'yes');
     else localStorage.removeItem(KEY);
@@ -34,7 +33,7 @@ export function setVoiceConsent(allowed: boolean): void {
   listeners.forEach((listener) => listener());
 }
 
-export function useVoiceConsent() {
+export function useLiveVoiceConsent() {
   const { t } = useI18n();
   const confirm = useConfirm();
   const allowed = useSyncExternalStore(subscribe, stored, () => false);
@@ -43,16 +42,16 @@ export function useVoiceConsent() {
   const ask = useCallback(async (): Promise<boolean> => {
     if (stored()) return true;
     const ok = await confirm({
-      title: t('webVoiceConsentTitle'),
-      body: t('webVoiceConsentBody'),
-      confirmLabel: t('webVoiceConsentAllow'),
-      cancelLabel: t('webVoiceConsentDecline'),
+      title: t('liveVoiceConsentTitle'),
+      body: t('liveVoiceConsentBody'),
+      confirmLabel: t('liveVoiceConsentAllow'),
+      cancelLabel: t('liveVoiceConsentDecline'),
     });
-    if (ok) setVoiceConsent(true);
+    if (ok) setLiveVoiceConsent(true);
     return ok;
   }, [confirm, t]);
 
-  const revoke = useCallback(() => setVoiceConsent(false), []);
+  const revoke = useCallback(() => setLiveVoiceConsent(false), []);
 
   return { allowed, ask, revoke };
 }

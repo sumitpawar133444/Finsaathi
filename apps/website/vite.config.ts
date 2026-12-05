@@ -52,10 +52,12 @@ function siteMeta(siteUrl: string): Plugin {
 }
 
 // The website talks to the 2.0 API on the same origin under /api (here a dev proxy, in production nginx), so the
-// refresh cookie stays first-party and no CORS is needed.
+// refresh cookie stays first-party and no CORS is needed. Live voice goes to the voice gateway at /ws/voice.
 const api = process.env.SAATHI_API_URL ?? 'http://127.0.0.1:8200';
+const voice = process.env.SAATHI_VOICE_URL ?? 'http://127.0.0.1:8400';
 const proxy = {
   '/api': { target: api, ws: true, rewrite: (path: string) => path.replace(/^\/api/, '') },
+  '/ws/voice': { target: voice, ws: true },
 };
 
 export default defineConfig(({ mode }) => ({

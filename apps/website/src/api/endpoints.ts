@@ -4,7 +4,10 @@ import type {
   AffordResult,
   Appeal,
   ApplyTo,
+  ApprovalDevice,
+  ApprovalView,
   AuthResult,
+  AwaitingApproval,
   Budget,
   CaseDocument,
   CaseView,
@@ -22,7 +25,11 @@ import type {
   CreditScenario,
   CreditSimulation,
   CreditView,
+  DemoAvailability,
+  DemoSession,
+  DemoView,
   DevClock,
+  DeviceChallenge,
   FamilyMember,
   FamilyOverview,
   FraudScan,
@@ -44,6 +51,8 @@ import type {
   NeedsConsent,
   NetWorth,
   OnTrackPlan,
+  PasskeyAssertion,
+  PasskeyRegistration,
   PlanSimulation,
   PlanUnavailable,
   PolicySummary,
@@ -58,22 +67,21 @@ import type {
   SavedScenario,
   ScamSosResult,
   ScenarioSpec,
+  SignChallenge,
+  Signed,
   SimilarPreview,
   SmsIn,
+  SpokenResult,
   StatementImportDetail,
   Subscription,
   SubscriptionFeedback,
   SubscriptionList,
-  Transcript,
   TxnPage,
   TxnQuery,
   VaultDoc,
   WhatIf,
   WhatIfQuery,
 } from './types';
-
-/** The web asks for an approval by explicit confirmation ("tap"); it never claims a biometric it did not check. */
-export const WEB_APPROVAL = 'tap';
 
 export function isNeedsConsent(value: unknown): value is NeedsConsent {
   return typeof value === 'object' && value !== null && typeof (value as { needs_consent?: unknown }).needs_consent === 'string';
@@ -129,6 +137,21 @@ export const api = {
       setAccessToken(null);
     }
   },
+  // --- the public demo: a synthetic family, signed in like a verified code ---
+  demoAvailable: () => request<DemoAvailability>('GET', '/demo/available', { auth: false }),
+  async startDemo(language?: string): Promise<DemoSession> {
+    const result = await request<DemoSession>('POST', '/demo/start', { body: language ? { language } : {}, auth: false });
+    setAccessToken(result.access_token);
+    return result;
+  },
+  /** 404 when the signed-in user is not a demo person. */
+  demo: () => request<DemoView>('GET', '/demo'),
+  async switchDemo(person: string): Promise<DemoSession> {
+    const result = await request<DemoSession>('POST', '/demo/switch', { body: { person } });
+    setAccessToken(result.access_token);
+    return result;
+  },
+
   me: () => request<Me>('GET', '/me'),
   updateMe: (patch: Partial<Pick<Me, 'name' | 'language' | 'city' | 'pay_now_cap'>>) =>
     request<Me>('PATCH', '/me', { body: patch }),
@@ -172,7 +195,6 @@ export const api = {
 
   // --- savings goals ---
   listGoals: () => request<Goal[]>('GET', '/goals'),
-  getGoal: (id: string) => request<Goal>('GET', `/goals/${id}`),
   createGoal: (body: GoalInput) => request<Goal>('POST', '/goals', { body }),
   updateGoal: (id: string, patch: GoalPatch) => request<Goal>('PATCH', `/goals/${id}`, { body: patch }),
   deleteGoal: (id: string) => request<void>('DELETE', `/goals/${id}`),
@@ -270,18 +292,6 @@ export const api = {
   categoryRules: () => request<CategoryRule[]>('GET', '/category-rules'),
   deleteCategoryRule: (id: string) => request<RuleDeleted>('DELETE', `/category-rules/${id}`),
 
-  // --- voice (M15). `consent`: the user agreed that the audio or text goes to the speech service (Sarvam AI) ---
-  transcribe(audio: Blob, languageHint?: string, consent = false) {
-    const form = new FormData();
-    form.append('audio', audio, audio.type.includes('mp4') ? 'sos.m4a' : 'sos.webm');
-    if (languageHint) form.append('language_hint', languageHint);
-    form.append('consent_to_process_voice', String(consent));
-    return request<Transcript>('POST', '/speech/transcribe', { form });
-  },
-  /** Saathi's text (at most 1500 characters) read aloud; the audio comes back as a Blob (audio/wav or audio/mpeg). */
-  speak: (text: string, language: string, consent = false) =>
-    requestBlob('/speech/speak', 'POST', { body: { text, language, consent_to_process_voice: consent } }),
-
   // --- Money SOS and cases ---
   openCase: (text: string, actingForUserId?: string | null) =>
     request<CaseView>('POST', '/cases', { body: { text, acting_for_user_id: actingForUserId ?? undefined } }),
@@ -294,7 +304,7 @@ export const api = {
     return request<CaseDocument>('POST', `/cases/${caseId}/documents`, { form });
   },
   approveCase: (caseId: string, optionId: string) =>
-    request<CaseView>('POST', `/cases/${caseId}/approve`, { body: { option_id: optionId, method: WEB_APPROVAL } }),
+    request<AwaitingApproval<CaseView>>('POST', `/cases/${caseId}/approve`, { body: { option_id: optionId } }),
   preauth: (caseId: string) => request<PreauthStatus>('GET', `/cases/${caseId}/preauth`),
 
   // --- recover ---
@@ -305,16 +315,34 @@ export const api = {
       body: { letter_text: letterText, acting_for_user_id: actingForUserId ?? undefined },
     }),
   approveSendAppeal: (id: string) =>
-    request<Appeal>('POST', `/appeals/${id}/approve-send`, { body: { method: WEB_APPROVAL } }),
+    request<AwaitingApproval<Appeal>>('POST', `/appeals/${id}/approve-send`, { body: {} }),
   moneyOwed: () => request<MoneyOwed[]>('GET', '/money-owed'),
-  raiseDispute: (id: string) =>
-    request<MoneyOwed>('POST', `/money-owed/${id}/raise`, { body: { method: WEB_APPROVAL } }),
+  raiseDispute: (id: string) => request<AwaitingApproval<MoneyOwed>>('POST', `/money-owed/${id}/raise`, { body: {} }),
 
   // --- fraud shield and Scam SOS ---
   suspicious: () => request<FraudScan>('GET', '/fraud/suspicious'),
   raiseScamSos: (txnRefs?: string[]) =>
-    request<ScamSosResult>('POST', '/fraud/sos', { body: { method: WEB_APPROVAL, txn_refs: txnRefs } }),
+    request<AwaitingApproval<ScamSosResult>>('POST', '/fraud/sos', { body: { txn_refs: txnRefs } }),
   scamSos: (caseId: string) => request<ScamSosResult>('GET', `/fraud/sos/${caseId}`),
+
+  // --- strict approvals (G4): read the KFS, say the read-back, sign with a passkey; only then does anything run ---
+  approvalDevices: () => request<ApprovalDevice[]>('GET', '/approvals/devices'),
+  approvalDeviceChallenge: () =>
+    request<DeviceChallenge>('POST', '/approvals/devices/challenge', { body: { platform: 'web' } }),
+  registerApprovalDevice: (challenge: string, credential: PasskeyRegistration) =>
+    request<ApprovalDevice>('POST', '/approvals/devices', {
+      body: { platform: 'web', challenge, label: deviceLabel(), credential },
+    }),
+  revokeApprovalDevice: (id: string) => request<ApprovalDevice>('DELETE', `/approvals/devices/${id}`),
+  approval: (id: string) => request<ApprovalView>('GET', `/approvals/${id}`),
+  acknowledgeKfs: (id: string) => request<ApprovalView>('POST', `/approvals/${id}/kfs`, { body: {} }),
+  /** Typed words, for local testing only: live voice sends what was said to the approval on the server itself. */
+  sayApproval: (id: string, transcript: string) =>
+    request<SpokenResult>('POST', `/approvals/${id}/spoken`, { body: { transcript } }),
+  approvalChallenge: (id: string, deviceId: string) =>
+    request<SignChallenge>('POST', `/approvals/${id}/challenge`, { body: { device_id: deviceId } }),
+  signApproval: <T>(id: string, deviceId: string, challenge: string, credential: PasskeyAssertion) =>
+    request<Signed<T>>('POST', `/approvals/${id}/signature`, { body: { device_id: deviceId, challenge, credential } }),
 
   // --- cashless navigator ---
   policies: () => request<PolicySummary[]>('GET', '/policies'),

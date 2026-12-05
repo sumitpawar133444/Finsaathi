@@ -2,7 +2,9 @@
 # synthetic sample letter):
 #   docker build -f apps/website/Dockerfile -t saathi-website .
 #   make docker-website
-# Runs nginx as a non-root user on :8080 and proxies /api to SAATHI_API_UPSTREAM (default http://saathi-api:8200).
+# Runs nginx as a non-root user on :8080 and proxies /api to SAATHI_API_UPSTREAM (default http://saathi-api:8200) and
+# /ws/voice to SAATHI_VOICE_UPSTREAM, the voice gateway (scheme, host and port only). Its default resolves anywhere,
+# because nginx won't start if an upstream host is unknown; the Docker stack points it at the voice-gateway service.
 
 FROM node:24-slim AS build
 WORKDIR /repo
@@ -34,6 +36,7 @@ RUN npm run build --workspace apps/website && find apps/website/dist -name '*.ma
 
 FROM nginxinc/nginx-unprivileged:1.29-alpine AS runtime
 ENV SAATHI_API_UPSTREAM=http://saathi-api:8200 \
+    SAATHI_VOICE_UPSTREAM=http://127.0.0.1:8400 \
     NGINX_ENVSUBST_FILTER=SAATHI_
 COPY apps/website/nginx.conf /etc/nginx/templates/default.conf.template
 COPY --from=build /repo/apps/website/dist /usr/share/nginx/html

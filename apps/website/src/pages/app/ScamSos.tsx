@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 
 import { api } from '../../api/endpoints';
 import type { BankBlock, BlockOutcome, ScamSosResult } from '../../api/types';
+import { useApproval } from '../../approvals/ApprovalSheet';
 import { CopyButton, LetterView, SectionTitle } from '../../components/domain';
 import { useConfirm, useToast } from '../../components/feedback';
 import { Button, Card, ErrorState, PageHeader, SkeletonCards, cn, errorMessage, useTitle } from '../../components/ui';
@@ -138,13 +139,17 @@ export function ScamSos() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const scan = useQuery({ queryKey: ['fraud'], queryFn: api.suspicious });
-  const raise = useMutation({
-    mutationFn: () => api.raiseScamSos(),
-    onSuccess: (result) => {
+  const approval = useApproval<ScamSosResult>(
+    (result) => {
       queryClient.setQueryData(['scam', result.case.id], result);
       void queryClient.invalidateQueries({ queryKey: ['cases'] });
       navigate(`/app/scam/${result.case.id}`);
     },
+    () => raise.mutate(),
+  );
+  const raise = useMutation({
+    mutationFn: () => api.raiseScamSos(),
+    onSuccess: approval.take,
     onError: (error) => notify(errorMessage(error, t('errorGeneric')), 'bad'),
   });
 
@@ -224,6 +229,7 @@ export function ScamSos() {
           </div>
         </aside>
       </div>
+      {approval.sheet}
     </div>
   );
 }

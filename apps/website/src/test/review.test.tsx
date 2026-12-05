@@ -243,24 +243,6 @@ describe('monthly review', () => {
     expect(win.location.replace).not.toHaveBeenCalled();
   });
 
-  it('reads the narration aloud', async () => {
-    localStorage.setItem('saathi.voiceConsent', 'yes');
-    vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(() => Promise.resolve());
-    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
-    URL.createObjectURL = vi.fn(() => 'blob:clip');
-    URL.revokeObjectURL = vi.fn();
-    const calls = fakeApi({
-      ...COACH,
-      'POST /speech/speak': () => new Response(new Blob([new Uint8Array([0x52, 0x49, 0x46, 0x46])], { type: 'audio/wav' }), { status: 200, headers: { 'content-type': 'audio/wav' } }),
-    });
-    const user = userEvent.setup();
-    renderAt('/app/reviews/2026-11');
-    const short = await screen.findByRole('region', { name: 'The month in short' });
-    await user.click(within(short).getByRole('button', { name: 'Listen' }));
-    expect(await within(short).findByRole('button', { name: 'Stop' })).toBeInTheDocument();
-    expect(sent(calls, 'POST', '/speech/speak')[0].body).toEqual({ text: NARRATION_EN.slice(0, 1500), language: 'en', consent_to_process_voice: true });
-  });
-
   it('speaks Hindi: asks for the Hindi review and shows its narration and disclosure', async () => {
     const calls = fakeApi(COACH);
     localStorage.setItem('saathi.locale', 'hi');

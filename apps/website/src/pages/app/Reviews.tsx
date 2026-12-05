@@ -11,7 +11,6 @@ import { api } from '../../api/endpoints';
 import type { LocalisedLabel, MoneyFact, MonthlyReview } from '../../api/types';
 import { FactList, humanize, useSourceName } from '../../components/domain';
 import { useToast } from '../../components/feedback';
-import { ListenButton } from '../../components/ListenButton';
 import { planFactFormat, useOwnWords } from '../../components/moneyLook';
 import { CoachDisclosure, NeedsList, planHref, signed, uniqueFacts, useMonthsChange } from '../../components/planLook';
 import { EmptyState, ErrorState, PageHeader, SkeletonCards, errorMessage, useTitle } from '../../components/ui';
@@ -139,7 +138,7 @@ function ReviewBody({ review, title }: { review: MonthlyReview; title: string })
         actions={<PrintButton month={review.month} />}
       />
       <div className="grid gap-5">
-        <Panel aria-label={t('webCoachMonthlyInShort')} title={t('webCoachMonthlyInShort')} action={<ListenButton text={narration} />}>
+        <Panel aria-label={t('webCoachMonthlyInShort')} title={t('webCoachMonthlyInShort')}>
           <p className="mt-2 text-app-body leading-[1.6]">{narration}</p>
           <CoachDisclosure disclosure={review.disclosure} className="mt-3" />
         </Panel>

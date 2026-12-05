@@ -331,16 +331,6 @@ export function Tabs({ tabs }: { tabs: Array<{ to: string; label: string; end?: 
   );
 }
 
-export function Stat({ label, value, tone, children }: { label: string; value: ReactNode; tone?: Tone; children?: ReactNode }) {
-  return (
-    <div className={cn('rounded-xl p-4', tone ? TONES[tone] : 'bg-card')}>
-      <div className="text-sm font-medium opacity-80">{label}</div>
-      <div className="tabular mt-1 text-xl font-bold sm:text-2xl">{value}</div>
-      {children}
-    </div>
-  );
-}
-
 /** Sets the page title as "<title> · FinSaathi", or exactly `title` with { exact: true }. */
 export function useTitle(title: string, options: { exact?: boolean } = {}): void {
   const exact = options.exact ?? false;

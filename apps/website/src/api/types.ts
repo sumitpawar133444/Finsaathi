@@ -24,6 +24,44 @@ export interface AuthResult {
   needs_profile: boolean;
 }
 
+// --- the public demo (a synthetic family, no sign-up) -----------------------------------------------------------
+
+export interface DemoAvailability {
+  enabled: boolean;
+}
+
+/** The Account Aggregator sandbox's own test login for one demo person. */
+export interface DemoAaSandbox {
+  provider: string;
+  mobile: string;
+  fip: string;
+  fip_id: string;
+  otp: string;
+}
+
+export interface DemoPerson {
+  key: string;
+  name: string;
+  role: string;
+  is_you: boolean;
+  aa_sandbox: DemoAaSandbox | null;
+}
+
+export interface DemoView {
+  workspace: string;
+  expires_at: string;
+  aa_mode: 'sandbox' | 'synthetic';
+  aa_label: string;
+  /** The `key` of the person this session acts as. */
+  you: string;
+  people: DemoPerson[];
+}
+
+/** POST /demo/start and /demo/switch: a sign-in like POST /auth/otp/verify, plus the demo. */
+export interface DemoSession extends AuthResult {
+  demo: DemoView;
+}
+
 // --- signals ---------------------------------------------------------------------------------------------------
 
 export interface ReadinessComponent {
@@ -243,6 +281,8 @@ export interface TimelineEntry {
 
 export interface CaseView {
   id: string;
+  /** What the family reads out to the hospital desk or insurer helpline (hospital-bill cases only). */
+  reference?: string;
   playbook: string;
   status: string;
   summary: string | null;
@@ -252,13 +292,6 @@ export interface CaseView {
   facts: CaseFact[];
   options: CaseOption[];
   timeline: TimelineEntry[];
-}
-
-export interface Transcript {
-  text: string;
-  language: string;
-  /** What the speech service detected (BCP-47, e.g. hi-IN), when it says. */
-  language_code?: string | null;
 }
 
 export interface CaseDocument {
@@ -381,6 +414,133 @@ export interface ScamSosResult {
   helpline: { number: string; name: string; portal: string; file_within_hours: number };
   report_summary: string;
   dispute: { text: string } | null;
+}
+
+// --- strict approvals (G4): the Key Fact Statement, a spoken confirmation, then a passkey ---------------------
+
+export type ApprovalKind = 'money_sos' | 'scam_sos' | 'money_owed' | 'appeal';
+
+export type ApprovalStatus =
+  | 'awaiting_kfs'
+  | 'awaiting_spoken'
+  | 'awaiting_signature'
+  | 'approved'
+  | 'executed'
+  | 'cancelled'
+  | 'expired';
+
+/** A loan's Key Fact Statement exactly as the server worked it out; money values are decimal strings. */
+export interface KeyFactStatement {
+  product: string;
+  principal: string;
+  annual_rate_pct: string;
+  months: number | string;
+  emi: string;
+  total_interest: string;
+  processing_fee: string;
+  extra_cost: string;
+  disburse_to: string;
+  offer_id: string;
+  offer_evidence: Evidence | null;
+}
+
+export interface ApprovalIntent {
+  id: string;
+  tool: string;
+  action: string;
+  amount: string | null;
+  counterparty: string | null;
+  account_or_policy_ref: string | null;
+  intent_hash: string;
+}
+
+export interface ApprovalView {
+  id: string;
+  case_id: string;
+  kind: ApprovalKind;
+  status: ApprovalStatus;
+  /** What the user confirms, in words, ending with what to say. */
+  read_back: string;
+  amounts: string[];
+  needs_kfs: boolean;
+  kfs: KeyFactStatement | null;
+  kfs_acknowledged: boolean;
+  required_approver_user_id: string;
+  actor_user_id: string;
+  spoken_attempts: number;
+  max_spoken_attempts: number;
+  bundle_hash: string;
+  expires_at: string;
+  intents: ApprovalIntent[];
+}
+
+/** A journey's answer: carried out when `approval` is null, otherwise nothing has happened until it is approved. */
+export type AwaitingApproval<T> = T & { approval: ApprovalView | null };
+
+export type SpokenReason = 'ok' | 'no_approval_phrase' | 'negated' | 'amount_missing' | 'amount_extra';
+
+/** The server's check of what was said, from POST /approvals/{id}/spoken or the voice gateway's `approval` message. */
+export interface SpokenCheck {
+  matched: boolean;
+  reason: SpokenReason;
+  heard: string[];
+  missing: string[];
+  extra: string[];
+}
+
+export interface SpokenResult extends SpokenCheck {
+  approval: ApprovalView;
+}
+
+export interface ApprovalDevice {
+  id: string;
+  platform: 'android' | 'ios' | 'web';
+  label: string;
+  status: 'active' | 'revoked';
+  created_at: string;
+  last_used_at: string | null;
+  attestation: Record<string, unknown> | null;
+}
+
+export interface DeviceChallenge {
+  challenge: string;
+  webauthn: PublicKeyCredentialCreationOptionsJSON;
+  expires_at: string;
+}
+
+/** navigator.credentials.create() as JSON, base64url fields. */
+export interface PasskeyRegistration {
+  id: string;
+  rawId: string;
+  type: 'public-key';
+  response: { clientDataJSON: string; attestationObject: string; transports?: string[] };
+  clientExtensionResults: AuthenticationExtensionsClientOutputsJSON;
+  authenticatorAttachment?: string;
+}
+
+/** navigator.credentials.get() as JSON, base64url fields. */
+export interface PasskeyAssertion {
+  id: string;
+  rawId: string;
+  type: 'public-key';
+  response: { clientDataJSON: string; authenticatorData: string; signature: string; userHandle?: string };
+  clientExtensionResults: AuthenticationExtensionsClientOutputsJSON;
+}
+
+export interface SignChallenge {
+  challenge: string;
+  bundle_hash: string;
+  payload: string;
+  /** Null for phone keys, which sign `payload` themselves. */
+  webauthn: PublicKeyCredentialRequestOptionsJSON | null;
+  expires_at: string;
+}
+
+/** `result` is exactly what the journey endpoint answers when it runs directly. */
+export interface Signed<T> {
+  status: 'executed';
+  approval: ApprovalView;
+  result: T;
 }
 
 // --- cashless navigator ----------------------------------------------------------------------------------------
