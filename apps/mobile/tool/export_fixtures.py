@@ -14,6 +14,9 @@ existing ones, name them:
     .venv/Scripts/python apps/mobile/tool/export_fixtures.py --only alerts_coach,reviews,review_month
 
 (--only writes just those files; the whole scenario still runs, so each capture sees the same state.)
+
+The strict-approval captures (G4) share user, case and policy ids with the journeys they approve, so refresh them
+together: --only followed by the comma-joined APPROVALS_G4 below.
 """
 
 from __future__ import annotations
@@ -47,11 +50,20 @@ from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
+from core.approvals.softdevice import SoftDevice, confirmation  # noqa: E402
 from saathi_api.main import create_app  # noqa: E402
 
 SOS_TEXT = "Baba ko hospital le gaye, surgery hai. Deposit maang rahe hain."
 # The FinSaathi Coach C8-C10 captures (Priya's nudges, her monthly review, the disclosure on an investment answer).
 COACH_C8_C10 = ("alerts_coach", "reviews", "review_month", "assistant_investment_disclosure")
+# The journeys behind an approval, the captures that hold the same user ids, and the approval steps themselves.
+APPROVALS_G4 = (
+    *("me", "auth_verify", "family_rahul", "family_baba", "vault_rahul", "vault_baba", "policies", "hospitals"),
+    *("case_planned", "preauth", "case_approved", "money_owed", "appeal", "appeals", "fraud_suspicious", "fraud_sos"),
+    *("approval_device_challenge", "approval_devices", "case_approve_pending", "approval_kfs"),
+    *("approval_spoken_mismatch", "approval_spoken", "approval_challenge", "approval_executed"),
+    *("money_owed_raise_pending", "money_owed_raised", "appeal_send_pending", "appeal_sent", "fraud_sos_pending"),
+)
 
 
 def _only(argv: list[str]) -> frozenset[str] | None:
@@ -181,10 +193,6 @@ def main() -> None:
         save("assistant_net_worth", chat("What is my net worth?"))
         save("assistant_credit", chat("What is my credit score?"))
         save("assistant_what_if", chat("What if my salary is late by 10 days?"))
-        save(
-            "assistant_insights_no_consent",
-            ok(client.post("/assistant/messages", headers=baba, json={"text": "How much did I spend last month?"})),
-        )
 
         # FinSaathi Coach (C6, C7): Rahul's profile with a November snapshot and his own rent figure from December
         # (so the history has a change), his seeded budget plan, the two what-ifs from the brief, a saved combined
@@ -219,18 +227,53 @@ def main() -> None:
         case = ok(client.post("/cases", headers=rahul, json={"text": SOS_TEXT, "acting_for_user_id": users["baba"]}))
         save("case_planned", case)
         save("preauth", ok(client.get(f"/cases/{case['id']}/preauth", headers=rahul)))
-        approved = ok(
+
+        # Strict approvals (G4): every write waits for an approval. Rahul's phone registers a key (the software key
+        # stands in for the Android Keystore), then each journey's approval runs KFS, the spoken confirmation, a
+        # challenge and the signature. The executed `result` is what the journey endpoint used to return.
+        save(
+            "approval_device_challenge",
+            ok(client.post("/approvals/devices/challenge", headers=rahul, json={"platform": "android"})),
+        )
+        phones = {users["rahul"]: SoftDevice(client, rahul), users["baba"]: SoftDevice(client, baba)}
+        save("approval_devices", ok(client.get("/approvals/devices", headers=rahul)))
+
+        def approve(approval: dict[str, Any]) -> Any:
+            return phones[approval["required_approver_user_id"]].approve(approval)
+
+        pending = ok(
             client.post(
-                f"/cases/{case['id']}/approve",
-                headers=rahul,
-                json={"option_id": case["plan"]["recommended_option_id"], "method": "biometric"},
+                f"/cases/{case['id']}/approve", headers=rahul, json={"option_id": case["plan"]["recommended_option_id"]}
             )
         )
-        save("case_approved", approved)
+        save("case_approve_pending", pending)
+        approval = pending["approval"]
+        phone = phones[approval["required_approver_user_id"]]
+        approver = {"X-Saathi-User": approval["required_approver_user_id"]}
+        if approval["needs_kfs"]:
+            save("approval_kfs", ok(client.post(f"/approvals/{approval['id']}/kfs", headers=approver, json={})))
+        spoken_url = f"/approvals/{approval['id']}/spoken"
+        save(
+            "approval_spoken_mismatch",
+            ok(client.post(spoken_url, headers=approver, json={"transcript": "haan, approve"})),
+        )
+        save(
+            "approval_spoken",
+            ok(client.post(spoken_url, headers=approver, json={"transcript": confirmation(approval)})),
+        )
+        started = phone.challenge(approval["id"])
+        save("approval_challenge", started)
+        signed = phone.signature(approval["id"], started)
+        save("approval_executed", signed)
+        save("case_approved", signed["result"])
 
         travel("2026-12-15T10:00")
         ok(client.post("/dev/signals/run"))
-        save("money_owed", ok(client.get("/money-owed", headers=rahul)))
+        owed = ok(client.get("/money-owed", headers=rahul))
+        save("money_owed", owed)
+        raising = ok(client.post(f"/money-owed/{owed[0]['id']}/raise", headers=rahul, json={}))
+        save("money_owed_raise_pending", raising)
+        save("money_owed_raised", approve(raising["approval"])["result"])
 
         travel("2026-12-23T10:00")
         letter = (REPO / "data" / "samples" / "settlement_letter_baba.txt").read_text(encoding="utf-8")
@@ -239,10 +282,15 @@ def main() -> None:
         )
         save("appeal", appeal)
         save("appeals", ok(client.get("/appeals", headers=rahul)))
+        sending = ok(client.post(f"/appeals/{appeal['id']}/approve-send", headers=rahul, json={}))
+        save("appeal_send_pending", sending)
+        save("appeal_sent", approve(sending["approval"])["result"])
 
         travel("2026-12-26T01:30")
         save("fraud_suspicious", ok(client.get("/fraud/suspicious", headers=rahul)))
-        save("fraud_sos", ok(client.post("/fraud/sos", headers=rahul, json={"method": "biometric"})))
+        scam = ok(client.post("/fraud/sos", headers=rahul, json={}))
+        save("fraud_sos_pending", scam)
+        save("fraud_sos", approve(scam["approval"])["result"])
 
         # FinSaathi Coach (C0, C1, C4), last so the upload changes no earlier capture: the investment-advice reply,
         # an SBI statement upload, its transactions, a "fix similar" preview, the learned rule and the category chips.
@@ -262,7 +310,9 @@ def main() -> None:
             "transactions_page",
             ok(client.get("/transactions", headers=rahul, params={"import_id": uploaded["id"], "page_size": 10})),
         )
-        freshmenu = ok(client.get("/transactions", headers=rahul, params={"q": "freshmenu", "import_id": uploaded["id"]}))
+        freshmenu = ok(
+            client.get("/transactions", headers=rahul, params={"q": "freshmenu", "import_id": uploaded["id"]})
+        )
         fix = freshmenu["items"][0]["id"]
         save(
             "transactions_similar",
@@ -311,7 +361,9 @@ def main() -> None:
         batch = [{key: m[key] for key in ("sender", "body", "received_at")} for m in mid]
         ok(client.post("/imports/sms", headers=priya, json={"messages": batch, "agree": True}))
         ok(client.post("/dev/signals/run"))
-        coach_alerts = [a for a in ok(client.get("/alerts", headers=priya)) if a["type"] in ("budget_drift", "goal_slip")]
+        coach_alerts = [
+            a for a in ok(client.get("/alerts", headers=priya)) if a["type"] in ("budget_drift", "goal_slip")
+        ]
         travel("2026-12-01T09:00")
         november = (priya_dir / "hdfc_november.pdf").read_bytes()
         ok(

@@ -10,7 +10,7 @@ const scamRefs = ['SYNUPI2026122600101', 'SYNUPI2026122600102', 'SYNUPI202612260
 
 void main() {
   group('Scam SOS', () {
-    testWidgets('shows what looks wrong, then blocks and reports after biometrics', (tester) async {
+    testWidgets('shows what looks wrong, then blocks and reports after the spoken and signed approval', (tester) async {
       useSmallPhone(tester);
       final harness = Harness();
       await harness.pump(tester, session: signedInAs('me'));
@@ -25,11 +25,21 @@ void main() {
       await scrollTo(tester, find.text('Block and report'));
       await tester.tap(find.text('Block and report'));
       await tester.pumpAndSettle();
-      expect(harness.biometrics.asked, 1);
       final call = harness.api.calls['raiseScamSos']! as Map;
-      expect(call['method'], 'biometric');
       expect((call['txn_refs'] as List).toSet(), scamRefs.toSet());
+      expect(find.textContaining('block UPI and cards on account XXXXXXXX4521'), findsOneWidget);
+      expect(find.text('Say “haan, approve”.'), findsOneWidget);
+      expect(find.byType(ScamSosResultPage), findsNothing, reason: 'nothing is blocked before the approval');
+
+      harness.voice.last
+        ..accept()
+        ..json(harness.api.voiceApproval(matched: true));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Approve with fingerprint or face'));
+      await tester.pumpAndSettle();
+      expect(harness.api.signatures, hasLength(1));
       expect(find.byType(ScamSosResultPage), findsOneWidget);
+      expect(find.text('Only what is marked blocked is blocked. Do the steps for the rest now.'), findsOneWidget);
     });
 
     testWidgets('the result says blocked only where the bank confirmed, and gives steps for the rest', (tester) async {

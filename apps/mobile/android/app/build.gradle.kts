@@ -80,4 +80,6 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
     // SMS User Consent API: reads the sign-in code from one SMS after the user allows it (lib/core/sms_code.dart).
     implementation("com.google.android.gms:play-services-auth-api-phone:18.1.0")
+    // BiometricPrompt with BIOMETRIC_STRONG around a Keystore signature (approval keys, ApprovalKeys.kt).
+    implementation("androidx.biometric:biometric:1.1.0")
 }

@@ -36,7 +36,10 @@ class Harness {
 
   final FakeSaathiApi api;
   final FakeBiometrics biometrics;
-  final recorder = FakeRecorder();
+  final mic = FakeMic();
+  final pcm = FakePcmPlayer();
+  final voice = FakeVoiceServer();
+  final voiceAuth = FakeVoiceAuth();
   final playback = FakePlayback();
   final stream = FakeCaseStream();
   final vault = MemoryEncryptedStore();
@@ -44,6 +47,7 @@ class Harness {
   final location = FakeLocation();
   final sms = FakeSmsCodes();
   final statements = FakeStatementPicker();
+  final keys = FakeApprovalKeys();
 
   /// The Account Aggregator page: the URL the app opened, and whether the user approves there.
   String? aaOpened;
@@ -67,11 +71,13 @@ class Harness {
     bool biometricLock = false,
     bool languageChosen = true,
     bool voiceConsent = true,
+    bool liveVoiceConsent = true,
   }) async {
     SharedPreferences.setMockInitialValues({
       if (languageChosen) 'settings.locale': locale,
       'settings.biometric_lock': biometricLock,
       'settings.voice_consent': voiceConsent,
+      'settings.live_voice_consent': liveVoiceConsent,
     });
     final prefs = await SharedPreferences.getInstance();
     addTearDown(stream.close);
@@ -84,12 +90,16 @@ class Harness {
           apiProvider.overrideWithValue(api),
           secureStoreProvider.overrideWithValue(secure),
           biometricsProvider.overrideWithValue(biometrics),
+          approvalKeysProvider.overrideWithValue(keys),
           smsCodeReaderProvider.overrideWithValue(sms),
           aaApprovalProvider.overrideWithValue((_, url) async {
             aaOpened = url;
             return aaApproves;
           }),
-          voiceRecorderProvider.overrideWithValue(recorder),
+          micStreamProvider.overrideWithValue(mic),
+          pcmPlayerProvider.overrideWithValue(pcm),
+          voiceConnectorProvider.overrideWithValue(voice.connect),
+          voiceAuthProvider.overrideWithValue(voiceAuth),
           audioPlaybackProvider.overrideWithValue(playback),
           photoSourceProvider.overrideWithValue(FakePhotos()),
           statementPickerProvider.overrideWithValue(statements),

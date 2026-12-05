@@ -134,6 +134,118 @@ class AuthResult {
   final bool needsProfile;
 }
 
+// --- try the demo ---------------------------------------------------------------------------------------------
+
+/// The Account Aggregator sandbox's test login for one demo person: what to pick and type on the AA's page.
+class DemoSandboxAccount {
+  const DemoSandboxAccount({
+    required this.provider,
+    required this.mobile,
+    required this.fip,
+    required this.fipId,
+    required this.otp,
+  });
+
+  factory DemoSandboxAccount.fromJson(Json json) => DemoSandboxAccount(
+    provider: _string(json['provider']) ?? '',
+    mobile: _string(json['mobile']) ?? '',
+    fip: _string(json['fip']) ?? '',
+    fipId: _string(json['fip_id']) ?? '',
+    otp: _string(json['otp']) ?? '',
+  );
+
+  final String provider;
+  final String mobile;
+  final String fip;
+  final String fipId;
+  final String otp;
+}
+
+/// One synthetic person of the demo family.
+class DemoPerson {
+  const DemoPerson({required this.key, required this.name, required this.role, this.isYou = false, this.aaSandbox});
+
+  factory DemoPerson.fromJson(Json json) => DemoPerson(
+    key: json['key'] as String,
+    name: _string(json['name']) ?? '',
+    role: _string(json['role']) ?? '',
+    isYou: json['is_you'] as bool? ?? false,
+    aaSandbox: json['aa_sandbox'] is Map ? DemoSandboxAccount.fromJson(_map(json['aa_sandbox'])) : null,
+  );
+
+  /// "rahul", "baba": what POST /demo/switch takes.
+  final String key;
+  final String name;
+  final String role;
+  final bool isYou;
+  final DemoSandboxAccount? aaSandbox;
+
+  String get firstName => name.trim().split(RegExp(r'\s+')).first;
+}
+
+/// GET /demo: the demo family the signed-in person belongs to, and how bank linking works in it.
+class DemoView {
+  const DemoView({
+    required this.workspace,
+    required this.aaMode,
+    required this.aaLabel,
+    required this.you,
+    required this.people,
+    this.expiresAt,
+  });
+
+  factory DemoView.fromJson(Json json) => DemoView(
+    workspace: _string(json['workspace']) ?? '',
+    expiresAt: _time(json['expires_at']),
+    aaMode: _string(json['aa_mode']) ?? 'synthetic',
+    aaLabel: _string(json['aa_label']) ?? '',
+    you: _string(json['you']) ?? '',
+    people: _maps(json['people']).map(DemoPerson.fromJson).toList(),
+  );
+
+  final String workspace;
+  final DateTime? expiresAt;
+
+  /// "sandbox" (linking opens the AA's sandbox) or "synthetic" (bank data is made up).
+  final String aaMode;
+  final String aaLabel;
+
+  /// The key of the person signed in.
+  final String you;
+  final List<DemoPerson> people;
+
+  bool get sandbox => aaMode == 'sandbox';
+
+  DemoPerson? get me {
+    for (final person in people) {
+      if (person.isYou) return person;
+    }
+    for (final person in people) {
+      if (person.key == you) return person;
+    }
+    return null;
+  }
+
+  /// Everyone the user can act as instead.
+  List<DemoPerson> get others => [
+    for (final person in people)
+      if (person.key != me?.key) person,
+  ];
+}
+
+/// POST /demo/start and /demo/switch: a sign-in like POST /auth/otp/verify, plus the demo family.
+class DemoSession {
+  const DemoSession({required this.auth, this.demo});
+
+  factory DemoSession.fromJson(Json json) => DemoSession(
+    auth: AuthResult.fromJson(json),
+    demo: json['demo'] is Map ? DemoView.fromJson(_map(json['demo'])) : null,
+  );
+
+  final AuthResult auth;
+  final DemoView? demo;
+}
+
 // --- readiness ------------------------------------------------------------------------------------------------
 
 class ReadinessComponent {
@@ -647,8 +759,10 @@ class CaseView {
     required this.timeline,
     required this.raw,
     this.summary,
+    this.reference,
     this.actingForLabel,
     this.actingForUserId,
+    this.approval,
   });
 
   factory CaseView.fromJson(Json json) {
@@ -658,6 +772,7 @@ class CaseView {
       playbook: json['playbook'] as String,
       status: json['status'] as String,
       summary: json['summary'] as String?,
+      reference: json['reference'] as String?,
       raisedByName: _map(json['raised_by'])['name'] as String?,
       actingForLabel: actingFor?['label'] as String?,
       actingForUserId: actingFor?['user_id'] as String?,
@@ -665,6 +780,7 @@ class CaseView {
       facts: _maps(json['facts']).map(CaseFact.fromJson).toList(),
       options: _maps(json['options']).map(CaseOption.fromJson).toList(),
       timeline: _maps(json['timeline']).map(TimelineEntry.fromJson).toList(),
+      approval: ApprovalView.maybe(json['approval']),
       raw: json,
     );
   }
@@ -673,6 +789,9 @@ class CaseView {
   final String playbook;
   final String status;
   final String? summary;
+
+  /// What the family reads out to the hospital desk or insurer helpline (hospital-bill cases only).
+  final String? reference;
   final String? raisedByName;
   final String? actingForLabel;
   final String? actingForUserId;
@@ -680,6 +799,9 @@ class CaseView {
   final List<CaseFact> facts;
   final List<CaseOption> options;
   final List<TimelineEntry> timeline;
+
+  /// Set when approving an option: nothing has been carried out until this approval is completed.
+  final ApprovalView? approval;
 
   /// The JSON as received, kept for the encrypted offline copy.
   final Json raw;
@@ -777,6 +899,7 @@ class Appeal {
     this.draftRendered,
     this.grievanceRef,
     this.nextActionAt,
+    this.approval,
   });
 
   factory Appeal.fromJson(Json json) => Appeal(
@@ -794,6 +917,7 @@ class Appeal {
     grievanceRef: json['grievance_ref'] as String?,
     nextActionAt: _time(json['next_action_at']),
     facts: _maps(json['facts']).map(CaseFact.fromJson).toList(),
+    approval: ApprovalView.maybe(json['approval']),
   );
 
   final String id;
@@ -810,6 +934,9 @@ class Appeal {
   final String? grievanceRef;
   final DateTime? nextActionAt;
   final List<CaseFact> facts;
+
+  /// Set when sending to the insurer: nothing is filed until this approval is completed.
+  final ApprovalView? approval;
 
   bool get isDraft => status == 'draft' || status == 'escalation_due';
 
@@ -849,6 +976,7 @@ class MoneyOwed {
     this.payee,
     this.rule,
     this.resolvedOn,
+    this.approval,
   });
 
   factory MoneyOwed.fromJson(Json json) => MoneyOwed(
@@ -865,6 +993,7 @@ class MoneyOwed {
     overdue: json['overdue'] as bool? ?? false,
     rule: json['rule'] is Map ? TatRule.fromJson(_map(json['rule'])) : null,
     evidence: Evidence.fromJson(_map(json['evidence'])),
+    approval: ApprovalView.maybe(json['approval']),
   );
 
   final String id;
@@ -882,6 +1011,9 @@ class MoneyOwed {
   final bool overdue;
   final TatRule? rule;
   final Evidence evidence;
+
+  /// Set when raising the dispute: it is raised only once this approval is completed.
+  final ApprovalView? approval;
 
   bool get canRaise => overdue && status == 'open';
 }
@@ -1026,6 +1158,7 @@ class ScamSosResult {
     required this.helpline,
     required this.reportSummary,
     this.disputeText,
+    this.approval,
   });
 
   factory ScamSosResult.fromJson(Json json) => ScamSosResult(
@@ -1036,6 +1169,7 @@ class ScamSosResult {
     helpline: Helpline.fromJson(_map(json['helpline'])),
     reportSummary: json['report_summary'] as String? ?? '',
     disputeText: json['dispute'] is Map ? _map(json['dispute'])['text'] as String? : null,
+    approval: ApprovalView.maybe(json['approval']),
   );
 
   final CaseView caseView;
@@ -1045,6 +1179,276 @@ class ScamSosResult {
   final Helpline helpline;
   final String reportSummary;
   final String? disputeText;
+
+  /// Set when there is something to block: the banks are asked only once this approval is completed.
+  final ApprovalView? approval;
+}
+
+// --- strict approvals (G4) -------------------------------------------------------------------------------------
+
+/// The loan's Key Fact Statement, every figure as the server worked it out.
+class KeyFactStatement {
+  const KeyFactStatement({
+    required this.product,
+    required this.principal,
+    required this.annualRatePct,
+    required this.months,
+    required this.emi,
+    required this.totalInterest,
+    required this.processingFee,
+    required this.extraCost,
+    required this.disburseTo,
+    required this.offerId,
+    this.offerEvidence,
+  });
+
+  factory KeyFactStatement.fromJson(Json json) => KeyFactStatement(
+    product: _string(json['product']) ?? '',
+    principal: _string(json['principal']) ?? '0',
+    annualRatePct: _string(json['annual_rate_pct']) ?? '',
+    months: _int(json['months']) ?? 0,
+    emi: _string(json['emi']) ?? '0',
+    totalInterest: _string(json['total_interest']) ?? '0',
+    processingFee: _string(json['processing_fee']) ?? '0',
+    extraCost: _string(json['extra_cost']) ?? '0',
+    disburseTo: _string(json['disburse_to']) ?? '',
+    offerId: _string(json['offer_id']) ?? '',
+    offerEvidence: json['offer_evidence'] is Map ? Evidence.fromJson(_map(json['offer_evidence'])) : null,
+  );
+
+  final String product;
+  final String principal;
+  final String annualRatePct;
+  final int months;
+  final String emi;
+  final String totalInterest;
+  final String processingFee;
+  final String extraCost;
+  final String disburseTo;
+  final String offerId;
+  final Evidence? offerEvidence;
+}
+
+/// One action the approval covers, as hashed by the server.
+class ApprovalIntent {
+  const ApprovalIntent({
+    required this.id,
+    required this.tool,
+    required this.action,
+    required this.intentHash,
+    this.amount,
+    this.counterparty,
+    this.accountOrPolicyRef,
+  });
+
+  factory ApprovalIntent.fromJson(Json json) => ApprovalIntent(
+    id: json['id'] as String,
+    tool: json['tool'] as String? ?? '',
+    action: json['action'] as String? ?? '',
+    amount: _string(json['amount']),
+    counterparty: json['counterparty'] as String?,
+    accountOrPolicyRef: json['account_or_policy_ref'] as String?,
+    intentHash: json['intent_hash'] as String? ?? '',
+  );
+
+  final String id;
+  final String tool;
+  final String action;
+  final String? amount;
+  final String? counterparty;
+  final String? accountOrPolicyRef;
+  final String intentHash;
+}
+
+/// A write a journey prepared and that waits for the user (plan §5): the Key Fact Statement for loans, the spoken
+/// "haan, approve" with the amounts (checked by the server), then a signature by this phone's hardware key.
+class ApprovalView {
+  const ApprovalView({
+    required this.id,
+    required this.kind,
+    required this.status,
+    required this.readBack,
+    required this.amounts,
+    required this.needsKfs,
+    required this.kfsAcknowledged,
+    required this.requiredApproverUserId,
+    required this.actorUserId,
+    required this.spokenAttempts,
+    required this.maxSpokenAttempts,
+    required this.bundleHash,
+    required this.intents,
+    this.caseId,
+    this.kfs,
+    this.expiresAt,
+  });
+
+  factory ApprovalView.fromJson(Json json) => ApprovalView(
+    id: json['id'] as String,
+    caseId: json['case_id'] as String?,
+    kind: json['kind'] as String? ?? '',
+    status: json['status'] as String,
+    readBack: json['read_back'] as String? ?? '',
+    amounts: _strings(json['amounts']),
+    needsKfs: json['needs_kfs'] as bool? ?? false,
+    kfs: json['kfs'] is Map ? KeyFactStatement.fromJson(_map(json['kfs'])) : null,
+    kfsAcknowledged: json['kfs_acknowledged'] as bool? ?? false,
+    requiredApproverUserId: json['required_approver_user_id'] as String? ?? '',
+    actorUserId: json['actor_user_id'] as String? ?? '',
+    spokenAttempts: _int(json['spoken_attempts']) ?? 0,
+    maxSpokenAttempts: _int(json['max_spoken_attempts']) ?? 0,
+    bundleHash: json['bundle_hash'] as String? ?? '',
+    expiresAt: _time(json['expires_at']),
+    intents: _maps(json['intents']).map(ApprovalIntent.fromJson).toList(),
+  );
+
+  static ApprovalView? maybe(Object? value) => value is Map ? ApprovalView.fromJson(_map(value)) : null;
+
+  final String id;
+  final String? caseId;
+  final String kind;
+
+  /// awaiting_kfs, awaiting_spoken, awaiting_signature, approved, executed, cancelled or expired.
+  final String status;
+  final String readBack;
+
+  /// The amounts to say, as decimal strings.
+  final List<String> amounts;
+  final bool needsKfs;
+  final KeyFactStatement? kfs;
+  final bool kfsAcknowledged;
+  final String requiredApproverUserId;
+  final String actorUserId;
+  final int spokenAttempts;
+  final int maxSpokenAttempts;
+  final String bundleHash;
+  final DateTime? expiresAt;
+  final List<ApprovalIntent> intents;
+
+  int get attemptsLeft => (maxSpokenAttempts - spokenAttempts).clamp(0, maxSpokenAttempts);
+
+  bool get finished => const {'executed', 'cancelled', 'expired'}.contains(status);
+
+  ApprovalView withStatus(String next) => ApprovalView(
+    id: id,
+    caseId: caseId,
+    kind: kind,
+    status: next,
+    readBack: readBack,
+    amounts: amounts,
+    needsKfs: needsKfs,
+    kfs: kfs,
+    kfsAcknowledged: kfsAcknowledged,
+    requiredApproverUserId: requiredApproverUserId,
+    actorUserId: actorUserId,
+    spokenAttempts: spokenAttempts,
+    maxSpokenAttempts: maxSpokenAttempts,
+    bundleHash: bundleHash,
+    expiresAt: expiresAt,
+    intents: intents,
+  );
+}
+
+/// The server's check of a spoken confirmation. A mismatch is not an error: show what was heard and ask again.
+class SpokenCheck {
+  const SpokenCheck({
+    required this.matched,
+    required this.heard,
+    required this.missing,
+    required this.extra,
+    this.reason,
+    this.approval,
+  });
+
+  factory SpokenCheck.fromJson(Json json) => SpokenCheck(
+    matched: json['matched'] as bool? ?? false,
+    reason: json['reason'] as String?,
+    heard: _strings(json['heard']),
+    missing: _strings(json['missing']),
+    extra: _strings(json['extra']),
+    approval: ApprovalView.maybe(json['approval']),
+  );
+
+  final bool matched;
+
+  /// Why it did not match, e.g. "amount_missing" or "no_approval_phrase".
+  final String? reason;
+  final List<String> heard;
+  final List<String> missing;
+  final List<String> extra;
+
+  /// The approval after the check (POST /spoken only; the voice gateway's message carries just the status).
+  final ApprovalView? approval;
+}
+
+/// What this phone's key must sign for one approval: [payload] is standard base64 of the exact bytes.
+class SigningChallenge {
+  const SigningChallenge({required this.challenge, required this.payload, this.bundleHash, this.expiresAt});
+
+  factory SigningChallenge.fromJson(Json json) => SigningChallenge(
+    challenge: json['challenge'] as String,
+    payload: json['payload'] as String,
+    bundleHash: json['bundle_hash'] as String?,
+    expiresAt: _time(json['expires_at']),
+  );
+
+  /// base64url, sent back with the signature (and, at registration, the Android attestation challenge).
+  final String challenge;
+  final String payload;
+  final String? bundleHash;
+  final DateTime? expiresAt;
+}
+
+/// A phone (or passkey) registered to sign this user's approvals.
+class ApprovalDevice {
+  const ApprovalDevice({
+    required this.id,
+    required this.platform,
+    required this.label,
+    required this.status,
+    this.createdAt,
+    this.lastUsedAt,
+    this.attestation = const {},
+  });
+
+  factory ApprovalDevice.fromJson(Json json) => ApprovalDevice(
+    id: json['id'] as String,
+    platform: json['platform'] as String,
+    label: json['label'] as String? ?? '',
+    status: json['status'] as String,
+    createdAt: _time(json['created_at']),
+    lastUsedAt: _time(json['last_used_at']),
+    attestation: _map(json['attestation']),
+  );
+
+  final String id;
+
+  /// android, ios or web.
+  final String platform;
+  final String label;
+
+  /// active or revoked.
+  final String status;
+  final DateTime? createdAt;
+  final DateTime? lastUsedAt;
+  final Json attestation;
+
+  bool get active => status == 'active';
+}
+
+/// The answer to a verified signature: the actions ran once, and [result] is the body the journey endpoint used to
+/// return when it carried them out directly.
+class ApprovalOutcome {
+  const ApprovalOutcome({required this.status, required this.approval, required this.result});
+
+  factory ApprovalOutcome.fromJson(Json json) => ApprovalOutcome(
+    status: json['status'] as String,
+    approval: ApprovalView.fromJson(_map(json['approval'])),
+    result: json['result'] is Map ? _map(json['result']) : null,
+  );
+
+  final String status;
+  final ApprovalView approval;
+  final Json? result;
 }
 
 // --- cashless navigator ---------------------------------------------------------------------------------------

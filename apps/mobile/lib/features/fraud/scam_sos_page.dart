@@ -9,7 +9,7 @@ import '../../core/format.dart';
 import '../../core/secure_screen.dart';
 import '../../state/providers.dart';
 import '../../theme/tokens.dart';
-import '../../widgets/approval.dart';
+import '../../widgets/approval_sheet.dart';
 import '../../widgets/common.dart';
 
 /// Scam SOS (spec §6.6): what looks wrong, then one tap to block and report.
@@ -25,13 +25,27 @@ class _ScamSosPageState extends ConsumerState<ScamSosPage> {
   bool _busy = false;
 
   Future<void> _raise(FraudScanResult scan) async {
-    final method = await confirmApproval(context, ref);
-    if (method == null || !mounted) return;
     setState(() => _busy = true);
     try {
       final refs = (_selected ?? scan.payments.map((p) => p.txnRef).toSet()).toList();
-      final result = await ref.read(apiProvider).raiseScamSos(method: method, txnRefs: refs);
-      if (mounted) context.pushReplacement('/scam-sos/${result.caseView.id}', extra: result);
+      String? caseId;
+      final raised = await approveJourney(
+        context,
+        prepare: () async {
+          final answer = await ref.read(apiProvider).raiseScamSos(txnRefs: refs);
+          caseId = answer.caseView.id;
+          return answer;
+        },
+        approvalOf: (answer) => answer.approval,
+        parse: ScamSosResult.fromJson,
+      );
+      if (!mounted) return;
+      if (raised == null) {
+        showMessage(context, context.l10n.approvalCancelled);
+        return;
+      }
+      final result = raised.value;
+      context.pushReplacement('/scam-sos/${result?.caseView.id ?? caseId}', extra: result);
     } on ApiException catch (error) {
       if (mounted) showMessage(context, messageFor(context, error));
     } finally {

@@ -9,6 +9,7 @@ import '../../state/session.dart';
 import '../../state/settings.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common.dart';
+import '../../widgets/live_voice.dart';
 import '../../widgets/voice.dart';
 
 /// Points in the Rahul demo (spec §13) the fixture clock can jump to.
@@ -188,6 +189,13 @@ class MorePage extends ConsumerWidget {
             subtitle: Text(languageNames[settings.locale]!),
             onTap: () => _chooseLanguage(context, ref),
           ),
+          ListTile(
+            leading: const Icon(Icons.verified_user_outlined),
+            title: Text(l10n.approvalDevicesTitle),
+            subtitle: Text(l10n.approvalDevicesSubtitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.go('/more/approval-devices'),
+          ),
           SwitchListTile(
             secondary: const Icon(Icons.fingerprint),
             title: Text(l10n.biometricLock),
@@ -202,6 +210,15 @@ class MorePage extends ConsumerWidget {
             value: settings.voiceConsent,
             onChanged: (on) =>
                 on ? ensureVoiceConsent(context, ref) : ref.read(settingsProvider.notifier).setVoiceConsent(false),
+          ),
+          SwitchListTile(
+            secondary: const Icon(Icons.graphic_eq),
+            title: Text(l10n.liveVoiceSettingTitle),
+            subtitle: Text(l10n.liveVoiceSettingBody),
+            value: settings.liveVoiceConsent,
+            onChanged: (on) => on
+                ? ensureLiveVoiceConsent(context, ref)
+                : ref.read(settingsProvider.notifier).setLiveVoiceConsent(false),
           ),
           ListTile(
             leading: const Icon(Icons.support_agent),

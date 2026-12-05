@@ -7,7 +7,7 @@ import '../../core/format.dart';
 import '../../core/secure_screen.dart';
 import '../../state/providers.dart';
 import '../../theme/tokens.dart';
-import '../../widgets/approval.dart';
+import '../../widgets/approval_sheet.dart';
 import '../../widgets/common.dart';
 
 const _stages = ['insurer', 'bima_bharosa', 'ombudsman'];
@@ -106,11 +106,15 @@ class _AppealDetailPageState extends ConsumerState<AppealDetailPage> {
   bool _busy = false;
 
   Future<void> _send(Appeal appeal) async {
-    final method = await confirmApproval(context, ref);
-    if (method == null || !mounted) return;
     setState(() => _busy = true);
     try {
-      await ref.read(apiProvider).approveSendAppeal(appeal.id, method: method);
+      final sent = await approveJourney(
+        context,
+        prepare: () => ref.read(apiProvider).approveSendAppeal(appeal.id),
+        approvalOf: (answer) => answer.approval,
+        parse: Appeal.fromJson,
+      );
+      if (sent == null && mounted) showMessage(context, context.l10n.approvalCancelled);
     } on ApiException catch (error) {
       if (mounted) showMessage(context, messageFor(context, error));
     } finally {

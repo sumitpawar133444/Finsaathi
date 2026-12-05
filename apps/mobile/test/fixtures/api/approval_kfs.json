@@ -1,0 +1,66 @@
+{
+  "id": "65f7a157-a38f-48c7-b651-5a45d7ce3f8a",
+  "case_id": "5795a524-9b64-4c92-be51-cdd4ad7547c5",
+  "kind": "money_sos",
+  "status": "awaiting_spoken",
+  "read_back": "To confirm for Baba: send a cashless claim of ₹1,60,000 to the insurer for Demo Multispeciality Hospital, Pune (synthetic), create a payment link of ₹20,000 to the hospital, and take a loan of ₹30,000, paid to the hospital (ref SYN-GAP-3M). Say 'haan, approve' and the amounts: ₹20,000 and ₹30,000 and ₹1,60,000.",
+  "amounts": [
+    "20000.00",
+    "30000.00",
+    "160000.00"
+  ],
+  "needs_kfs": true,
+  "kfs": {
+    "product": "Exact-gap plan",
+    "principal": "30000.00",
+    "annual_rate_pct": "14",
+    "months": 3,
+    "emi": "10234.00",
+    "total_interest": "702.00",
+    "processing_fee": "300.00",
+    "extra_cost": "1002.00",
+    "disburse_to": "hospital",
+    "offer_id": "SYN-GAP-3M",
+    "offer_evidence": {
+      "source": "mcp:lender",
+      "source_ref": "lender.get_offers#OFFERS-30000.00-160000.00",
+      "observed_at": "2026-12-08T20:40:00+00:00"
+    }
+  },
+  "kfs_acknowledged": true,
+  "required_approver_user_id": "774e59fd-1c4f-4a81-9090-0e507b49a8f6",
+  "actor_user_id": "774e59fd-1c4f-4a81-9090-0e507b49a8f6",
+  "spoken_attempts": 0,
+  "max_spoken_attempts": 5,
+  "bundle_hash": "5d51054fe0cdc3abbe8e0e599b124b6219f1d4b1d986e9454ece4957989d0d60",
+  "expires_at": "2026-12-08T20:50:00Z",
+  "intents": [
+    {
+      "id": "946a06f7-0ab2-47d2-8063-2bf31b1a1d81",
+      "tool": "insurer.submit_cashless_request",
+      "action": "file_claim",
+      "amount": "160000.00",
+      "counterparty": "Demo Multispeciality Hospital, Pune (synthetic)",
+      "account_or_policy_ref": "SYN-PREAUTH-2026-0001",
+      "intent_hash": "05938ad8addb313632e3520d68239d7c331d12e875732fc8f6253c3fd9060a58"
+    },
+    {
+      "id": "d4b986fd-6a34-4f3b-90e9-8a2fdb8f8b59",
+      "tool": "paytm.create_link",
+      "action": "send_payment_link",
+      "amount": "20000.00",
+      "counterparty": "hospital",
+      "account_or_policy_ref": null,
+      "intent_hash": "862d1d283e12041e581aa162707bb0a2ec949a03e8000ae8e1ca976bf05a8c44"
+    },
+    {
+      "id": "af0caa82-df47-4f42-a4d6-0cef521c739d",
+      "tool": "lender.create_plan",
+      "action": "accept_loan",
+      "amount": "30000.00",
+      "counterparty": "hospital",
+      "account_or_policy_ref": "SYN-GAP-3M",
+      "intent_hash": "9353470eeea8e0bcc3ef23a09e001d15984206fb4a4d398c53d03019301ab813"
+    }
+  ]
+}

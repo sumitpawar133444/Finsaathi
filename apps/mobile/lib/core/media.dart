@@ -1,58 +1,9 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:record/record.dart';
-
-/// Records a short voice SOS. The file lives in the temp directory only until it is uploaded.
-abstract interface class VoiceRecorder {
-  /// False when the microphone permission is refused.
-  Future<bool> start();
-
-  /// The recording (AAC in an m4a container), or null if nothing was recorded.
-  Future<List<int>?> stop();
-
-  Future<void> cancel();
-}
-
-class DeviceVoiceRecorder implements VoiceRecorder {
-  final _recorder = AudioRecorder();
-  String? _path;
-
-  @override
-  Future<bool> start() async {
-    if (!await _recorder.hasPermission()) return false;
-    final dir = await getTemporaryDirectory();
-    _path = '${dir.path}/sos_${DateTime.now().millisecondsSinceEpoch}.m4a';
-    await _recorder.start(
-      const RecordConfig(encoder: AudioEncoder.aacLc, numChannels: 1, sampleRate: 16000, bitRate: 32000),
-      path: _path!,
-    );
-    return true;
-  }
-
-  @override
-  Future<List<int>?> stop() async {
-    final path = await _recorder.stop() ?? _path;
-    _path = null;
-    if (path == null) return null;
-    final file = File(path);
-    if (!file.existsSync()) return null;
-    final bytes = await file.readAsBytes();
-    await file.delete();
-    return bytes.isEmpty ? null : bytes;
-  }
-
-  @override
-  Future<void> cancel() async {
-    await _recorder.cancel();
-    _path = null;
-  }
-}
 
 /// Plays read-aloud audio from memory; one clip at a time, nothing written to disk.
 abstract interface class AudioPlayback {

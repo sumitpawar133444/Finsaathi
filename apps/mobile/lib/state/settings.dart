@@ -12,6 +12,7 @@ class AppSettings {
     required this.languageChosen,
     required this.biometricLock,
     this.voiceConsent = false,
+    this.liveVoiceConsent = false,
   });
 
   /// en, hi or mr. Hinglish speakers use the English screens; Saathi still speaks Hinglish on calls.
@@ -23,11 +24,22 @@ class AppSettings {
   /// voice request; Settings withdraws it.
   final bool voiceConsent;
 
-  AppSettings copyWith({String? locale, bool? languageChosen, bool? biometricLock, bool? voiceConsent}) => AppSettings(
+  /// The user agreed that live conversations stream their voice to Google's Gemini on Google Cloud, which may process
+  /// it outside India. Separate from [voiceConsent], which covers another provider; Settings withdraws it.
+  final bool liveVoiceConsent;
+
+  AppSettings copyWith({
+    String? locale,
+    bool? languageChosen,
+    bool? biometricLock,
+    bool? voiceConsent,
+    bool? liveVoiceConsent,
+  }) => AppSettings(
     locale: locale ?? this.locale,
     languageChosen: languageChosen ?? this.languageChosen,
     biometricLock: biometricLock ?? this.biometricLock,
     voiceConsent: voiceConsent ?? this.voiceConsent,
+    liveVoiceConsent: liveVoiceConsent ?? this.liveVoiceConsent,
   );
 }
 
@@ -37,6 +49,7 @@ class SettingsController extends Notifier<AppSettings> {
   static const _locale = 'settings.locale';
   static const _lock = 'settings.biometric_lock';
   static const _voice = 'settings.voice_consent';
+  static const _liveVoice = 'settings.live_voice_consent';
 
   @override
   AppSettings build() {
@@ -47,6 +60,7 @@ class SettingsController extends Notifier<AppSettings> {
       languageChosen: stored != null,
       biometricLock: prefs.getBool(_lock) ?? true,
       voiceConsent: prefs.getBool(_voice) ?? false,
+      liveVoiceConsent: prefs.getBool(_liveVoice) ?? false,
     );
   }
 
@@ -71,5 +85,10 @@ class SettingsController extends Notifier<AppSettings> {
   Future<void> setVoiceConsent(bool allowed) async {
     await ref.read(sharedPreferencesProvider).setBool(_voice, allowed);
     state = state.copyWith(voiceConsent: allowed);
+  }
+
+  Future<void> setLiveVoiceConsent(bool allowed) async {
+    await ref.read(sharedPreferencesProvider).setBool(_liveVoice, allowed);
+    state = state.copyWith(liveVoiceConsent: allowed);
   }
 }

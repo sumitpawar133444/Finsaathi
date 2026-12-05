@@ -1,0 +1,579 @@
+{
+  "status": "executed",
+  "approval": {
+    "id": "65f7a157-a38f-48c7-b651-5a45d7ce3f8a",
+    "case_id": "5795a524-9b64-4c92-be51-cdd4ad7547c5",
+    "kind": "money_sos",
+    "status": "executed",
+    "read_back": "To confirm for Baba: send a cashless claim of ₹1,60,000 to the insurer for Demo Multispeciality Hospital, Pune (synthetic), create a payment link of ₹20,000 to the hospital, and take a loan of ₹30,000, paid to the hospital (ref SYN-GAP-3M). Say 'haan, approve' and the amounts: ₹20,000 and ₹30,000 and ₹1,60,000.",
+    "amounts": [
+      "20000.00",
+      "30000.00",
+      "160000.00"
+    ],
+    "needs_kfs": true,
+    "kfs": {
+      "product": "Exact-gap plan",
+      "principal": "30000.00",
+      "annual_rate_pct": "14",
+      "months": 3,
+      "emi": "10234.00",
+      "total_interest": "702.00",
+      "processing_fee": "300.00",
+      "extra_cost": "1002.00",
+      "disburse_to": "hospital",
+      "offer_id": "SYN-GAP-3M",
+      "offer_evidence": {
+        "source": "mcp:lender",
+        "source_ref": "lender.get_offers#OFFERS-30000.00-160000.00",
+        "observed_at": "2026-12-08T20:40:00+00:00"
+      }
+    },
+    "kfs_acknowledged": true,
+    "required_approver_user_id": "774e59fd-1c4f-4a81-9090-0e507b49a8f6",
+    "actor_user_id": "774e59fd-1c4f-4a81-9090-0e507b49a8f6",
+    "spoken_attempts": 2,
+    "max_spoken_attempts": 5,
+    "bundle_hash": "5d51054fe0cdc3abbe8e0e599b124b6219f1d4b1d986e9454ece4957989d0d60",
+    "expires_at": "2026-12-08T20:50:00Z",
+    "intents": [
+      {
+        "id": "946a06f7-0ab2-47d2-8063-2bf31b1a1d81",
+        "tool": "insurer.submit_cashless_request",
+        "action": "file_claim",
+        "amount": "160000.00",
+        "counterparty": "Demo Multispeciality Hospital, Pune (synthetic)",
+        "account_or_policy_ref": "SYN-PREAUTH-2026-0001",
+        "intent_hash": "05938ad8addb313632e3520d68239d7c331d12e875732fc8f6253c3fd9060a58"
+      },
+      {
+        "id": "d4b986fd-6a34-4f3b-90e9-8a2fdb8f8b59",
+        "tool": "paytm.create_link",
+        "action": "send_payment_link",
+        "amount": "20000.00",
+        "counterparty": "hospital",
+        "account_or_policy_ref": null,
+        "intent_hash": "862d1d283e12041e581aa162707bb0a2ec949a03e8000ae8e1ca976bf05a8c44"
+      },
+      {
+        "id": "af0caa82-df47-4f42-a4d6-0cef521c739d",
+        "tool": "lender.create_plan",
+        "action": "accept_loan",
+        "amount": "30000.00",
+        "counterparty": "hospital",
+        "account_or_policy_ref": "SYN-GAP-3M",
+        "intent_hash": "9353470eeea8e0bcc3ef23a09e001d15984206fb4a4d398c53d03019301ab813"
+      }
+    ]
+  },
+  "result": {
+    "id": "5795a524-9b64-4c92-be51-cdd4ad7547c5",
+    "playbook": "family_hospital_sos",
+    "status": "actions_submitted",
+    "summary": "Hospital emergency for Baba",
+    "raised_by": {
+      "user_id": "774e59fd-1c4f-4a81-9090-0e507b49a8f6",
+      "name": "Rahul Deshmukh"
+    },
+    "acting_for": {
+      "user_id": "116aa7c7-052e-46c4-855b-e8f042e9e9c4",
+      "label": "Baba"
+    },
+    "plan": {
+      "estimate": "160000.00",
+      "cashless_approved": "110000.00",
+      "pay_now": "20000.00",
+      "gap": "30000.00",
+      "recommended": "Claim + ₹30K plan",
+      "recommended_option_id": "25e12aba-62a1-46df-8edd-8806eceb0716",
+      "less_borrowed": "₹1.3 lakh less borrowed than a full loan",
+      "preauth": null
+    },
+    "facts": [
+      {
+        "id": "06306971-0da8-4621-994f-6ab2ad92a19a",
+        "key": "estimate",
+        "value": {
+          "amount": "160000.00",
+          "text": "₹1,60,000",
+          "hospital": "Demo Multispeciality Hospital, Pune (synthetic)",
+          "procedure": "Emergency hip fracture surgery"
+        },
+        "source": "mcp:provider_tpa",
+        "source_ref": "provider.get_estimate#SYN-EST-2026-0001",
+        "observed_at": "2026-12-08T20:40:00Z",
+        "superseded": false
+      },
+      {
+        "id": "9ae79d78-baec-4821-a5fe-220866d5944f",
+        "key": "cashless_approved",
+        "value": {
+          "amount": "110000.00",
+          "text": "₹1,10,000",
+          "preauth_ref": "SYN-PREAUTH-2026-0001"
+        },
+        "source": "mcp:insurer",
+        "source_ref": "insurer.get_coverage#SYN-PREAUTH-2026-0001",
+        "observed_at": "2026-12-08T20:40:00Z",
+        "superseded": false
+      },
+      {
+        "id": "5cb46b79-e199-4ef5-9b72-2e14976c7032",
+        "key": "safety_buffer",
+        "value": {
+          "amount": "5000.00",
+          "text": "₹5,000"
+        },
+        "source": "config/rules/money_sos.yaml",
+        "source_ref": "safety_buffer",
+        "observed_at": "2026-12-08T20:40:00Z",
+        "superseded": false
+      },
+      {
+        "id": "bc2782e9-b7f8-469c-a9cd-e741053ee496",
+        "key": "pay_now",
+        "value": {
+          "amount": "20000.00",
+          "text": "₹20,000",
+          "uncapped": "25502.00",
+          "capped_by_preference": true
+        },
+        "source": "core.decision.money_sos",
+        "source_ref": "min(max(0, liquid - obligations_next_14_days - safety_buffer), preference cap)",
+        "observed_at": "2026-12-08T20:40:00Z",
+        "superseded": false
+      },
+      {
+        "id": "97c122b6-f3ab-4d2b-92f3-80132f94fdc6",
+        "key": "gap",
+        "value": {
+          "amount": "30000.00",
+          "text": "₹30,000"
+        },
+        "source": "core.decision.money_sos",
+        "source_ref": "max(0, estimate - cashless_approved - pay_now)",
+        "observed_at": "2026-12-08T20:40:00Z",
+        "superseded": false
+      },
+      {
+        "id": "654bd453-7817-4b45-bac2-1cb2a8b82e9b",
+        "key": "liquid_balance",
+        "value": {
+          "amount": "71000.00",
+          "text": "₹71,000",
+          "accounts": [
+            {
+              "masked_number": "XXXXXXXX4521",
+              "balance": "11000.00",
+              "as_of": "2026-12-02",
+              "source": "aa:mock",
+              "source_ref": "fi_snapshot:a46411d4-ff47-4c28-9191-3384d5e8907e",
+              "observed_at": "2026-12-02T13:30:00+00:00"
+            },
+            {
+              "masked_number": "XXXXXXXX7710",
+              "balance": "60000.00",
+              "as_of": "2026-12-02",
+              "source": "aa:mock",
+              "source_ref": "fi_snapshot:3150d310-a97a-4a5d-bf75-9a657fdba260",
+              "observed_at": "2026-12-02T13:30:00+00:00"
+            }
+          ]
+        },
+        "source": "mcp:aa",
+        "source_ref": "aa.fetch_fi_data#cash-position:774e59fd-1c4f-4a81-9090-0e507b49a8f6:2026-12-09",
+        "observed_at": "2026-12-08T20:40:00Z",
+        "superseded": false
+      },
+      {
+        "id": "0b804582-9fad-41d1-b3e0-d949611f0fa2",
+        "key": "obligations_next_14_days",
+        "value": {
+          "amount": "40498.00",
+          "text": "₹40,498",
+          "window": "2026-12-09..2026-12-22",
+          "items": [
+            {
+              "category": "family",
+              "amount": "8000.00",
+              "date": "2026-12-09",
+              "source": "aa:mock",
+              "source_ref": "fi_snapshot:a46411d4-ff47-4c28-9191-3384d5e8907e#SYN-TO_BABA-20261109",
+              "observed_at": "2026-12-02T13:30:00+00:00"
+            },
+            {
+              "category": "investment",
+              "amount": "5000.00",
+              "date": "2026-12-10",
+              "source": "aa:mock",
+              "source_ref": "fi_snapshot:a46411d4-ff47-4c28-9191-3384d5e8907e#SYN-SIP-20261110",
+              "observed_at": "2026-12-02T13:30:00+00:00"
+            },
+            {
+              "category": "utilities",
+              "amount": "1850.00",
+              "date": "2026-12-12",
+              "source": "aa:mock",
+              "source_ref": "fi_snapshot:a46411d4-ff47-4c28-9191-3384d5e8907e#SYN-ELECTRICITY-20261112",
+              "observed_at": "2026-12-02T13:30:00+00:00"
+            },
+            {
+              "category": "utilities",
+              "amount": "999.00",
+              "date": "2026-12-15",
+              "source": "aa:mock",
+              "source_ref": "fi_snapshot:a46411d4-ff47-4c28-9191-3384d5e8907e#SYN-BROADBAND-20261115",
+              "observed_at": "2026-12-02T13:30:00+00:00"
+            },
+            {
+              "category": "credit_card",
+              "amount": "24000.00",
+              "date": "2026-12-18",
+              "source": "aa:mock",
+              "source_ref": "fi_snapshot:a46411d4-ff47-4c28-9191-3384d5e8907e#SYN-CARD_BILL-20261018",
+              "observed_at": "2026-12-02T13:30:00+00:00"
+            },
+            {
+              "category": "subscription",
+              "amount": "649.00",
+              "date": "2026-12-20",
+              "source": "aa:mock",
+              "source_ref": "fi_snapshot:a46411d4-ff47-4c28-9191-3384d5e8907e#SYN-STREAMING-20261120",
+              "observed_at": "2026-12-02T13:30:00+00:00"
+            }
+          ]
+        },
+        "source": "mcp:aa",
+        "source_ref": "aa.fetch_fi_data#cash-position:774e59fd-1c4f-4a81-9090-0e507b49a8f6:2026-12-09",
+        "observed_at": "2026-12-08T20:40:00Z",
+        "superseded": false
+      },
+      {
+        "id": "b58cc71b-5709-45eb-90ee-23fa7df3ebe8",
+        "key": "pay_now_cap",
+        "value": {
+          "amount": "20000.00",
+          "text": "₹20,000"
+        },
+        "source": "user_preference",
+        "source_ref": "users.pay_now_cap:774e59fd-1c4f-4a81-9090-0e507b49a8f6",
+        "observed_at": "2026-12-08T20:40:00Z",
+        "superseded": false
+      },
+      {
+        "id": "68e09075-a7d2-4758-9038-0f4381146cee",
+        "key": "sum_insured",
+        "value": {
+          "amount": "300000.00",
+          "text": "₹3,00,000",
+          "insurer": "Suraksha Health Insurance (synthetic)"
+        },
+        "source": "mcp:insurer",
+        "source_ref": "insurer.get_policy#POLICY-XXXX-XX-7781",
+        "observed_at": "2026-12-08T20:40:00Z",
+        "superseded": false
+      },
+      {
+        "id": "780b1992-39b1-4d1f-92de-27b116abc816",
+        "key": "less_borrowed",
+        "value": {
+          "amount": "130000.00",
+          "text": "₹1,30,000"
+        },
+        "source": "core.decision.money_sos",
+        "source_ref": "estimate - gap",
+        "observed_at": "2026-12-08T20:40:00Z",
+        "superseded": false
+      }
+    ],
+    "options": [
+      {
+        "id": "25e12aba-62a1-46df-8edd-8806eceb0716",
+        "label": "Claim + ₹30K plan",
+        "score": "91.20",
+        "key": "claim_plus_plan",
+        "summary": "Cashless covers ₹1,10,000, you pay ₹20,000 now, and a 3-month plan covers the ₹30,000 gap.",
+        "feasible": true,
+        "recommended": true,
+        "scores": {
+          "cost": "94.2",
+          "risk": "100.0",
+          "time": "100.0",
+          "effort": "55.0"
+        },
+        "metrics": {
+          "extra_cost": "1002.00",
+          "risk": "low",
+          "time_to_funds_days": 0,
+          "effort_steps": 3
+        },
+        "writes": [
+          "insurer.submit_cashless_request",
+          "paytm.create_link",
+          "lender.create_plan"
+        ],
+        "guardrails": [
+          {
+            "rule": "affordability",
+            "passed": true,
+            "detail": "EMI ₹10,234 against a limit of ₹31,800.",
+            "blocking": true
+          }
+        ],
+        "data": {
+          "hospital": "Demo Multispeciality Hospital, Pune (synthetic)",
+          "estimate": "160000.00",
+          "preauth_ref": "SYN-PREAUTH-2026-0001",
+          "pay_now": "20000.00",
+          "offer_id": "SYN-GAP-3M",
+          "product": "Exact-gap plan",
+          "amount": "30000.00",
+          "annual_rate_pct": "14",
+          "months": 3,
+          "emi": "10234.00",
+          "total_interest": "702.00",
+          "processing_fee": "300.00",
+          "extra_cost": "1002.00",
+          "disburse_to": "hospital",
+          "offer_evidence": {
+            "source": "mcp:lender",
+            "source_ref": "lender.get_offers#OFFERS-30000.00-160000.00",
+            "observed_at": "2026-12-08T20:40:00+00:00"
+          },
+          "less_borrowed": "130000.00",
+          "less_borrowed_text": "₹1.3 lakh less borrowed than a full loan"
+        },
+        "flags": [],
+        "evidence_refs": [
+          "06306971-0da8-4621-994f-6ab2ad92a19a",
+          "9ae79d78-baec-4821-a5fe-220866d5944f",
+          "bc2782e9-b7f8-469c-a9cd-e741053ee496",
+          "97c122b6-f3ab-4d2b-92f3-80132f94fdc6",
+          "780b1992-39b1-4d1f-92de-27b116abc816"
+        ]
+      },
+      {
+        "id": "06b914f5-f0be-4f4a-8bb8-d5293a150e31",
+        "label": "Loan for the full ₹1.6 lakh",
+        "score": "46.50",
+        "key": "full_loan",
+        "summary": "Borrow the whole ₹1,60,000 and repay once the claim settles.",
+        "feasible": true,
+        "recommended": false,
+        "scores": {
+          "cost": "0.0",
+          "risk": "60.0",
+          "time": "90.0",
+          "effort": "70.0"
+        },
+        "metrics": {
+          "extra_cost": "17404.00",
+          "risk": "medium",
+          "time_to_funds_days": 1,
+          "effort_steps": 2
+        },
+        "writes": [
+          "lender.create_plan"
+        ],
+        "guardrails": [
+          {
+            "rule": "affordability",
+            "passed": true,
+            "detail": "EMI ₹14,517 against a limit of ₹31,800.",
+            "blocking": true
+          }
+        ],
+        "data": {
+          "hospital": "Demo Multispeciality Hospital, Pune (synthetic)",
+          "estimate": "160000.00",
+          "preauth_ref": "SYN-PREAUTH-2026-0001",
+          "pay_now": "20000.00",
+          "offer_id": "SYN-PL-12M",
+          "product": "Personal loan",
+          "amount": "160000.00",
+          "annual_rate_pct": "16",
+          "months": 12,
+          "emi": "14517.00",
+          "total_interest": "14204.00",
+          "processing_fee": "3200.00",
+          "extra_cost": "17404.00",
+          "disburse_to": "customer",
+          "offer_evidence": {
+            "source": "mcp:lender",
+            "source_ref": "lender.get_offers#OFFERS-30000.00-160000.00",
+            "observed_at": "2026-12-08T20:40:00+00:00"
+          }
+        },
+        "flags": [],
+        "evidence_refs": [
+          "06306971-0da8-4621-994f-6ab2ad92a19a"
+        ]
+      },
+      {
+        "id": "0a3128bd-dacf-4091-b0e9-d7434ace1207",
+        "label": "Redeem investments",
+        "score": "75.20",
+        "key": "redeem_investments",
+        "summary": "Sell mutual fund units to cover the gap.",
+        "feasible": false,
+        "recommended": false,
+        "scores": {
+          "cost": "100.0",
+          "risk": "60.0",
+          "time": "70.0",
+          "effort": "55.0"
+        },
+        "metrics": {
+          "extra_cost": "0",
+          "risk": "medium",
+          "time_to_funds_days": 3,
+          "effort_steps": 3
+        },
+        "writes": [],
+        "guardrails": [
+          {
+            "rule": "investments_linked",
+            "passed": false,
+            "detail": "No linked investments to redeem.",
+            "blocking": true
+          }
+        ],
+        "data": {
+          "hospital": "Demo Multispeciality Hospital, Pune (synthetic)",
+          "estimate": "160000.00",
+          "preauth_ref": "SYN-PREAUTH-2026-0001",
+          "pay_now": "20000.00",
+          "note": "Redemptions can carry exit loads and capital-gains tax. This is not advice."
+        },
+        "flags": [
+          "investments_linked"
+        ],
+        "evidence_refs": []
+      },
+      {
+        "id": "f0dbe5cf-44b5-40ef-a672-27dc95df9dd7",
+        "label": "Pay the hospital later",
+        "score": "73.80",
+        "key": "pay_later",
+        "summary": "Ask the hospital to wait for the reimbursement.",
+        "feasible": false,
+        "recommended": false,
+        "scores": {
+          "cost": "100.0",
+          "risk": "20.0",
+          "time": "100.0",
+          "effort": "85.0"
+        },
+        "metrics": {
+          "extra_cost": "0",
+          "risk": "high",
+          "time_to_funds_days": 0,
+          "effort_steps": 1
+        },
+        "writes": [],
+        "guardrails": [
+          {
+            "rule": "hospital_accepts_later",
+            "passed": false,
+            "detail": "The hospital needs the deposit before surgery.",
+            "blocking": true
+          }
+        ],
+        "data": {
+          "hospital": "Demo Multispeciality Hospital, Pune (synthetic)",
+          "estimate": "160000.00",
+          "preauth_ref": "SYN-PREAUTH-2026-0001",
+          "pay_now": "20000.00"
+        },
+        "flags": [
+          "hospital_accepts_later"
+        ],
+        "evidence_refs": []
+      },
+      {
+        "id": "d26c176f-ee7b-4ffe-ac10-956522878972",
+        "label": "Claim only",
+        "score": "71.50",
+        "key": "claim_only",
+        "summary": "Use the cashless claim and pay your share; nothing borrowed.",
+        "feasible": false,
+        "recommended": false,
+        "scores": {
+          "cost": "100.0",
+          "risk": "20.0",
+          "time": "100.0",
+          "effort": "70.0"
+        },
+        "metrics": {
+          "extra_cost": "0",
+          "risk": "high",
+          "time_to_funds_days": 0,
+          "effort_steps": 2
+        },
+        "writes": [
+          "insurer.submit_cashless_request",
+          "paytm.create_link"
+        ],
+        "guardrails": [
+          {
+            "rule": "gap_funded",
+            "passed": false,
+            "detail": "₹30,000 still needs funding.",
+            "blocking": true
+          }
+        ],
+        "data": {
+          "hospital": "Demo Multispeciality Hospital, Pune (synthetic)",
+          "estimate": "160000.00",
+          "preauth_ref": "SYN-PREAUTH-2026-0001",
+          "pay_now": "20000.00"
+        },
+        "flags": [
+          "gap_funded"
+        ],
+        "evidence_refs": [
+          "9ae79d78-baec-4821-a5fe-220866d5944f",
+          "97c122b6-f3ab-4d2b-92f3-80132f94fdc6"
+        ]
+      }
+    ],
+    "timeline": [
+      {
+        "type": "sos_raised",
+        "title": "Rahul (son) raised a hospital SOS for Baba",
+        "detail": null,
+        "at": "2026-12-08T20:40:00Z"
+      },
+      {
+        "type": "plan_ready",
+        "title": "Plan ready",
+        "detail": "Cover ₹1,10,000 · pay now ₹20,000 · gap ₹30,000",
+        "at": "2026-12-08T20:40:00Z"
+      },
+      {
+        "type": "approved",
+        "title": "Rahul (son) approved: Claim + ₹30K plan",
+        "detail": "Spoken confirmation and device signature",
+        "at": "2026-12-08T20:40:00Z"
+      },
+      {
+        "type": "action:insurer.submit_cashless_request",
+        "title": "Cashless request sent to the insurer",
+        "detail": "Rahul (son) for Baba · ₹1,60,000 · ref SYN-CASHLESS-8DE6AF1C",
+        "at": "2026-12-08T20:40:00Z"
+      },
+      {
+        "type": "action:paytm.create_link",
+        "title": "Payment link ready",
+        "detail": "Rahul (son) for Baba · ₹20,000 to the hospital · ref SYN-PLINK-B107BB93",
+        "at": "2026-12-08T20:40:00Z"
+      },
+      {
+        "type": "action:lender.create_plan",
+        "title": "Loan plan requested",
+        "detail": "Rahul (son) for Baba · ₹30,000 · ref SYN-LOAN-746E1E02",
+        "at": "2026-12-08T20:40:00Z"
+      }
+    ]
+  }
+}

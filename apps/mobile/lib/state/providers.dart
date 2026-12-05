@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -9,8 +10,11 @@ import '../api/case_stream.dart';
 import '../api/dio_api.dart';
 import '../api/models.dart';
 import '../api/saathi_api.dart';
+import '../api/voice_auth.dart';
+import '../core/approval_keys.dart';
 import '../core/biometrics.dart';
 import '../core/config.dart';
+import '../core/live_voice.dart';
 import '../core/local_vault.dart';
 import '../core/location.dart';
 import '../core/media.dart';
@@ -45,9 +49,26 @@ final caseStreamClientProvider = Provider<CaseStreamClient>(
 
 final biometricsProvider = Provider<Biometrics>((ref) => DeviceBiometrics());
 
+/// The hardware key that signs approvals (G4). Tests use a software fake.
+final approvalKeysProvider = Provider<ApprovalKeys>((ref) => const PlatformApprovalKeys());
+
+/// Which kind of key this phone registers: android or ios.
+final approvalPlatformProvider = Provider<String>(
+  (ref) => defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
+);
+
 final smsCodeReaderProvider = Provider<SmsCodeReader>((ref) => PlatformSmsCodeReader());
 
-final voiceRecorderProvider = Provider<VoiceRecorder>((ref) => DeviceVoiceRecorder());
+// Live voice (WS /ws/voice on the voice gateway). A fresh microphone and player for each conversation.
+final micStreamProvider = Provider.autoDispose<MicStream>((ref) => DeviceMicStream());
+
+final pcmPlayerProvider = Provider.autoDispose<PcmPlayer>((ref) => DevicePcmPlayer());
+
+final voiceConnectorProvider = Provider<VoiceConnector>((ref) => webSocketVoiceConnector(ref.watch(configProvider)));
+
+final voiceAuthProvider = Provider<VoiceAuth>(
+  (ref) => TokenVoiceAuth(ref.watch(tokenStoreProvider), ref.watch(apiProvider)),
+);
 
 final audioPlaybackProvider = Provider<AudioPlayback>((ref) => DeviceAudioPlayback());
 
@@ -79,6 +100,12 @@ final externalLinkProvider = Provider<Future<bool> Function(Uri uri)>(
 
 // --- server data ---
 
+/// Whether sign-in offers "Try the demo".
+final demoAvailableProvider = FutureProvider.autoDispose<bool>((ref) => ref.watch(apiProvider).demoAvailable());
+
+/// The signed-in person's demo family; null for everyone else.
+final demoProvider = FutureProvider.autoDispose<DemoView?>((ref) => ref.watch(apiProvider).demo());
+
 final readinessProvider = FutureProvider.autoDispose<Readiness>((ref) => ref.watch(apiProvider).readiness());
 
 final alertsProvider = FutureProvider.autoDispose<List<SaathiAlert>>((ref) => ref.watch(apiProvider).alerts());
@@ -98,6 +125,10 @@ final appealProvider = FutureProvider.autoDispose.family<Appeal, String>(
 );
 
 final moneyOwedProvider = FutureProvider.autoDispose<List<MoneyOwed>>((ref) => ref.watch(apiProvider).moneyOwed());
+
+final approvalDevicesProvider = FutureProvider.autoDispose<List<ApprovalDevice>>(
+  (ref) => ref.watch(apiProvider).approvalDevices(),
+);
 
 final suspiciousProvider = FutureProvider.autoDispose<FraudScanResult>(
   (ref) => ref.watch(apiProvider).suspiciousActivity(),

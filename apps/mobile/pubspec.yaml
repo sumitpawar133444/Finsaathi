@@ -38,6 +38,7 @@ dependencies:
   # Read-aloud (M15): plays the audio from POST /speech/speak
   audioplayers: ^6.8.1
   file_picker: ^13.4.0
+  flutter_pcm_sound: 3.3.3
 
 dev_dependencies:
   flutter_test:

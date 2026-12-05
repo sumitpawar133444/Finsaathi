@@ -15,6 +15,21 @@ abstract interface class SaathiApi {
   /// Deletes the account and everything held under it, with the code from [requestDeleteCode].
   Future<void> deleteAccount(String code);
 
+  // Try the demo: a synthetic family, no sign-up.
+  /// Whether the server offers "Try the demo" (GET /demo/available).
+  Future<bool> demoAvailable();
+
+  /// Signs in as a fresh demo family's first person and stores the session like [verifyOtp]. [language] is the
+  /// app's (en, hi or mr). Throws an [ApiException] with code demo_off (404), rate_limited (429, with
+  /// [ApiException.retryAfter]) or demo_full (503).
+  Future<DemoSession> startDemo({required String language});
+
+  /// The demo family of the signed-in person; null when they are not a demo person (404).
+  Future<DemoView?> demo();
+
+  /// Signs in as another person of the same demo family ([person] is their key, e.g. "baba").
+  Future<DemoSession> switchDemoPerson(String person);
+
   // Signals
   Future<Readiness> readiness();
   Future<List<SaathiAlert>> alerts();
@@ -56,20 +71,56 @@ abstract interface class SaathiApi {
     required String contentType,
     required String docType,
   });
-  Future<CaseView> approveCase(String caseId, String optionId, {required String method});
+  // The four journeys that write (G4): each answer carries `approval` when something waits for the user's approval;
+  // nothing has been carried out until that approval's signature is accepted. A null approval is final as before.
+  Future<CaseView> approveCase(String caseId, String optionId);
 
   // Recover
   Future<List<Appeal>> appeals();
   Future<Appeal> appeal(String id);
   Future<Appeal> openAppeal(String letterText, {String? actingForUserId});
-  Future<Appeal> approveSendAppeal(String id, {required String method});
+  Future<Appeal> approveSendAppeal(String id);
   Future<List<MoneyOwed>> moneyOwed();
-  Future<MoneyOwed> raiseDispute(String id, {required String method});
+  Future<MoneyOwed> raiseDispute(String id);
 
   // Fraud shield and Scam SOS
   Future<FraudScanResult> suspiciousActivity();
-  Future<ScamSosResult> raiseScamSos({required String method, List<String>? txnRefs});
+  Future<ScamSosResult> raiseScamSos({List<String>? txnRefs});
   Future<ScamSosResult> scamSos(String caseId);
+
+  // Strict approvals (G4, docs/GEMINI_PROTOTYPE_PLAN.md §5)
+  Future<List<ApprovalDevice>> approvalDevices();
+
+  /// [platform] is android or ios; the payload is what the new key signs as proof.
+  Future<SigningChallenge> deviceRegistrationChallenge(String platform);
+
+  /// [publicKey]: base64 SPKI DER (Android) or the 65-byte X9.63 point (iOS); [proof]: base64 DER signature by the
+  /// new key over the registration payload; [attestation]: the key's certificate chain, base64 DER, when there is one.
+  Future<ApprovalDevice> registerApprovalDevice({
+    required String platform,
+    required String challenge,
+    required String label,
+    required String publicKey,
+    required String proof,
+    List<String>? attestation,
+  });
+  Future<ApprovalDevice> revokeApprovalDevice(String id);
+  Future<ApprovalView> approval(String id);
+
+  /// Loans: the Key Fact Statement was read and accepted.
+  Future<ApprovalView> acknowledgeKfs(String id);
+
+  /// The typed fallback (debug builds); live voice sends the transcript to the server itself.
+  Future<SpokenCheck> confirmSpoken(String id, String transcript, {String? audioSha256});
+  Future<SigningChallenge> approvalChallenge(String id, String deviceId);
+
+  /// [signature]: base64 DER over the challenge's payload. The actions run once the server accepts it.
+  Future<ApprovalOutcome> submitApprovalSignature(
+    String id, {
+    required String deviceId,
+    required String challenge,
+    required String signature,
+  });
 
   // Cashless navigator
   Future<List<PolicySummary>> policies();

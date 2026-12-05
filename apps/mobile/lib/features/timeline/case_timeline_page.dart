@@ -138,6 +138,11 @@ class CaseTimelinePage extends ConsumerWidget {
                       child: Text(l10n.savedCopy, style: const TextStyle(color: SaathiColors.amber)),
                     ),
                   if (view.summary != null) Text(view.summary!, style: Theme.of(context).textTheme.titleLarge),
+                  if (view.reference != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: SaathiSpace.xs),
+                      child: SelectableText(l10n.caseReference(view.reference!)),
+                    ),
                   const SizedBox(height: SaathiSpace.m),
                   if (view.plan.gap != null) PlanCard(view: view),
                   if (view.fact('cashless_approved') != null) _PreauthCard(caseId: view.id),

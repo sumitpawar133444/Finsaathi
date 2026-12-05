@@ -600,6 +600,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savedCopy => 'Offline: showing the last saved copy';
 
   @override
+  String caseReference(String reference) {
+    return 'Case reference for the hospital desk: $reference';
+  }
+
+  @override
   String get caseNotFound => 'This case is not available to you.';
 
   @override
@@ -1708,6 +1713,87 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get voiceConsentDeclined => 'Voice is off. You can type instead.';
+
+  @override
+  String get liveVoiceStart => 'Talk to Saathi';
+
+  @override
+  String get liveVoiceEnd => 'End voice';
+
+  @override
+  String get liveVoiceClose => 'Close';
+
+  @override
+  String get liveVoiceConnecting => 'Connecting…';
+
+  @override
+  String get liveVoiceListening => 'Listening. Speak whenever you\'re ready.';
+
+  @override
+  String get liveVoiceSpeaking => 'Saathi is speaking. Talk to interrupt.';
+
+  @override
+  String get liveVoicePushToTalk => 'Push to talk (for noisy places)';
+
+  @override
+  String get liveVoicePushToTalkNote => 'Switching starts a new voice conversation.';
+
+  @override
+  String get liveVoiceHold => 'Hold to talk';
+
+  @override
+  String get liveVoiceHolding => 'Listening… let go when you\'re done.';
+
+  @override
+  String get liveVoiceYou => 'You';
+
+  @override
+  String get liveVoiceSaathi => 'Saathi';
+
+  @override
+  String get liveVoiceUseWords => 'Use what I said';
+
+  @override
+  String liveVoiceLatency(String seconds) {
+    return 'Reply started $seconds s after you stopped';
+  }
+
+  @override
+  String get liveVoiceEnded => 'Voice conversation ended.';
+
+  @override
+  String get liveVoiceUnavailable => 'Live voice isn\'t available right now. You can type instead.';
+
+  @override
+  String get liveVoiceSignIn => 'Sign in again to use voice.';
+
+  @override
+  String get liveVoiceDropped => 'The voice connection dropped. Try again, or type instead.';
+
+  @override
+  String get liveVoiceFailed => 'Voice stopped because of a problem. Try again, or type instead.';
+
+  @override
+  String get liveVoiceConsentTitle => 'Talk to Saathi live with Google Gemini?';
+
+  @override
+  String get liveVoiceConsentBody =>
+      'For a live conversation, Saathi streams what you say to Google\'s Gemini service on Google Cloud, which may process it outside India, and plays back its spoken replies. Saathi doesn\'t keep the audio or the transcript after the conversation ends. You can turn this off in Settings.';
+
+  @override
+  String get liveVoiceConsentAllow => 'Allow';
+
+  @override
+  String get liveVoiceConsentDecline => 'Not now';
+
+  @override
+  String get liveVoiceConsentDeclined => 'Live voice is off. You can type instead.';
+
+  @override
+  String get liveVoiceSettingTitle => 'Live voice with Google Gemini';
+
+  @override
+  String get liveVoiceSettingBody => 'Lets Saathi stream your voice to Google Gemini for live conversations';
 
   @override
   String get voiceSettingTitle => 'Voice with Sarvam AI';
@@ -2916,4 +3002,274 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coachSignInPriya => 'Sign in as Priya';
+
+  @override
+  String get approvalSheetTitle => 'Approve with your voice and this phone';
+
+  @override
+  String get approvalKfsTitle => 'Key Fact Statement';
+
+  @override
+  String get approvalKfsIntro => 'Read the loan\'s key facts before you approve.';
+
+  @override
+  String get approvalKfsProduct => 'Loan';
+
+  @override
+  String get approvalKfsPrincipal => 'Amount borrowed';
+
+  @override
+  String get approvalKfsRate => 'Interest rate';
+
+  @override
+  String approvalKfsRateValue(String rate) {
+    return '$rate% a year';
+  }
+
+  @override
+  String get approvalKfsMonths => 'Repay over';
+
+  @override
+  String approvalKfsMonthsValue(int months) {
+    return '$months months';
+  }
+
+  @override
+  String get approvalKfsEmi => 'Monthly instalment (EMI)';
+
+  @override
+  String get approvalKfsInterest => 'Total interest';
+
+  @override
+  String get approvalKfsFee => 'Processing fee';
+
+  @override
+  String get approvalKfsExtra => 'Total cost of borrowing';
+
+  @override
+  String get approvalKfsPaidTo => 'Paid to';
+
+  @override
+  String get approvalKfsOffer => 'Offer';
+
+  @override
+  String get approvalKfsAccept => 'I have read it. Accept';
+
+  @override
+  String get approvalSpokenTitle => 'Say your approval';
+
+  @override
+  String get approvalSpokenSay => 'Say “haan, approve” and the amounts:';
+
+  @override
+  String get approvalSpokenSayNoAmount => 'Say “haan, approve”.';
+
+  @override
+  String get approvalSpokenListening => 'Listening… say it now';
+
+  @override
+  String get approvalSpokenStart => 'Speak';
+
+  @override
+  String approvalYouSaid(String text) {
+    return 'You said: $text';
+  }
+
+  @override
+  String approvalHeard(String amounts) {
+    return 'Saathi heard: $amounts';
+  }
+
+  @override
+  String get approvalHeardNothing => 'Saathi heard no amount.';
+
+  @override
+  String approvalMissing(String amounts) {
+    return 'Still needed: $amounts';
+  }
+
+  @override
+  String approvalExtra(String amounts) {
+    return 'Not in this approval: $amounts';
+  }
+
+  @override
+  String get approvalNoPhrase => 'Say “haan, approve” with the amounts.';
+
+  @override
+  String get approvalTryAgain => 'That did not match. Please say it again.';
+
+  @override
+  String approvalAttemptsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count tries left', one: '1 try left');
+    return '$_temp0';
+  }
+
+  @override
+  String get approvalTypedLabel => 'Type the confirmation (debug builds only)';
+
+  @override
+  String get approvalTypedSend => 'Check';
+
+  @override
+  String get approvalVoiceNeeded => 'Turn on live voice to approve by speaking.';
+
+  @override
+  String get approvalDeviceTitle => 'Confirm on this phone';
+
+  @override
+  String get approvalDeviceBody =>
+      'Your fingerprint or face unlocks a key that never leaves this phone. It signs exactly what you said.';
+
+  @override
+  String get approvalDeviceButton => 'Approve with fingerprint or face';
+
+  @override
+  String get approvalRegisterPromptTitle => 'Set up approvals on this phone';
+
+  @override
+  String get approvalRegisterPromptSubtitle => 'Saathi will ask for this before every approval';
+
+  @override
+  String get approvalSignPromptTitle => 'Approve with Saathi';
+
+  @override
+  String get approvalSignPromptSubtitle => 'Sign the approval you just said';
+
+  @override
+  String get approvalDeviceLabelAndroid => 'Android phone';
+
+  @override
+  String get approvalDeviceLabelIos => 'iPhone';
+
+  @override
+  String get approvalBiometricUnavailable =>
+      'This phone has no strong fingerprint or face unlock set up. Set one up in Settings, then try again.';
+
+  @override
+  String get approvalBiometricLockout =>
+      'Too many tries. Unlock your phone with its PIN, wait a little, then try again.';
+
+  @override
+  String get approvalBiometricCancelled => 'Not signed. Nothing has been done yet; you can try again.';
+
+  @override
+  String get approvalKeyInvalidated =>
+      'Your fingerprints or face changed, so this phone\'s approval key stopped working. Set it up again.';
+
+  @override
+  String get approvalSignatureRefused => 'Saathi could not verify this phone\'s signature. Set up this phone again.';
+
+  @override
+  String get approvalChallengeStale => 'That took too long. Try again.';
+
+  @override
+  String get approvalRegisterAgain => 'Set up this phone again';
+
+  @override
+  String get approvalOtherApprover =>
+      'This needs the account owner\'s approval, on their own phone. Ask them to open Saathi to approve it.';
+
+  @override
+  String get approvalEnded => 'This approval was cancelled or has expired. Nothing was done.';
+
+  @override
+  String get approvalStartAgain => 'Start again';
+
+  @override
+  String get approvalDevicesTitle => 'Approval devices';
+
+  @override
+  String get approvalDevicesSubtitle => 'Phones that can sign your approvals';
+
+  @override
+  String get approvalDevicesEmpty =>
+      'No phone is set up yet. Saathi sets this phone up the first time you approve something.';
+
+  @override
+  String get approvalDeviceThisPhone => 'This phone';
+
+  @override
+  String approvalDeviceAdded(String date) {
+    return 'Added $date';
+  }
+
+  @override
+  String approvalDeviceLastUsed(String date) {
+    return 'Last used $date';
+  }
+
+  @override
+  String get approvalDeviceRevoked => 'Removed';
+
+  @override
+  String get approvalDeviceRevoke => 'Remove';
+
+  @override
+  String get approvalDeviceRevokeConfirm => 'Remove this phone? It will no longer be able to approve anything.';
+
+  @override
+  String get approvalDeviceRevokedDone => 'Removed. It can no longer approve.';
+
+  @override
+  String get demoTry => 'Try the demo';
+
+  @override
+  String get demoTryNote => 'Synthetic family, no sign-up. Every person, account and policy is invented.';
+
+  @override
+  String get demoStarting => 'Starting the demo…';
+
+  @override
+  String get demoOff => 'The demo is switched off right now.';
+
+  @override
+  String demoRateLimited(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(minutes, locale: localeName, other: '$minutes minutes', one: '1 minute');
+    return 'Too many demos were started from here. Try again in $_temp0.';
+  }
+
+  @override
+  String get demoFull => 'The demo is full right now. Please try again in a few minutes.';
+
+  @override
+  String get demoFailed => 'Could not start the demo. Please try again.';
+
+  @override
+  String demoCardTitle(String time) {
+    return 'Demo family · synthetic people · ends $time';
+  }
+
+  @override
+  String demoYouAre(String name) {
+    return 'You are $name';
+  }
+
+  @override
+  String demoActAs(String name) {
+    return 'Act as $name';
+  }
+
+  @override
+  String demoSwitched(String name) {
+    return 'You are now $name';
+  }
+
+  @override
+  String get demoBankTitle => 'Bank linking in the demo';
+
+  @override
+  String demoBankSandbox(String provider, String fip, String otp, String mobile) {
+    return 'Linking a bank opens the $provider. Choose the test bank $fip and enter OTP $otp. Mobile on file: $mobile.';
+  }
+
+  @override
+  String demoBankOthers(String names) {
+    return 'In this demo, bank linking through the sandbox is set up for $names. Act as them to try it.';
+  }
+
+  @override
+  String demoBankSynthetic(String label) {
+    return '$label: bank data in this demo is synthetic.';
+  }
 }

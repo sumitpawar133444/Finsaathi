@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
 import '../api/models.dart';
 import 'providers.dart';
@@ -71,6 +72,52 @@ class SessionController extends Notifier<SessionState> {
         .read(apiProvider)
         .verifyOtp('+91$tenDigits', code, device: 'Saathi app · ${Platform.operatingSystem}');
     _signedIn(result.user, needsProfile: result.needsProfile);
+  }
+
+  /// Try the demo: signs in as a fresh synthetic family's first person, in the app's language. The router then
+  /// opens Home (demo people already have a name and city).
+  Future<DemoSession> startDemo() async {
+    final result = await ref.read(apiProvider).startDemo(language: ref.read(settingsProvider).locale);
+    _signedIn(result.auth.user, needsProfile: false);
+    return result;
+  }
+
+  /// Signs in as [person] of the same demo family; everything shown for the previous person is fetched again.
+  Future<DemoSession> switchDemoPerson(String person) async {
+    final result = await ref.read(apiProvider).switchDemoPerson(person);
+    _signedIn(result.auth.user, needsProfile: false);
+    for (final provider in <ProviderOrFamily>[
+      demoProvider,
+      readinessProvider,
+      alertsProvider,
+      consentsProvider,
+      familyProvider,
+      appealsProvider,
+      appealProvider,
+      moneyOwedProvider,
+      approvalDevicesProvider,
+      suspiciousProvider,
+      scamSosProvider,
+      policiesProvider,
+      preauthProvider,
+      goalsProvider,
+      insightsProvider,
+      netWorthProvider,
+      creditProvider,
+      conversationsProvider,
+      importsProvider,
+      subscriptionsProvider,
+      categoryRulesProvider,
+      moneyProfileProvider,
+      profileHistoryProvider,
+      budgetProvider,
+      savedScenariosProvider,
+      reviewsProvider,
+      reviewProvider,
+    ]) {
+      ref.invalidate(provider);
+    }
+    return result;
   }
 
   Future<void> saveProfile({required String name, required String city}) async {

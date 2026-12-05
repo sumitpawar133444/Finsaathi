@@ -1,8 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET"/>
-    <!-- Voice SOS (record), photos of estimates (image_picker), biometric approvals (local_auth). -->
+    <!-- Live voice (record), photos of estimates (image_picker), biometric approvals (local_auth). -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- Live voice puts audio in communication mode so the echo canceller works, and can use a headset; granted at
+         install, no prompt. -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <!-- Cashless navigator: approximate location only, to rank nearby network hospitals. -->

@@ -4,6 +4,16 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/fakes.dart';
 import '../support/harness.dart';
 
+/// The debug-build typed fallback for the spoken confirmation (checked by the same server code as live voice).
+Future<void> confirmByTyping(WidgetTester tester, String words) async {
+  await tester.enterText(find.widgetWithText(TextField, 'Type the confirmation (debug builds only)'), words);
+  await tester.pump();
+  final check = find.widgetWithText(OutlinedButton, 'Check');
+  await tester.ensureVisible(check);
+  await tester.tap(check);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   final appeal = fixtureMap('appeal');
   final owed = fixtureList('money_owed').single;
@@ -27,7 +37,13 @@ void main() {
     await scrollTo(tester, find.text('Approve and send to insurer'));
     await tester.tap(find.text('Approve and send to insurer'));
     await tester.pumpAndSettle();
-    expect(harness.api.calls['approveSendAppeal'], {'id': appeal['id'], 'method': 'biometric'});
+    expect(harness.api.calls['approveSendAppeal'], appeal['id']);
+    await confirmByTyping(tester, 'haan, approve 18,000');
+    expect(harness.api.calls['confirmSpoken'], 'haan, approve 18,000');
+    await tester.tap(find.text('Approve with fingerprint or face'));
+    await tester.pumpAndSettle();
+    expect(harness.api.signatures, hasLength(1));
+    expect(find.text('Confirm on this phone'), findsNothing);
   });
 
   testWidgets('money owed: overdue refund shows compensation and can be disputed', (tester) async {
@@ -44,7 +60,13 @@ void main() {
     expect(find.text('RBI rule: refund within 5 days, then ₹100 for each day late'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Raise dispute'));
     await tester.pumpAndSettle();
-    expect(harness.api.calls['raiseDispute'], {'id': owed['id'], 'method': 'biometric'});
+    expect(harness.api.calls['raiseDispute'], owed['id']);
+    expect(find.textContaining('raise a dispute for ₹20,000'), findsOneWidget);
+    await confirmByTyping(tester, 'haan, approve 20,000');
+    await tester.tap(find.text('Approve with fingerprint or face'));
+    await tester.pumpAndSettle();
+    expect(harness.api.signatures, hasLength(1));
+    expect(find.text('Dispute raised'), findsOneWidget);
   });
 
   testWidgets('a new appeal is drafted from the pasted letter, for Baba', (tester) async {

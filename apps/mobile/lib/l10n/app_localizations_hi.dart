@@ -600,6 +600,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get savedCopy => 'ऑफ़लाइन: आख़िरी सहेजी कॉपी दिखा रहे हैं';
 
   @override
+  String caseReference(String reference) {
+    return 'अस्पताल डेस्क के लिए केस संदर्भ: $reference';
+  }
+
+  @override
   String get caseNotFound => 'यह केस आपके लिए उपलब्ध नहीं है।';
 
   @override
@@ -1709,6 +1714,87 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get voiceConsentDeclined => 'आवाज़ बंद है। आप लिख सकते हैं।';
+
+  @override
+  String get liveVoiceStart => 'साथी से बात करें';
+
+  @override
+  String get liveVoiceEnd => 'आवाज़ बंद करें';
+
+  @override
+  String get liveVoiceClose => 'बंद करें';
+
+  @override
+  String get liveVoiceConnecting => 'जोड़ रहे हैं…';
+
+  @override
+  String get liveVoiceListening => 'सुन रहे हैं। जब तैयार हों, बोलिए।';
+
+  @override
+  String get liveVoiceSpeaking => 'साथी बोल रहा है। बीच में बोलकर रोक सकते हैं।';
+
+  @override
+  String get liveVoicePushToTalk => 'दबाकर बोलें (शोर वाली जगह के लिए)';
+
+  @override
+  String get liveVoicePushToTalkNote => 'बदलने पर आवाज़ वाली नई बातचीत शुरू होगी।';
+
+  @override
+  String get liveVoiceHold => 'दबाए रखें और बोलें';
+
+  @override
+  String get liveVoiceHolding => 'सुन रहे हैं… बोलकर छोड़ दें।';
+
+  @override
+  String get liveVoiceYou => 'आप';
+
+  @override
+  String get liveVoiceSaathi => 'साथी';
+
+  @override
+  String get liveVoiceUseWords => 'जो मैंने कहा, वही लें';
+
+  @override
+  String liveVoiceLatency(String seconds) {
+    return 'आपके रुकने के $seconds सेकंड बाद जवाब शुरू हुआ';
+  }
+
+  @override
+  String get liveVoiceEnded => 'आवाज़ वाली बातचीत खत्म हुई।';
+
+  @override
+  String get liveVoiceUnavailable => 'लाइव आवाज़ अभी उपलब्ध नहीं है। आप लिख सकते हैं।';
+
+  @override
+  String get liveVoiceSignIn => 'आवाज़ इस्तेमाल करने के लिए फिर से साइन इन करें।';
+
+  @override
+  String get liveVoiceDropped => 'आवाज़ का कनेक्शन टूट गया। फिर कोशिश करें या लिखें।';
+
+  @override
+  String get liveVoiceFailed => 'किसी समस्या से आवाज़ बंद हो गई। फिर कोशिश करें या लिखें।';
+
+  @override
+  String get liveVoiceConsentTitle => 'Google Gemini के साथ साथी से लाइव बात करें?';
+
+  @override
+  String get liveVoiceConsentBody =>
+      'लाइव बातचीत के लिए साथी आपकी आवाज़ Google Cloud पर Google की Gemini सेवा को भेजता है, जो इसे भारत के बाहर भी प्रोसेस कर सकती है, और उसके बोले गए जवाब सुनाता है। बातचीत खत्म होने के बाद साथी ऑडियो या लिखित बातचीत नहीं रखता। आप इसे सेटिंग्स में बंद कर सकते हैं।';
+
+  @override
+  String get liveVoiceConsentAllow => 'अनुमति दें';
+
+  @override
+  String get liveVoiceConsentDecline => 'अभी नहीं';
+
+  @override
+  String get liveVoiceConsentDeclined => 'लाइव आवाज़ बंद है। आप लिख सकते हैं।';
+
+  @override
+  String get liveVoiceSettingTitle => 'Google Gemini के साथ लाइव आवाज़';
+
+  @override
+  String get liveVoiceSettingBody => 'लाइव बातचीत के लिए साथी आपकी आवाज़ Google Gemini को भेज सकता है';
 
   @override
   String get voiceSettingTitle => 'Sarvam AI के साथ आवाज़';
@@ -2917,4 +3003,273 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get coachSignInPriya => 'प्रिया के रूप में साइन इन करें';
+
+  @override
+  String get approvalSheetTitle => 'अपनी आवाज़ और इस फ़ोन से मंज़ूरी दें';
+
+  @override
+  String get approvalKfsTitle => 'की फ़ैक्ट स्टेटमेंट (मुख्य तथ्य)';
+
+  @override
+  String get approvalKfsIntro => 'मंज़ूरी देने से पहले लोन की मुख्य बातें पढ़ लें।';
+
+  @override
+  String get approvalKfsProduct => 'लोन';
+
+  @override
+  String get approvalKfsPrincipal => 'उधार की रकम';
+
+  @override
+  String get approvalKfsRate => 'ब्याज दर';
+
+  @override
+  String approvalKfsRateValue(String rate) {
+    return '$rate% सालाना';
+  }
+
+  @override
+  String get approvalKfsMonths => 'चुकाने की अवधि';
+
+  @override
+  String approvalKfsMonthsValue(int months) {
+    return '$months महीने';
+  }
+
+  @override
+  String get approvalKfsEmi => 'मासिक किस्त (EMI)';
+
+  @override
+  String get approvalKfsInterest => 'कुल ब्याज';
+
+  @override
+  String get approvalKfsFee => 'प्रोसेसिंग फ़ीस';
+
+  @override
+  String get approvalKfsExtra => 'उधार की कुल लागत';
+
+  @override
+  String get approvalKfsPaidTo => 'पैसा किसे जाएगा';
+
+  @override
+  String get approvalKfsOffer => 'ऑफ़र';
+
+  @override
+  String get approvalKfsAccept => 'मैंने पढ़ लिया। स्वीकार करें';
+
+  @override
+  String get approvalSpokenTitle => 'बोलकर मंज़ूरी दें';
+
+  @override
+  String get approvalSpokenSay => '“हाँ, मंजूर” (या “haan, approve”) और ये रकमें बोलें:';
+
+  @override
+  String get approvalSpokenSayNoAmount => '“हाँ, मंजूर” (या “haan, approve”) बोलें।';
+
+  @override
+  String get approvalSpokenListening => 'सुन रहे हैं… अभी बोलें';
+
+  @override
+  String get approvalSpokenStart => 'बोलें';
+
+  @override
+  String approvalYouSaid(String text) {
+    return 'आपने कहा: $text';
+  }
+
+  @override
+  String approvalHeard(String amounts) {
+    return 'साथी ने सुना: $amounts';
+  }
+
+  @override
+  String get approvalHeardNothing => 'साथी को कोई रकम सुनाई नहीं दी।';
+
+  @override
+  String approvalMissing(String amounts) {
+    return 'अभी बाकी: $amounts';
+  }
+
+  @override
+  String approvalExtra(String amounts) {
+    return 'इस मंज़ूरी में नहीं: $amounts';
+  }
+
+  @override
+  String get approvalNoPhrase => 'रकमों के साथ “हाँ, मंजूर” बोलें।';
+
+  @override
+  String get approvalTryAgain => 'मेल नहीं खाया। कृपया फिर से बोलें।';
+
+  @override
+  String approvalAttemptsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count कोशिशें बाकी', one: '1 कोशिश बाकी');
+    return '$_temp0';
+  }
+
+  @override
+  String get approvalTypedLabel => 'पुष्टि टाइप करें (सिर्फ़ डीबग बिल्ड में)';
+
+  @override
+  String get approvalTypedSend => 'जाँचें';
+
+  @override
+  String get approvalVoiceNeeded => 'बोलकर मंज़ूरी देने के लिए लाइव वॉइस चालू करें।';
+
+  @override
+  String get approvalDeviceTitle => 'इस फ़ोन पर पुष्टि करें';
+
+  @override
+  String get approvalDeviceBody =>
+      'आपका फ़िंगरप्रिंट या चेहरा एक ऐसी चाबी खोलता है जो इस फ़ोन से कभी बाहर नहीं जाती। वह ठीक वही साइन करती है जो आपने कहा।';
+
+  @override
+  String get approvalDeviceButton => 'फ़िंगरप्रिंट या चेहरे से मंज़ूरी दें';
+
+  @override
+  String get approvalRegisterPromptTitle => 'इस फ़ोन पर मंज़ूरी सेट करें';
+
+  @override
+  String get approvalRegisterPromptSubtitle => 'हर मंज़ूरी से पहले साथी यह पूछेगा';
+
+  @override
+  String get approvalSignPromptTitle => 'साथी में मंज़ूरी दें';
+
+  @override
+  String get approvalSignPromptSubtitle => 'जो आपने अभी कहा, उस पर साइन करें';
+
+  @override
+  String get approvalDeviceLabelAndroid => 'Android फ़ोन';
+
+  @override
+  String get approvalDeviceLabelIos => 'iPhone';
+
+  @override
+  String get approvalBiometricUnavailable =>
+      'इस फ़ोन पर मज़बूत फ़िंगरप्रिंट या फ़ेस अनलॉक सेट नहीं है। सेटिंग्स में सेट करें, फिर दोबारा कोशिश करें।';
+
+  @override
+  String get approvalBiometricLockout =>
+      'बहुत ज़्यादा कोशिशें हो गईं। फ़ोन को PIN से खोलें, थोड़ा रुकें, फिर दोबारा कोशिश करें।';
+
+  @override
+  String get approvalBiometricCancelled => 'साइन नहीं हुआ। अभी कुछ नहीं किया गया है; आप फिर से कोशिश कर सकते हैं।';
+
+  @override
+  String get approvalKeyInvalidated =>
+      'आपके फ़िंगरप्रिंट या चेहरा बदल गए हैं, इसलिए इस फ़ोन की मंज़ूरी वाली चाबी अब काम नहीं करती। इसे फिर से सेट करें।';
+
+  @override
+  String get approvalSignatureRefused => 'साथी इस फ़ोन का साइन जाँच नहीं सका। इस फ़ोन को फिर से सेट करें।';
+
+  @override
+  String get approvalChallengeStale => 'बहुत देर हो गई। फिर से कोशिश करें।';
+
+  @override
+  String get approvalRegisterAgain => 'इस फ़ोन को फिर से सेट करें';
+
+  @override
+  String get approvalOtherApprover =>
+      'इसके लिए खाताधारक की मंज़ूरी चाहिए, उनके अपने फ़ोन पर। उनसे साथी खोलकर मंज़ूरी देने को कहें।';
+
+  @override
+  String get approvalEnded => 'यह मंज़ूरी रद्द हो गई या इसका समय निकल गया। कुछ नहीं किया गया।';
+
+  @override
+  String get approvalStartAgain => 'फिर से शुरू करें';
+
+  @override
+  String get approvalDevicesTitle => 'मंज़ूरी वाले फ़ोन';
+
+  @override
+  String get approvalDevicesSubtitle => 'वे फ़ोन जो आपकी मंज़ूरी पर साइन कर सकते हैं';
+
+  @override
+  String get approvalDevicesEmpty => 'अभी कोई फ़ोन सेट नहीं है। पहली बार मंज़ूरी देते समय साथी इस फ़ोन को सेट कर देगा।';
+
+  @override
+  String get approvalDeviceThisPhone => 'यह फ़ोन';
+
+  @override
+  String approvalDeviceAdded(String date) {
+    return '$date को जोड़ा गया';
+  }
+
+  @override
+  String approvalDeviceLastUsed(String date) {
+    return 'आख़िरी बार इस्तेमाल $date';
+  }
+
+  @override
+  String get approvalDeviceRevoked => 'हटाया गया';
+
+  @override
+  String get approvalDeviceRevoke => 'हटाएँ';
+
+  @override
+  String get approvalDeviceRevokeConfirm => 'यह फ़ोन हटाएँ? इसके बाद यह कोई मंज़ूरी नहीं दे पाएगा।';
+
+  @override
+  String get approvalDeviceRevokedDone => 'हटा दिया गया। अब यह मंज़ूरी नहीं दे सकता।';
+
+  @override
+  String get demoTry => 'डेमो आज़माएँ';
+
+  @override
+  String get demoTryNote => 'काल्पनिक परिवार, साइन-अप की ज़रूरत नहीं। हर व्यक्ति, खाता और पॉलिसी गढ़ी हुई है।';
+
+  @override
+  String get demoStarting => 'डेमो शुरू हो रहा है…';
+
+  @override
+  String get demoOff => 'डेमो अभी बंद है।';
+
+  @override
+  String demoRateLimited(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(minutes, locale: localeName, other: '$minutes मिनट', one: '1 मिनट');
+    return 'यहाँ से बहुत सारे डेमो शुरू किए गए हैं। $_temp0 बाद फिर से कोशिश करें।';
+  }
+
+  @override
+  String get demoFull => 'डेमो अभी भरा हुआ है। कुछ मिनट बाद फिर से कोशिश करें।';
+
+  @override
+  String get demoFailed => 'डेमो शुरू नहीं हो सका। फिर से कोशिश करें।';
+
+  @override
+  String demoCardTitle(String time) {
+    return 'डेमो परिवार · काल्पनिक लोग · $time पर खत्म';
+  }
+
+  @override
+  String demoYouAre(String name) {
+    return 'आप $name हैं';
+  }
+
+  @override
+  String demoActAs(String name) {
+    return '$name बनकर देखें';
+  }
+
+  @override
+  String demoSwitched(String name) {
+    return 'अब आप $name हैं';
+  }
+
+  @override
+  String get demoBankTitle => 'डेमो में बैंक जोड़ना';
+
+  @override
+  String demoBankSandbox(String provider, String fip, String otp, String mobile) {
+    return 'बैंक जोड़ने पर $provider खुलेगा। टेस्ट बैंक $fip चुनें और OTP $otp डालें। दर्ज मोबाइल: $mobile।';
+  }
+
+  @override
+  String demoBankOthers(String names) {
+    return 'इस डेमो में सैंडबॉक्स से बैंक जोड़ना $names के लिए सेट है। आज़माने के लिए उनके रूप में देखें।';
+  }
+
+  @override
+  String demoBankSynthetic(String label) {
+    return '$label: इस डेमो में बैंक डेटा काल्पनिक है।';
+  }
 }

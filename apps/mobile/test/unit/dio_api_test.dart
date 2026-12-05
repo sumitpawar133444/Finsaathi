@@ -467,6 +467,214 @@ void main() {
     expect(adapter.requests.last.path, '/category-rules/${rules.single.id}');
   });
 
+  test('journeys no longer send a method and return the approval to complete; null when final', () async {
+    await tokens.save(access: fresh, refresh: 'r1');
+    final adapter = FakeAdapter(
+      (options) => switch (options.path) {
+        '/fraud/sos' => json({...fixtureMap('fraud_sos'), 'approval': null}, 201),
+        final path when path.startsWith('/money-owed') => json(fixture('money_owed_raise_pending')),
+        final path when path.startsWith('/appeals') => json(fixture('appeal_send_pending')),
+        _ => json(fixture('case_approve_pending')),
+      },
+    );
+    final client = api(adapter);
+
+    final prepared = await client.approveCase('c1', 'claim_plus_gap');
+    expect(adapter.requests.last.path, '/cases/c1/approve');
+    expect(adapter.requests.last.data, {'option_id': 'claim_plus_gap'});
+    final approval = prepared.approval!;
+    expect((approval.status, approval.needsKfs), ('awaiting_kfs', true));
+    expect(approval.amounts, ['20000.00', '30000.00', '160000.00']);
+    expect(
+      (approval.kfs!.principal, approval.kfs!.emi, approval.kfs!.offerEvidence!.source),
+      ('30000.00', '10234.00', 'mcp:lender'),
+    );
+    expect(approval.intents.map((i) => i.action), ['file_claim', 'send_payment_link', 'accept_loan']);
+    expect(approval.attemptsLeft, 5);
+
+    expect((await client.raiseDispute('o1')).approval!.amounts, ['20000.00']);
+    expect(adapter.requests.last.data, <String, Object?>{});
+    expect((await client.approveSendAppeal('a1')).approval!.kind, 'appeal');
+    expect(adapter.requests.last.data, <String, Object?>{});
+    expect((await client.raiseScamSos(txnRefs: ['t1'])).approval, isNull);
+    expect(adapter.requests.last.data, {
+      'txn_refs': ['t1'],
+    });
+  });
+
+  test('approval endpoints: devices, KFS, the spoken check, the challenge and the signature', () async {
+    await tokens.save(access: fresh, refresh: 'r1');
+    final adapter = FakeAdapter(
+      (options) => switch ((options.method, options.path)) {
+        ('GET', '/approvals/devices') => json(fixture('approval_devices')),
+        ('POST', '/approvals/devices/challenge') => json(fixture('approval_device_challenge')),
+        ('POST', '/approvals/devices') => json(fixtureList('approval_devices').single, 201),
+        ('DELETE', _) => json({...fixtureList('approval_devices').single, 'status': 'revoked'}),
+        ('POST', final path) when path.endsWith('/kfs') => json(fixture('approval_kfs')),
+        ('POST', final path) when path.endsWith('/spoken') => json(fixture('approval_spoken_mismatch')),
+        ('POST', final path) when path.endsWith('/challenge') => json(fixture('approval_challenge')),
+        ('POST', final path) when path.endsWith('/signature') => json(fixture('approval_executed')),
+        _ => json(fixtureMap('approval_executed')['approval']),
+      },
+    );
+    final client = api(adapter);
+
+    final devices = await client.approvalDevices();
+    expect(
+      (devices.single.platform, devices.single.active, devices.single.attestation['provided']),
+      ('android', true, false),
+    );
+    final registration = await client.deviceRegistrationChallenge('ios');
+    expect(adapter.requests.last.data, {'platform': 'ios'});
+    await client.registerApprovalDevice(
+      platform: 'ios',
+      challenge: registration.challenge,
+      label: 'iPhone',
+      publicKey: 'BAAA',
+      proof: 'MEUC',
+    );
+    expect(adapter.requests.last.data, {
+      'platform': 'ios',
+      'challenge': registration.challenge,
+      'label': 'iPhone',
+      'public_key': 'BAAA',
+      'proof': 'MEUC',
+    });
+    expect((await client.revokeApprovalDevice('d1')).active, isFalse);
+    expect((adapter.requests.last.method, adapter.requests.last.path), ('DELETE', '/approvals/devices/d1'));
+
+    expect((await client.acknowledgeKfs('p1')).status, 'awaiting_spoken');
+    expect((await client.approval('p1')).status, 'executed');
+
+    final check = await client.confirmSpoken('p1', 'haan, approve');
+    expect(adapter.requests.last.data, {'transcript': 'haan, approve'});
+    expect(
+      (check.matched, check.reason, check.missing.length, check.approval!.spokenAttempts),
+      (false, 'amount_missing', 3, 1),
+    );
+
+    final started = await client.approvalChallenge('p1', 'd1');
+    expect(adapter.requests.last.path, '/approvals/p1/challenge');
+    expect(adapter.requests.last.data, {'device_id': 'd1'});
+    final outcome = await client.submitApprovalSignature(
+      'p1',
+      deviceId: 'd1',
+      challenge: started.challenge,
+      signature: 'MEUC',
+    );
+    expect(adapter.requests.last.data, {'device_id': 'd1', 'challenge': started.challenge, 'signature': 'MEUC'});
+    expect((outcome.status, outcome.approval.status), ('executed', 'executed'));
+    expect(CaseView.fromJson(outcome.result!).status, 'actions_submitted');
+  });
+
+  test('a refused device signature (401 "signature") is not replayed after a session refresh', () async {
+    await tokens.save(access: fresh, refresh: 'r1');
+    final adapter = FakeAdapter(
+      (_) => json({
+        'detail': {'code': 'signature', 'message': 'The signature does not match this device.'},
+      }, 401),
+    );
+    await expectLater(
+      api(adapter).submitApprovalSignature('p1', deviceId: 'd1', challenge: 'c' * 43, signature: 'MEUC'),
+      throwsA(isA<ApiException>().having((e) => (e.status, e.code), 'code', (401, 'signature'))),
+    );
+    expect(adapter.requests.map((r) => r.path), ['/approvals/p1/signature']);
+    expect(await tokens.refreshToken(), 'r1');
+  });
+
+  group('try the demo', () {
+    Json demoSignIn(String person) => {
+      ...fixtureMap('auth_verify'),
+      'access_token': 'demo-access-$person',
+      'refresh_token': 'demo-refresh-$person',
+      'demo': demoFamilyJson(),
+    };
+
+    test('availability is public and reads "enabled"', () async {
+      await tokens.save(access: fresh, refresh: 'r1');
+      final adapter = FakeAdapter((_) => json({'enabled': true}));
+      expect(await api(adapter).demoAvailable(), isTrue);
+      expect(adapter.requests.single.path, '/demo/available');
+      expect(adapter.requests.single.headers.containsKey('Authorization'), isFalse);
+      expect(await api(FakeAdapter((_) => json({'enabled': false}))).demoAvailable(), isFalse);
+    });
+
+    test('starting sends the language, no web-client header and no token, and stores the session', () async {
+      final adapter = FakeAdapter((_) => json(demoSignIn('rahul'), 201));
+      final started = await api(adapter).startDemo(language: 'hi');
+      final request = adapter.requests.single;
+      expect((request.method, request.path), ('POST', '/demo/start'));
+      expect(request.data, {'language': 'hi'});
+      expect(request.headers.keys.map((key) => key.toLowerCase()), isNot(contains('x-saathi-client')));
+      expect(request.headers.containsKey('Authorization'), isFalse);
+      expect(started.auth.user.name, 'Rahul Deshmukh');
+      expect(started.demo?.me?.key, 'rahul');
+      expect(await tokens.accessToken(), 'demo-access-rahul');
+      expect(await tokens.refreshToken(), 'demo-refresh-rahul');
+    });
+
+    test('demo_off, rate_limited (with Retry-After) and demo_full keep their codes', () async {
+      final off = FakeAdapter(
+        (_) => json({
+          'detail': {'code': 'demo_off', 'message': 'The demo is off.'},
+        }, 404),
+      );
+      await expectLater(
+        api(off).startDemo(language: 'en'),
+        throwsA(isA<ApiException>().having((e) => (e.status, e.code), 'code', (404, 'demo_off'))),
+      );
+      final limited = FakeAdapter(
+        (_) => ResponseBody.fromString(
+          jsonEncode({
+            'detail': {'code': 'rate_limited', 'message': 'Slow down.'},
+          }),
+          429,
+          headers: {
+            Headers.contentTypeHeader: ['application/json'],
+            'retry-after': ['90'],
+          },
+        ),
+      );
+      await expectLater(
+        api(limited).startDemo(language: 'en'),
+        throwsA(
+          isA<ApiException>()
+              .having((e) => e.code, 'code', 'rate_limited')
+              .having((e) => e.retryAfter, 'retryAfter', 90),
+        ),
+      );
+      final full = FakeAdapter(
+        (_) => json({
+          'detail': {'code': 'demo_full', 'message': 'Full.'},
+        }, 503),
+      );
+      await expectLater(
+        api(full).startDemo(language: 'en'),
+        throwsA(isA<ApiException>().having((e) => e.code, 'code', 'demo_full')),
+      );
+      expect(await tokens.refreshToken(), isNull);
+    });
+
+    test('GET /demo is the family, or null for someone who is not in a demo', () async {
+      await tokens.save(access: fresh, refresh: 'r1');
+      final view = await api(FakeAdapter((_) => json(demoFamilyJson()))).demo();
+      expect(view?.people, hasLength(2));
+      final notDemo = await api(FakeAdapter((_) => json({'detail': 'Not a demo person.'}, 404))).demo();
+      expect(notDemo, isNull);
+    });
+
+    test('switching sends the person with the token and stores the new session', () async {
+      await tokens.save(access: fresh, refresh: 'r1');
+      final adapter = FakeAdapter((_) => json(demoSignIn('baba')));
+      await api(adapter).switchDemoPerson('baba');
+      final request = adapter.requests.single;
+      expect((request.method, request.path), ('POST', '/demo/switch'));
+      expect(request.data, {'person': 'baba'});
+      expect(request.headers['Authorization'], 'Bearer $fresh');
+      expect(await tokens.refreshToken(), 'demo-refresh-baba');
+    });
+  });
+
   test('reads the expiry from a JWT without verifying it', () {
     final now = DateTime.now();
     expect(secondsUntilExpiry(jwt(now.add(const Duration(seconds: 90))), now), inInclusiveRange(89, 90));

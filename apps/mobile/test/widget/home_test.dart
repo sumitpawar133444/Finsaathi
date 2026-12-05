@@ -42,18 +42,29 @@ void main() {
     expect(find.widgetWithText(ActionChip, 'Hospital emergency'), findsOneWidget);
   });
 
-  testWidgets('holding Money SOS records, and letting go transcribes into the chat box', (tester) async {
+  testWidgets('holding Money SOS opens Saathi chat talking, and what was said goes in the box to check', (
+    tester,
+  ) async {
     useSmallPhone(tester);
     final harness = Harness();
     await harness.pump(tester, session: signedInAs('me'));
-    final gesture = await tester.startGesture(tester.getCenter(find.text('Money SOS')));
-    await tester.pump(const Duration(seconds: 1));
-    expect(harness.recorder.recording, isTrue);
-    expect(find.text("Listening… let go when you're done"), findsOneWidget);
-    await gesture.up();
+    await tester.longPress(find.text('Money SOS'));
     await tester.pumpAndSettle();
-    expect(harness.api.calls['transcribe'], 4);
     expect(find.byType(AssistantPage), findsOneWidget);
+    expect(find.text('Connecting…'), findsOneWidget);
+    expect(harness.voice.connections, hasLength(1));
+
+    harness.voice.last
+      ..accept()
+      ..json({
+        'type': 'transcript',
+        'role': 'user',
+        'text': 'Baba ko hospital le gaye, surgery hai. Deposit maang rahe hain.',
+        'final': true,
+      });
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Use what I said'));
+    await tester.pumpAndSettle();
     expect(
       tester.widget<TextField>(find.byType(TextField)).controller!.text,
       'Baba ko hospital le gaye, surgery hai. Deposit maang rahe hain.',
