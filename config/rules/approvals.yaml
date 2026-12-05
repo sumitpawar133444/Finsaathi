@@ -1,0 +1,31 @@
+# Approval protocol (G4, docs/GEMINI_PROTOTYPE_PLAN.md §5): intent -> read-back -> spoken confirmation checked by
+# code -> device biometric signature -> single-use approval token -> gateway. core/approvals reads this file.
+source: docs/GEMINI_PROTOTYPE_PLAN.md §5 (R4 approval protocol) and AGENTS.md rules 3 and 6
+last_verified: "2026-12-02"
+
+# §5 step 5: a token is single-use and valid for 120 seconds.
+token_ttl_seconds: 120
+# How long a signing or registration challenge stays usable.
+challenge_ttl_seconds: 120
+# How long the whole approval (read-back to signature) may take before it must be started again.
+request_ttl_seconds: 600
+# Wrong spoken confirmations allowed before the approval is cancelled.
+max_spoken_attempts: 5
+
+# Domain separation for what devices sign: "<domain>\n<hash>\n<challenge>" (approvals) and "<domain>\n<challenge>"
+# (proof of the key at registration).
+signing_domain: saathi-approval-v1
+registration_domain: saathi-device-v1
+
+# A confirmation must contain one of these (matched as whole words, after normalising) and no negation.
+# Matching is deterministic; nothing here is decided by a model.
+approval_phrases:
+  en: [approve, approved, "i approve", "yes approve", confirm, confirmed, "i confirm", "go ahead", "yes"]
+  hinglish: [haan, haa, ha, "haan ji", "theek hai", thik, manzoor, manjoor, "kar do", "karo", approve]
+  hi: ["हाँ", "हां", "हा", "जी हाँ", "मंजूर", "स्वीकार", "अनुमति", "ठीक है", "कर दो", "करो"]
+  mr: ["हो", "होय", "मंजूर", "मान्य", "चालेल", "ठीक आहे", "करा", "कर"]
+negations:
+  en: ["no", "not", "don't", "dont", "do not", "never", "cancel", "stop", "wait", "reject", "deny"]
+  hinglish: [nahi, nahin, nai, mat, ruko, ruk, cancel, mana]
+  hi: ["नहीं", "नही", "ना", "मत", "रुको", "रुकिए", "रद्द", "मना"]
+  mr: ["नाही", "नको", "थांबा", "रद्द", "नका"]

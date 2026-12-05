@@ -4,16 +4,10 @@ from collections.abc import Iterator
 
 from sqlalchemy.orm import Session
 
-from db.session import get_session_factory
+from db.session import session_scope
 
 
 def get_session() -> Iterator[Session]:
-    session = get_session_factory()()
-    try:
+    """One session per request: committed when the request succeeds, rolled back on any error."""
+    with session_scope() as session:
         yield session
-        session.commit()
-    except BaseException:
-        session.rollback()
-        raise
-    finally:
-        session.close()

@@ -49,6 +49,8 @@ class ConsentRequest(_Frozen):
     data_life_seconds: int = Field(gt=0)
     redirect_url: str | None = None
     tags: tuple[str, ...] = ()
+    # Pre-select these banks on the AA's screens (Setu: the `fipId` context key). Empty: the AA discovers them.
+    fip_ids: tuple[str, ...] = ()
 
 
 class ConsentHandle(_Frozen):

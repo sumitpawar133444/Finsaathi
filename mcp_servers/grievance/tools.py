@@ -12,7 +12,7 @@ from typing import Any
 
 from pydantic import Field
 
-from core.gateway.tools import ToolCall, ToolInput, ToolOutput, ToolSpec
+from core.gateway.tools import IntentTerms, ToolCall, ToolInput, ToolOutput, ToolSpec
 from core.rules import load_rule_file
 
 SERVER = "grievance"
@@ -60,11 +60,6 @@ def get_escalation_options(call: ToolCall, args: StageInput) -> ToolOutput:
     )
 
 
-def set_status(reference: str, status: str) -> None:
-    """Test and demo hook: what the insurer would report later."""
-    _FILED.setdefault(reference, {})["status"] = status
-
-
 TOOLS = [
     ToolSpec(
         "grievance.submit_insurer_grievance",
@@ -75,6 +70,7 @@ TOOLS = [
         submit_insurer_grievance,
         "File the appeal with the insurer's Grievance Redressal Officer.",
         family_scope="raise_claim",
+        intent=lambda a: IntentTerms("file_grievance", a.disputed_amount, a.insurer, a.claim_number),
     ),
     ToolSpec(
         "grievance.get_grievance_status",

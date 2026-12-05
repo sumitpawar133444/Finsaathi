@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from core.config import get_settings
+from core.demo.phones import fixture_phone
 from integrations.bureau.provider import BureauSubject, CreditReportData
 
 
@@ -35,7 +36,7 @@ class MockBureauProvider:
 
     def fetch_report(self, subject: BureauSubject, *, purpose: str) -> CreditReportData | None:
         data = _load(self._path)
-        raw = data["reports"].get(subject.phone)
+        raw = data["reports"].get(fixture_phone(subject.phone))
         if raw is None:
             return None
         return CreditReportData.model_validate({**raw, "bureau": data["bureau"], "synthetic": True})

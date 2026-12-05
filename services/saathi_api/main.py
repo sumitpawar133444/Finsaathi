@@ -42,12 +42,14 @@ from saathi_api.routers import (
     aa,
     alerts,
     appeals,
+    approvals,
     assistant,
     auth,
     case_stream,
     cases,
     cashflow,
     credit,
+    demo,
     dev,
     family,
     fraud,
@@ -60,11 +62,13 @@ from saathi_api.routers import (
     me,
     mock_aa,
     money_owed,
+    nhcx,
     plan,
     profile,
     readiness,
     reviews,
     speech,
+    staff,
     subscriptions,
     transactions,
     vault,
@@ -106,7 +110,7 @@ def create_app() -> FastAPI:
     coach_disclosure()
     # And for SPEECH_PROVIDER=sarvam without its key.
     check_speech_settings(settings)
-    configure_logging(settings.log_level, settings.log_format)
+    configure_logging(settings.log_level, settings.log_format, settings.gcp_project)
     configure_sentry(settings)
 
     @asynccontextmanager
@@ -156,6 +160,9 @@ def create_app() -> FastAPI:
     app.include_router(cashflow.router)
     app.include_router(family.router)
     app.include_router(cases.router)
+    app.include_router(approvals.router)
+    app.include_router(nhcx.router)
+    app.include_router(nhcx.callbacks)
     app.include_router(case_stream.router)
     app.include_router(speech.router)
     app.include_router(appeals.router)
@@ -174,6 +181,8 @@ def create_app() -> FastAPI:
     app.include_router(profile.router)
     app.include_router(plan.router)
     app.include_router(reviews.router)
+    app.include_router(staff.router)
+    app.include_router(demo.router)
     if not settings.is_production:
         app.include_router(dev.router)
         if settings.aa_provider == "mock":

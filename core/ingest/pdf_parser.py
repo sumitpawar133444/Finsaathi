@@ -55,7 +55,6 @@ from core.ingest.models import ImportFileError, ParseResult, RawTxn, UnreadableR
 from core.rules import load_rule_file
 from integrations.llm.provider import LLMError
 
-PROFILES_SOURCE: Final = "config/ingest/pdf_profiles.yaml"
 LOCATE_TASK: Final = "statement_rows"
 PASSWORD_REQUIRED: Final = "pdf_password_required"
 SCANNED: Final = "scanned_pdf_ocr_unavailable"

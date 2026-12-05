@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 
 from core.clock import get_clock, utcnow
 from core.consent.templates import get_template
+from core.demo.sandbox import sandbox_account
 from core.durations import parse_duration
 from core.gateway.audit import append_audit
 from core.signals.normalise import CategoryFallback, IngestResult, normalise_fi_data
@@ -69,8 +70,12 @@ def create_consent(
     redirect_url: str | None = None,
 ) -> CreatedConsent:
     template = get_template(template_name)
-    request = template.build_request(get_clock().today(), redirect_url)
-    handle = provider.create_consent(user.phone, request)
+    user_ref, fip_ids = user.phone, tuple[str, ...]()
+    if provider.name == "setu" and (link := sandbox_account(user.phone)) is not None:
+        # A synthetic person has no real mobile: their consent goes to their AA sandbox test account (core/demo).
+        user_ref, fip_ids = link.mobile, link.fip_ids
+    request = template.build_request(get_clock().today(), redirect_url, fip_ids)
+    handle = provider.create_consent(user_ref, request)
     now = utcnow()
     consent = AAConsent(
         id=uuid.uuid4(),

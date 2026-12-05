@@ -43,7 +43,9 @@ class ConsentTemplate(BaseModel):
     def data_range(self, today: date) -> tuple[date, date]:
         return months_before(today, self.data_range_months), today
 
-    def build_request(self, today: date, redirect_url: str | None = None) -> ConsentRequest:
+    def build_request(
+        self, today: date, redirect_url: str | None = None, fip_ids: tuple[str, ...] = ()
+    ) -> ConsentRequest:
         date_from, date_to = self.data_range(today)
         return ConsentRequest(
             purpose_code=self.purpose_code,
@@ -57,6 +59,7 @@ class ConsentTemplate(BaseModel):
             consent_validity_seconds=int(parse_duration(self.consent_validity).total_seconds()),
             data_life_seconds=int(parse_duration(self.data_life).total_seconds()),
             redirect_url=redirect_url,
+            fip_ids=fip_ids,
         )
 
 

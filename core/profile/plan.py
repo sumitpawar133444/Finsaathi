@@ -30,12 +30,13 @@ from core.gateway.internal_tools import WHAT_IF_PURPOSE
 from core.insights import service as insights
 from core.insights.views import fact
 from core.profile import service as profile_service
-from core.profile.service import CALCULATION, CONFIG, USER_INPUT, Profile, category_label
+from core.profile.service import CALCULATION, CONFIG, USER_INPUT, Profile
 from core.signals import subscriptions
 from core.signals import what_if as forecast
 from core.signals.cashflow_forecast import median_daily_spend
 from core.signals.context import AccountView, consents_for, import_ids_for, load_finance
 from core.signals.profile import profile_rules
+from core.transactions.service import category_label
 from db.models import PlanScenario, User
 
 MONTH_FORMAT: Final = "%Y-%m"

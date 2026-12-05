@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 
+from core.claims import nhcx
 from core.gateway import internal_tools
 from core.gateway.gateway import ToolGateway
 from core.gateway.tools import ToolSpec
@@ -25,6 +26,7 @@ def all_tools() -> dict[str, ToolSpec]:
         *payments.TOOLS,
         *grievance.TOOLS,
         *bank_controls.TOOLS,
+        *nhcx.TOOLS,
     ]
     tools = {spec.name: spec for spec in specs}
     if len(tools) != len(specs):

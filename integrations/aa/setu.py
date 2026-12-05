@@ -1,14 +1,18 @@
 """SandboxAAProvider for Setu's Account Aggregator gateway (FIU APIs, v2).
 
-Built from Setu's public docs, read on 2026-11-07:
+Checked against Setu's public docs on 2026-12-01:
   - Consent flow:    https://docs.setu.co/data/account-aggregator/api-integration/consent-flow
   - Consent object:  https://docs.setu.co/data/account-aggregator/consent-object
   - Data flow:       https://docs.setu.co/data/account-aggregator/api-integration/data-apis
   - Notifications:   https://docs.setu.co/data/account-aggregator/api-integration/notifications
-  - Token:           https://docs.setu.co/dev-tools/bridge/v1/generate-token
-Not yet exercised against the live sandbox: every endpoint and field is marked TODO(verify) until it has been.
+  - Token:           the API reference's getToken operation (POST /users/login); its page renders client-side, so
+                     the request shape is taken from the client generated from Setu's OpenAPI spec
+                     (github.com/anmolm96/setu-aa-sdk, src/resources/users.ts).
+Base URLs, paths, the consent body, the context keys, session data and both notification payloads match those pages.
+What they leave open is marked TODO(verify). Not yet run against the live sandbox (needs Bridge credentials):
+scripts/setu_sandbox_check.py does that end to end.
 
-Setu returns decrypted FI data (`format: json`), so no Rahasya/ECDH key exchange is needed here.
+Setu decrypts FI data itself when asked for `format: json`, so no Rahasya/ECDH key exchange is needed here.
 """
 
 from __future__ import annotations
@@ -58,15 +62,18 @@ _CONSENT_STATES: frozenset[str] = frozenset(
 _SESSION_STATES: frozenset[str] = frozenset({"PENDING", "PARTIAL", "COMPLETED", "EXPIRED", "FAILED"})
 _FETCHABLE_ACCOUNT_STATES = frozenset({"READY", "DELIVERED"})
 _TOKEN_REFRESH_MARGIN = timedelta(seconds=60)
+# TODO(verify): Setu does not document the token lifetime. Used only when the token is not a JWT with `exp`; a 401
+# forces a fresh token either way.
+_DEFAULT_TOKEN_LIFETIME = timedelta(minutes=4)
 
 
 class SetuConfig(BaseModel):
     model_config = ConfigDict(frozen=True)
 
-    # TODO(verify): base URLs from the consent-flow page (sandbox fiu-sandbox.setu.co, production fiu.setu.co).
+    # Sandbox fiu-sandbox.setu.co, production fiu.setu.co.
     base_url: str = "https://fiu-sandbox.setu.co"
-    # TODO(verify): token endpoint from the Bridge "Generate Token" page; confirm AA v2 products use it.
-    token_url: str = "https://uat.setu.co/api/v2/auth/token"
+    # Empty: <base_url>/users/login.
+    token_url: str = ""
     client_id: str
     client_secret: str
     product_instance_id: str
@@ -93,8 +100,16 @@ class SandboxAAProvider:
     # --- AAProvider --------------------------------------------------------------------------------------------
 
     def create_consent(self, user_ref: str, request: ConsentRequest) -> ConsentHandle:
-        body = {
-            # TODO(verify): consentDuration units are MONTH/YEAR/DAY per the consent-object page; we always send DAY.
+        # The purpose (ReBIT codes 101-105) goes in the documented `purposeCode` and `purposeDescription` context
+        # keys. TODO(verify): whether a top-level `purpose` is also accepted; no example shows its shape.
+        context = [
+            {"key": "purposeCode", "value": request.purpose_code},
+            {"key": "purposeDescription", "value": request.purpose_text},
+        ]
+        if request.fip_ids:
+            # "Guided auto discovery": the consent-object page's `fipId` context key, comma-separated FIP ids.
+            context.append({"key": "fipId", "value": ",".join(request.fip_ids)})
+        body: dict[str, Any] = {
             "consentDuration": {"unit": "DAY", "value": str(_days(request.consent_validity_seconds))},
             "vua": _vua(user_ref),
             "dataRange": {"from": _instant(request.data_from), "to": _instant(request.data_to, end=True)},
@@ -102,19 +117,15 @@ class SandboxAAProvider:
             "fetchType": request.fetch_type,
             "consentTypes": list(request.consent_types),
             "fiTypes": list(request.fi_types),
-            # TODO(verify): the field table lists units HOURLY/DAILY/MONTHLY/YEARLY, while the examples use MONTH.
+            # TODO(verify): the consent-object table lists frequency units HOURLY/DAILY/MONTHLY/YEARLY, while its
+            # examples (and the ReBIT consent spec) use HOUR/DAY/MONTH, which is what we send.
             "frequency": _frequency(request.frequency_seconds),
             "dataLife": {"unit": "DAY", "value": _days(request.data_life_seconds)},
             "redirectUrl": request.redirect_url or self._config.redirect_url,
-            # TODO(verify): purpose is "mandatory" in the field table but absent from the sample body; Setu
-            # documents `purposeCode` and `purposeDescription` as context keys, which is what we send.
-            "context": [
-                {"key": "purposeCode", "value": request.purpose_code},
-                {"key": "purposeDescription", "value": request.purpose_text},
-            ],
+            "context": context,
         }
         if request.tags:
-            # TODO(verify): tags must already exist on the product instance or Setu rejects the request.
+            # Tags must already exist on the product instance (consent-object page) or Setu rejects the request.
             body["additionalParams"] = {"tags": list(request.tags)}
         response = self._request("POST", "/v2/consents", json=body)
         consent_id = _required(response, "id")
@@ -169,19 +180,38 @@ class SandboxAAProvider:
             raise WebhookRejected("webhook body is not JSON") from error
         return parse_notification(payload)
 
+    def authenticate(self) -> None:
+        """Get a fresh access token: raises AAError if the Bridge credentials are wrong."""
+        self._bearer(force=True)
+
     # --- HTTP --------------------------------------------------------------------------------------------------
 
     def _bearer(self, *, force: bool = False) -> str:
         with self._token_lock:
             if force or self._token is None or utcnow() >= self._token_expires_at - _TOKEN_REFRESH_MARGIN:
-                response = self._send(
-                    "POST",
-                    self._config.token_url,
-                    json={"clientID": self._config.client_id, "secret": self._config.client_secret},
-                )
-                data = response.get("data") or {}
-                self._token = _required(data, "token")
-                self._token_expires_at = utcnow() + timedelta(seconds=int(data.get("expiresIn", 1800)))
+                # TODO(verify): the host. The generated client puts /users/login on the FIU base URL; Setu's other
+                # products log in on a separate account service. SETU_TOKEN_URL overrides it.
+                token_url = self._config.token_url or self._config.base_url.rstrip("/") + "/users/login"
+                try:
+                    response = self._send(
+                        "POST",
+                        token_url,
+                        json={
+                            "clientID": self._config.client_id,
+                            "secret": self._config.client_secret,
+                            "grant_type": "client_credentials",
+                        },
+                        headers={"client": "bridge"},
+                    )
+                except _Unauthorized:
+                    raise AAError(
+                        f"Setu refused the Bridge credentials at {token_url}. Check SETU_CLIENT_ID and "
+                        "SETU_CLIENT_SECRET, or set SETU_TOKEN_URL if the login lives elsewhere.",
+                        code="Unauthorized",
+                    ) from None
+                token = str(_required(response, "access_token"))
+                self._token = token
+                self._token_expires_at = _jwt_expiry(token) or utcnow() + _DEFAULT_TOKEN_LIFETIME
             return self._token
 
     def _request(self, method: str, path: str, *, json: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -268,7 +298,7 @@ def parse_session_data(response: Mapping[str, Any]) -> list[FIData]:
     for fip in response.get("fips") or []:
         fip_id = str(fip.get("fipID") or fip.get("fipId") or "unknown-fip")
         for entry in fip.get("accounts") or []:
-            # TODO(verify): the docs spell the per-account status `status`, `FIstatus` and `FIStatus` in places.
+            # The data-flow page spells the per-account status `status` and `FIstatus`; notifications use `FIStatus`.
             state = entry.get("FIstatus") or entry.get("FIStatus") or entry.get("status")
             data = entry.get("data") or entry.get("decryptedFI")
             if state not in _FETCHABLE_ACCOUNT_STATES or not isinstance(data, dict):
@@ -355,8 +385,21 @@ def _b64url_decode(text: str) -> bytes:
 # --- small helpers --------------------------------------------------------------------------------------------
 
 
+def _jwt_expiry(token: str) -> datetime | None:
+    """The `exp` of a JWT access token, read without verifying it (we only schedule a refresh); None otherwise."""
+    parts = token.split(".")
+    if len(parts) != 3:
+        return None
+    try:
+        claims = json.loads(_b64url_decode(parts[1]))
+        return datetime.fromtimestamp(int(claims["exp"]), UTC)
+    except (ValueError, KeyError, TypeError, binascii.Error):
+        return None
+
+
 def _vua(user_ref: str) -> str:
-    # TODO(verify): VUA is the bare 10-digit mobile (Setu picks the AA) or mobile@handle; we send the bare mobile.
+    # The consent-object page: a bare mobile lets Setu pick the best AA; mobile@handle pins one. We send the bare
+    # mobile.
     digits = "".join(ch for ch in user_ref if ch.isdigit())
     if user_ref.startswith("+91") and len(digits) == 12:
         return digits[2:]

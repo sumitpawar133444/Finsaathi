@@ -70,7 +70,6 @@ from core.loans.catalogue import Category
 from core.loans.service import AFFORD_TEMPLATE, AffordRequest, Given
 from core.money import format_inr
 from core.profile import plan
-from core.profile.service import category_label
 from core.recover import money_owed
 from core.signals import subscriptions
 from core.signals.cashflow_forecast import ENGINE, Projection, predict_emi_risks, project_balances
@@ -81,6 +80,7 @@ from core.signals.insights import RULES_SOURCE as INSIGHTS_SOURCE
 from core.signals.jobs import latest_readiness, store_readiness
 from core.signals.what_if import RULES_SOURCE as FORECAST_SOURCE
 from core.signals.what_if import forecast_rules
+from core.transactions.service import category_label
 from db.models import Conversation, ConversationMessage, MoneyOwed, User
 from integrations.bureau.factory import get_bureau_provider
 from integrations.bureau.provider import BureauError

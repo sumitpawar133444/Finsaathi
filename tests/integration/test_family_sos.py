@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
+from core.approvals.softdevice import SoftDevice
 from core.clock import get_clock, parse_travel_target, utcnow
 from core.gateway.gateway import CallContext, GatewayDenied
 from core.gateway.registry import default_gateway
@@ -116,14 +117,22 @@ def approve(
     expect: int = 200,
     option_id: str | None = None,
 ) -> dict[str, Any]:
+    """Approve the G4 way (spoken confirmation, then a device signature). A refusal can come when the approval starts
+    (an infeasible option) or when the signed tokens reach the gateway (a scope withdrawn meanwhile)."""
     response = client.post(
         f"/cases/{case['id']}/approve",
         headers=people["rahul"],
-        json={"option_id": option_id or case["plan"]["recommended_option_id"], "method": "biometric"},
+        json={"option_id": option_id or case["plan"]["recommended_option_id"]},
     )
-    assert response.status_code == expect, response.text
-    body: dict[str, Any] = response.json()
-    return body
+    if response.status_code != 200:
+        assert response.status_code == expect, response.text
+        refused: dict[str, Any] = response.json()
+        return refused
+    approval = response.json()["approval"]
+    device = SoftDevice(client, people["rahul"])
+    assert device.confirm(approval)["matched"]
+    body: dict[str, Any] = device.signature(approval["id"], device.challenge(approval["id"]), expect=expect)
+    return body["result"] if expect == 200 else body
 
 
 def test_approval_runs_the_plan_and_baba_sees_everything(
@@ -302,7 +311,7 @@ def test_move_owner_money_is_refused_for_members_but_not_for_the_owner(
     assert owner.value.code == "approval_required"
 
 
-def test_writes_need_a_fresh_matching_approval(
+def test_writes_need_an_approval_token_not_just_an_approval_record(
     client: TestClient, people: dict[str, dict[str, str]], session: Session
 ) -> None:
     case = sos(client, people)
@@ -314,21 +323,25 @@ def test_writes_need_a_fresh_matching_approval(
     assert unapproved.value.code == "approval_required"
     option = session.get(CaseOption, uuid.UUID(case["plan"]["recommended_option_id"]))
     assert option is not None
-    stale = Approval(
+    # An approval row on its own (the pre-G4 tap) authorises nothing any more.
+    tapped = Approval(
         case_id=option.case_id,
         option_id=option.id,
         approved_by_user_id=ctx.actor.id,
         method="tap",
         signature="test",
-        approved_at=utcnow() - timedelta(minutes=6),
+        approved_at=utcnow(),
     )
-    session.add(stale)
+    session.add(tapped)
     session.flush()
-    with pytest.raises(GatewayDenied) as old:
-        default_gateway().invoke(write, args, replace(ctx, approval=stale, idempotency_key="k-1"))
-    assert old.value.code == "approval_stale"
+    with pytest.raises(GatewayDenied) as tap_only:
+        default_gateway().invoke(write, args, replace(ctx, approval=tapped, idempotency_key="k-1"))
+    assert tap_only.value.code == "approval_required"
+    with pytest.raises(GatewayDenied) as invented:
+        default_gateway().invoke(write, args, replace(ctx, idempotency_key="k-1", approval_token="made-up"))
+    assert invented.value.code == "approval_token_invalid"
     with pytest.raises(GatewayDenied) as no_key:
-        default_gateway().invoke(write, args, replace(ctx, approval=stale))
+        default_gateway().invoke(write, args, replace(ctx, approval=tapped, approval_token="made-up"))
     assert no_key.value.code == "idempotency_key_required"
 
 

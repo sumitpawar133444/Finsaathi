@@ -9,7 +9,8 @@ Checks, in order, on every call; any failure is denied and audited:
    call's purposes (narrowed to the tool's own `consent_purposes` when it declares them); the handler reads only
    data fetched for those purposes. Tools marked `accepts_statement_imports` may instead run on the subject's own
    statement uploads whose `statement_import` consent lists the purpose (C1);
-5. writes: a fresh approval for this case, by this caller, for an option that includes this tool, plus an
+5. writes: a single-use approval token (core/approvals, plan §5) bound to exactly this write — same tool,
+   arguments, case, caller and idempotency key, signed off by the right person's device — consumed here, plus the
    idempotency key (a repeated key returns the first result instead of acting twice).
 Every audit entry carries the owner the case acts for (`on_behalf_of_user_id`).
 """
@@ -19,8 +20,6 @@ from __future__ import annotations
 import uuid
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import timedelta
-from functools import lru_cache
 from typing import Any
 
 from pydantic import ValidationError
@@ -34,9 +33,8 @@ from core.family.service import scopes_for
 from core.gateway.audit import append_audit
 from core.gateway.tools import ToolCall, ToolEvidence, ToolResult, ToolSpec
 from core.observability.tracing import tracer
-from core.rules import load_rule_file
 from core.signals.context import statement_consent_for
-from db.models import AAConsent, Action, Approval, Case, CaseOption, User
+from db.models import AAConsent, Action, Approval, Case, User
 
 _STATUS = {
     "unknown_tool": 404,
@@ -46,8 +44,11 @@ _STATUS = {
     "family_scope": 403,
     "consent_required": 409,
     "approval_required": 403,
-    "approval_stale": 403,
     "approval_mismatch": 403,
+    "approval_token_invalid": 403,
+    "approval_token_used": 403,
+    "approval_token_expired": 403,
+    "approval_intent_mismatch": 403,
     "idempotency_key_required": 422,
     "in_progress": 409,
 }
@@ -80,17 +81,14 @@ class CallContext:
     allowed_tools: frozenset[str]
     approval: Approval | None = None
     idempotency_key: str | None = None
+    # The single-use approval token for this write (G4, plan §5 step 6). No token, no write.
+    approval_token: str | None = None
     # "user" for a request the user made; "signals_job" when the daily job reads on the user's behalf.
     initiated_by: str = "user"
     # Whom a case-less read is for (a hospital search on Baba's policy). With a case, the case decides.
     acting_for_user_id: uuid.UUID | None = None
     # Consent purposes the playbook may use (spec §11 purpose limitation). Consent-bound tools need one of them.
     purposes: frozenset[str] = frozenset()
-
-
-@lru_cache
-def _approval_validity() -> timedelta:
-    return timedelta(seconds=int(load_rule_file("gateway")["approval_validity_seconds"]))
 
 
 class ToolGateway:
@@ -174,14 +172,15 @@ class ToolGateway:
 
         action: Action | None = None
         if spec.kind == "write":
-            replay = self._check_write(ctx, spec, now, deny)
+            replay, token_id = self._check_write(ctx, spec, args, now, deny)
             if replay is not None:
                 return replay
-            assert case is not None and ctx.approval is not None and ctx.idempotency_key is not None
+            assert case is not None and ctx.idempotency_key is not None
             action = Action(
                 id=uuid.uuid4(),
                 case_id=case.id,
-                approval_id=ctx.approval.id,
+                approval_id=ctx.approval.id if ctx.approval else None,
+                approval_token_id=token_id,
                 tool=name,
                 args_redacted=args.model_dump(mode="json"),
                 status="submitted",
@@ -213,35 +212,47 @@ class ToolGateway:
         session.flush()
         return ToolResult(name, output.data, evidence, action.id if action else None)
 
-    def _check_write(self, ctx: CallContext, spec: ToolSpec, now: Any, deny: Any) -> ToolResult | None:
-        case, approval = ctx.case, ctx.approval
-        if case is None or approval is None:
-            raise deny("approval_required", f"{spec.name} changes something; it needs your approval first.")
+    def _check_write(
+        self, ctx: CallContext, spec: ToolSpec, args: Any, now: Any, deny: Any
+    ) -> tuple[ToolResult | None, uuid.UUID | None]:
+        from core.approvals.service import TokenRefused, consume_token
+
+        case = ctx.case
+        if case is None or not ctx.approval_token:
+            raise deny("approval_required", f"{spec.name} changes something; it needs a valid approval token first.")
         if not ctx.idempotency_key:
             raise deny("idempotency_key_required", "Write tools need an idempotency key.")
         existing = ctx.session.execute(
             select(Action).where(Action.idempotency_key == ctx.idempotency_key)
         ).scalar_one_or_none()
+        if existing is not None and (existing.tool != spec.name or existing.case_id != case.id):
+            raise deny("approval_mismatch", "This idempotency key belongs to a different action.")
+        if existing is not None and existing.status != "completed":
+            raise deny("in_progress", "This action is already being carried out.")
+        try:
+            token = consume_token(
+                ctx.session,
+                ctx.approval_token,
+                spec=spec,
+                args=args,
+                case=case,
+                actor=ctx.actor,
+                idempotency_key=ctx.idempotency_key,
+                now=now,
+            )
+        except TokenRefused as refused:
+            raise deny(refused.code, str(refused)) from None
         if existing is not None:
-            if existing.tool != spec.name or existing.case_id != case.id:
-                raise deny("approval_mismatch", "This idempotency key belongs to a different action.")
-            if existing.status != "completed":
-                raise deny("in_progress", "This action is already being carried out.")
-            return ToolResult(
+            # Approved again, already done: the first result, not a second action.
+            replay = ToolResult(
                 spec.name,
                 {"reference": existing.result_ref, "status": "completed"},
                 ToolEvidence(f"mcp:{spec.server}", f"{spec.name}#{existing.result_ref}", now),
                 existing.id,
                 replayed=True,
             )
-        if approval.case_id != case.id or approval.approved_by_user_id != ctx.actor.id:
-            raise deny("approval_mismatch", "This approval belongs to another case or person.")
-        if approval.approved_at + _approval_validity() < now:
-            raise deny("approval_stale", "Your approval has expired. Approve the plan again.")
-        option = ctx.session.get(CaseOption, approval.option_id)
-        if option is None or spec.name not in (option.components or {}).get("writes", []):
-            raise deny("approval_mismatch", f"The approved option does not include {spec.name}.")
-        return None
+            return replay, token.id
+        return None, token.id
 
 
 def _active_consent(

@@ -1,6 +1,6 @@
 # Request limits (spec §3 API edge, §11). Saathi's own settings, not regulatory numbers.
-source: Saathi 2.0 spec §3 (rate limiting at the API edge) and §11 (abuse of sign-in and one-time codes).
-last_verified: "2026-11-15"
+source: Saathi 2.0 spec §3 (rate limiting at the API edge) and §11 (abuse of sign-in and one-time codes); G7 hardening (docs/GEMINI_PROTOTYPE_PLAN.md).
+last_verified: "2026-12-02"
 
 limits:
   # Sign-in codes: per phone number (stops SMS bombing one person) and per client address.
@@ -13,3 +13,12 @@ limits:
   # conversation; read-aloud is one per message the user taps.
   speech_transcribe_per_user: { requests: 20, window_seconds: 600 }
   speech_speak_per_user: { requests: 60, window_seconds: 600 }
+  # "Try the demo" (G7): each start seeds a synthetic family, so per client address.
+  demo_start_per_ip: { requests: 5, window_seconds: 3600 }
+  # Frontline staff calling /staff through the Gemini Enterprise agent (G6), per staff member.
+  staff_per_member: { requests: 120, window_seconds: 60 }
+  # Gemini Live voice gateway (G7). Connection attempts per client address; sessions per user are counted from the
+  # voice_sessions table so they hold across gateway instances; typed messages within one session.
+  voice_connect_per_ip: { requests: 30, window_seconds: 60 }
+  voice_sessions_per_user: { requests: 12, window_seconds: 3600 }
+  voice_text_per_session: { requests: 30, window_seconds: 60 }

@@ -7,7 +7,7 @@ from decimal import Decimal
 
 from pydantic import Field
 
-from core.gateway.tools import ToolCall, ToolInput, ToolOutput, ToolSpec
+from core.gateway.tools import IntentTerms, ToolCall, ToolInput, ToolOutput, ToolSpec
 from mcp_servers.fixture import hospital_case_for, policy_of
 
 SERVER = "insurer"
@@ -101,5 +101,6 @@ TOOLS = [
         submit_cashless_request,
         "Submit the cashless request to the insurer.",
         family_scope="raise_claim",
+        intent=lambda a: IntentTerms("file_claim", a.amount, a.hospital, a.preauth_ref),
     ),
 ]

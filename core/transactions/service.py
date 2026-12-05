@@ -79,7 +79,7 @@ def category_labels() -> dict[str, dict[str, str]]:
     return {str(key): {lang: str(text) for lang, text in value.items()} for key, value in labels.items()}
 
 
-def _label(category: str) -> dict[str, str]:
+def category_label(category: str) -> dict[str, str]:
     known = category_labels().get(category)
     if known:
         return known
@@ -112,8 +112,8 @@ def categories(session: Session, user: User) -> list[dict[str, Any]]:
         ).scalars()
     )
     own = sorted(c for c in used if c and c not in system)
-    return [{"id": c, "label": _label(c), "source": "system"} for c in system] + [
-        {"id": c, "label": _label(c), "source": "user"} for c in own
+    return [{"id": c, "label": category_label(c), "source": "system"} for c in system] + [
+        {"id": c, "label": category_label(c), "source": "user"} for c in own
     ]
 
 
@@ -147,7 +147,7 @@ def txn_view(txn: Transaction, account: Account) -> dict[str, Any]:
         "narration": txn.narration,
         "counterparty": txn.counterparty,
         "category": txn.category,
-        "category_label": _label(txn.category) if txn.category else None,
+        "category_label": category_label(txn.category) if txn.category else None,
         "category_source": txn.category_source,
         "category_rule_id": str(txn.category_rule_id) if txn.category_rule_id else None,
         "is_recurring": txn.is_recurring,
@@ -429,7 +429,7 @@ def rule_view(rule: UserCategoryRule, applied_now: int | None = None) -> dict[st
         "amount_min": None if rule.amount_min is None else str(rule.amount_min),
         "amount_max": None if rule.amount_max is None else str(rule.amount_max),
         "category": rule.category,
-        "category_label": _label(rule.category),
+        "category_label": category_label(rule.category),
         "created_from_txn": str(rule.created_from_txn) if rule.created_from_txn else None,
         "hits": rule.hits,
         "transactions_now": applied_now,

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import json
+import time
 from collections.abc import Callable
 from datetime import date
 from decimal import Decimal
@@ -81,15 +82,18 @@ SESSION_SAMPLE: dict[str, Any] = {
 }
 
 
-def make_provider(handler: Handler, **overrides: Any) -> tuple[SandboxAAProvider, list[httpx.Request]]:
+TOKEN_PATH = "/users/login"
+
+
+def make_provider(
+    handler: Handler, *, token: Callable[[int], str] = lambda n: f"tok-{n}", **overrides: Any
+) -> tuple[SandboxAAProvider, list[httpx.Request]]:
     seen: list[httpx.Request] = []
 
     def record(request: httpx.Request) -> httpx.Response:
         seen.append(request)
-        if request.url.path == "/api/v2/auth/token":
-            return httpx.Response(
-                200, json={"status": 200, "success": True, "data": {"token": f"tok-{len(seen)}", "expiresIn": 1800}}
-            )
+        if request.url.path == TOKEN_PATH:
+            return httpx.Response(200, json={"access_token": token(len(seen))})
         return handler(request)
 
     config = SetuConfig(
@@ -104,7 +108,18 @@ def make_provider(handler: Handler, **overrides: Any) -> tuple[SandboxAAProvider
 
 
 def api_calls(seen: list[httpx.Request]) -> list[httpx.Request]:
-    return [request for request in seen if request.url.path != "/api/v2/auth/token"]
+    return [request for request in seen if request.url.path != TOKEN_PATH]
+
+
+def token_calls(seen: list[httpx.Request]) -> list[httpx.Request]:
+    return [request for request in seen if request.url.path == TOKEN_PATH]
+
+
+def jwt(exp: int) -> str:
+    def part(data: dict[str, Any]) -> str:
+        return base64.urlsafe_b64encode(json.dumps(data).encode()).rstrip(b"=").decode()
+
+    return f"{part({'alg': 'HS256'})}.{part({'exp': exp})}.c2ln"
 
 
 def test_create_consent_sends_the_documented_body() -> None:
@@ -129,7 +144,20 @@ def test_create_consent_sends_the_documented_body() -> None:
     assert body["dataLife"] == {"unit": "DAY", "value": 90}
     assert body["dataRange"] == {"from": "2025-12-01T18:30:00.000Z", "to": "2026-12-02T18:29:59.000Z"}
     assert {"key": "purposeCode", "value": "104"} in body["context"]
+    assert not any(item["key"] == "fipId" for item in body["context"])
     assert body["redirectUrl"] == "saathi://back"
+
+
+def test_a_consent_can_pre_select_the_test_bank_by_fip_id() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(201, json={"id": "c-2", "url": "https://fiu-sandbox.setu.co/x", "status": "PENDING"})
+
+    provider, seen = make_provider(handler)
+    request = get_template("cashflow_alerts").build_request(date(2026, 12, 2), fip_ids=("setu-fip-2", "setu-fip"))
+    provider.create_consent("9999999999", request)
+    body = json.loads(api_calls(seen)[0].content)
+    assert {"key": "fipId", "value": "setu-fip-2,setu-fip"} in body["context"]
+    assert {"key": "purposeCode", "value": "104"} in body["context"]
 
 
 def test_token_is_cached_and_refreshed_after_a_401() -> None:
@@ -143,9 +171,58 @@ def test_token_is_cached_and_refreshed_after_a_401() -> None:
     provider, seen = make_provider(lambda request: next(responses))
     assert provider.get_consent_status("c-1").status == "ACTIVE"
     assert provider.get_consent_status("c-1").status == "REVOKED"
-    tokens = [request for request in seen if request.url.path == "/api/v2/auth/token"]
+    tokens = token_calls(seen)
     assert len(tokens) == 2  # once at start, once after the 401
     assert api_calls(seen)[-1].headers["authorization"] == "Bearer tok-4"
+
+
+def test_token_comes_from_users_login_with_the_bridge_credentials() -> None:
+    provider, seen = make_provider(lambda request: httpx.Response(200, json={"id": "c-1", "status": "ACTIVE"}))
+    provider.get_consent_status("c-1")
+    [login] = token_calls(seen)
+    assert (login.method, str(login.url)) == ("POST", "https://fiu-sandbox.setu.co/users/login")
+    assert login.headers["client"] == "bridge"
+    assert json.loads(login.content) == {"clientID": "cid", "secret": "secret", "grant_type": "client_credentials"}
+    assert "authorization" not in login.headers
+
+
+def test_a_jwt_token_is_reused_until_shortly_before_it_expires() -> None:
+    now = int(time.time())
+    provider, seen = make_provider(
+        lambda request: httpx.Response(200, json={"id": "c-1", "status": "ACTIVE"}), token=lambda n: jwt(now + 3600)
+    )
+    for _ in range(3):
+        provider.get_consent_status("c-1")
+    assert len(token_calls(seen)) == 1
+
+    soon, seen_soon = make_provider(
+        lambda request: httpx.Response(200, json={"id": "c-1", "status": "ACTIVE"}), token=lambda n: jwt(now + 30)
+    )
+    for _ in range(2):
+        soon.get_consent_status("c-1")
+    assert len(token_calls(seen_soon)) == 2, "a token within a minute of expiry is replaced before use"
+
+
+def test_refused_credentials_are_a_clear_error() -> None:
+    def refuse(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(401, json={"message": "Unauthorized"})
+
+    provider = SandboxAAProvider(
+        SetuConfig(client_id="c", client_secret="s", product_instance_id="p", redirect_url="r", webhook_token="t"),
+        http=httpx.Client(transport=httpx.MockTransport(refuse)),
+    )
+    with pytest.raises(AAError, match="refused the Bridge credentials") as refused:
+        provider.authenticate()
+    assert refused.value.code == "Unauthorized"
+
+
+def test_a_configured_token_url_wins() -> None:
+    provider, seen = make_provider(
+        lambda request: httpx.Response(200, json={"id": "c-1", "status": "ACTIVE"}),
+        token_url="https://auth.example.test/users/login",
+    )
+    provider.get_consent_status("c-1")
+    assert seen[0].url.host == "auth.example.test"
 
 
 def test_initiated_status_is_accepted() -> None:

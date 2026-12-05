@@ -26,6 +26,7 @@ from typing import Any, Literal
 import httpx
 
 from core.clock import IST, utcnow
+from core.demo.phones import fixture_phone
 from core.fixtures.rahul_scenario import (
     RahulScenario,
     daily_closing_balances,
@@ -319,7 +320,10 @@ def fixture_fi_data(
 ) -> list[FIData]:
     """The fixture data an AA would return for this user (by phone), FI types, date range and consent types (no
     transactions for a SUMMARY-only consent)."""
-    user_key = next((key for key, user in scenario.users.items() if user.phone == user_ref), None)
+    # A demo family's numbers stand for the fixture people they copy (core/demo/phones.py).
+    user_key = next(
+        (key for key, user in scenario.users.items() if fixture_phone(user.phone) == fixture_phone(user_ref)), None
+    )
     if user_key is None:
         return []
     results: list[FIData] = []

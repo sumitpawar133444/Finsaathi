@@ -9,13 +9,15 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from core.approvals import service as approvals
 from core.family.service import membership
-from core.gateway.gateway import GatewayDenied, ToolGateway, record_denial
+from core.gateway.gateway import GatewayDenied, ToolGateway
 from core.gateway.registry import default_gateway
 from core.orchestrator import case_documents, cashless, money_sos
 from core.storage.objects import ObjectStore, get_object_store
 from db.models import Case, User
 from saathi_api.auth import current_user
+from saathi_api.denials import http_denied
 from saathi_api.deps import get_session
 
 router = APIRouter(prefix="/cases", tags=["cases"])
@@ -32,12 +34,9 @@ class CaseIn(BaseModel):
 
 class ApproveIn(BaseModel):
     option_id: uuid.UUID
-    method: Literal["tap", "otp", "biometric"] = "tap"
-
-
-def _denied(session: Session, denied: GatewayDenied) -> HTTPException:
-    record_denial(session, denied)
-    return HTTPException(status_code=denied.status, detail={"code": denied.code, "message": str(denied)})
+    # Ignored: every approval is now a spoken confirmation plus a device signature (G4). Kept so old clients' bodies
+    # still validate.
+    method: Literal["tap", "otp", "biometric"] | None = None
 
 
 @router.post("", status_code=201)
@@ -47,7 +46,7 @@ def open_case(body: CaseIn, session: SessionDep, user: UserDep, gateway: Gateway
             session, gateway, actor=user, text=body.text, acting_for_user_id=body.acting_for_user_id
         )
     except GatewayDenied as denied:
-        raise _denied(session, denied) from None
+        raise http_denied(session, denied) from None
     except money_sos.SosError as error:
         raise HTTPException(status_code=error.status, detail=str(error)) from None
     return money_sos.case_view(session, case, user)
@@ -112,7 +111,7 @@ def preauth(case_id: uuid.UUID, session: SessionDep, user: UserDep, gateway: Gat
     try:
         return cashless.preauth_status(session, gateway, actor=user, case=case)
     except GatewayDenied as denied:
-        raise _denied(session, denied) from None
+        raise http_denied(session, denied) from None
     except cashless.CashlessError as error:
         raise HTTPException(status_code=error.status, detail=str(error)) from None
 
@@ -121,12 +120,14 @@ def preauth(case_id: uuid.UUID, session: SessionDep, user: UserDep, gateway: Gat
 def approve(
     case_id: uuid.UUID, body: ApproveIn, session: SessionDep, user: UserDep, gateway: GatewayDep
 ) -> dict[str, Any]:
+    """Start approving an option (plan §5): the case plus `approval`, to complete at /approvals/{id}. Nothing is
+    carried out until the spoken confirmation and the device signature are in."""
     try:
-        case = money_sos.approve(
-            session, gateway, actor=user, case_id=case_id, option_id=body.option_id, method=body.method
-        )
+        request = money_sos.request_approval(session, gateway, actor=user, case_id=case_id, option_id=body.option_id)
     except GatewayDenied as denied:
-        raise _denied(session, denied) from None
+        raise http_denied(session, denied) from None
     except money_sos.SosError as error:
         raise HTTPException(status_code=error.status, detail=str(error)) from None
-    return money_sos.case_view(session, case, user)
+    case = session.get(Case, case_id)
+    assert case is not None
+    return {**money_sos.case_view(session, case, user), "approval": approvals.view(session, request)}

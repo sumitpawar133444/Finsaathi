@@ -11,6 +11,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 from starlette.websockets import WebSocketDisconnect
 
+from core.approvals.softdevice import SoftDevice
 from core.clock import get_clock, parse_travel_target, utcnow
 from core.config import get_settings
 from core.security.lookups import phone_lookup
@@ -145,9 +146,10 @@ def test_the_stream_sends_the_case_then_each_change(
         approved = client.post(
             f"/cases/{case['id']}/approve",
             headers=people["rahul"],
-            json={"option_id": case["plan"]["recommended_option_id"], "method": "biometric"},
+            json={"option_id": case["plan"]["recommended_option_id"]},
         )
         assert approved.status_code == 200, approved.text
+        SoftDevice(client, people["rahul"]).approve(approved.json()["approval"])
         update = stream.receive_json()
         assert update["case"]["status"] == "actions_submitted"
         assert len(update["case"]["timeline"]) > len(first["case"]["timeline"])

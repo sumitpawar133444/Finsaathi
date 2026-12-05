@@ -48,7 +48,7 @@ from core.money import format_inr
 from core.signals import profile as engine
 from core.signals.context import Evidence, UserFinance, consents_for, import_ids_for, load_finance
 from core.signals.net_worth import LiabilityLine
-from core.transactions.service import category_labels
+from core.transactions.service import category_label
 from db.models import (
     AAConsent,
     BudgetPlan,
@@ -75,14 +75,6 @@ class ProfileError(Exception):
     def __init__(self, message: str, status: int = 422) -> None:
         super().__init__(message)
         self.status = status
-
-
-def category_label(category: str) -> dict[str, str]:
-    known = category_labels().get(category)
-    if known:
-        return known
-    text = category.replace("_", " ").capitalize()
-    return {"en": text, "hi": text, "mr": text}
 
 
 def _q(value: Decimal) -> Decimal:

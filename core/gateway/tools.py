@@ -11,6 +11,7 @@ import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
+from decimal import Decimal
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict
@@ -46,6 +47,27 @@ class ToolOutput:
 
 Handler = Callable[[ToolCall, Any], ToolOutput]
 
+ApprovalAction = Literal[
+    "file_claim",
+    "submit_preauth",
+    "accept_loan",
+    "send_payment_link",
+    "pay_from_owner_account",
+    "raise_dispute",
+    "file_grievance",
+    "block_channels",
+]
+
+
+@dataclass(frozen=True)
+class IntentTerms:
+    """What a write tool's arguments commit to, as an approval intent states it (plan §5 step 1)."""
+
+    action: ApprovalAction
+    amount: Decimal | None
+    counterparty: str
+    account_or_policy_ref: str | None = None
+
 
 @dataclass(frozen=True)
 class ToolSpec:
@@ -65,10 +87,20 @@ class ToolSpec:
     # The tool can also work from the subject's own statement uploads (C1) when their statement_import consent lists
     # the purpose, without an AA consent. It never widens an AA consent.
     accepts_statement_imports: bool = False
+    # Write tools only: the approval intent its arguments commit to. The gateway runs a write only with an approval
+    # token for an intent with exactly these terms and arguments.
+    intent: Callable[[Any], IntentTerms] | None = None
 
     def __post_init__(self) -> None:
         if self.subject == "owner" and self.family_scope is None:
             raise ValueError(f"{self.name}: tools on the owner's data must name the family scope they need")
+        if self.kind == "write" and self.intent is None:
+            raise ValueError(f"{self.name}: write tools must say what an approval of them commits to (intent)")
+
+    @property
+    def moves_owner_money(self) -> bool:
+        """Money out of the case owner's own account: only the owner can approve it, on their own device."""
+        return self.subject == "owner" and self.family_scope == "move_owner_money"
 
 
 @dataclass(frozen=True)

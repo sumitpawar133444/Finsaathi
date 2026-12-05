@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from core.approvals.softdevice import SoftDevice
 from core.clock import get_clock, parse_travel_target, utcnow
 from db.models import AAConsent, Account, Action, MoneyOwed, Transaction
 from mcp_servers.payments.tools import set_order_status
@@ -98,7 +99,9 @@ def test_raise_a_dispute_then_paytm_reverses_it(client: TestClient, rahul: dict[
     assert early.status_code == 409  # the bank still has until the 14th
 
     on(client, "2026-12-17T09:00")
-    disputed = client.post(f"/money-owed/{item['id']}/raise", json={"method": "biometric"}, headers=rahul).json()
+    started = client.post(f"/money-owed/{item['id']}/raise", json={}, headers=rahul).json()
+    assert started["status"] == "open" and started["approval"]["amounts"] == ["20000.00"]
+    disputed = SoftDevice(client, rahul).approve(started["approval"])["result"]
     assert (disputed["status"], disputed["compensation_due"]) == ("disputed", "300.00")
     [action] = session.execute(select(Action)).scalars().all()
     assert action.tool == "paytm.raise_dispute"

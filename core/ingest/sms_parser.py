@@ -30,8 +30,6 @@ from core.ingest.csv_parser import INGEST_DIR, AmountError, csv_rules, parse_amo
 from core.ingest.models import ParseResult, RawTxn, TxnType, UnreadableRow
 from core.rules import load_rule_file
 
-PATTERNS_SOURCE: Final = "config/ingest/sms_patterns.yaml"
-GENERIC: Final = "generic"
 _HEADER: Final = re.compile(r"^(?:[A-Z]{2}-)?(?P<id>[A-Z0-9]{5,8})(?:-[A-Z])?$")
 _MONEY_WORDS: Final = re.compile(r"\b(debited|credited|spent|paid|sent|received|withdrawn|deposited)\b", re.I)
 _MONEY: Final = re.compile(r"(?:Rs\.?|INR|₹)\s?\d", re.IGNORECASE)

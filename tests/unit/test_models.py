@@ -62,6 +62,18 @@ def test_every_spec_table_exists() -> None:
         "plan_scenarios",
         # C8: when the coach last nudged the user about a category or goal (the weekly limit).
         "nudge_log",
+        # G3: every NHCX message with its audit entry, and the hospital's claim details for a case.
+        "nhcx_messages",
+        "nhcx_case_details",
+        # G4: strict approvals (devices, challenges, approval requests, action intents, single-use tokens).
+        "approval_devices",
+        "approval_challenges",
+        "approval_requests",
+        "action_intents",
+        "approval_tokens",
+        # G7: what each voice session cost, and each "Try the demo" family.
+        "voice_sessions",
+        "demo_workspaces",
     }
 
 
@@ -107,6 +119,9 @@ def test_sensitive_columns_are_encrypted_at_rest() -> None:
         "profile_snapshots.figures",
         "plan_scenarios.name",
         "plan_scenarios.scenarios",
+        "nhcx_messages.content_encrypted",
+        "nhcx_case_details.details_encrypted",
+        "approval_requests.transcript_encrypted",
     }
     for column_ref in encrypted:
         table, column = column_ref.split(".")
