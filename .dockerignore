@@ -15,12 +15,17 @@ data/*.sqlite3*
 .pytest_cache
 .mypy_cache
 .ruff_cache
-# No image ships the Flutter app (only its shared strings, which the website reads), local encrypted files or
-# test databases.
+# No image ships the Flutter app (only its shared strings, which the website reads, and the synthetic API fixtures
+# the website's type check covers), local encrypted files or test databases.
 apps/mobile/*
 !apps/mobile/lib
 apps/mobile/lib/*
 !apps/mobile/lib/l10n
+!apps/mobile/test
+apps/mobile/test/*
+!apps/mobile/test/fixtures
+apps/mobile/test/fixtures/*
+!apps/mobile/test/fixtures/api
 apps/website/dist
 data/objects
 **/*.sqlite3*

@@ -22,7 +22,7 @@ dependencies = [
   "opentelemetry-exporter-otlp-proto-http>=1.30",
   "opentelemetry-instrumentation-fastapi>=0.51b0",
   "opentelemetry-instrumentation-sqlalchemy>=0.51b0",
-  "sentry-sdk>=2.20",
+  "sentry-sdk>=2.20,<3",
   # PDF bank statements (FinSaathi Coach C2): text, word positions and tables; decrypts password-protected files.
   "pdfplumber==0.11.11",
   # core/ingest/pdf_parser.py imports it directly (also pdfplumber's own dependency).

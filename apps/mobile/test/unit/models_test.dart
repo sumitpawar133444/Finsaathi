@@ -23,8 +23,17 @@ void main() {
   test('options a re-plan superseded are not offered again', () {
     final json = fixtureMap('case_planned');
     final options = (json['options'] as List).cast<Map<String, dynamic>>();
-    final old = {...options.first, 'id': 'old-option', 'feasible': false, 'recommended': false, 'flags': ['superseded']};
-    final view = CaseView.fromJson({...json, 'options': [...options, old]});
+    final old = {
+      ...options.first,
+      'id': 'old-option',
+      'feasible': false,
+      'recommended': false,
+      'flags': ['superseded'],
+    };
+    final view = CaseView.fromJson({
+      ...json,
+      'options': [...options, old],
+    });
     expect(view.options.map((option) => option.id), isNot(contains('old-option')));
     expect(view.options, hasLength(options.length));
   });

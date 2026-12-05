@@ -14,6 +14,8 @@ COPY apps/web/package.json apps/web/package.json
 COPY apps/website/package.json apps/website/package.json
 RUN npm ci --workspace apps/website --include-workspace-root=false
 COPY apps/mobile/lib/l10n apps/mobile/lib/l10n
+# The type check covers the website's tests, which import these synthetic API fixtures.
+COPY apps/mobile/test/fixtures/api apps/mobile/test/fixtures/api
 COPY data/samples data/samples
 COPY apps/website apps/website
 ARG VITE_SAATHI_DEMO_TOOLS=false
