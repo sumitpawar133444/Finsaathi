@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { setLiveVoiceEnvironment } from '../voice/environment';
 import { fakeApi, renderAt, SIGNED_IN } from './harness';
@@ -77,6 +77,50 @@ describe('Money SOS by live voice', () => {
     expect(screen.queryByRole('region', { name: 'Talk to Saathi' })).not.toBeInTheDocument();
     expect(socket.controls()).toContainEqual({ type: 'close' });
     expect(socket.closedWith).toBe(1000);
+  });
+
+  it('times the reply from the end of speech as this device heard it, not counting background noise', async () => {
+    localStorage.setItem('saathi.liveVoiceConsent', 'yes');
+    fakeApi(SIGNED_IN);
+    const user = userEvent.setup();
+    renderAt('/app/sos');
+    await user.click(await screen.findByRole('button', { name: 'Talk to Saathi' }));
+    await waitFor(() => expect(browser.sockets).toHaveLength(1));
+    const socket = browser.socket;
+    socket.accept();
+    const panel = screen.getByRole('region', { name: 'Talk to Saathi' });
+    let now = 1000;
+    const clock = vi.spyOn(performance, 'now').mockImplementation(() => now);
+    try {
+      for (let i = 0; i < 5; i++) browser.speak(800); // a noisy corridor: the background level
+      browser.speak(9000); // the user's words
+      now = 1200;
+      browser.speak(9000); // the last loud frame
+      now = 1300;
+      browser.speak(800); // background again after they stop
+      now = 2600;
+      socket.audio(4800);
+      socket.json({ type: 'turn_complete', timing: { turn: 1, speech_end_to_first_audio_ms: 0 } });
+      expect(within(panel).getByText('Reply started 1.4 s after you stopped')).toBeInTheDocument();
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it('shows no latency when neither the device nor the gateway timed the turn', async () => {
+    localStorage.setItem('saathi.liveVoiceConsent', 'yes');
+    fakeApi(SIGNED_IN);
+    const user = userEvent.setup();
+    renderAt('/app/sos');
+    await user.click(await screen.findByRole('button', { name: 'Talk to Saathi' }));
+    await waitFor(() => expect(browser.sockets).toHaveLength(1));
+    const socket = browser.socket;
+    socket.accept();
+    browser.speak();
+    socket.audio(4800);
+    socket.json({ type: 'turn_complete', timing: { turn: 1, speech_end_to_first_audio_ms: 0 } });
+    const panel = screen.getByRole('region', { name: 'Talk to Saathi' });
+    expect(within(panel).queryByText(/Reply started/)).not.toBeInTheDocument();
   });
 
   it('sends nothing when consent is declined', async () => {

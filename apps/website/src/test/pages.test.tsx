@@ -103,6 +103,19 @@ describe('signed in', () => {
     expect(screen.queryByRole('button', { name: 'Approve this plan' })).not.toBeInTheDocument();
   });
 
+  it('options a re-plan superseded are not shown again', async () => {
+    const old = { ...casePlanned.options[0], id: 'old-option', label: 'Earlier claim plan', feasible: false, recommended: false, flags: ['superseded'] };
+    fakeApi({
+      ...SIGNED_IN,
+      'GET /cases/:id': { ...casePlanned, options: [...casePlanned.options, old] },
+      'GET /cases/:id/preauth': { found: false },
+    });
+    renderAt(`/app/cases/${casePlanned.id}`);
+    await screen.findByRole('heading', { name: 'Your plan' });
+    expect(screen.getByText(casePlanned.options[0].label, { selector: 'h3' })).toBeInTheDocument();
+    expect(screen.queryByText('Earlier claim plan')).not.toBeInTheDocument();
+  });
+
   it('Scam SOS says NOT blocked unless the bank confirmed it with a reference', async () => {
     fakeApi({ ...SIGNED_IN, 'GET /fraud/sos/:id': fraudSos });
     renderAt(`/app/scam/${fraudSos.case.id}`);

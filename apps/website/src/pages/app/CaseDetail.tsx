@@ -196,9 +196,10 @@ export function CaseDetail() {
   const plan = view.plan;
   const isSos = view.playbook !== 'fraud_sos';
   const canApprove = view.status === 'awaiting_approval' && view.raised_by?.user_id === me.id;
-  const selectedId = chosen ?? plan.recommended_option_id ?? view.options.find((option) => option.feasible)?.id ?? null;
-  const selected = view.options.find((option) => option.id === selectedId);
-  const ordered = [...view.options].sort(
+  const options = view.options.filter((option) => !option.flags?.includes('superseded'));
+  const selectedId = chosen ?? plan.recommended_option_id ?? options.find((option) => option.feasible)?.id ?? null;
+  const selected = options.find((option) => option.id === selectedId);
+  const ordered = [...options].sort(
     (a, b) => Number(b.recommended) - Number(a.recommended) || Number(b.feasible) - Number(a.feasible) || Number(b.score) - Number(a.score),
   );
   const planKeys = ['estimate', 'cashless_approved', 'pay_now'];
@@ -331,7 +332,7 @@ export function CaseDetail() {
         </section>
       )}
 
-      {view.options.length > 0 && (
+      {options.length > 0 && (
         <section aria-labelledby="options-title">
           <h2 id="options-title" className={columnTitle}>
             {t('optionsTitle')}

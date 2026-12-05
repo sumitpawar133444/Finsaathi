@@ -31,7 +31,29 @@ type Session = {
   outputRate: number;
   ended: boolean;
   retried: boolean;
+  /** When the last microphone frame clearly louder than the background arrived (performance.now()). */
+  voiceAt: number | null;
+  /** The background level, followed slowly, so a noisy corridor does not count as speech. */
+  floor: number;
+  speaking: boolean;
+  measured: boolean;
 };
+
+const MIN_SPEECH_LEVEL = 0.012;
+const SPEECH_OVER_FLOOR = 3;
+const MAX_LATENCY_MS = 15000;
+
+/** RMS of one 16-bit frame, 0 to 1. */
+export function frameLevel(frame: Int16Array): number {
+  let sum = 0;
+  for (const sample of frame) sum += sample * sample;
+  return frame.length ? Math.sqrt(sum / frame.length) / 32768 : 0;
+}
+
+/** Follows the background level: down at once, up slowly. */
+export function nextFloor(floor: number, level: number): number {
+  return level < floor ? level : floor + (level - floor) * 0.01;
+}
 
 export function voiceSocketUrl(pushToTalk: boolean, origin: string = config.voiceOrigin): string {
   const url = new URL(origin || window.location.origin);
@@ -115,6 +137,10 @@ export function useLiveVoice({ onApproval }: { onApproval?: (check: VoiceApprova
         outputRate: OUTPUT_RATE,
         ended: false,
         retried,
+        voiceAt: null,
+        floor: 1,
+        speaking: false,
+        measured: false,
       };
       session.current = s;
       setStatus('connecting');
@@ -122,6 +148,13 @@ export function useLiveVoice({ onApproval }: { onApproval?: (check: VoiceApprova
         s.capture = await environment.startCapture((frame) => {
           if (s.ready && s.socket?.readyState === WebSocket.OPEN && (!s.pushToTalk || s.holding)) {
             s.socket.send(frame.buffer as ArrayBuffer);
+            // The reply's latency is timed here, from the end of the user's speech as this device heard it to the
+            // first audio back; the gateway's own end-of-speech signal can arrive together with the reply.
+            const level = frameLevel(frame);
+            s.floor = nextFloor(s.floor, level);
+            if (!s.speaking && level > Math.max(MIN_SPEECH_LEVEL, s.floor * SPEECH_OVER_FLOOR)) {
+              s.voiceAt = performance.now();
+            }
           }
         });
       } catch {
@@ -138,7 +171,10 @@ export function useLiveVoice({ onApproval }: { onApproval?: (check: VoiceApprova
         setStatus('ended');
         return;
       }
-      s.player = environment.createPlayer(() => setAgentSpeaking(false));
+      s.player = environment.createPlayer(() => {
+        s.speaking = false;
+        setAgentSpeaking(false);
+      });
       const socket = environment.openSocket(voiceSocketUrl(withPushToTalk), ['saathi.bearer', token]);
       socket.binaryType = 'arraybuffer';
       s.socket = socket;
@@ -146,6 +182,15 @@ export function useLiveVoice({ onApproval }: { onApproval?: (check: VoiceApprova
       socket.onmessage = (event: MessageEvent<ArrayBuffer | string>) => {
         if (s.ended) return;
         if (typeof event.data !== 'string') {
+          if (!s.speaking && s.voiceAt !== null) {
+            const waited = performance.now() - s.voiceAt;
+            if (waited >= 0 && waited < MAX_LATENCY_MS) {
+              setLatencyMs(Math.round(waited));
+              s.measured = true;
+            }
+            s.voiceAt = null;
+          }
+          s.speaking = true;
           s.player?.play(event.data, s.outputRate);
           setAgentSpeaking(true);
           return;
@@ -182,8 +227,11 @@ export function useLiveVoice({ onApproval }: { onApproval?: (check: VoiceApprova
             setLines(closeInterrupted);
             break;
           case 'turn_complete': {
+            // The gateway's figure only when this device could not time the turn (e.g. typed text).
             const timing = message.timing as { speech_end_to_first_audio_ms?: number | null } | null | undefined;
-            if (typeof timing?.speech_end_to_first_audio_ms === 'number') setLatencyMs(timing.speech_end_to_first_audio_ms);
+            const server = timing?.speech_end_to_first_audio_ms;
+            if (!s.measured && typeof server === 'number' && server > 0) setLatencyMs(server);
+            s.measured = false;
             break;
           }
           case 'approval':

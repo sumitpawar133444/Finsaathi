@@ -86,9 +86,9 @@ export class FakeBrowser implements LiveVoiceEnvironment {
     close: () => undefined,
   });
 
-  /** 100 ms of microphone audio. */
-  speak() {
-    this.onFrame?.(new Int16Array(1600));
+  /** 100 ms of microphone audio, silent unless `amplitude` (of 32767) is given. */
+  speak(amplitude = 0) {
+    this.onFrame?.(new Int16Array(1600).fill(amplitude));
   }
 
   get socket(): FakeSocket {
