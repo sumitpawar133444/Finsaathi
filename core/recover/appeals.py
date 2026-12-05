@@ -20,6 +20,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from core.approvals import service as approvals
 from core.clock import utcnow
 from core.family.service import actor_label
 from core.gateway.audit import append_audit
@@ -38,7 +39,7 @@ from core.recover.drafting import Draft, compose
 from core.recover.extraction import ExtractionError, read_letter
 from core.recover.grounds import find_grounds
 from core.rules import load_rule_file
-from db.models import Appeal, Case, CaseFact, CaseOption, User
+from db.models import Appeal, ApprovalRequest, Case, CaseFact, CaseOption, User
 from integrations.llm.provider import LLMProvider
 from integrations.llm.scope import llm_scope
 
@@ -241,7 +242,58 @@ def _stage_option(session: Session, case: Case, stage: str, label: str, writes: 
     return option
 
 
-def approve_send(session: Session, gateway: ToolGateway, *, actor: User, appeal_id: uuid.UUID, method: str) -> Appeal:
+APPROVAL_KIND = "appeal"
+
+
+def approve_send(
+    session: Session, gateway: ToolGateway, *, actor: User, appeal_id: uuid.UUID
+) -> ApprovalRequest | Appeal:
+    """Filing with the insurer is a write: it needs the approval protocol (plan §5) and returns the approval to
+    complete. Later stages only prepare the forum's complaint for the user to submit, so they are sent at once."""
+    appeal, case, option = _sendable(session, actor, appeal_id)
+    if appeal.stage != "insurer":
+        return _send(session, gateway, actor, appeal, case, option, None, {})
+    facts = {f.key: f.value for f in session.execute(select(CaseFact).where(CaseFact.case_id == case.id)).scalars()}
+    playbook = load_playbooks()[case.playbook]
+    writes = [
+        approvals.PlannedWrite(
+            "grievance.submit_insurer_grievance",
+            {
+                "claim_number": facts["claim_number"]["text"],
+                "insurer": facts["insurer"]["text"],
+                "disputed_amount": str(appeal.deducted_amount),
+                "letter": rendered(appeal),
+            },
+            f"{appeal.id}:insurer",
+        )
+    ]
+    tools = {name: spec for name in playbook.actions if (spec := gateway.spec(name))}
+    owner = session.get(User, case.acting_for_user_id) if case.acting_for_user_id else None
+    return approvals.prepare(
+        session,
+        tools,
+        actor=actor,
+        case=case,
+        kind=APPROVAL_KIND,
+        writes=writes,
+        option=option,
+        target_id=appeal.id,
+        for_whom=owner.name.split()[0] if owner else None,
+    )
+
+
+def execute_approval(
+    session: Session, gateway: ToolGateway, request: ApprovalRequest, tokens: dict[uuid.UUID, str]
+) -> dict[str, Any]:
+    actor = session.get(User, request.actor_user_id)
+    if actor is None or request.target_id is None:
+        raise AppealError("This approval's appeal no longer exists.", 409)
+    appeal, case, option = _sendable(session, actor, request.target_id)
+    sent = _send(session, gateway, actor, appeal, case, option, request, tokens)
+    return appeal_view(session, sent)
+
+
+def _sendable(session: Session, actor: User, appeal_id: uuid.UUID) -> tuple[Appeal, Case, CaseOption]:
     appeal = session.get(Appeal, appeal_id)
     case = session.get(Case, appeal.case_id) if appeal else None
     if appeal is None or case is None or case.user_id != actor.id:
@@ -255,23 +307,29 @@ def approve_send(session: Session, gateway: ToolGateway, *, actor: User, appeal_
     )
     if option is None or option.components.get("stage") != appeal.stage:
         raise AppealError("Nothing is ready to send at this stage.", 409)
+    return appeal, case, option
+
+
+def _send(
+    session: Session,
+    gateway: ToolGateway,
+    actor: User,
+    appeal: Appeal,
+    case: Case,
+    option: CaseOption,
+    request: ApprovalRequest | None,
+    tokens: dict[uuid.UUID, str],
+) -> Appeal:
     playbook = load_playbooks()[case.playbook]
+    method = "biometric" if request is not None else "tap"
     approval = record_approval(session, case, option, actor, method)
     ctx = CallContext(session, actor, case, playbook.allowed_tools, approval=approval)
     rule = stage_rule(appeal.stage)
-    if appeal.stage == "insurer":
-        facts = {f.key: f.value for f in session.execute(select(CaseFact).where(CaseFact.case_id == case.id)).scalars()}
-        sent = gateway.invoke(
-            "grievance.submit_insurer_grievance",
-            {
-                "claim_number": facts["claim_number"]["text"],
-                "insurer": facts["insurer"]["text"],
-                "disputed_amount": str(appeal.deducted_amount),
-                "letter": rendered(appeal),
-            },
-            replace(ctx, idempotency_key=f"{appeal.id}:insurer"),
-        )
+    if request is not None:
+        (intent,) = approvals.intents_of(session, request)
+        sent = approvals.invoke_intent(gateway, ctx, intent, tokens)
         appeal.grievance_ref = sent.data["reference"]
+        approvals.mark_executed(session, request, [sent])
         detail = f"Sent to the insurer's Grievance Redressal Officer · ref {appeal.grievance_ref}"
     else:
         where = gateway.invoke("grievance.get_escalation_options", {"stage": appeal.stage}, ctx)
@@ -293,7 +351,12 @@ def approve_send(session: Session, gateway: ToolGateway, *, actor: User, appeal_
         actor_user_id=actor.id,
         on_behalf_of_user_id=case.acting_for_user_id,
         case_id=case.id,
-        payload={"appeal": appeal.id, "stage": appeal.stage, "method": method},
+        payload={
+            "appeal": appeal.id,
+            "stage": appeal.stage,
+            "method": method,
+            "approval": request.id if request else None,
+        },
     )
     session.flush()
     return appeal

@@ -5,6 +5,7 @@ import { Link, Outlet, useNavigate, useParams } from 'react-router';
 
 import { api } from '../../api/endpoints';
 import type { Appeal, MoneyOwed } from '../../api/types';
+import { useApproval } from '../../approvals/ApprovalSheet';
 import { CopyButton, EvidenceNote, FactList, LetterView, Money, SectionTitle, StatusBadge, Timeline } from '../../components/domain';
 import { useConfirm, useToast } from '../../components/feedback';
 import {
@@ -209,14 +210,18 @@ export function AppealDetail() {
     queryFn: () => api.getCase(query.data!.case_id),
     enabled: !!query.data,
   });
-  const send = useMutation({
-    mutationFn: () => api.approveSendAppeal(id),
-    onSuccess: (appeal) => {
+  const approval = useApproval<Appeal>(
+    (appeal) => {
       queryClient.setQueryData(['appeal', id], appeal);
       void queryClient.invalidateQueries({ queryKey: ['appeals'] });
       void queryClient.invalidateQueries({ queryKey: ['case', appeal.case_id] });
       notify(appeal.grievance_ref ? t('sentRef', { ref: appeal.grievance_ref }) : t('appealReady'));
     },
+    () => send.mutate(),
+  );
+  const send = useMutation({
+    mutationFn: () => api.approveSendAppeal(id),
+    onSuccess: approval.take,
     onError: (error) => notify(errorMessage(error, t('errorGeneric')), 'bad'),
   });
 
@@ -298,6 +303,7 @@ export function AppealDetail() {
           )}
         </div>
       </div>
+      {approval.sheet}
     </div>
   );
 }
@@ -309,12 +315,16 @@ function OwedCard({ item }: { item: MoneyOwed }) {
   const confirm = useConfirm();
   const notify = useToast();
   const queryClient = useQueryClient();
-  const raise = useMutation({
-    mutationFn: () => api.raiseDispute(item.id),
-    onSuccess: () => {
+  const approval = useApproval<MoneyOwed>(
+    () => {
       void queryClient.invalidateQueries({ queryKey: ['money-owed'] });
       notify(t('disputeRaised'));
     },
+    () => raise.mutate(),
+  );
+  const raise = useMutation({
+    mutationFn: () => api.raiseDispute(item.id),
+    onSuccess: approval.take,
     onError: (error) => notify(errorMessage(error, t('errorGeneric')), 'bad'),
   });
   const canRaise = item.overdue && item.status === 'open';
@@ -371,6 +381,7 @@ function OwedCard({ item }: { item: MoneyOwed }) {
           </Button>
         )}
       </div>
+      {approval.sheet}
     </Card>
   );
 }

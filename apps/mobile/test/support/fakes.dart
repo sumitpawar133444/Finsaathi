@@ -1,11 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:saathi/api/case_stream.dart';
 import 'package:saathi/api/models.dart';
 import 'package:saathi/api/saathi_api.dart';
+import 'package:saathi/core/approval_keys.dart';
 import 'package:saathi/core/biometrics.dart';
+import 'package:saathi/core/live_voice.dart';
 import 'package:saathi/core/local_vault.dart';
 import 'package:saathi/core/location.dart';
 import 'package:saathi/core/media.dart';
@@ -19,6 +22,40 @@ Json fixtureMap(String name) => Map<String, dynamic>.from(fixture(name)! as Map)
 List<Json> fixtureList(String name) => fixtureMaps(fixture(name));
 
 List<Json> fixtureMaps(Object? list) => (list! as List).map((item) => Map<String, dynamic>.from(item as Map)).toList();
+
+/// GET /demo for a synthetic demo family as the demo API contract describes it (no server fixture exists yet).
+/// [aaMode] "sandbox" gives Rahul the Setu AA sandbox's test login; "synthetic" gives nobody one.
+Json demoFamilyJson({String aaMode = 'sandbox'}) => {
+  'workspace': 'Demo family 48213',
+  'expires_at': '2026-12-09T12:00:00Z',
+  'aa_mode': aaMode,
+  'aa_label': aaMode == 'sandbox' ? 'Setu AA sandbox, test bank Setu FIP-2' : 'Synthetic bank data',
+  'you': 'rahul',
+  'people': [
+    {
+      'key': 'rahul',
+      'name': 'Rahul Deshmukh',
+      'role': 'Son; raises the hospital SOS for Baba',
+      'is_you': true,
+      'aa_sandbox': aaMode == 'sandbox'
+          ? {
+              'provider': 'Setu AA sandbox',
+              'mobile': '9999999999',
+              'fip': 'Setu FIP-2',
+              'fip_id': 'setu-fip-2',
+              'otp': '123456',
+            }
+          : null,
+    },
+    {
+      'key': 'baba',
+      'name': 'Vasant Deshmukh',
+      'role': 'Father; in hospital, shares his policy with Rahul',
+      'is_you': false,
+      'aa_sandbox': null,
+    },
+  ],
+};
 
 /// Answers from the fixtures and records every call, so tests can check what the app asked the server to do.
 class FakeSaathiApi implements SaathiApi {
@@ -77,6 +114,77 @@ class FakeSaathiApi implements SaathiApi {
   Future<void> deleteAccount(String code) async {
     _record('deleteAccount', code);
     if (code != '123456') throw const ApiException('That code is not right.', status: 400);
+  }
+
+  // --- try the demo ---
+
+  /// GET /demo/available, and one-shot failures for it, POST /demo/start and POST /demo/switch.
+  bool demoEnabled = false;
+  ApiException? demoAvailableError;
+  ApiException? startDemoError;
+  ApiException? switchDemoError;
+
+  /// What GET /demo returns: null for someone who is not a demo person (the server's 404).
+  Json? demoJson;
+
+  /// The demo family POST /demo/start creates.
+  Json Function() newDemo = demoFamilyJson;
+
+  /// Holds POST /demo/start open until completed, to see the button while it waits.
+  Completer<void>? startDemoGate;
+
+  @override
+  Future<bool> demoAvailable() async {
+    _record('demoAvailable');
+    if (demoAvailableError != null) throw demoAvailableError!;
+    return demoEnabled;
+  }
+
+  @override
+  Future<DemoSession> startDemo({required String language}) async {
+    _record('startDemo', {'language': language});
+    await startDemoGate?.future;
+    final error = startDemoError;
+    startDemoError = null;
+    if (error != null) throw error;
+    demoJson = newDemo();
+    return DemoSession.fromJson(_demoSignIn());
+  }
+
+  @override
+  Future<DemoView?> demo() async {
+    _record('demo');
+    return demoJson == null ? null : DemoView.fromJson(demoJson!);
+  }
+
+  @override
+  Future<DemoSession> switchDemoPerson(String person) async {
+    _record('switchDemoPerson', person);
+    final error = switchDemoError;
+    switchDemoError = null;
+    if (error != null) throw error;
+    demoJson = {
+      ...demoJson!,
+      'you': person,
+      'people': [
+        for (final row in fixtureMaps(demoJson!['people'])) {...row, 'is_you': row['key'] == person},
+      ],
+    };
+    return DemoSession.fromJson(_demoSignIn());
+  }
+
+  /// The sign-in answer for whoever is "you" in [demoJson], shaped like POST /auth/otp/verify plus `demo`.
+  Json _demoSignIn() {
+    final auth = fixtureMap('auth_verify');
+    final you = fixtureMaps(demoJson!['people']).firstWhere((row) => row['is_you'] == true);
+    return {
+      ...auth,
+      'access_token': 'demo-access-${you['key']}',
+      'refresh_token': 'demo-refresh-${you['key']}',
+      'user': {...auth['user'] as Map, 'id': 'demo-${you['key']}', 'name': you['name']},
+      'needs_profile': false,
+      'demo': demoJson,
+    };
   }
 
   @override
@@ -212,9 +320,9 @@ class FakeSaathiApi implements SaathiApi {
   }
 
   @override
-  Future<CaseView> approveCase(String caseId, String optionId, {required String method}) async {
-    _record('approveCase', {'case': caseId, 'option': optionId, 'method': method});
-    return CaseView.fromJson(fixtureMap('case_approved'));
+  Future<CaseView> approveCase(String caseId, String optionId) async {
+    _record('approveCase', {'case': caseId, 'option': optionId});
+    return CaseView.fromJson(_prepare('case_approve_pending', executed: 'case_approved'));
   }
 
   @override
@@ -230,18 +338,18 @@ class FakeSaathiApi implements SaathiApi {
   }
 
   @override
-  Future<Appeal> approveSendAppeal(String id, {required String method}) async {
-    _record('approveSendAppeal', {'id': id, 'method': method});
-    return Appeal.fromJson({...fixtureMap('appeal'), 'status': 'sent', 'grievance_ref': 'SYN-GRV-0001'});
+  Future<Appeal> approveSendAppeal(String id) async {
+    _record('approveSendAppeal', id);
+    return Appeal.fromJson(_prepare('appeal_send_pending', executed: 'appeal_sent'));
   }
 
   @override
   Future<List<MoneyOwed>> moneyOwed() async => fixtureList('money_owed').map(MoneyOwed.fromJson).toList();
 
   @override
-  Future<MoneyOwed> raiseDispute(String id, {required String method}) async {
-    _record('raiseDispute', {'id': id, 'method': method});
-    return MoneyOwed.fromJson({...fixtureList('money_owed').first, 'status': 'disputed'});
+  Future<MoneyOwed> raiseDispute(String id) async {
+    _record('raiseDispute', id);
+    return MoneyOwed.fromJson(_prepare('money_owed_raise_pending', executed: 'money_owed_raised'));
   }
 
   // --- fraud shield ---
@@ -253,14 +361,175 @@ class FakeSaathiApi implements SaathiApi {
   Future<FraudScanResult> suspiciousActivity() async => FraudScanResult.fromJson(fixtureMap('fraud_suspicious'));
 
   @override
-  Future<ScamSosResult> raiseScamSos({required String method, List<String>? txnRefs}) async {
-    _record('raiseScamSos', {'method': method, 'txn_refs': txnRefs});
-    return ScamSosResult.fromJson(scamSosOverride ?? fixtureMap('fraud_sos'));
+  Future<ScamSosResult> raiseScamSos({List<String>? txnRefs}) async {
+    _record('raiseScamSos', {'txn_refs': txnRefs});
+    return ScamSosResult.fromJson(_prepare('fraud_sos_pending', executed: 'fraud_sos'));
   }
 
   @override
   Future<ScamSosResult> scamSos(String caseId) async =>
       ScamSosResult.fromJson(scamSosOverride ?? fixtureMap('fraud_sos'));
+
+  // --- strict approvals: the server's state for the last prepared approval, moved on as the real API does ---
+
+  /// The approval as the server holds it now.
+  Json? approvalJson;
+
+  /// Changes each prepared approval, e.g. to make someone else its approver.
+  Json Function(Json approval)? approvalEdit;
+  String _executed = 'case_approved';
+
+  /// The devices registered for the user (GET /approvals/devices).
+  List<Json> deviceRows = [];
+
+  /// Whether POST /approvals/{id}/spoken hears the right words.
+  bool spokenMatches = true;
+
+  /// One-shot failures for the next call of each kind.
+  ApiException? kfsError;
+  ApiException? challengeError;
+  ApiException? signatureError;
+
+  /// Every POST /approvals/devices and /approvals/{id}/signature body, in order.
+  final registrations = <Json>[];
+  final signatures = <Json>[];
+  final challenges = <String>[];
+  int approvalReads = 0;
+
+  Json _prepare(String fixture, {required String executed}) {
+    final json = fixtureMap(fixture);
+    _executed = executed;
+    final approval = Map<String, dynamic>.from(json['approval'] as Map);
+    approvalJson = approvalEdit?.call(approval) ?? approval;
+    return {...json, 'approval': approvalJson};
+  }
+
+  ApprovalView get _approvalView => ApprovalView.fromJson(approvalJson!);
+
+  void _moveApproval(Json changes) => approvalJson = {...approvalJson!, ...changes};
+
+  /// What the voice gateway sends after it checked the user's words on the server, with the server's state moved on.
+  Map<String, Object?> voiceApproval({required bool matched}) {
+    final attempts = (approvalJson!['spoken_attempts'] as int) + 1;
+    final status = matched
+        ? 'awaiting_signature'
+        : attempts >= (approvalJson!['max_spoken_attempts'] as int)
+        ? 'cancelled'
+        : 'awaiting_spoken';
+    _moveApproval({'status': status, 'spoken_attempts': attempts});
+    final check = fixtureMap(matched ? 'approval_spoken' : 'approval_spoken_mismatch');
+    return {
+      'type': 'approval',
+      'approval_id': approvalJson!['id'],
+      'matched': matched,
+      'reason': check['reason'],
+      'status': status,
+      'heard': check['heard'],
+      'missing': check['missing'],
+      'extra': check['extra'],
+    };
+  }
+
+  @override
+  Future<List<ApprovalDevice>> approvalDevices() async => deviceRows.map(ApprovalDevice.fromJson).toList();
+
+  @override
+  Future<SigningChallenge> deviceRegistrationChallenge(String platform) async {
+    _record('deviceRegistrationChallenge', platform);
+    return SigningChallenge.fromJson(fixtureMap('approval_device_challenge'));
+  }
+
+  @override
+  Future<ApprovalDevice> registerApprovalDevice({
+    required String platform,
+    required String challenge,
+    required String label,
+    required String publicKey,
+    required String proof,
+    List<String>? attestation,
+  }) async {
+    registrations.add({
+      'platform': platform,
+      'challenge': challenge,
+      'label': label,
+      'public_key': publicKey,
+      'proof': proof,
+      'attestation': attestation,
+    });
+    final row = {
+      ...fixtureList('approval_devices').first,
+      'id': 'device-${registrations.length}',
+      'platform': platform,
+      'label': label,
+      'last_used_at': null,
+    };
+    deviceRows = [...deviceRows, row];
+    return ApprovalDevice.fromJson(row);
+  }
+
+  @override
+  Future<ApprovalDevice> revokeApprovalDevice(String id) async {
+    _record('revokeApprovalDevice', id);
+    deviceRows = [
+      for (final row in deviceRows) row['id'] == id ? {...row, 'status': 'revoked'} : row,
+    ];
+    return ApprovalDevice.fromJson(deviceRows.firstWhere((row) => row['id'] == id));
+  }
+
+  @override
+  Future<ApprovalView> approval(String id) async {
+    approvalReads++;
+    return _approvalView;
+  }
+
+  @override
+  Future<ApprovalView> acknowledgeKfs(String id) async {
+    _record('acknowledgeKfs', id);
+    if (kfsError case final error?) {
+      kfsError = null;
+      throw error;
+    }
+    _moveApproval({'status': 'awaiting_spoken', 'kfs_acknowledged': true});
+    return _approvalView;
+  }
+
+  @override
+  Future<SpokenCheck> confirmSpoken(String id, String transcript, {String? audioSha256}) async {
+    _record('confirmSpoken', transcript);
+    final message = voiceApproval(matched: spokenMatches);
+    final check = fixtureMap(spokenMatches ? 'approval_spoken' : 'approval_spoken_mismatch');
+    return SpokenCheck.fromJson({...check, 'matched': message['matched'], 'approval': approvalJson});
+  }
+
+  @override
+  Future<SigningChallenge> approvalChallenge(String id, String deviceId) async {
+    challenges.add(deviceId);
+    if (challengeError case final error?) {
+      challengeError = null;
+      throw error;
+    }
+    if (!deviceRows.any((row) => row['id'] == deviceId && row['status'] == 'active')) {
+      throw const ApiException('That device is not registered to you.', status: 403, code: 'device_mismatch');
+    }
+    return SigningChallenge.fromJson(fixtureMap('approval_challenge'));
+  }
+
+  @override
+  Future<ApprovalOutcome> submitApprovalSignature(
+    String id, {
+    required String deviceId,
+    required String challenge,
+    required String signature,
+  }) async {
+    signatures.add({'device_id': deviceId, 'challenge': challenge, 'signature': signature});
+    if (signatureError case final error?) {
+      signatureError = null;
+      throw error;
+    }
+    _moveApproval({'status': 'executed'});
+    final result = _executed == 'fraud_sos' ? scamSosOverride ?? fixtureMap('fraud_sos') : fixtureMap(_executed);
+    return ApprovalOutcome.fromJson({'status': 'executed', 'approval': approvalJson, 'result': result});
+  }
 
   // --- cashless navigator ---
 
@@ -904,21 +1173,158 @@ class FakeBiometrics implements Biometrics {
   }
 }
 
-class FakeRecorder implements VoiceRecorder {
-  bool recording = false;
-  bool allowed = true;
+/// The phone's approval key without hardware: records what it was asked to sign; [signFailure] makes the next
+/// biometric prompt fail.
+class FakeApprovalKeys implements ApprovalKeys {
+  bool available = true;
+  ApprovalKeyFailure? signFailure;
+  final created = <String>[];
+  final deleted = <String>[];
+
+  /// (alias, payload, prompt title) for each signature.
+  final signed = <(String, String, String)>[];
+  List<int>? attestationChallenge;
+
+  static final publicKey = base64Encode([4, ...List.filled(64, 7)]);
 
   @override
-  Future<bool> start() async => recording = allowed;
+  Future<KeyAvailability> isAvailable() async =>
+      KeyAvailability(available: available, reason: available ? null : 'none_enrolled');
 
   @override
-  Future<List<int>?> stop() async {
-    recording = false;
-    return [0, 1, 2, 3];
+  Future<DeviceKey> createKey(String alias, {List<int>? attestationChallenge}) async {
+    created.add(alias);
+    this.attestationChallenge = attestationChallenge;
+    return DeviceKey(publicKey: publicKey, attestation: const ['MIIBsynthetic-leaf', 'MIIBsynthetic-root']);
   }
 
   @override
-  Future<void> cancel() async => recording = false;
+  Future<String> sign(String alias, String payload, BiometricPromptText prompt) async {
+    signed.add((alias, payload, prompt.title));
+    if (signFailure case final failure?) {
+      signFailure = null;
+      throw ApprovalKeyException(failure);
+    }
+    return base64Encode(utf8.encode('der-signature:$payload'));
+  }
+
+  @override
+  Future<void> deleteKey(String alias) async => deleted.add(alias);
+}
+
+/// The microphone for live voice: [speak] sends audio as the device would, in chunks of any size.
+class FakeMic implements MicStream {
+  bool allowed = true;
+  StreamController<Uint8List>? _audio;
+
+  bool get on => _audio != null;
+
+  @override
+  Future<Stream<Uint8List>?> start() async {
+    if (!allowed) return null;
+    return (_audio = StreamController<Uint8List>()).stream;
+  }
+
+  @override
+  Future<void> stop() async {
+    unawaited(_audio?.close());
+    _audio = null;
+  }
+
+  void speak([int bytes = 3200]) => _audio?.add(Uint8List(bytes));
+}
+
+/// The speaker for live voice: what was played, and how often it was silenced.
+class FakePcmPlayer implements PcmPlayer {
+  final played = <int>[];
+  int flushes = 0;
+  int? sampleRate;
+
+  @override
+  Future<void> open(int sampleRate) async => this.sampleRate = sampleRate;
+
+  @override
+  void play(Uint8List pcm) => played.add(pcm.length);
+
+  @override
+  Future<void> flush() async => flushes++;
+
+  @override
+  Future<void> close() async => sampleRate = null;
+}
+
+/// One connection to the voice gateway, with the server's side ([accept], [json], [audio], [hangUp]) for tests.
+class FakeVoiceConnection implements VoiceConnection {
+  FakeVoiceConnection(this.uri, this.token);
+
+  final Uri uri;
+  final String token;
+  final sent = <Object>[];
+  final _incoming = StreamController<Object?>();
+  int? _closeCode;
+  bool closed = false;
+
+  @override
+  Stream<Object?> get messages => _incoming.stream;
+
+  @override
+  int? get closeCode => _closeCode;
+
+  @override
+  void send(Object message) => sent.add(message);
+
+  @override
+  Future<void> close() async {
+    closed = true;
+    unawaited(_incoming.close());
+  }
+
+  void accept() => json({
+    'type': 'ready',
+    'session_id': 's1',
+    'vad': uri.queryParameters['vad'] ?? 'auto',
+    'output': {'sample_rate': 24000},
+  });
+
+  void json(Map<String, Object?> message) => _incoming.add(jsonEncode(message));
+
+  void audio(int bytes) => _incoming.add(Uint8List(bytes));
+
+  void hangUp(int code) {
+    _closeCode = code;
+    unawaited(_incoming.close());
+  }
+
+  List<Object?> get controls => [for (final item in sent.whereType<String>()) jsonDecode(item)];
+
+  List<int> get frames => [for (final item in sent.whereType<List<int>>()) item.length];
+}
+
+class FakeVoiceServer {
+  final connections = <FakeVoiceConnection>[];
+
+  FakeVoiceConnection get last => connections.last;
+
+  VoiceConnection connect(Uri uri, String accessToken) {
+    final connection = FakeVoiceConnection(uri, accessToken);
+    connections.add(connection);
+    return connection;
+  }
+}
+
+class FakeVoiceAuth implements VoiceAuth {
+  String? token = 'test-access';
+  bool refreshWorks = true;
+  int refreshes = 0;
+
+  @override
+  Future<String?> accessToken() async => token;
+
+  @override
+  Future<bool> refresh() async {
+    refreshes++;
+    return refreshWorks;
+  }
 }
 
 /// Read-aloud without a speaker: [finish] ends the clip that is playing, as the end of the audio would.

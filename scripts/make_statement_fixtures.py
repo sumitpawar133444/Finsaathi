@@ -40,7 +40,7 @@ def inr(amount: Decimal, *, grouping: str = "indian") -> str:
     if grouping == "western":
         return f"{int(whole):,}.{paise}"
     head, tail = whole[:-3], whole[-3:]
-    groups = []
+    groups: list[str] = []
     while len(head) > 2:
         groups.insert(0, head[-2:])
         head = head[:-2]

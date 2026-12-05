@@ -24,6 +24,7 @@ import 'features/hospitals/hospitals_page.dart';
 import 'features/insights/insights_page.dart';
 import 'features/loans/afford_page.dart';
 import 'features/loans/loans_page.dart';
+import 'features/more/approval_devices_page.dart';
 import 'features/more/more_page.dart';
 import 'features/onboarding/onboarding_pages.dart';
 import 'features/recover/appeal_pages.dart';
@@ -145,6 +146,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                     builder: (_, state) => ConsentsPage(highlight: state.uri.queryParameters['template']),
                   ),
                   GoRoute(path: 'vault', builder: (_, _) => const VaultPage()),
+                  GoRoute(path: 'approval-devices', builder: (_, _) => const ApprovalDevicesPage()),
                 ],
               ),
               // ?add=1 opens the add form, filled in from Saathi's goal draft (name, type, target_amount,
@@ -161,10 +163,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
-      // Money SOS on Home opens Saathi chat; a hospital worry there leads on to /sos with the text filled in.
+      // Money SOS on Home opens Saathi chat (?voice=1: holding it starts a live voice conversation); a hospital worry
+      // there leads on to /sos with the text filled in.
       GoRoute(
         path: '/assistant',
-        builder: (_, state) => AssistantPage(recording: state.extra is List<int> ? state.extra! as List<int> : null),
+        builder: (_, state) => AssistantPage(startVoice: state.uri.queryParameters['voice'] == '1'),
       ),
       GoRoute(
         path: '/assistant/:id',
@@ -175,7 +178,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/sos',
         builder: (_, state) => SosPage(
           startListening: state.uri.queryParameters['mic'] == '1',
-          recording: state.extra is List<int> ? state.extra! as List<int> : null,
           initialText: state.uri.queryParameters['text'],
         ),
       ),

@@ -9,7 +9,7 @@
 	<key>CFBundleDisplayName</key>
 	<string>Saathi</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Saathi listens when you hold Money SOS, so you can say what happened instead of typing.</string>
+	<string>Saathi listens while you talk to it, so you can say what happened instead of typing.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Take a photo of a hospital estimate, bill or letter for your case or emergency vault.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

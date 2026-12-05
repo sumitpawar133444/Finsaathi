@@ -169,8 +169,8 @@ docker run -p 8300:8080 -e SAATHI_API_UPSTREAM=http://saathi-api:8200 saathi-web
 ```
 
 The image runs nginx as a non-root user. It serves the build with a strict Content-Security-Policy (no inline
-scripts, no third-party origins; `media-src 'self' blob:` for read-aloud audio), `X-Frame-Options: DENY`, no-referrer, and caches hashed assets for a year. It
-proxies `/api` to the API.
+scripts, no third-party origins; voice is Gemini Live, played through Web Audio, so there is no `media-src`
+exception), `X-Frame-Options: DENY`, no-referrer, and caches hashed assets for a year. It proxies `/api` to the API.
 
 Build arguments:
 

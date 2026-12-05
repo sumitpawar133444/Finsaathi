@@ -199,15 +199,23 @@ def run_demo(client: Any, with_scam: bool = True, say: Callable[[str], None] = l
         show(s, "Estimate ₹1,60,000 · cashless ₹1,10,000 · Rahul pays now ₹20,000 · gap ₹30,000")
         show(s, f"Recommended: {plan['recommended']} ({plan['less_borrowed']})")
 
-    with scene("5. Approve with biometrics", 30) as s:
-        approved = ok(
+    with scene("5. Approve: say it, then biometrics", 30) as s:
+        from core.approvals.softdevice import SoftDevice
+
+        started = ok(
             client.post(
-                f"/cases/{case['id']}/approve",
-                headers=rahul,
-                json={"option_id": plan["recommended_option_id"], "method": "biometric"},
+                f"/cases/{case['id']}/approve", headers=rahul, json={"option_id": plan["recommended_option_id"]}
             )
         )
+        approval = started["approval"]
+        expect(approval["amounts"], ["20000.00", "30000.00", "160000.00"], "amounts to confirm aloud")
+        device = SoftDevice(client, rahul)
+        wrong = device.confirm(approval, "haan approve 1,60,000, 20,000 aur 25,000")
+        expect(wrong["matched"], False, "a wrong amount spoken is refused")
+        approved = device.approve(wrong["approval"])["result"]
         expect(approved["status"], "actions_submitted", "case status")
+        show(s, "Read-back, Key Fact Statement, then 'haan, approve' with the exact amounts, checked by code")
+        show(s, "A mismatched amount is refused; the device key signs the exact intents; single-use tokens run them")
         babas = ok(client.get(f"/cases/{case['id']}", headers=baba))
         titles = [event["title"] for event in babas["timeline"]]
         expect(titles[0], "Rahul (son) raised a hospital SOS for Baba", "Baba's timeline")
@@ -241,7 +249,8 @@ def run_demo(client: Any, with_scam: bool = True, say: Callable[[str], None] = l
             travel("2026-12-26T01:30")
             suspicious = ok(client.get("/fraud/suspicious", headers=rahul))
             expect(suspicious["flagged_total"], "24997.00", "flagged scam payments")
-            result = ok(client.post("/fraud/sos", headers=rahul, json={"method": "biometric"}))
+            started = ok(client.post("/fraud/sos", headers=rahul, json={}))
+            result = device.approve(started["approval"])["result"] if started["approval"] else started
             states = {
                 block["masked_number"]: {outcome["state"] for outcome in block["outcomes"]}
                 for block in result["blocks"]

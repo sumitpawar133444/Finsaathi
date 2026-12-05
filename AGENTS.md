@@ -20,3 +20,13 @@ The full product and build spec is in `docs/SAATHI_2.0_SPEC.md`. Read it before 
 - React + TypeScript + Tailwind for web.
 - Small, focused commits. Update `CHANGELOG.md` at the end of each milestone.
 - Before finishing a task: run tests, list what changed, and list any `TODO(verify)` items you added.
+
+## Rules for the AI coding agent
+
+1. **Gemini for voice and reasoning.** Use the Gemini Live API for real-time voice and Gemini models on Vertex AI for reasoning and tool calling. Remove other speech and LLM providers from the hackathon build (keep them behind the existing interfaces, switched off).
+2. **No LLM money maths.** Amounts come only from the deterministic decision engine. The agent may read numbers out; it may never produce them.
+3. **Write actions are gated.** Filing a claim, accepting a loan, sending a payment link or pre-auth request needs a valid approval token (Section 5). No token, no call, no exceptions; add tests that try to bypass it.
+4. **Real sandboxes, no hand-made mocks** for AA and NHCX. Keep mocks only as an offline fallback behind a flag (`INTEGRATIONS_MODE=sandbox|offline`), off by default.
+5. **Don't invent endpoints.** Follow the provider's official docs for AA, NHCX and Gemini. Mark anything unverified `TODO(verify)` and list them at the end of each task.
+6. **Measure, don't claim.** Latency and accuracy numbers shown in the demo come from the test harness output, not from estimates.
+7. **Secrets in Secret Manager**, never in the repo. Synthetic people and test accounts only.

@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import uuid
 from collections.abc import Iterable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Any
@@ -20,6 +20,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from core.approvals import service as approvals
 from core.clock import IST, utcnow
 from core.gateway.audit import append_audit
 from core.gateway.gateway import CallContext, GatewayDenied, ToolGateway
@@ -40,9 +41,10 @@ from core.signals.fraud import (
     scan,
     total_of,
 )
-from db.models import Account, Case, CaseFact, CaseOption, FISnapshot, User
+from db.models import Account, ApprovalRequest, Case, CaseFact, CaseOption, FISnapshot, User
 
 FRAUD_PLAYBOOK = "fraud_sos"
+APPROVAL_KIND = "scam_sos"
 CHANNELS = ("upi", "card")
 CHANNEL_LABELS = {"upi": "UPI", "card": "Debit card"}
 
@@ -237,10 +239,11 @@ def raise_scam_sos(
     gateway: ToolGateway,
     *,
     actor: User,
-    method: str,
     txn_refs: Iterable[str] | None = None,
     now: datetime | None = None,
-) -> Case:
+) -> tuple[Case, ApprovalRequest | None]:
+    """Open the case with its facts and prepare the approval of the blocks (plan §5). With no account to block
+    there is nothing to approve: the report steps are added at once and no approval is returned."""
     moment = now or utcnow()
     playbook = load_playbooks()[FRAUD_PLAYBOOK]
     result = scan_user(session, gateway, actor, moment)
@@ -309,40 +312,65 @@ def raise_scam_sos(
     )
     session.add(option)
     session.flush()
-    approval = record_approval(session, case, option, actor, method, moment)
-    ctx = CallContext(session, actor, case, playbook.allowed_tools, approval=approval)
     targets = block_targets(session, actor)
-    all_blocked = bool(targets)
-    for target in targets:
-        account = target.account
+    if not targets:
+        _finish(session, case, actor, payments=bool(payments), all_blocked=False)
+        return case, None
+    writes = [
+        approvals.PlannedWrite(
+            "bank.block_channels",
+            {"fip_id": target.fip_id, "masked_number": target.account.masked_number, "channels": list(CHANNELS)},
+            f"{case.id}:block:{target.account.id}",
+        )
+        for target in targets
+    ]
+    tools = {name: spec for name in playbook.actions if (spec := gateway.spec(name))}
+    approval = approvals.prepare(
+        session, tools, actor=actor, case=case, kind=APPROVAL_KIND, writes=writes, option=option
+    )
+    case.status = "awaiting_approval"
+    session.flush()
+    return case, approval
+
+
+def execute_approval(
+    session: Session, gateway: ToolGateway, request: ApprovalRequest, tokens: dict[uuid.UUID, str]
+) -> dict[str, Any]:
+    """Ask each bank to block, with the signed approval's tokens; report honestly what each bank confirmed."""
+    case = session.get(Case, request.case_id)
+    actor = session.get(User, request.actor_user_id)
+    option = session.get(CaseOption, request.option_id) if request.option_id else None
+    if case is None or actor is None or option is None:
+        raise ScamSosError("This approval's case no longer exists.", 409)
+    moment = utcnow()
+    playbook = load_playbooks()[FRAUD_PLAYBOOK]
+    approval = record_approval(session, case, option, actor, "biometric", moment)
+    ctx = CallContext(session, actor, case, playbook.allowed_tools, approval=approval)
+    accounts = {t.account.masked_number: t for t in block_targets(session, actor)}
+    all_blocked = True
+    results_done = []
+    for intent in approvals.intents_of(session, request):
+        target = accounts.get(str(intent.args["masked_number"]))
+        fip_id = str(intent.args["fip_id"])
+        masked = str(intent.args["masked_number"])
+        fip_name = target.account.fip_name if target else fip_id
         try:
-            sent = gateway.invoke(
-                "bank.block_channels",
-                {"fip_id": target.fip_id, "masked_number": account.masked_number, "channels": list(CHANNELS)},
-                replace(ctx, idempotency_key=f"{case.id}:block:{account.id}"),
-            )
+            sent = approvals.invoke_intent(gateway, ctx, intent, tokens)
             results, evidence = sent.data.get("results", []), sent.evidence
+            results_done.append(sent)
         except GatewayDenied as denied:
             results, evidence = [], ToolEvidence("gateway", f"denied:{denied.code}", moment)
         outcomes = [
             block_outcome(
-                account.fip_name,
-                account.masked_number,
-                target.fip_id,
-                next((r for r in results if r.get("channel") == ch), {"channel": ch}),
+                fip_name, masked, fip_id, next((r for r in results if r.get("channel") == ch), {"channel": ch})
             )
             for ch in CHANNELS
         ]
         record_fact(
             session,
             case,
-            f"block_{account.masked_number}",
-            {
-                "fip_name": account.fip_name,
-                "fip_id": target.fip_id,
-                "masked_number": account.masked_number,
-                "outcomes": outcomes,
-            },
+            f"block_{masked}",
+            {"fip_name": fip_name, "fip_id": fip_id, "masked_number": masked, "outcomes": outcomes},
             evidence,
         )
         if all(o["state"] == "blocked" for o in outcomes):
@@ -351,8 +379,8 @@ def raise_scam_sos(
                 session,
                 case,
                 "blocked",
-                f"UPI and debit card blocked on {account.masked_number}",
-                f"Confirmed by {account.fip_name} · ref {refs}",
+                f"UPI and debit card blocked on {masked}",
+                f"Confirmed by {fip_name} · ref {refs}",
             )
         else:
             all_blocked = False
@@ -360,9 +388,18 @@ def raise_scam_sos(
                 session,
                 case,
                 "not_blocked",
-                f"Not blocked: {account.masked_number}",
-                f"{account.fip_name} did not confirm a block. Steps to block it yourself are on the Scam SOS screen.",
+                f"Not blocked: {masked}",
+                f"{fip_name} did not confirm a block. Steps to block it yourself are on the Scam SOS screen.",
             )
+    payments = any(f.key.startswith("payment_") for f in _facts(session, case))
+    _finish(session, case, actor, payments=payments, all_blocked=all_blocked)
+    approvals.mark_executed(session, request, results_done)
+    session.flush()
+    return fraud_view(session, case, actor)
+
+
+def _finish(session: Session, case: Case, actor: User, *, payments: bool, all_blocked: bool) -> None:
+    config = fraud_config()
     add_timeline(
         session,
         case,
@@ -374,15 +411,15 @@ def raise_scam_sos(
     if payments:
         add_timeline(session, case, "dispute_ready", "Bank dispute drafted", "Review it, then send it to your bank")
     case.status = "blocked" if all_blocked else "steps_pending"
+    reported = [f.value.get("txn_ref") for f in _facts(session, case) if f.key.startswith("payment_")]
     append_audit(
         session,
         action="fraud.sos",
         actor_user_id=actor.id,
         case_id=case.id,
-        payload={"payments": [p.txn_ref for p in payments], "status": case.status},
+        payload={"payments": reported, "status": case.status},
     )
     session.flush()
-    return case
 
 
 # --- what the user sees ---------------------------------------------------------------------------------------

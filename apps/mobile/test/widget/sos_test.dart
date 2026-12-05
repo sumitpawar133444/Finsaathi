@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:saathi/api/models.dart';
-import 'package:saathi/core/biometrics.dart';
+import 'package:saathi/core/approval_keys.dart';
 import 'package:saathi/features/timeline/case_timeline_page.dart';
 
 import '../support/fakes.dart';
@@ -64,7 +64,9 @@ void main() {
     expect(find.textContaining('Commission never affects the ranking'), findsOneWidget);
   });
 
-  testWidgets('approving asks for biometrics, then submits the recommended option', (tester) async {
+  testWidgets('approving: the Key Fact Statement, "haan, approve" and the amounts by voice, then the phone signs', (
+    tester,
+  ) async {
     useSmallPhone(tester);
     final harness = Harness();
     await harness.pump(tester, session: signedInAs('me'));
@@ -73,28 +75,82 @@ void main() {
     await scrollTo(tester, find.text('Approve this plan'));
     await tester.tap(find.text('Approve this plan'));
     await tester.pumpAndSettle();
-
     final planned = CaseView.fromJson(fixtureMap('case_planned'));
-    expect(harness.biometrics.asked, 1);
-    expect(harness.api.calls['approveCase'], {
-      'case': planned.id,
-      'option': planned.plan.recommendedOptionId,
-      'method': 'biometric',
-    });
+    expect(harness.api.calls['approveCase'], {'case': planned.id, 'option': planned.plan.recommendedOptionId});
+
+    // The loan's Key Fact Statement, as the server worked it out.
+    expect(find.text('Key Fact Statement'), findsOneWidget);
+    expect(find.textContaining('To confirm for Baba'), findsOneWidget);
+    expect(find.text('₹10,234'), findsOneWidget);
+    expect(find.text('14% a year'), findsOneWidget);
+    expect(find.text('3 months'), findsOneWidget);
+    expect(find.text('₹1,002'), findsOneWidget);
+    final sheet = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(find.text('I have read it. Accept'), 100, scrollable: sheet);
+    await tester.tap(find.text('I have read it. Accept'));
+    await tester.pumpAndSettle();
+
+    // The spoken step listens at once; the gateway checks the words on the server.
+    expect(find.text('Say your approval'), findsOneWidget);
+    expect(find.text('₹1,60,000'), findsWidgets);
+    harness.voice.last
+      ..accept()
+      ..json({'type': 'transcript', 'role': 'user', 'text': 'haan, approve 20,000', 'final': true})
+      ..json(harness.api.voiceApproval(matched: false));
+    await tester.pumpAndSettle();
+    expect(find.text('That did not match. Please say it again.'), findsOneWidget);
+    expect(find.text('You said: haan, approve 20,000'), findsOneWidget);
+    expect(find.text('Still needed: ₹20,000, ₹30,000, ₹1,60,000'), findsOneWidget);
+    expect(find.text('4 tries left'), findsOneWidget);
+
+    harness.voice.last.json(harness.api.voiceApproval(matched: true));
+    await tester.pumpAndSettle();
+    expect(find.text('Confirm on this phone'), findsOneWidget);
+    expect(harness.voice.last.closed, isTrue, reason: 'listening stops once the words are accepted');
+    expect(harness.api.calls.containsKey('confirmSpoken'), isFalse);
+
+    await tester.tap(find.text('Approve with fingerprint or face'));
+    await tester.pumpAndSettle();
+    expect(harness.keys.signed.map((s) => s.$3), ['Set up approvals on this phone', 'Approve with Saathi']);
+    expect(harness.api.registrations.single['platform'], 'android');
+    expect(harness.api.signatures, hasLength(1));
     expect(find.byType(CaseTimelinePage), findsOneWidget);
   });
 
-  testWidgets('a failed biometric check approves nothing', (tester) async {
+  testWidgets('a cancelled fingerprint prompt carries nothing out', (tester) async {
     useSmallPhone(tester);
-    final harness = Harness(biometrics: FakeBiometrics(GateResult.failed));
+    final harness = Harness()..api.approvalEdit = (approval) => {...approval, 'status': 'awaiting_signature'};
+    harness.keys.signFailure = ApprovalKeyFailure.cancelled;
     await harness.pump(tester, session: signedInAs('me'));
     await raiseSosForBaba(tester, harness);
 
     await scrollTo(tester, find.text('Approve this plan'));
     await tester.tap(find.text('Approve this plan'));
     await tester.pumpAndSettle();
-    expect(harness.api.calls.containsKey('approveCase'), isFalse);
+    await tester.tap(find.text('Approve with fingerprint or face'));
+    await tester.pumpAndSettle();
+    expect(find.text('Not signed. Nothing has been done yet; you can try again.'), findsOneWidget);
+    expect(harness.api.signatures, isEmpty);
+
+    await tester.ensureVisible(find.text('Cancel'));
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
     expect(find.text('Not approved. Nothing was done.'), findsOneWidget);
+    expect(find.byType(CaseTimelinePage), findsNothing);
+  });
+
+  testWidgets("approving for a parent's own money says the parent must approve on their phone", (tester) async {
+    useSmallPhone(tester);
+    final harness = Harness()..api.approvalEdit = (approval) => {...approval, 'required_approver_user_id': 'baba'};
+    await harness.pump(tester, session: signedInAs('me'));
+    await raiseSosForBaba(tester, harness);
+
+    await scrollTo(tester, find.text('Approve this plan'));
+    await tester.tap(find.text('Approve this plan'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining("This needs the account owner's approval, on their own phone."), findsOneWidget);
+    expect(find.text('I have read it. Accept'), findsNothing);
+    expect(find.text('Approve with fingerprint or face'), findsNothing);
   });
 
   testWidgets('options that cannot work are shown but cannot be chosen', (tester) async {
@@ -116,17 +172,19 @@ void main() {
     );
   });
 
-  testWidgets('the microphone fills in the transcript for the user to check', (tester) async {
+  testWidgets('opened from the home-screen widget, it starts talking; what was said comes back to check', (
+    tester,
+  ) async {
     useSmallPhone(tester);
     final harness = Harness();
     await harness.pump(tester, session: signedInAs('me'));
-    // Not pumpAndSettle: the listening indicator animates until the 60-second limit stops the recording.
-    harness.router.go('/sos?mic=1');
-    await tester.pump();
-    await tester.pump();
-    expect(harness.recorder.recording, isTrue);
-    expect(find.text("Listening… tap Stop when you're done"), findsOneWidget);
-    await tester.tap(find.text('Stop'));
+    await harness.go(tester, '/sos?mic=1');
+    expect(find.text('Connecting…'), findsOneWidget);
+    harness.voice.last
+      ..accept()
+      ..json({'type': 'transcript', 'role': 'user', 'text': sosText, 'final': true});
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Use what I said'));
     await tester.pumpAndSettle();
     expect(find.text(sosText), findsOneWidget);
     expect(find.text('Check this is what you said, then continue.'), findsOneWidget);

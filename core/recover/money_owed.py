@@ -23,6 +23,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from core.approvals import service as approvals
 from core.clock import IST, utcnow
 from core.gateway.audit import append_audit
 from core.gateway.gateway import CallContext, ToolGateway
@@ -31,7 +32,7 @@ from core.money import format_day, format_inr
 from core.orchestrator.common import add_timeline, record_approval, record_fact
 from core.orchestrator.playbooks import load_playbooks
 from core.rules import load_rule_file
-from db.models import Account, Case, CaseOption, MoneyOwed, Transaction, User
+from db.models import Account, ApprovalRequest, Case, CaseOption, MoneyOwed, Transaction, User
 
 REFUND_PLAYBOOK = "failed_upi_refund"
 LOOKBACK_DAYS = 60
@@ -199,7 +200,12 @@ def _resolve(session: Session, row: MoneyOwed, on: date, how: str) -> None:
     )
 
 
-def raise_dispute(session: Session, gateway: ToolGateway, *, actor: User, owed_id: uuid.UUID, method: str) -> MoneyOwed:
+APPROVAL_KIND = "money_owed"
+
+
+def raise_dispute(session: Session, gateway: ToolGateway, *, actor: User, owed_id: uuid.UUID) -> ApprovalRequest:
+    """Open the dispute's case and prepare its approval (plan §5): the dispute goes out only once the user has
+    confirmed the amount aloud and signed on their device."""
     row = session.get(MoneyOwed, owed_id)
     if row is None or row.user_id != actor.id:
         raise OwedError("Not found.", 404)
@@ -208,13 +214,47 @@ def raise_dispute(session: Session, gateway: ToolGateway, *, actor: User, owed_i
     today = utcnow().astimezone(IST).date()
     if today <= row.tat_deadline:
         raise OwedError(f"The bank has until {format_day(row.tat_deadline)} to reverse it on its own.", 409)
-    rule = rule_for(row.kind)
     playbook = load_playbooks()[REFUND_PLAYBOOK]
     compensation = compensation_due(row.kind, row.txn_date, today)
+    existing = session.get(Case, row.case_id) if row.case_id else None
+    case, option = existing, None
+    if case is not None:
+        option = (
+            session.execute(
+                select(CaseOption).where(CaseOption.case_id == case.id).order_by(CaseOption.created_at.desc())
+            )
+            .scalars()
+            .first()
+        )
+    if case is None or option is None:
+        case, option = _open_case(session, row, actor, playbook.playbook, compensation)
+    writes = [
+        approvals.PlannedWrite(
+            "paytm.raise_dispute",
+            {
+                "txn_ref": row.txn_ref,
+                "amount": str(row.amount),
+                "txn_date": row.txn_date.isoformat(),
+                "compensation_claimed": str(compensation),
+                "reason": "debited_not_confirmed",
+            },
+            f"{row.id}:dispute",
+        )
+    ]
+    tools = {name: spec for name in playbook.actions if (spec := gateway.spec(name))}
+    return approvals.prepare(
+        session, tools, actor=actor, case=case, kind=APPROVAL_KIND, writes=writes, option=option, target_id=row.id
+    )
+
+
+def _open_case(
+    session: Session, row: MoneyOwed, actor: User, playbook: str, compensation: Decimal
+) -> tuple[Case, CaseOption]:
+    rule = rule_for(row.kind)
     case = Case(
         id=uuid.uuid4(),
         user_id=actor.id,
-        playbook=playbook.playbook,
+        playbook=playbook,
         status="disputing",
         urgency="medium",
         summary=f"Refund of {format_inr(row.amount)} to {row.payee or 'payee'}",
@@ -254,22 +294,28 @@ def raise_dispute(session: Session, gateway: ToolGateway, *, actor: User, owed_i
         evidence_refs=[],
     )
     session.add(option)
+    row.case_id = case.id
     session.flush()
-    approval = record_approval(session, case, option, actor, method)
-    ctx = CallContext(
-        session, actor, case, playbook.allowed_tools, approval=approval, idempotency_key=f"{row.id}:dispute"
-    )
-    sent = gateway.invoke(
-        "paytm.raise_dispute",
-        {
-            "txn_ref": row.txn_ref,
-            "amount": str(row.amount),
-            "txn_date": row.txn_date.isoformat(),
-            "compensation_claimed": str(compensation),
-            "reason": "debited_not_confirmed",
-        },
-        ctx,
-    )
+    return case, option
+
+
+def execute_approval(
+    session: Session, gateway: ToolGateway, request: ApprovalRequest, tokens: dict[uuid.UUID, str]
+) -> dict[str, Any]:
+    row = session.get(MoneyOwed, request.target_id) if request.target_id else None
+    case = session.get(Case, request.case_id)
+    actor = session.get(User, request.actor_user_id)
+    option = session.get(CaseOption, request.option_id) if request.option_id else None
+    if row is None or case is None or actor is None or option is None:
+        raise OwedError("This approval's dispute no longer exists.", 409)
+    if row.status != "open":
+        raise OwedError(f"This is already {row.status}.", 409)
+    playbook = load_playbooks()[REFUND_PLAYBOOK]
+    approval = record_approval(session, case, option, actor, "biometric")
+    ctx = CallContext(session, actor, case, playbook.allowed_tools, approval=approval)
+    (intent,) = approvals.intents_of(session, request)
+    sent = approvals.invoke_intent(gateway, ctx, intent, tokens)
+    compensation = Decimal(str(intent.args["compensation_claimed"]))
     row.status, row.case_id, row.compensation_due = "disputed", case.id, compensation
     add_timeline(
         session,
@@ -278,8 +324,9 @@ def raise_dispute(session: Session, gateway: ToolGateway, *, actor: User, owed_i
         "Dispute raised",
         f"{format_inr(row.amount)} plus {format_inr(compensation)} compensation · ref {sent.data['reference']}",
     )
+    approvals.mark_executed(session, request, [sent])
     session.flush()
-    return row
+    return owed_view(row, utcnow().astimezone(IST).date())
 
 
 def owed_view(row: MoneyOwed, today: date) -> dict[str, Any]:

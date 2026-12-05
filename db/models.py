@@ -79,6 +79,34 @@ SNAPSHOT_REASONS: Final = ("monthly", "import", "edit")
 BUDGET_SOURCES: Final = ("user", "seed")
 # Off-plan nudges (C8): a category over its pace, or a goal pushed back by this month's spending.
 NUDGE_KINDS: Final = ("budget_drift", "goal_slip")
+# NHCX messages (G3): which way it went, and which exchange it belongs to.
+NHCX_DIRECTIONS: Final = ("outbound", "inbound")
+NHCX_KINDS: Final = ("eligibility", "preauth", "error")
+# Strict approvals (G4): which device kind signed, and where an approval stands.
+DEVICE_PLATFORMS: Final = ("android", "ios", "web")
+DEVICE_STATUSES: Final = ("active", "revoked")
+CHALLENGE_PURPOSES: Final = ("register", "sign")
+# Voice sessions (G7): why a session ended, and whether its cost came from reported usage or an estimate.
+VOICE_END_REASONS: Final = (
+    "client_closed",
+    "cost_cap",
+    "duration_cap",
+    "input_audio_cap",
+    "turns_cap",
+    "failed",
+)
+VOICE_COST_BASES: Final = ("usage", "estimate", "mixed")
+# "Try the demo" (G7): bank data from Setu's AA sandbox, or the synthetic fixture when the sandbox is not connected.
+DEMO_AA_MODES: Final = ("sandbox", "synthetic")
+APPROVAL_STATUSES: Final = (
+    "awaiting_kfs",
+    "awaiting_spoken",
+    "awaiting_signature",
+    "approved",
+    "executed",
+    "cancelled",
+    "expired",
+)
 
 
 def _user_fk(ondelete: str = "CASCADE") -> ForeignKey:
@@ -397,6 +425,121 @@ class Action(RecordMixin, Base):
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="prepared")
     idempotency_key: Mapped[str] = mapped_column(String(120), nullable=False, unique=True)
     result_ref: Mapped[str | None] = mapped_column(String(200))
+    # The single-use approval token this write consumed (G4).
+    approval_token_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("approval_tokens.id"), index=True)
+
+
+class ApprovalDevice(RecordMixin, Base):
+    """A key that can sign approvals (G4): an Android Keystore or iOS Secure Enclave key unlocked by a strong
+    biometric (EC P-256, public key as SPKI PEM), or a WebAuthn passkey (COSE public key, base64url)."""
+
+    __tablename__ = "approval_devices"
+    __table_args__ = (one_of("platform", DEVICE_PLATFORMS), one_of("status", DEVICE_STATUSES))
+
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, _user_fk(), nullable=False, index=True)
+    platform: Mapped[str] = mapped_column(String(10), nullable=False)
+    label: Mapped[str] = mapped_column(String(80), nullable=False)
+    # Mobile: SHA-256 of the SPKI; web: the WebAuthn credential id (base64url).
+    credential_id: Mapped[str] = mapped_column(String(512), nullable=False, unique=True)
+    public_key: Mapped[str] = mapped_column(Text, nullable=False)
+    sign_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    attestation: Mapped[dict[str, Any]] = mapped_column(JSONType, nullable=False, default=dict)
+    status: Mapped[str] = mapped_column(String(10), nullable=False, default="active")
+    last_used_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+class ApprovalRequest(RecordMixin, Base):
+    """One approval (plan §5): the intents it covers, the read-back, the spoken confirmation and the signature."""
+
+    __tablename__ = "approval_requests"
+    __table_args__ = (one_of("status", APPROVAL_STATUSES),)
+
+    case_id: Mapped[uuid.UUID] = mapped_column(Uuid, _case_fk(), nullable=False, index=True)
+    option_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("case_options.id"))
+    # Which journey executes it once approved, and on what (an appeal, a money-owed row...).
+    kind: Mapped[str] = mapped_column(String(40), nullable=False)
+    target_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    actor_user_id: Mapped[uuid.UUID] = mapped_column(Uuid, _user_fk(), nullable=False, index=True)
+    # Who must confirm and sign: the actor, or the case owner when the owner's own money moves (§5 rule 7).
+    required_approver_user_id: Mapped[uuid.UUID] = mapped_column(Uuid, _user_fk(), nullable=False, index=True)
+    bundle_hash: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
+    status: Mapped[str] = mapped_column(String(20), nullable=False)
+    read_back: Mapped[str] = mapped_column(Text, nullable=False)
+    amounts: Mapped[list[str]] = mapped_column(StringList, nullable=False, default=list)
+    kfs: Mapped[dict[str, Any] | None] = mapped_column(JSONType)
+    kfs_acknowledged_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    spoken_attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    transcript: Mapped[str | None] = mapped_column(
+        "transcript_encrypted", EncryptedString("approval_requests.transcript_encrypted")
+    )
+    transcript_sha256: Mapped[str | None] = mapped_column(String(64))
+    audio_sha256: Mapped[str | None] = mapped_column(String(64))
+    spoken_source: Mapped[str | None] = mapped_column(String(20))
+    spoken_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    device_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("approval_devices.id"))
+    signature_sha256: Mapped[str | None] = mapped_column(String(64))
+    signed_by_user_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, _user_fk("SET NULL"))
+    signed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    executed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
+
+
+class ApprovalChallenge(RecordMixin, Base):
+    """A one-time server challenge: to register a device key, or to sign one approval."""
+
+    __tablename__ = "approval_challenges"
+    __table_args__ = (one_of("purpose", CHALLENGE_PURPOSES),)
+
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, _user_fk(), nullable=False, index=True)
+    purpose: Mapped[str] = mapped_column(String(10), nullable=False)
+    request_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("approval_requests.id", ondelete="CASCADE"), index=True
+    )
+    device_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("approval_devices.id", ondelete="CASCADE"))
+    platform: Mapped[str | None] = mapped_column(String(10))
+    challenge: Mapped[str] = mapped_column(String(128), nullable=False, unique=True)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
+    used_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+class ActionIntent(RecordMixin, Base):
+    """One write an approval covers (plan §5 step 1). `canonical` is the exact JSON `intent_hash` is taken over."""
+
+    __tablename__ = "action_intents"
+
+    request_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("approval_requests.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    case_id: Mapped[uuid.UUID] = mapped_column(Uuid, _case_fk(), nullable=False, index=True)
+    position: Mapped[int] = mapped_column(Integer, nullable=False)
+    tool: Mapped[str] = mapped_column(String(120), nullable=False)
+    action: Mapped[str] = mapped_column(String(40), nullable=False)
+    amount: Mapped[Decimal | None] = mapped_column(Money())
+    counterparty: Mapped[str] = mapped_column(String(160), nullable=False)
+    account_or_policy_ref: Mapped[str | None] = mapped_column(String(120))
+    acting_for_user_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    nonce: Mapped[str] = mapped_column(String(64), nullable=False)
+    intent_created_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
+    args: Mapped[dict[str, Any]] = mapped_column(JSONType, nullable=False)
+    # Not unique: approving the same write again makes a new intent with the same key, and the gateway's action
+    # idempotency (actions.idempotency_key) keeps it from acting twice.
+    idempotency_key: Mapped[str] = mapped_column(String(120), nullable=False, index=True)
+    canonical: Mapped[str] = mapped_column(Text, nullable=False)
+    intent_hash: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
+
+
+class ApprovalToken(RecordMixin, Base):
+    """A single-use approval token bound to one intent (plan §5 step 5). Only its SHA-256 is stored."""
+
+    __tablename__ = "approval_tokens"
+
+    intent_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("action_intents.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    intent_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    token_hash: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
+    used_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
 
 
 class TimelineEvent(RecordMixin, Base):
@@ -408,6 +551,55 @@ class TimelineEvent(RecordMixin, Base):
     title: Mapped[str] = mapped_column(String(200), nullable=False)
     detail: Mapped[str | None] = mapped_column(Text)
     at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
+
+
+class NHCXMessage(RecordMixin, Base):
+    """One NHCX message, sent or received (G3). The identifiers and statuses are kept in the clear and each row
+    names the audit entry whose payload hash covers them; the FHIR content is stored only encrypted."""
+
+    __tablename__ = "nhcx_messages"
+    __table_args__ = (
+        one_of("direction", NHCX_DIRECTIONS),
+        one_of("kind", NHCX_KINDS),
+        Index("ix_nhcx_messages_correlation", "correlation_id", "created_at"),
+    )
+
+    case_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("cases.id", ondelete="SET NULL"), index=True)
+    direction: Mapped[str] = mapped_column(String(10), nullable=False)
+    kind: Mapped[str] = mapped_column(String(20), nullable=False)
+    path: Mapped[str] = mapped_column(String(80), nullable=False)
+    exchange: Mapped[str] = mapped_column(String(20), nullable=False)
+    # Unique per message (x-hcx-api_call_id); a repeated delivery of the same message is recognised by it.
+    api_call_id: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
+    correlation_id: Mapped[str | None] = mapped_column(String(64))
+    request_id: Mapped[str | None] = mapped_column(String(64))
+    workflow_id: Mapped[str | None] = mapped_column(String(10))
+    protocol_status: Mapped[str | None] = mapped_column(String(40))
+    sender_code: Mapped[str | None] = mapped_column(String(80))
+    recipient_code: Mapped[str | None] = mapped_column(String(80))
+    # Our reading of it: queued, acknowledged, approved, rejected, queried, complete, error, unmatched...
+    outcome: Mapped[str | None] = mapped_column(String(30))
+    error_code: Mapped[str | None] = mapped_column(String(80))
+    error_message: Mapped[str | None] = mapped_column(Text)
+    # Whether the caller of our callback was verified (NHCX JWT); False while no NHCX key is configured.
+    authenticated: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    content: Mapped[Any] = mapped_column(
+        "content_encrypted", EncryptedJSON("nhcx_messages.content_encrypted"), nullable=True
+    )
+    audit_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("audit_log.id"))
+
+
+class NHCXCaseDetails(RecordMixin, Base):
+    """What NHCX bundles need beyond the plan (G3): beneficiary, policy, hospital, doctor, diagnosis and package, as
+    the hospital desk gives them. Personal data, so encrypted; one row per case, replaced on every save."""
+
+    __tablename__ = "nhcx_case_details"
+
+    case_id: Mapped[uuid.UUID] = mapped_column(Uuid, _case_fk(), nullable=False, unique=True)
+    details: Mapped[Any] = mapped_column(
+        "details_encrypted", EncryptedJSON("nhcx_case_details.details_encrypted"), nullable=False
+    )
+    saved_by_user_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, _user_fk("SET NULL"))
 
 
 # --- Signals and recovery -------------------------------------------------------------------------------------
@@ -839,6 +1031,49 @@ class NudgeLog(RecordMixin, Base):
     key: Mapped[str] = mapped_column(String(120), nullable=False)
     sent_on: Mapped[date] = mapped_column(Date, nullable=False)
     alert_key: Mapped[str] = mapped_column(String(200), nullable=False)
+
+
+# --- Voice sessions and the demo (G7) -------------------------------------------------------------------------
+
+
+class VoiceSession(RecordMixin, Base):
+    """One Gemini Live voice session and what it cost (config/rules/voice_session.yaml). Written when the session
+    starts and again when it ends, so per-user session limits and the daily voice budget hold across gateway
+    instances. The user link is cleared, not cascaded, when the user is deleted: the spend still counts."""
+
+    __tablename__ = "voice_sessions"
+    __table_args__ = (one_of("end_reason", VOICE_END_REASONS), one_of("cost_basis", VOICE_COST_BASES))
+
+    user_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, _user_fk("SET NULL"), index=True)
+    session_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    trace_id: Mapped[str] = mapped_column(String(32), nullable=False)
+    started_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False, index=True)
+    ended_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    end_reason: Mapped[str | None] = mapped_column(String(20))
+    turns: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    input_audio_seconds: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False, default=Decimal("0"))
+    output_audio_seconds: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False, default=Decimal("0"))
+    # Billed tokens by kind ("input_audio", "output_text", ...), summed over turns as the Live API reported them.
+    tokens: Mapped[Any] = mapped_column(JSONType, nullable=False, default=dict)
+    cost_usd: Mapped[Decimal] = mapped_column(Numeric(10, 4), nullable=False, default=Decimal("0"))
+    # "usage": every turn reported its tokens; "estimate": none did (audio seconds at 25 tokens/s); "mixed".
+    cost_basis: Mapped[str] = mapped_column(String(10), nullable=False, default="estimate")
+
+
+class DemoWorkspace(RecordMixin, Base):
+    """A "Try the demo" visitor's own synthetic family (core/demo): the scenario's people on demo phone numbers
+    (+91 09WWWWW + the persona's suffix, never a real subscriber), deleted with everything they hold at expiry."""
+
+    __tablename__ = "demo_workspaces"
+    __table_args__ = (one_of("aa_mode", DEMO_AA_MODES),)
+
+    number: Mapped[int] = mapped_column(Integer, nullable=False, unique=True)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False, index=True)
+    # Persona key ("rahul", "baba") to user id.
+    people: Mapped[Any] = mapped_column(JSONType, nullable=False)
+    aa_mode: Mapped[str] = mapped_column(String(10), nullable=False)
+    # Object-store keys of the workspace's vault files, deleted with it.
+    storage_keys: Mapped[list[str]] = mapped_column(StringList, nullable=False, default=list)
 
 
 # --- Audit ledger ---------------------------------------------------------------------------------------------

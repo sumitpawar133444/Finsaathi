@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from core.approvals.softdevice import SoftDevice
 from core.clock import get_clock, parse_travel_target
 from core.config import REPO_ROOT
 from core.recover.drafting import check_draft
@@ -93,9 +94,9 @@ def test_send_needs_approval_then_the_ladder_runs(
     assert ready["title"] == "Baba's appeal is ready to send"
     assert_rupees_traced(ready["body"], ready["data"]["facts"])
 
-    sent = client.post(
-        f"/appeals/{appeal['id']}/approve-send", json={"method": "biometric"}, headers=people["rahul"]
-    ).json()
+    started = client.post(f"/appeals/{appeal['id']}/approve-send", json={}, headers=people["rahul"]).json()
+    assert started["status"] == "draft" and started["approval"]["amounts"] == ["18000.00"]
+    sent = SoftDevice(client, people["rahul"]).approve(started["approval"])["result"]
     assert (sent["status"], sent["stage"]) == ("sent", "insurer")
     assert sent["grievance_ref"].startswith("SYN-GRV-")
     assert sent["next_action_at"] == "2027-01-08T05:30:00Z"  # 14 days for the insurer
@@ -112,7 +113,7 @@ def test_send_needs_approval_then_the_ladder_runs(
     assert escalate["title"] == "No resolution yet: escalate Baba's appeal to IRDAI Bima Bharosa"
     assert escalate["data"]["portal"] == "https://bimabharosa.irdai.gov.in/"
     second = client.post(f"/appeals/{appeal['id']}/approve-send", json={}, headers=people["rahul"]).json()
-    assert (second["stage"], second["status"]) == ("bima_bharosa", "sent")
+    assert (second["stage"], second["status"], second["approval"]) == ("bima_bharosa", "sent", None)
     assert len(session.execute(select(Action)).scalars().all()) == 1  # Saathi does not file with the regulator
 
     babas = client.get(f"/cases/{appeal['case_id']}", headers=people["baba"]).json()

@@ -3,7 +3,7 @@
 // (core/assistant); this page only shows them (AGENTS rules 1 and 2).
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { GraduationCap, History, Mic, Pencil, Plus, SendHorizontal, ShieldCheck, Square, Trash2 } from 'lucide-react';
+import { GraduationCap, History, Mic, Pencil, Plus, SendHorizontal, ShieldCheck, Trash2 } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 
@@ -27,7 +27,6 @@ import type {
 } from '../../api/types';
 import { FactList, Linkified } from '../../components/domain';
 import { useConfirm, useToast } from '../../components/feedback';
-import { ListenButton } from '../../components/ListenButton';
 import { goalIcon, useGoalTypeLabel } from '../../components/goalLook';
 import {
   CompactQuoteList,
@@ -42,7 +41,6 @@ import {
 import { CoachDisclosure, ModellingLabel, planHref, useMonthsChange } from '../../components/planLook';
 import { SUBSCRIPTION_TONE, useSubscriptionWords } from '../../components/subscriptionLook';
 import { ErrorState, Skeleton, errorMessage, useTitle } from '../../components/ui';
-import { useVoice } from '../../components/useVoice';
 import {
   ChatMessage,
   DsButton,
@@ -58,6 +56,8 @@ import {
 } from '../../ds';
 import { useI18n } from '../../i18n/I18nProvider';
 import { formatDate, formatInr, formatMonth } from '../../lib/format';
+import { LiveVoicePanel } from '../../voice/LiveVoicePanel';
+import { useLiveVoice } from '../../voice/useLiveVoice';
 import { actionPath } from './assistantRoutes';
 
 const STARTERS = ['webChatStarterCar', 'webChatStarterSalary', 'webChatStarterHospital', 'webChatStarterScam'];
@@ -308,7 +308,6 @@ function MessageItem({ message, latest, onReply }: { message: Message; latest: b
             <Linkified text={message.text} />
           </p>
         </ChatMessage>
-        <ListenButton text={message.text} />
         {message.intent === 'investment_advice' && (
           <p className="flex max-w-[560px] items-start gap-2 rounded-tile bg-paper px-3 py-2 text-app-label text-slate">
             <GraduationCap {...icSm} className="mt-px shrink-0 text-cyan-ink" />
@@ -734,10 +733,13 @@ function Composer({
   const { t } = useI18n();
   const [text, setText] = useState('');
   const inputId = useId();
-  const voice = useVoice((heard) => {
-    setText(heard);
-    inputRef.current?.focus();
-  });
+  const voice = useLiveVoice();
+  const [voiceOpen, setVoiceOpen] = useState(false);
+
+  function closeVoice() {
+    voice.stop();
+    setVoiceOpen(false);
+  }
 
   function go() {
     if (onSend(text)) setText('');
@@ -774,24 +776,26 @@ function Composer({
           aria-describedby={`${inputId}-hint`}
           className="field-sizing-content max-h-40 min-h-11 min-w-0 flex-1 resize-none bg-transparent px-2 py-2.5 text-app-body text-ink outline-none placeholder:text-slate-2 focus-visible:outline-none"
         />
-        {voice.supported &&
-          (voice.state === 'listening' ? (
-            <DsButton variant="danger" size="sm" className="px-3!" aria-label={t('webChatMicStop')} title={t('webChatMicStop')} onClick={voice.stop}>
-              <Square {...icSm} />
-            </DsButton>
-          ) : (
-            <DsButton
-              variant="ghost"
-              size="sm"
-              className="px-3!"
-              aria-label={t('webChatMic')}
-              title={t('webChatMic')}
-              disabled={voice.state === 'transcribing'}
-              onClick={() => void voice.start()}
-            >
-              <Mic {...icSm} />
-            </DsButton>
-          ))}
+        {voice.supported && (
+          <DsButton
+            variant="ghost"
+            size="sm"
+            className="px-3!"
+            aria-label={t('liveVoiceStart')}
+            title={t('liveVoiceStart')}
+            aria-expanded={voiceOpen}
+            onClick={() => {
+              if (voiceOpen) {
+                closeVoice();
+              } else {
+                setVoiceOpen(true);
+                void voice.start();
+              }
+            }}
+          >
+            <Mic {...icSm} />
+          </DsButton>
+        )}
         <DsButton
           type="submit"
           variant="ink"
@@ -807,18 +811,17 @@ function Composer({
       <p id={`${inputId}-hint`} className="mt-1.5 px-1 text-xs text-slate max-tabs:sr-only">
         {t('webChatInputHint')}
       </p>
-      {voice.state === 'listening' && (
-        <p role="status" className="mt-1.5 flex items-center gap-2 px-1 text-sm font-semibold text-red-ink">
-          <span className="size-2.5 rounded-full bg-red motion-safe:animate-pulse" aria-hidden />
-          {t('webChatListening')}
-        </p>
+      {voiceOpen && (
+        <LiveVoicePanel
+          voice={voice}
+          onClose={closeVoice}
+          onUseWords={(words) => {
+            setText(words);
+            closeVoice();
+            inputRef.current?.focus();
+          }}
+        />
       )}
-      {voice.state === 'transcribing' && (
-        <p role="status" className="mt-1.5 px-1 text-sm text-slate">
-          {t('webChatTranscribing')}
-        </p>
-      )}
-      {voice.error && <p className="mt-1.5 px-1 text-sm text-red-ink">{voice.error}</p>}
     </form>
   );
 }

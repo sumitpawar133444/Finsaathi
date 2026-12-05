@@ -10,10 +10,10 @@ import '../../core/format.dart';
 import '../../core/media.dart';
 import '../../core/secure_screen.dart';
 import '../../state/providers.dart';
-import '../../state/settings.dart';
 import '../../theme/tokens.dart';
-import '../../widgets/approval.dart';
+import '../../widgets/approval_sheet.dart';
 import '../../widgets/common.dart';
+import '../../widgets/live_voice.dart';
 import '../../widgets/voice.dart';
 import '../onboarding/onboarding_pages.dart' show linkAccounts;
 
@@ -21,13 +21,10 @@ enum _Phase { input, analysing, plan }
 
 /// Money SOS (spec §10 screen 3): say or type what happened, pick who it is for, see the plan, approve.
 class SosPage extends ConsumerStatefulWidget {
-  const SosPage({super.key, this.startListening = false, this.recording, this.initialText});
+  const SosPage({super.key, this.startListening = false, this.initialText});
 
-  /// Opened from the home-screen widget: start the microphone at once.
+  /// Opened from the home-screen widget: start talking to Saathi at once.
   final bool startListening;
-
-  /// Recorded by holding the SOS button on Home.
-  final List<int>? recording;
 
   /// What the user already told Saathi in chat, filled in for them to check.
   final String? initialText;
@@ -37,13 +34,8 @@ class SosPage extends ConsumerStatefulWidget {
 }
 
 class _SosPageState extends ConsumerState<SosPage> {
-  /// The speech service's limit for one clip (Sarvam's REST speech to text).
-  static const maxRecording = Duration(seconds: 30);
-
   final _text = TextEditingController();
   _Phase _phase = _Phase.input;
-  bool _listening = false;
-  bool _transcribing = false;
   bool _transcribed = false;
   PickedFile? _photo;
   String? _actingFor;
@@ -54,7 +46,6 @@ class _SosPageState extends ConsumerState<SosPage> {
   bool _approving = false;
   int _step = 0;
   Timer? _ticker;
-  Timer? _autoStop;
   late final AudioPlayback _playback;
 
   @override
@@ -62,59 +53,25 @@ class _SosPageState extends ConsumerState<SosPage> {
     super.initState();
     _playback = ref.read(audioPlaybackProvider);
     _text.text = widget.initialText ?? '';
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (widget.recording != null) {
-        _transcribe(widget.recording!);
-      } else if (widget.startListening) {
-        _startListening();
-      }
-    });
+    if (widget.startListening) WidgetsBinding.instance.addPostFrameCallback((_) => _talk());
   }
 
   @override
   void dispose() {
     _ticker?.cancel();
-    _autoStop?.cancel();
-    if (_listening) unawaited(ref.read(voiceRecorderProvider).cancel());
     unawaited(_playback.stop());
     _text.dispose();
     super.dispose();
   }
 
-  Future<void> _startListening() async {
-    if (!await ensureVoiceConsent(context, ref) || !mounted) return;
-    final started = await ref.read(voiceRecorderProvider).start();
-    if (!mounted) return;
-    if (!started) {
-      showMessage(context, context.l10n.micDenied);
-      return;
-    }
-    setState(() => _listening = true);
-    _autoStop = Timer(maxRecording, _stopListening);
-  }
-
-  Future<void> _stopListening() async {
-    _autoStop?.cancel();
-    if (!_listening) return;
-    setState(() => _listening = false);
-    final audio = await ref.read(voiceRecorderProvider).stop();
-    if (audio != null) await _transcribe(audio);
-  }
-
-  Future<void> _transcribe(List<int> audio) async {
-    if (!await ensureVoiceConsent(context, ref) || !mounted) return;
-    setState(() => _transcribing = true);
-    try {
-      final transcript = await ref
-          .read(apiProvider)
-          .transcribe(audio, languageHint: ref.read(settingsProvider).locale, consent: true);
-      _text.text = transcript.text;
+  /// A live voice conversation; what the user said comes back into the box for them to check.
+  Future<void> _talk() async {
+    final words = await talkToSaathi(context, ref);
+    if (words == null || !mounted) return;
+    setState(() {
+      _text.text = words;
       _transcribed = true;
-    } on ApiException catch (error) {
-      if (mounted) showMessage(context, messageFor(context, error));
-    } finally {
-      if (mounted) setState(() => _transcribing = false);
-    }
+    });
   }
 
   Future<void> _takePhoto() async {
@@ -128,7 +85,6 @@ class _SosPageState extends ConsumerState<SosPage> {
       showMessage(context, context.l10n.sosPrompt);
       return;
     }
-    if (_listening) await _stopListening();
     setState(() {
       _phase = _Phase.analysing;
       _step = 0;
@@ -174,13 +130,24 @@ class _SosPageState extends ConsumerState<SosPage> {
 
   Future<void> _approve() async {
     final view = _case!;
-    final method = await confirmApproval(context, ref);
-    if (method == null || !mounted) return;
+    final optionId = _selectedOption!;
     setState(() => _approving = true);
     try {
-      final approved = await ref.read(apiProvider).approveCase(view.id, _selectedOption!, method: method);
-      unawaited(ref.read(caseCacheProvider).save(approved).catchError((Object _) {}));
-      if (mounted) context.pushReplacement('/cases/${approved.id}');
+      final approved = await approveJourney(
+        context,
+        prepare: () => ref.read(apiProvider).approveCase(view.id, optionId),
+        approvalOf: (answer) => answer.approval,
+        parse: CaseView.fromJson,
+      );
+      if (!mounted) return;
+      if (approved == null) {
+        showMessage(context, context.l10n.approvalCancelled);
+        return;
+      }
+      if (approved.value case final executed?) {
+        unawaited(ref.read(caseCacheProvider).save(executed).catchError((Object _) {}));
+      }
+      context.pushReplacement('/cases/${view.id}');
     } on ApiException catch (error) {
       if (mounted) showMessage(context, messageFor(context, error));
     } finally {
@@ -212,7 +179,6 @@ class _SosPageState extends ConsumerState<SosPage> {
     final l10n = context.l10n;
     final family = ref.watch(familyProvider).value;
     final owners = family?.canActFor(ref.watch(clockProvider)()) ?? const <FamilyMember>[];
-    final busy = _transcribing;
     return ListView(
       padding: const EdgeInsets.all(SaathiSpace.l),
       children: [
@@ -223,33 +189,15 @@ class _SosPageState extends ConsumerState<SosPage> {
           minLines: 3,
           maxLines: 6,
           maxLength: 2000,
-          enabled: !busy,
           decoration: InputDecoration(hintText: l10n.sosHint),
         ),
         if (_transcribed) Text(l10n.transcriptCheck, style: const TextStyle(color: SaathiColors.muted)),
-        if (_listening || _transcribing) ...[
-          const SizedBox(height: SaathiSpace.s),
-          const LinearProgressIndicator(),
-          const SizedBox(height: SaathiSpace.xs),
-          Text(_listening ? l10n.listening : l10n.transcribing, style: const TextStyle(fontWeight: FontWeight.w600)),
-        ],
         const SizedBox(height: SaathiSpace.m),
         Wrap(
           spacing: SaathiSpace.s,
           runSpacing: SaathiSpace.s,
           children: [
-            _listening
-                ? FilledButton.icon(
-                    style: FilledButton.styleFrom(backgroundColor: SaathiColors.red),
-                    onPressed: _stopListening,
-                    icon: const Icon(Icons.stop),
-                    label: Text(l10n.micStop),
-                  )
-                : OutlinedButton.icon(
-                    onPressed: busy ? null : _startListening,
-                    icon: const Icon(Icons.mic),
-                    label: Text(l10n.micStart),
-                  ),
+            OutlinedButton.icon(onPressed: _talk, icon: const Icon(Icons.mic), label: Text(l10n.liveVoiceStart)),
             if (_photo == null)
               OutlinedButton.icon(
                 onPressed: _takePhoto,
@@ -300,7 +248,7 @@ class _SosPageState extends ConsumerState<SosPage> {
           ),
         ],
         const SizedBox(height: SaathiSpace.xl),
-        FilledButton(onPressed: busy ? null : _submit, child: Text(l10n.getPlan)),
+        FilledButton(onPressed: _submit, child: Text(l10n.getPlan)),
       ],
     );
   }

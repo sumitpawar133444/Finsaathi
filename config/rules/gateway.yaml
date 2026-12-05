@@ -1,6 +1,0 @@
-# Tool gateway policy (AGENTS rules 4-6).
-source: AGENTS.md rules 4-6 and spec §8 (write tools need a fresh approval; every write carries an idempotency key)
-last_verified: "2026-11-07"
-
-# An approval older than this cannot authorise a write; the user must approve again.
-approval_validity_seconds: 300

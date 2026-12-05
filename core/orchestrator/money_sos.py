@@ -6,13 +6,15 @@ All figures come from gateway tools and core.decision; every one is stored as a 
 from __future__ import annotations
 
 import uuid
-from dataclasses import replace
+from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from core.approvals import service as approvals
+from core.claims.nhcx import PREAUTH_TOOL, ClaimsError, case_number, latest_fact, nhcx_ready
 from core.clock import utcnow
 from core.decision.loans import loan_cost
 from core.decision.money_sos import affordability, gap, pay_now, pay_now_unlinked, sos_rules
@@ -24,7 +26,7 @@ from core.gateway.tools import ToolEvidence, ToolResult
 from core.money import format_inr, format_short
 from core.orchestrator.common import add_timeline, owner_name, record_approval, record_fact, require_family_scopes
 from core.orchestrator.playbooks import load_playbooks
-from db.models import Case, CaseFact, CaseOption, TimelineEvent, User
+from db.models import Action, ApprovalRequest, Case, CaseFact, CaseOption, TimelineEvent, User
 
 ENGINE = "core.decision.money_sos"
 SOS_PLAYBOOK = "family_hospital_sos"
@@ -34,6 +36,20 @@ class SosError(Exception):
     def __init__(self, message: str, status: int = 400) -> None:
         super().__init__(message)
         self.status = status
+
+
+@dataclass(frozen=True)
+class CoverDecision:
+    """The insurer's own decision on the pre-authorisation (NHCX), replacing the planning figure for the cover."""
+
+    amount: Decimal
+    evidence: ToolEvidence
+    status: str
+    preauth_ref: str | None
+    conditions: tuple[str, ...]
+    source_label: str
+    # Whether NHCX's own signature on the callback was checked (see NHCX_CALLBACK_PUBLIC_KEY_PEM).
+    caller_verified: bool
 
 
 # --- open -----------------------------------------------------------------------------------------------------
@@ -97,7 +113,15 @@ def open_sos(
     return case
 
 
-def _plan(session: Session, gateway: ToolGateway, ctx: CallContext, actor: User, owner: User) -> dict[str, Decimal]:
+def _plan(
+    session: Session,
+    gateway: ToolGateway,
+    ctx: CallContext,
+    actor: User,
+    owner: User,
+    decided: CoverDecision | None = None,
+    done: frozenset[str] = frozenset(),
+) -> dict[str, Decimal]:
     case = ctx.case
     assert case is not None
     rules = sos_rules()
@@ -106,8 +130,25 @@ def _plan(session: Session, gateway: ToolGateway, ctx: CallContext, actor: User,
     if not estimate_result.data.get("found"):
         raise SosError(f"No current hospital admission was found for {owner_name(session, actor.id, owner)}.", 404)
     estimate = Decimal(estimate_result.data["estimate"])
-    coverage = gateway.invoke("insurer.get_coverage", {"estimate": str(estimate)}, ctx)
-    cover = Decimal(coverage.data["approved_amount"])
+    claim_tool: str | None
+    if decided is None:
+        coverage = gateway.invoke("insurer.get_coverage", {"estimate": str(estimate)}, ctx)
+        cover = Decimal(coverage.data["approved_amount"])
+        cover_evidence = coverage.evidence
+        cover_extra: dict[str, Any] = {"preauth_ref": coverage.data.get("preauth_ref")}
+        # With NHCX set up and the hospital's details in, the cashless request goes to the insurer over NHCX.
+        claim_tool = PREAUTH_TOOL if nhcx_ready(session, case) else "insurer.submit_cashless_request"
+    else:
+        cover, cover_evidence = decided.amount, decided.evidence
+        cover_extra = {
+            "preauth_ref": decided.preauth_ref,
+            "status": decided.status,
+            "conditions": list(decided.conditions),
+            "source_label": decided.source_label,
+            "caller_verified": decided.caller_verified,
+        }
+        # The insurer has decided: there is no claim left to send on this plan.
+        claim_tool = None
     cash = _cash_position(gateway, ctx, rules.obligations_window_days)
     if cash is None:
         paying = pay_now_unlinked()
@@ -135,14 +176,7 @@ def _plan(session: Session, gateway: ToolGateway, ctx: CallContext, actor: User,
             estimate_result.evidence,
             {"hospital": estimate_result.data["hospital"], "procedure": estimate_result.data["procedure"]},
         ),
-        "cashless_approved": _fact(
-            session,
-            case,
-            "cashless_approved",
-            cover,
-            coverage.evidence,
-            {"preauth_ref": coverage.data.get("preauth_ref")},
-        ),
+        "cashless_approved": _fact(session, case, "cashless_approved", cover, cover_evidence, cover_extra),
         "safety_buffer": _fact(
             session,
             case,
@@ -208,11 +242,85 @@ def _plan(session: Session, gateway: ToolGateway, ctx: CallContext, actor: User,
         inflow=Decimal(cash.data["monthly_inflow"]) if cash else None,
         existing_emis=Decimal(cash.data["existing_emis"]) if cash else None,
         hospital=estimate_result.data["hospital"],
-        preauth_ref=coverage.data.get("preauth_ref") or "",
+        preauth_ref=cover_extra["preauth_ref"] or "",
+        claim_tool=claim_tool,
+        done=done,
     )
     for option in score_options(drafts):
         _store_option(session, case, option)
     return {"cover": cover, "pay_now": paying.amount, "gap": shortfall}
+
+
+def apply_cover_decision(session: Session, gateway: ToolGateway, case: Case, decided: CoverDecision) -> None:
+    """The insurer's decision is in. The same amount as planned only re-sources the cover fact; a different amount
+    re-plans pay-now, the gap and the options through core.decision, and the family approves again."""
+    planned = latest_fact(session, case.id, "cashless_approved")
+    if planned is not None and Decimal(planned.value["amount"]) == decided.amount:
+        _fact(
+            session,
+            case,
+            "cashless_approved",
+            decided.amount,
+            decided.evidence,
+            {
+                "preauth_ref": decided.preauth_ref,
+                "status": decided.status,
+                "conditions": list(decided.conditions),
+                "source_label": decided.source_label,
+                "caller_verified": decided.caller_verified,
+            },
+        )
+        return
+    replan(session, gateway, case, decided=decided, trigger="nhcx")
+
+
+def replan(
+    session: Session,
+    gateway: ToolGateway,
+    case: Case,
+    *,
+    decided: CoverDecision | None = None,
+    trigger: str,
+) -> None:
+    """Supersede the current options and plan again, as the person who raised the SOS. Earlier facts stay as the
+    record; the newest fact of each kind is the one the plan shows. Claim steps already carried out (the payment
+    link) are not offered again, and a case with earlier actions goes to needs_review rather than straight back to
+    awaiting approval."""
+    done = frozenset(
+        session.execute(select(Action.tool).where(Action.case_id == case.id, Action.status == "completed")).scalars()
+    )
+    actor = session.get(User, case.user_id)
+    owner = session.get(User, case.acting_for_user_id) if case.acting_for_user_id else actor
+    if actor is None or owner is None:
+        raise SosError("The people on this case no longer exist.", 409)
+    for option in session.execute(select(CaseOption).where(CaseOption.case_id == case.id)).scalars():
+        if not option.components.get("superseded"):
+            option.components = {**option.components, "feasible": False, "recommended": False, "superseded": True}
+            option.flags = [*option.flags, "superseded"]
+    playbook = load_playbooks()[case.playbook]
+    ctx = CallContext(
+        session, actor, case, playbook.allowed_tools, initiated_by=f"replan:{trigger}", purposes=playbook.purposes
+    )
+    plan = _plan(session, gateway, ctx, actor, owner, decided, done)
+    case.status = "needs_review" if done else "awaiting_approval"
+    cover, paying, shortfall = (format_inr(plan[key]) for key in ("cover", "pay_now", "gap"))
+    figures = f"Cover {cover} · pay now {paying} · gap {shortfall}"
+    add_timeline(
+        session,
+        case,
+        "plan_updated",
+        "Plan updated",
+        f"{figures} · earlier actions stay in place, review before approving again" if done else figures,
+    )
+    append_audit(
+        session,
+        action="case.replanned",
+        actor_user_id=actor.id,
+        on_behalf_of_user_id=case.acting_for_user_id,
+        case_id=case.id,
+        payload={"trigger": trigger, "cover": _money(plan["cover"]), "gap": _money(plan["gap"])},
+    )
+    session.flush()
 
 
 def _cash_position(gateway: ToolGateway, ctx: CallContext, window_days: int) -> ToolResult | None:
@@ -244,7 +352,12 @@ def _fact(
     session: Session, case: Case, key: str, amount: Decimal, evidence: ToolEvidence, extra: dict[str, Any] | None = None
 ) -> CaseFact:
     return record_fact(
-        session, case, key, {"amount": _money(amount), "text": format_inr(amount), **(extra or {})}, evidence
+        session,
+        case,
+        key,
+        {"amount": _money(amount), "text": format_inr(amount), **(extra or {})},
+        evidence,
+        supersedes=True,
     )
 
 
@@ -262,10 +375,16 @@ def _options(
     existing_emis: Decimal | None,
     hospital: str,
     preauth_ref: str,
+    claim_tool: str | None,
+    done: frozenset[str],
 ) -> list[OptionDraft]:
     refs = {key: str(fact.id) for key, fact in facts.items()}
     base = {"hospital": hospital, "estimate": _money(estimate), "preauth_ref": preauth_ref, "pay_now": _money(paying)}
-    claim_writes = ("insurer.submit_cashless_request", *(("paytm.create_link",) if paying > 0 else ()))
+    claim_writes = tuple(
+        tool
+        for tool in (*((claim_tool,) if claim_tool else ()), *(("paytm.create_link",) if paying > 0 else ()))
+        if tool not in done
+    )
     gap_funded = Guardrail(
         "gap_funded",
         shortfall == 0,
@@ -414,9 +533,14 @@ def _store_option(session: Session, case: Case, option: ScoredOption) -> None:
 # --- approve --------------------------------------------------------------------------------------------------
 
 
-def approve(
-    session: Session, gateway: ToolGateway, *, actor: User, case_id: uuid.UUID, option_id: uuid.UUID, method: str
-) -> Case:
+APPROVAL_KIND = "money_sos"
+
+
+def request_approval(
+    session: Session, gateway: ToolGateway, *, actor: User, case_id: uuid.UUID, option_id: uuid.UUID
+) -> ApprovalRequest:
+    """Start the approval of an option (plan §5): intents for exactly the writes it would make, and the read-back.
+    Nothing is carried out until the spoken confirmation and the device signature are in."""
     case = session.get(Case, case_id)
     if case is None or case.user_id != actor.id:
         raise SosError("Only the person who raised this SOS can approve its plan.", 404)
@@ -425,29 +549,93 @@ def approve(
         raise SosError("Option not found.", 404)
     if not option.components.get("feasible"):
         raise SosError(f"{option.label} cannot be carried out: " + ", ".join(option.flags), 409)
+    if PREAUTH_TOOL in option.components["writes"] and not nhcx_ready(session, case):
+        raise SosError("The NHCX claim cannot be sent now: the exchange or the hospital's details are missing.", 409)
+    data = option.components["data"]
+    writes = [
+        approvals.PlannedWrite(tool, _write_args(tool, data), f"{case.id}:{option.id}:{tool}")
+        for tool in option.components["writes"]
+    ]
+    owner = session.get(User, case.acting_for_user_id) if case.acting_for_user_id else None
+    kfs = _key_facts(data) if "lender.create_plan" in option.components["writes"] else None
+    try:
+        return approvals.prepare(
+            session,
+            _tools(gateway),
+            actor=actor,
+            case=case,
+            kind=APPROVAL_KIND,
+            writes=writes,
+            option=option,
+            for_whom=owner_name(session, actor.id, owner) if owner else None,
+            kfs=kfs,
+        )
+    except approvals.ApprovalError as error:
+        raise SosError(str(error), error.status) from None
+
+
+def _tools(gateway: ToolGateway) -> dict[str, Any]:
+    return {name: spec for name in load_playbooks()[SOS_PLAYBOOK].actions if (spec := gateway.spec(name))}
+
+
+def _key_facts(data: dict[str, Any]) -> dict[str, Any]:
+    """The loan's Key Fact Statement, shown and acknowledged before the spoken confirmation (plan §5 rule 7).
+    Every figure is the decision engine's, from the option."""
+    return {
+        "product": data.get("product"),
+        "principal": data.get("amount"),
+        "annual_rate_pct": data.get("annual_rate_pct"),
+        "months": data.get("months"),
+        "emi": data.get("emi"),
+        "total_interest": data.get("total_interest"),
+        "processing_fee": data.get("processing_fee"),
+        "extra_cost": data.get("extra_cost"),
+        "disburse_to": data.get("disburse_to"),
+        "offer_id": data.get("offer_id"),
+        "offer_evidence": data.get("offer_evidence"),
+    }
+
+
+def execute_approval(
+    session: Session, gateway: ToolGateway, request: ApprovalRequest, tokens: dict[uuid.UUID, str]
+) -> dict[str, Any]:
+    """Carry out a signed approval: each write with its own single-use token. Returns the case as the actor sees it."""
+    case = session.get(Case, request.case_id)
+    actor = session.get(User, request.actor_user_id)
+    option = session.get(CaseOption, request.option_id) if request.option_id else None
+    if case is None or actor is None or option is None:
+        raise SosError("This approval's case or option no longer exists.", 409)
     playbook = load_playbooks()[case.playbook]
-    approval = record_approval(session, case, option, actor, method)
+    approval = record_approval(session, case, option, actor, "biometric")
     owner = session.get(User, case.acting_for_user_id) if case.acting_for_user_id else actor
     assert owner is not None
     who = actor_label(session, actor.id, owner.id) if owner.id != actor.id else "You"
-    add_timeline(session, case, "approved", f"{who} approved: {option.label}", f"Approved by {method}")
+    add_timeline(
+        session, case, "approved", f"{who} approved: {option.label}", "Spoken confirmation and device signature"
+    )
     ctx = CallContext(session, actor, case, playbook.allowed_tools, approval=approval, purposes=playbook.purposes)
     data = option.components["data"]
-    for tool in option.components["writes"]:
-        result = gateway.invoke(
-            tool, _write_args(tool, data), replace(ctx, idempotency_key=f"{case.id}:{option.id}:{tool}")
-        )
-        title, detail = _action_text(tool, data, result)
+    results = []
+    for intent in approvals.intents_of(session, request):
+        try:
+            result = approvals.invoke_intent(gateway, ctx, intent, tokens)
+        except ClaimsError as error:
+            raise SosError(str(error), error.status) from None
+        results.append(result)
+        title, detail = _action_text(intent.tool, data, result)
         on_behalf = f" for {owner_name(session, actor.id, owner)}" if owner.id != actor.id else ""
-        add_timeline(session, case, f"action:{tool}", title, f"{who}{on_behalf} · {detail}")
+        add_timeline(session, case, f"action:{intent.tool}", title, f"{who}{on_behalf} · {detail}")
     case.status = "actions_submitted"
+    approvals.mark_executed(session, request, results)
     session.flush()
-    return case
+    return case_view(session, case, actor)
 
 
 def _write_args(tool: str, data: dict[str, Any]) -> dict[str, Any]:
     if tool == "insurer.submit_cashless_request":
         return {"hospital": data["hospital"], "amount": data["estimate"], "preauth_ref": data["preauth_ref"]}
+    if tool == PREAUTH_TOOL:
+        return {"hospital": data["hospital"], "amount": data["estimate"]}
     if tool == "paytm.create_link":
         return {"amount": data["pay_now"], "payee": "hospital", "purpose": "Hospital deposit: your share"}
     if tool == "lender.create_plan":
@@ -459,6 +647,12 @@ def _action_text(tool: str, data: dict[str, Any], result: ToolResult) -> tuple[s
     reference = result.data.get("reference", "")
     if tool == "insurer.submit_cashless_request":
         return "Cashless request sent to the insurer", f"{format_inr(Decimal(data['estimate']))} · ref {reference}"
+    if tool == PREAUTH_TOOL:
+        via = result.data.get("exchange", "NHCX")
+        return (
+            "Cashless request sent to the insurer over NHCX",
+            f"{format_inr(Decimal(data['estimate']))} · {via} · correlation {reference}",
+        )
     if tool == "paytm.create_link":
         return "Payment link ready", f"{format_inr(Decimal(data['pay_now']))} to the hospital · ref {reference}"
     return "Loan plan requested", f"{format_inr(Decimal(data['amount']))} · ref {reference}"
@@ -481,7 +675,13 @@ def visible_cases(session: Session, viewer: User) -> list[Case]:
 
 
 def case_view(session: Session, case: Case, viewer: User) -> dict[str, Any]:
-    facts = session.execute(select(CaseFact).where(CaseFact.case_id == case.id)).scalars().all()
+    facts = (
+        session.execute(
+            select(CaseFact).where(CaseFact.case_id == case.id).order_by(CaseFact.observed_at, CaseFact.created_at)
+        )
+        .scalars()
+        .all()
+    )
     options = session.execute(select(CaseOption).where(CaseOption.case_id == case.id)).scalars().all()
     events = (
         session.execute(
@@ -492,10 +692,13 @@ def case_view(session: Session, case: Case, viewer: User) -> dict[str, Any]:
         .scalars()
         .all()
     )
-    by_key = {fact.key: fact for fact in facts}
+    # A re-plan or the insurer's decision adds facts; the ones they replace carry superseded_by.
+    by_key = {fact.key: fact for fact in facts if "superseded_by" not in fact.value}
 
     def amount(key: str) -> str | None:
         return by_key[key].value["amount"] if key in by_key else None
+
+    preauth = by_key.get("preauth_status")
 
     ranked = sorted(options, key=lambda o: (not o.components.get("feasible"), -o.score, o.label))
     recommended = next((o for o in ranked if o.components.get("recommended")), None)
@@ -503,6 +706,8 @@ def case_view(session: Session, case: Case, viewer: User) -> dict[str, Any]:
     owner = session.get(User, case.acting_for_user_id) if case.acting_for_user_id else raised_by
     return {
         "id": case.id,
+        # What the family reads out to the hospital desk or the insurer helpline so staff can find the case (G6).
+        "reference": case_number(case),
         "playbook": case.playbook,
         "status": case.status,
         "summary": case.summary,
@@ -518,6 +723,12 @@ def case_view(session: Session, case: Case, viewer: User) -> dict[str, Any]:
             "recommended": recommended.label if recommended else None,
             "recommended_option_id": recommended.id if recommended else None,
             "less_borrowed": recommended.components["data"].get("less_borrowed_text") if recommended else None,
+            "preauth": None
+            if preauth is None
+            else {
+                key: preauth.value.get(key)
+                for key in ("status", "preauth_ref", "approved_amount", "conditions", "source_label", "caller_verified")
+            },
         },
         "facts": [
             {
@@ -527,6 +738,7 @@ def case_view(session: Session, case: Case, viewer: User) -> dict[str, Any]:
                 "source": f.source,
                 "source_ref": f.source_ref,
                 "observed_at": f.observed_at,
+                "superseded": "superseded_by" in f.value,
             }
             for f in facts
         ],

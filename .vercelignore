@@ -16,7 +16,5 @@ apps/web/dist
 # Not part of the app
 *.pdf
 *.log
-PPT_IDEA
-PAYTM_SAATHI_BUILD_PLAN.html
 Dockerfile
 .dockerignore

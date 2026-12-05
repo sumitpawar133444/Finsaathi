@@ -10,6 +10,7 @@ import {
   Key,
   Landmark,
   Lock,
+  Play,
   Receipt,
   Scale,
   Smartphone,
@@ -21,10 +22,14 @@ import {
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 
+import { retryWhileUnavailable } from '../../api/client';
+import { api } from '../../api/endpoints';
+import { demoFailureText, useDemoAvailable, useDemoSignIn } from '../../components/demo';
 import {
   ChapterCard,
   Chapters,
   cx,
+  DsButton,
   dsButton,
   FAQ,
   HeroDemoPhone,
@@ -74,10 +79,55 @@ function PointList({ items, tile }: { items: Array<{ icon: LucideIcon; title: st
   );
 }
 
+/** "Try the demo": signs in to a fresh synthetic family (POST /demo/start) and opens the web app. */
+function TryDemo() {
+  const { t, locale } = useI18n();
+  const signIn = useDemoSignIn();
+  const [starting, setStarting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function start() {
+    if (starting) return;
+    setStarting(true);
+    setError(null);
+    try {
+      signIn(await retryWhileUnavailable(() => api.startDemo(locale)));
+    } catch (failure) {
+      setError(demoFailureText(failure, t));
+      setStarting(false);
+    }
+  }
+
+  return (
+    <div className={cx('mb-7', rise)}>
+      <DsButton
+        variant="cyan"
+        icon={<Play {...ic} />}
+        className="max-menu:w-full"
+        onClick={() => void start()}
+        disabled={starting}
+        aria-busy={starting}
+        aria-describedby="try-demo-note"
+      >
+        {starting ? t('webDemoStarting') : t('webDemoTry')}
+      </DsButton>
+      <p id="try-demo-note" className="mt-2.5 max-w-[46ch] text-sm text-on-night-body">
+        {t('webDemoTryNote')}
+      </p>
+      {error && (
+        <p role="alert" className="mt-3 max-w-[46ch] rounded-tile bg-red-wash px-4 py-3 text-sm font-medium text-red-ink">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function Landing() {
   const { t } = useI18n();
   useTitle(t('lpPageTitle'), { exact: true });
   const [consents, setConsents] = useState({ savings: true, policy: true, funds: false });
+  const demoOn = useDemoAvailable();
 
   const links = siteLinks(t, '');
 
@@ -133,8 +183,10 @@ export function Landing() {
               >
                 <strong className="font-semibold text-white">{t('lpLeadStrong')}</strong> {t('lpLead')}
               </p>
+              {demoOn && <TryDemo />}
               <div className={cx('flex flex-wrap gap-3.5', rise, 'motion-safe:[animation-delay:440ms]')}>
-                <a href="#get" className={dsButton('cyan', 'md', 'max-menu:flex-[1_1_200px]')}>
+                {/* One primary per view (§10): with the demo on, "Try the demo" is it. */}
+                <a href="#get" className={dsButton(demoOn ? 'ghostNight' : 'cyan', 'md', 'max-menu:flex-[1_1_200px]')}>
                   <Smartphone {...ic} />
                   {t('dsGetTheApp')}
                 </a>

@@ -203,6 +203,16 @@ function url(path: string, query?: RequestOptions['query']): string {
   return text ? `${path}?${text}` : path;
 }
 
+/** A 401 `signature` is the API refusing a passkey, not an expired session; resending would reuse a spent challenge. */
+async function refusedSignature(response: Response): Promise<boolean> {
+  try {
+    const body = (await response.clone().json()) as { detail?: { code?: unknown } } | null;
+    return body?.detail?.code === 'signature';
+  } catch {
+    return false;
+  }
+}
+
 async function authorised(method: string, path: string, options: RequestOptions, retried = false): Promise<Response> {
   const auth = options.auth ?? true;
   if (auth && accessToken) {
@@ -218,7 +228,7 @@ async function authorised(method: string, path: string, options: RequestOptions,
     body = JSON.stringify(options.body);
   }
   const response = await send(url(path, options.query), { method, headers, body, signal: options.signal });
-  if (response.status === 401 && auth && !retried && (await refreshSession())) {
+  if (response.status === 401 && auth && !retried && !(await refusedSignature(response)) && (await refreshSession())) {
     return authorised(method, path, options, true);
   }
   return response;

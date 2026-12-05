@@ -48,11 +48,12 @@ from core.insights.views import fact
 from core.money import format_day, format_inr
 from core.profile import plan as planner
 from core.profile import service as profile_service
-from core.profile.service import CALCULATION, CONFIG, USER_INPUT, Profile, category_label
+from core.profile.service import CALCULATION, CONFIG, USER_INPUT, Profile
 from core.rules import RuleFileError, load_rule_file
 from core.signals.alerts import AlertDraft
 from core.signals.context import TxnView
 from core.signals.profile import profile_rules
+from core.transactions.service import category_label
 from db.models import Alert, NudgeLog, User
 
 ENGINE: Final = "core.signals.drift"

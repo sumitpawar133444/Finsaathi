@@ -9,6 +9,7 @@ import '../../state/session.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common.dart';
 import '../alerts/alerts_page.dart';
+import '../demo/demo_widgets.dart';
 import '../goals/goals_page.dart';
 
 class HomePage extends ConsumerWidget {
@@ -24,6 +25,7 @@ class HomePage extends ConsumerWidget {
         child: RefreshIndicator(
           onRefresh: () async {
             ref
+              ..invalidate(demoProvider)
               ..invalidate(readinessProvider)
               ..invalidate(alertsProvider)
               ..invalidate(goalsProvider);
@@ -40,6 +42,7 @@ class HomePage extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: SaathiSpace.l),
+              const DemoCard(),
               if (alerts case AsyncData(:final value))
                 for (final month in value.map((alert) => alert.readyReviewMonth).nonNulls.take(1))
                   ReviewReadyCard(month: month),
@@ -280,33 +283,9 @@ class _QuickAction extends StatelessWidget {
   );
 }
 
-/// The big red button: ask Saathi about any money worry. Tap to type; hold to speak straight away.
-class SosButton extends ConsumerStatefulWidget {
+/// The big red button: ask Saathi about any money worry. Tap to type; hold to talk to Saathi straight away.
+class SosButton extends StatelessWidget {
   const SosButton({super.key});
-
-  @override
-  ConsumerState<SosButton> createState() => _SosButtonState();
-}
-
-class _SosButtonState extends ConsumerState<SosButton> {
-  bool _listening = false;
-
-  Future<void> _startHold() async {
-    final started = await ref.read(voiceRecorderProvider).start();
-    if (!mounted) return;
-    if (!started) {
-      showMessage(context, context.l10n.micDenied);
-      return;
-    }
-    setState(() => _listening = true);
-  }
-
-  Future<void> _endHold() async {
-    if (!_listening) return;
-    setState(() => _listening = false);
-    final audio = await ref.read(voiceRecorderProvider).stop();
-    if (mounted) await context.push('/assistant', extra: audio);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -318,19 +297,14 @@ class _SosButtonState extends ConsumerState<SosButton> {
       excludeSemantics: true,
       child: GestureDetector(
         onTap: () => context.push('/assistant'),
-        onLongPressStart: (_) => _startHold(),
-        onLongPressEnd: (_) => _endHold(),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
+        onLongPress: () => context.push('/assistant?voice=1'),
+        child: Container(
           constraints: const BoxConstraints(minHeight: 120),
           padding: const EdgeInsets.all(SaathiSpace.l),
-          decoration: BoxDecoration(
-            color: _listening ? SaathiColors.navy : SaathiColors.red,
-            borderRadius: BorderRadius.circular(SaathiRadius.card),
-          ),
+          decoration: BoxDecoration(color: SaathiColors.red, borderRadius: BorderRadius.circular(SaathiRadius.card)),
           child: Row(
             children: [
-              Icon(_listening ? Icons.graphic_eq : Icons.sos, size: 48, color: SaathiColors.white),
+              const Icon(Icons.sos, size: 48, color: SaathiColors.white),
               const SizedBox(width: SaathiSpace.l),
               Expanded(
                 child: Column(
@@ -342,10 +316,7 @@ class _SosButtonState extends ConsumerState<SosButton> {
                       style: Theme.of(context).textTheme.headlineSmall
                           ?.copyWith(color: SaathiColors.white, fontWeight: FontWeight.w800),
                     ),
-                    Text(
-                      _listening ? l10n.listeningRelease : l10n.sosButtonHint,
-                      style: const TextStyle(color: SaathiColors.white),
-                    ),
+                    Text(l10n.sosButtonHint, style: const TextStyle(color: SaathiColors.white)),
                   ],
                 ),
               ),

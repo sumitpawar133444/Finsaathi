@@ -1,8 +1,9 @@
-# Render Blueprint for the FinSaathi 2.0 demo deployment: the FastAPI API (services/saathi_api/Dockerfile) and a free
-# PostgreSQL database, both in Singapore. The website is on Vercel (apps/website/vercel.json). Steps, the values to
-# fill in and the limits of this setup: docs/DEPLOY.md. Field names follow https://render.com/docs/blueprint-spec.
+# Render Blueprint for the FinSaathi demo deployment: the FastAPI API (services/saathi_api/Dockerfile) and a free
+# PostgreSQL database, both in Singapore. The website is on Vercel (apps/website/vercel.json). Field names follow
+# https://render.com/docs/blueprint-spec.
 #
-# The root Dockerfile and vercel.json are the v1 app and are not used here.
+# The root Dockerfile and vercel.json are the v1 app and are not used here. The Gemini voice gateway, agents and claims
+# exchange are not part of this deployment (see the README).
 
 databases:
   - name: finsaathi-db
@@ -19,9 +20,8 @@ services:
     dockerContext: .
     plan: free
     region: singapore
-    branch: feature/finsaathi-coach
+    branch: main
     healthCheckPath: /health
-    # Replaces the deprecated `autoDeploy: true`.
     autoDeployTrigger: commit
     buildFilter:
       paths:
@@ -39,8 +39,8 @@ services:
         - alembic.ini
         - .dockerignore
     envVars:
-      # Demo mode: production refuses the mock AA, bureau and speech and cannot send sign-in codes yet. Dev mode also
-      # serves /docs and the open /dev routes (seed, time travel), and uses the fixed sign-in code 123456.
+      # Demo mode: production refuses the mock AA and bureau and cannot send sign-in codes yet. Dev mode also serves
+      # /docs and the open /dev routes (seed, time travel), and uses the fixed sign-in code 123456.
       - key: SAATHI_ENV
         value: dev
       - key: DATABASE_URL
@@ -65,12 +65,10 @@ services:
         generateValue: true
       - key: MOCK_AA_WEBHOOK_SECRET
         generateValue: true
-      # sarvam needs SARVAM_API_KEY or the API refuses to start; set this to mock for a demo without voice.
+      # Voice is Gemini Live through the voice gateway; the API's own speech provider stays off.
       - key: SPEECH_PROVIDER
-        value: sarvam
-      # Prompted once when the Blueprint is created; later edits happen in the dashboard (docs/DEPLOY.md).
-      - key: SARVAM_API_KEY
-        sync: false
+        value: mock
+      # Prompted once when the Blueprint is created; later edits happen in the dashboard.
       - key: SAATHI_ENCRYPTION_KEYS
         sync: false
       - key: SAATHI_ENCRYPTION_ACTIVE_KEY
@@ -82,6 +80,4 @@ services:
       - key: SAATHI_WEB_ORIGINS
         sync: false
       - key: SAATHI_HELPLINE
-        sync: false
-      - key: SAATHI_OPENAI_API_KEY
         sync: false

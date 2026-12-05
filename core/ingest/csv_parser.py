@@ -23,7 +23,6 @@ from core.ingest.models import ImportFileError, ParseResult, RawTxn, TxnType, Un
 from core.rules import load_rule_file
 
 INGEST_DIR: Final = REPO_ROOT / "config" / "ingest"
-PROFILES_SOURCE: Final = "config/ingest/csv_profiles.yaml"
 FIELDS: Final = ("date", "value_date", "narration", "reference", "debit", "credit", "amount", "type", "balance")
 _NON_WORD: Final = re.compile(r"[^0-9a-z]+")
 _CURRENCY: Final = re.compile(r"₹|\bINR\b|\bRs\.?", re.IGNORECASE)

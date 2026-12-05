@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 from decimal import Decimal
 from functools import lru_cache
 from typing import Any, Final
@@ -33,6 +33,7 @@ from core.decision.credit import (
     simulate,
 )
 from core.gateway.audit import append_audit
+from core.insights.views import fact
 from core.rules import load_rule_file
 from db.models import CreditReport, User, UserConsent
 from integrations.bureau.provider import BureauProvider, BureauSubject, CreditReportData
@@ -70,20 +71,6 @@ def consent_settings() -> ConsentSettings:
         report_max_age_days=int(spec["report_max_age_days"]),
         version=str(data["last_verified"]),
     )
-
-
-def fact(
-    key: str, label: str, value: Any, *, source: str, source_ref: str, observed_at: datetime | date | str
-) -> dict[str, Any]:
-    when = observed_at if isinstance(observed_at, str) else observed_at.isoformat()
-    return {
-        "key": key,
-        "label": label,
-        "value": str(value) if isinstance(value, Decimal) else value,
-        "source": source,
-        "source_ref": source_ref,
-        "observed_at": when,
-    }
 
 
 # --- consent --------------------------------------------------------------------------------------------------

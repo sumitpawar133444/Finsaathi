@@ -16,7 +16,7 @@ from typing import Any, Literal
 from pydantic import Field
 
 from core.fixtures.rahul_scenario import load_scenario
-from core.gateway.tools import ToolCall, ToolInput, ToolOutput, ToolSpec
+from core.gateway.tools import IntentTerms, ToolCall, ToolInput, ToolOutput, ToolSpec
 
 SERVER = "bank_controls"
 
@@ -53,5 +53,6 @@ TOOLS = [
         BlockInput,
         block_channels,
         "Ask the caller's bank to block UPI and/or cards on one of their accounts.",
+        intent=lambda a: IntentTerms("block_channels", None, a.fip_id, a.masked_number),
     ),
 ]

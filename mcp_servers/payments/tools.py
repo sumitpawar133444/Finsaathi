@@ -17,7 +17,7 @@ from pydantic import Field
 
 from core.clock import IST
 from core.fixtures.rahul_scenario import load_scenario
-from core.gateway.tools import ToolCall, ToolInput, ToolOutput, ToolSpec
+from core.gateway.tools import IntentTerms, ToolCall, ToolInput, ToolOutput, ToolSpec
 from mcp_servers.fixture import person_key
 
 SERVER = "payments"
@@ -162,6 +162,7 @@ TOOLS = [
         LinkInput,
         create_link,
         "A payment link for the caller to pay their share straight to the payee.",
+        intent=lambda a: IntentTerms("send_payment_link", a.amount, a.payee),
     ),
     ToolSpec(
         "paytm.debit_owner_account",
@@ -172,6 +173,7 @@ TOOLS = [
         debit_owner_account,
         "Pay from the case owner's own account.",
         family_scope="move_owner_money",
+        intent=lambda a: IntentTerms("pay_from_owner_account", a.amount, a.payee),
     ),
     ToolSpec(
         "paytm.fetch_order_list",
@@ -199,5 +201,6 @@ TOOLS = [
         DisputeInput,
         raise_dispute,
         "Raise a dispute for a failed payment, with the RBI compensation owed.",
+        intent=lambda a: IntentTerms("raise_dispute", a.amount, "your payment provider", a.txn_ref),
     ),
 ]

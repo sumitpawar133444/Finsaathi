@@ -20,6 +20,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from core.config import get_settings
+from core.demo.phones import is_synthetic
 from core.gateway.audit import append_audit
 from core.identity import otp, sign_in, tokens
 from core.security.lookups import normalise_phone, phone_lookup
@@ -152,6 +153,9 @@ def request_code(body: OtpRequestIn, session: SessionDep, request: Request) -> O
     number gets 429 `otp_locked` until the lockout ends."""
     _limit(f"otp-ip:{_client(request)}", "otp_request_per_ip")
     _limit(f"otp-phone:{phone_lookup(body.phone)}", "otp_request_per_phone")
+    if get_settings().is_production and is_synthetic(body.phone):
+        # The invalid +91 0 range holds fixture and demo people only; they sign in through /demo.
+        raise HTTPException(status_code=422, detail="Enter a 10-digit Indian mobile number.")
     user = session.execute(select(User).where(User.phone_lookup == phone_lookup(body.phone))).scalar_one_or_none()
     if user is None:
         user = User(phone=body.phone, phone_lookup=phone_lookup(body.phone), name="", language=body.language or "en")

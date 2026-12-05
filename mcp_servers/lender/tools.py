@@ -9,7 +9,7 @@ from typing import Literal
 
 from pydantic import Field
 
-from core.gateway.tools import ToolCall, ToolInput, ToolOutput, ToolSpec
+from core.gateway.tools import IntentTerms, ToolCall, ToolInput, ToolOutput, ToolSpec
 
 SERVER = "lender"
 PARTNER = "Demo Finance (synthetic)"
@@ -89,5 +89,6 @@ TOOLS = [
         PlanInput,
         create_plan,
         "Open the approved loan in the caller's name.",
+        intent=lambda a: IntentTerms("accept_loan", a.amount, a.disburse_to, a.offer_id),
     ),
 ]

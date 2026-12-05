@@ -1,0 +1,55 @@
+{
+  "id": "3676b690-ce80-4f29-8b1c-e95c82594b8e",
+  "kind": "failed_upi_merchant",
+  "amount": "20000.00",
+  "payee": "Demo Multispeciality Hospital, Pune (synthetic)",
+  "txn_ref": "SYNUPI2026120900123",
+  "txn_date": "2026-12-09",
+  "tat_deadline": "2026-12-14",
+  "status": "open",
+  "compensation_due": "100.00",
+  "resolved_on": null,
+  "case_id": "515e1fab-6e79-4ccd-bc1a-73778ee7a2fa",
+  "overdue": true,
+  "rule": {
+    "key": "upi_merchant_debited_not_confirmed",
+    "tat_days": 5,
+    "compensation_per_day": "100",
+    "source": "config/rules/rbi_tat.yaml"
+  },
+  "evidence": {
+    "source": "mcp:payments",
+    "source_ref": "paytm.fetch_order_list#orders:2026-10-16..2026-12-15#SYNUPI2026120900123",
+    "observed_at": "2026-12-15T04:30:00Z"
+  },
+  "approval": {
+    "id": "02fdabc3-2f95-4ca8-9458-fcabee220f68",
+    "case_id": "515e1fab-6e79-4ccd-bc1a-73778ee7a2fa",
+    "kind": "money_owed",
+    "status": "awaiting_spoken",
+    "read_back": "To confirm: raise a dispute for ₹20,000 with your payment provider (ref SYNUPI2026120900123). Say 'haan, approve' and the amount: ₹20,000.",
+    "amounts": [
+      "20000.00"
+    ],
+    "needs_kfs": false,
+    "kfs": null,
+    "kfs_acknowledged": false,
+    "required_approver_user_id": "774e59fd-1c4f-4a81-9090-0e507b49a8f6",
+    "actor_user_id": "774e59fd-1c4f-4a81-9090-0e507b49a8f6",
+    "spoken_attempts": 0,
+    "max_spoken_attempts": 5,
+    "bundle_hash": "0f3430884859a99cdc189c619adcea55c68815794b816ca220655cb7421267b5",
+    "expires_at": "2026-12-15T04:40:00Z",
+    "intents": [
+      {
+        "id": "af38a996-bcb0-4598-b899-20a97f566d4b",
+        "tool": "paytm.raise_dispute",
+        "action": "raise_dispute",
+        "amount": "20000.00",
+        "counterparty": "your payment provider",
+        "account_or_policy_ref": "SYNUPI2026120900123",
+        "intent_hash": "1060088728f58f6ab658384d13f731a8d0190baa00d2c5b81e57bd7162ac0c7e"
+      }
+    ]
+  }
+}

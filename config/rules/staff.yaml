@@ -1,0 +1,43 @@
+# Frontline staff in Gemini Enterprise (G6): what a hospital billing desk or an insurer helpline may see of a family's
+# case and do with it. Staff reach a case only with the case reference the family gives them. They never see the
+# family's bank balances, bills, loans or the options the family chose between, and they cannot approve anything:
+# every write still needs the family's spoken confirmation and device signature (approvals.yaml). core/staff reads
+# this file.
+source: docs/GEMINI_PROTOTYPE_PLAN.md G6 and §5; AGENTS.md rules 2, 3 and 6 (data minimisation for staff is FinSaathi policy)
+last_verified: "2026-12-02"
+
+# Only hospital-bill cases are shown to staff.
+playbooks: [family_hospital_sos]
+
+# Scopes the staff member's Google token must carry (Gemini Enterprise asks for them on the authorization resource).
+required_scopes: [https://www.googleapis.com/auth/userinfo.email]
+
+# Labels staff see for each figure. Every figure keeps the fact's source, source_ref and observed_at.
+figure_labels:
+  estimate: Hospital estimate
+  cashless_approved: Cashless cover from the insurer
+  pay_now: Family pays now (payment link to the hospital)
+  sum_insured: Sum insured
+
+roles:
+  hospital_desk:
+    label: Hospital billing desk
+    figures: [estimate, cashless_approved, pay_now]
+    show_eligibility: true
+    # Timeline events by type prefix; everything else (bank, loans, options) stays with the family.
+    timeline: ["sos_raised", "nhcx:", "action:nhcx.submit_preauth", "action:insurer.submit_cashless_request", "action:paytm.create_link", "staff:"]
+    can_prepare_preauth: true
+  insurer_helpline:
+    label: Insurer helpline
+    figures: [estimate, cashless_approved, sum_insured]
+    show_eligibility: true
+    timeline: ["sos_raised", "nhcx:", "action:nhcx.submit_preauth", "action:insurer.submit_cashless_request", "staff:"]
+    can_prepare_preauth: false
+
+# What staff are told about the family's side, by case status. No figures here: those come from the facts.
+status_text:
+  awaiting_approval: Waiting for the family to approve the plan on their own phone.
+  needs_review: The plan changed; the family needs to look at it again on their phone.
+  needs_info: The insurer has asked a question about the cashless request.
+  actions_submitted: The family approved; the cashless request and their share have been sent.
+  closed: The case is closed.

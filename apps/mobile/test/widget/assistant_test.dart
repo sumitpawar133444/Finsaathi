@@ -300,20 +300,21 @@ void main() {
     expect(find.text(carAsk), findsOneWidget);
   });
 
-  testWidgets('the microphone fills the message box to check; bubbles and the mic have labels', (tester) async {
+  testWidgets('talking to Saathi fills the message box to check; bubbles and the mic have labels', (tester) async {
     final harness = await openChat(tester);
     final semantics = tester.ensureSemantics();
-    // Not pumpAndSettle while listening: the indicator animates until the recording stops.
-    await tester.tap(find.bySemanticsLabel(en.chatMicStart));
-    await tester.pump();
-    await tester.pump();
-    expect(harness.recorder.recording, isTrue);
-    expect(find.text(en.listening), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel(en.chatMicStop));
+    await tester.tap(find.byTooltip(en.liveVoiceStart));
     await tester.pumpAndSettle();
-    expect(harness.api.calls['transcribe'], 4);
+    harness.voice.last
+      ..accept()
+      ..json({'type': 'transcript', 'role': 'user', 'text': sosText, 'final': true});
+    await tester.pumpAndSettle();
+    expect(find.text(en.liveVoiceListening), findsOneWidget);
+    await tester.tap(find.text(en.liveVoiceUseWords));
+    await tester.pumpAndSettle();
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, sosText);
     expect(find.text(en.chatTranscriptCheck), findsOneWidget);
+    expect(harness.voice.last.closed, isTrue);
 
     await tester.tap(find.byTooltip(en.chatSend));
     await tester.pumpAndSettle();
@@ -323,10 +324,11 @@ void main() {
     expect(find.bySemanticsLabel(en.chatSaathiSaid(reply)), findsOneWidget);
     semantics.dispose();
 
-    harness.recorder.allowed = false;
-    await tester.tap(find.byIcon(Icons.mic));
+    harness.mic.allowed = false;
+    await tester.tap(find.byTooltip(en.liveVoiceStart));
     await tester.pumpAndSettle();
     expect(find.text(en.micDenied), findsOneWidget);
+    expect(harness.voice.connections, hasLength(1), reason: 'a refused microphone opens no connection');
   });
 
   for (final (code, l10n, greeting, fixture) in [

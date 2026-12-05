@@ -1,0 +1,122 @@
+# FinSaathi Voice (Gemini) services, layered on infra/docker-compose.yml by `make dev`:
+#   docker compose -f infra/docker-compose.yml -f infra/docker-compose.gemini.yml --env-file .env up --build
+#
+# Services (each answers GET /health):
+#   voice-gateway  Gemini Live voice over WebSocket on http://localhost:8400
+#   agents         ADK agents (ADK's API server; dev UI when AGENTS_WEB_UI=true) on http://localhost:8401
+#   claims-exchange  Standards-compliant claim exchange (sandbox access pending) on http://localhost:8404: the
+#                  local stand-in for NHCX that saathi-api talks to while NHCX_TARGET=local (the default here)
+#   fhir-validator Optional full FHIR validator (HAPI FHIR + the NRCeS ndhm.in package): --profile fhir-validator
+#
+# INTEGRATIONS_MODE defaults to sandbox. Vertex AI uses your gcloud Application Default Credentials, mounted
+# read-only from GCLOUD_CONFIG_DIR (see .env.example); services still start and report health without them.
+
+x-gemini-service: &gemini-service
+  env_file:
+    - path: ../.env
+      required: false
+
+x-gemini-env: &gemini-env
+  # The images default to production; the local stack is dev.
+  SAATHI_ENV: ${SAATHI_ENV:-dev}
+  INTEGRATIONS_MODE: ${INTEGRATIONS_MODE:-sandbox}
+
+x-gcloud-adc: &gcloud-adc
+  - ${GCLOUD_CONFIG_DIR:-~/.config/gcloud}:/home/finsaathi/.config/gcloud:ro
+
+# Agent tools read consented data through the 2.0 API's tool gateway, from the same database as saathi-api.
+x-saathi-db: &saathi-db
+  DATABASE_URL: postgresql://${POSTGRES_USER:-saathi}:${POSTGRES_PASSWORD:-saathi-local-only}@postgres:5432/${POSTGRES_DB:-saathi}
+
+# Shared by the local claim exchange and saathi-api (NHCX_TARGET=local). The client secret is a local-only default;
+# put your own in .env.
+x-nhcx-local-env: &nhcx-local-env
+  NHCX_LOCAL_KEYS_DIR: /keys
+  ABDM_CLIENT_SECRET: ${ABDM_CLIENT_SECRET:-local-exchange-dev-only}
+
+x-after-saathi-api: &after-saathi-api
+  saathi-api:
+    condition: service_healthy
+
+services:
+  voice-gateway:
+    <<: *gemini-service
+    build:
+      context: ..
+      dockerfile: gemini/voice-gateway/Dockerfile
+    image: finsaathi-voice-gateway:local
+    depends_on: *after-saathi-api
+    environment:
+      <<: [*gemini-env, *saathi-db]
+    volumes: *gcloud-adc
+    ports:
+      - "${VOICE_GATEWAY_PORT:-8400}:8080"
+
+  agents:
+    <<: *gemini-service
+    build:
+      context: ..
+      dockerfile: gemini/agents/Dockerfile
+    image: finsaathi-agents:local
+    depends_on: *after-saathi-api
+    environment:
+      <<: [*gemini-env, *saathi-db]
+      AGENTS_WEB_UI: ${AGENTS_WEB_UI:-true}
+    volumes: *gcloud-adc
+    ports:
+      - "${AGENTS_PORT:-8401}:8080"
+
+  # The website (infra/docker-compose.yml) forwards /ws/voice here. nginx looks the host up as it starts.
+  website:
+    depends_on:
+      voice-gateway:
+        condition: service_started
+    environment:
+      SAATHI_VOICE_UPSTREAM: http://voice-gateway:8080
+
+  # G3 fallback while NHCX sandbox access is pending. saathi-api uses it when NHCX_TARGET=local; set
+  # NHCX_TARGET=sandbox (with the ABDM/NHCX credentials) to switch to the real sandbox.
+  claims-exchange:
+    <<: *gemini-service
+    build:
+      context: ..
+      dockerfile: gemini/claims_exchange/Dockerfile
+    image: finsaathi-claims-exchange:local
+    environment:
+      <<: *nhcx-local-env
+      NHCX_LOCAL_PROVIDER_CALLBACK_URL: http://saathi-api:8200/nhcx
+      FHIR_VALIDATOR_URL: ${FHIR_VALIDATOR_URL:-}
+    volumes:
+      - nhcx-local-keys:/keys
+    ports:
+      - "${CLAIMS_EXCHANGE_PORT:-8404}:8080"
+
+  # The exchange writes its keys before saathi-api reads them, and the API's callbacks get the exchange's JWT key.
+  saathi-api:
+    depends_on:
+      claims-exchange:
+        condition: service_healthy
+    environment:
+      <<: *nhcx-local-env
+      NHCX_TARGET: ${NHCX_TARGET:-local}
+      NHCX_LOCAL_URL: http://claims-exchange:8080
+    volumes:
+      - nhcx-local-keys:/keys:ro
+
+  # Optional: a full FHIR R4 validator with the NRCeS package, for the exchange's FHIR_VALIDATOR_URL
+  # (http://fhir-validator:8080/fhir). Start with --profile fhir-validator.
+  # TODO(verify): the HAPI settings that install ndhm.in 6.5.0 as an implementation guide at start-up.
+  fhir-validator:
+    image: hapiproject/hapi:latest
+    profiles: ["fhir-validator"]
+    environment:
+      hapi.fhir.fhir_version: R4
+      hapi.fhir.implementationguides.ndhm.name: ndhm.in
+      hapi.fhir.implementationguides.ndhm.version: "6.5.0"
+      hapi.fhir.implementationguides.ndhm.installMode: STORE_AND_INSTALL
+      hapi.fhir.validation.requests_enabled: "false"
+    ports:
+      - "${FHIR_VALIDATOR_PORT:-8405}:8080"
+
+volumes:
+  nhcx-local-keys:

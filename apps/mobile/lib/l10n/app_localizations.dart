@@ -1161,6 +1161,12 @@ abstract class AppLocalizations {
   /// **'Offline: showing the last saved copy'**
   String get savedCopy;
 
+  /// No description provided for @caseReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Case reference for the hospital desk: {reference}'**
+  String caseReference(String reference);
+
   /// No description provided for @caseNotFound.
   ///
   /// In en, this message translates to:
@@ -3110,6 +3116,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Voice is off. You can type instead.'**
   String get voiceConsentDeclined;
+
+  /// No description provided for @liveVoiceStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk to Saathi'**
+  String get liveVoiceStart;
+
+  /// No description provided for @liveVoiceEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End voice'**
+  String get liveVoiceEnd;
+
+  /// No description provided for @liveVoiceClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get liveVoiceClose;
+
+  /// No description provided for @liveVoiceConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get liveVoiceConnecting;
+
+  /// No description provided for @liveVoiceListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening. Speak whenever you\'re ready.'**
+  String get liveVoiceListening;
+
+  /// No description provided for @liveVoiceSpeaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Saathi is speaking. Talk to interrupt.'**
+  String get liveVoiceSpeaking;
+
+  /// No description provided for @liveVoicePushToTalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Push to talk (for noisy places)'**
+  String get liveVoicePushToTalk;
+
+  /// No description provided for @liveVoicePushToTalkNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Switching starts a new voice conversation.'**
+  String get liveVoicePushToTalkNote;
+
+  /// No description provided for @liveVoiceHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to talk'**
+  String get liveVoiceHold;
+
+  /// No description provided for @liveVoiceHolding.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening… let go when you\'re done.'**
+  String get liveVoiceHolding;
+
+  /// No description provided for @liveVoiceYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get liveVoiceYou;
+
+  /// No description provided for @liveVoiceSaathi.
+  ///
+  /// In en, this message translates to:
+  /// **'Saathi'**
+  String get liveVoiceSaathi;
+
+  /// No description provided for @liveVoiceUseWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Use what I said'**
+  String get liveVoiceUseWords;
+
+  /// No description provided for @liveVoiceLatency.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply started {seconds} s after you stopped'**
+  String liveVoiceLatency(String seconds);
+
+  /// No description provided for @liveVoiceEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice conversation ended.'**
+  String get liveVoiceEnded;
+
+  /// No description provided for @liveVoiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Live voice isn\'t available right now. You can type instead.'**
+  String get liveVoiceUnavailable;
+
+  /// No description provided for @liveVoiceSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to use voice.'**
+  String get liveVoiceSignIn;
+
+  /// No description provided for @liveVoiceDropped.
+  ///
+  /// In en, this message translates to:
+  /// **'The voice connection dropped. Try again, or type instead.'**
+  String get liveVoiceDropped;
+
+  /// No description provided for @liveVoiceFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice stopped because of a problem. Try again, or type instead.'**
+  String get liveVoiceFailed;
+
+  /// No description provided for @liveVoiceConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk to Saathi live with Google Gemini?'**
+  String get liveVoiceConsentTitle;
+
+  /// No description provided for @liveVoiceConsentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'For a live conversation, Saathi streams what you say to Google\'s Gemini service on Google Cloud, which may process it outside India, and plays back its spoken replies. Saathi doesn\'t keep the audio or the transcript after the conversation ends. You can turn this off in Settings.'**
+  String get liveVoiceConsentBody;
+
+  /// No description provided for @liveVoiceConsentAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get liveVoiceConsentAllow;
+
+  /// No description provided for @liveVoiceConsentDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get liveVoiceConsentDecline;
+
+  /// No description provided for @liveVoiceConsentDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Live voice is off. You can type instead.'**
+  String get liveVoiceConsentDeclined;
+
+  /// No description provided for @liveVoiceSettingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live voice with Google Gemini'**
+  String get liveVoiceSettingTitle;
+
+  /// No description provided for @liveVoiceSettingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets Saathi stream your voice to Google Gemini for live conversations'**
+  String get liveVoiceSettingBody;
 
   /// No description provided for @voiceSettingTitle.
   ///
@@ -5126,6 +5288,462 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in as Priya'**
   String get coachSignInPriya;
+
+  /// No description provided for @approvalSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve with your voice and this phone'**
+  String get approvalSheetTitle;
+
+  /// No description provided for @approvalKfsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Key Fact Statement'**
+  String get approvalKfsTitle;
+
+  /// No description provided for @approvalKfsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the loan\'s key facts before you approve.'**
+  String get approvalKfsIntro;
+
+  /// No description provided for @approvalKfsProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan'**
+  String get approvalKfsProduct;
+
+  /// No description provided for @approvalKfsPrincipal.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount borrowed'**
+  String get approvalKfsPrincipal;
+
+  /// No description provided for @approvalKfsRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Interest rate'**
+  String get approvalKfsRate;
+
+  /// No description provided for @approvalKfsRateValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{rate}% a year'**
+  String approvalKfsRateValue(String rate);
+
+  /// No description provided for @approvalKfsMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Repay over'**
+  String get approvalKfsMonths;
+
+  /// No description provided for @approvalKfsMonthsValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{months} months'**
+  String approvalKfsMonthsValue(int months);
+
+  /// No description provided for @approvalKfsEmi.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly instalment (EMI)'**
+  String get approvalKfsEmi;
+
+  /// No description provided for @approvalKfsInterest.
+  ///
+  /// In en, this message translates to:
+  /// **'Total interest'**
+  String get approvalKfsInterest;
+
+  /// No description provided for @approvalKfsFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing fee'**
+  String get approvalKfsFee;
+
+  /// No description provided for @approvalKfsExtra.
+  ///
+  /// In en, this message translates to:
+  /// **'Total cost of borrowing'**
+  String get approvalKfsExtra;
+
+  /// No description provided for @approvalKfsPaidTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid to'**
+  String get approvalKfsPaidTo;
+
+  /// No description provided for @approvalKfsOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer'**
+  String get approvalKfsOffer;
+
+  /// No description provided for @approvalKfsAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'I have read it. Accept'**
+  String get approvalKfsAccept;
+
+  /// No description provided for @approvalSpokenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Say your approval'**
+  String get approvalSpokenTitle;
+
+  /// No description provided for @approvalSpokenSay.
+  ///
+  /// In en, this message translates to:
+  /// **'Say “haan, approve” and the amounts:'**
+  String get approvalSpokenSay;
+
+  /// No description provided for @approvalSpokenSayNoAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Say “haan, approve”.'**
+  String get approvalSpokenSayNoAmount;
+
+  /// No description provided for @approvalSpokenListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening… say it now'**
+  String get approvalSpokenListening;
+
+  /// No description provided for @approvalSpokenStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak'**
+  String get approvalSpokenStart;
+
+  /// No description provided for @approvalYouSaid.
+  ///
+  /// In en, this message translates to:
+  /// **'You said: {text}'**
+  String approvalYouSaid(String text);
+
+  /// No description provided for @approvalHeard.
+  ///
+  /// In en, this message translates to:
+  /// **'Saathi heard: {amounts}'**
+  String approvalHeard(String amounts);
+
+  /// No description provided for @approvalHeardNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Saathi heard no amount.'**
+  String get approvalHeardNothing;
+
+  /// No description provided for @approvalMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Still needed: {amounts}'**
+  String approvalMissing(String amounts);
+
+  /// No description provided for @approvalExtra.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in this approval: {amounts}'**
+  String approvalExtra(String amounts);
+
+  /// No description provided for @approvalNoPhrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Say “haan, approve” with the amounts.'**
+  String get approvalNoPhrase;
+
+  /// No description provided for @approvalTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'That did not match. Please say it again.'**
+  String get approvalTryAgain;
+
+  /// No description provided for @approvalAttemptsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 try left} other{{count} tries left}}'**
+  String approvalAttemptsLeft(int count);
+
+  /// No description provided for @approvalTypedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the confirmation (debug builds only)'**
+  String get approvalTypedLabel;
+
+  /// No description provided for @approvalTypedSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get approvalTypedSend;
+
+  /// No description provided for @approvalVoiceNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on live voice to approve by speaking.'**
+  String get approvalVoiceNeeded;
+
+  /// No description provided for @approvalDeviceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm on this phone'**
+  String get approvalDeviceTitle;
+
+  /// No description provided for @approvalDeviceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your fingerprint or face unlocks a key that never leaves this phone. It signs exactly what you said.'**
+  String get approvalDeviceBody;
+
+  /// No description provided for @approvalDeviceButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve with fingerprint or face'**
+  String get approvalDeviceButton;
+
+  /// No description provided for @approvalRegisterPromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up approvals on this phone'**
+  String get approvalRegisterPromptTitle;
+
+  /// No description provided for @approvalRegisterPromptSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saathi will ask for this before every approval'**
+  String get approvalRegisterPromptSubtitle;
+
+  /// No description provided for @approvalSignPromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve with Saathi'**
+  String get approvalSignPromptTitle;
+
+  /// No description provided for @approvalSignPromptSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign the approval you just said'**
+  String get approvalSignPromptSubtitle;
+
+  /// No description provided for @approvalDeviceLabelAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Android phone'**
+  String get approvalDeviceLabelAndroid;
+
+  /// No description provided for @approvalDeviceLabelIos.
+  ///
+  /// In en, this message translates to:
+  /// **'iPhone'**
+  String get approvalDeviceLabelIos;
+
+  /// No description provided for @approvalBiometricUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no strong fingerprint or face unlock set up. Set one up in Settings, then try again.'**
+  String get approvalBiometricUnavailable;
+
+  /// No description provided for @approvalBiometricLockout.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Unlock your phone with its PIN, wait a little, then try again.'**
+  String get approvalBiometricLockout;
+
+  /// No description provided for @approvalBiometricCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Not signed. Nothing has been done yet; you can try again.'**
+  String get approvalBiometricCancelled;
+
+  /// No description provided for @approvalKeyInvalidated.
+  ///
+  /// In en, this message translates to:
+  /// **'Your fingerprints or face changed, so this phone\'s approval key stopped working. Set it up again.'**
+  String get approvalKeyInvalidated;
+
+  /// No description provided for @approvalSignatureRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Saathi could not verify this phone\'s signature. Set up this phone again.'**
+  String get approvalSignatureRefused;
+
+  /// No description provided for @approvalChallengeStale.
+  ///
+  /// In en, this message translates to:
+  /// **'That took too long. Try again.'**
+  String get approvalChallengeStale;
+
+  /// No description provided for @approvalRegisterAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up this phone again'**
+  String get approvalRegisterAgain;
+
+  /// No description provided for @approvalOtherApprover.
+  ///
+  /// In en, this message translates to:
+  /// **'This needs the account owner\'s approval, on their own phone. Ask them to open Saathi to approve it.'**
+  String get approvalOtherApprover;
+
+  /// No description provided for @approvalEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'This approval was cancelled or has expired. Nothing was done.'**
+  String get approvalEnded;
+
+  /// No description provided for @approvalStartAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Start again'**
+  String get approvalStartAgain;
+
+  /// No description provided for @approvalDevicesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval devices'**
+  String get approvalDevicesTitle;
+
+  /// No description provided for @approvalDevicesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Phones that can sign your approvals'**
+  String get approvalDevicesSubtitle;
+
+  /// No description provided for @approvalDevicesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No phone is set up yet. Saathi sets this phone up the first time you approve something.'**
+  String get approvalDevicesEmpty;
+
+  /// No description provided for @approvalDeviceThisPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone'**
+  String get approvalDeviceThisPhone;
+
+  /// No description provided for @approvalDeviceAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {date}'**
+  String approvalDeviceAdded(String date);
+
+  /// No description provided for @approvalDeviceLastUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Last used {date}'**
+  String approvalDeviceLastUsed(String date);
+
+  /// No description provided for @approvalDeviceRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed'**
+  String get approvalDeviceRevoked;
+
+  /// No description provided for @approvalDeviceRevoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get approvalDeviceRevoke;
+
+  /// No description provided for @approvalDeviceRevokeConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this phone? It will no longer be able to approve anything.'**
+  String get approvalDeviceRevokeConfirm;
+
+  /// No description provided for @approvalDeviceRevokedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed. It can no longer approve.'**
+  String get approvalDeviceRevokedDone;
+
+  /// No description provided for @demoTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try the demo'**
+  String get demoTry;
+
+  /// No description provided for @demoTryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Synthetic family, no sign-up. Every person, account and policy is invented.'**
+  String get demoTryNote;
+
+  /// No description provided for @demoStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting the demo…'**
+  String get demoStarting;
+
+  /// No description provided for @demoOff.
+  ///
+  /// In en, this message translates to:
+  /// **'The demo is switched off right now.'**
+  String get demoOff;
+
+  /// No description provided for @demoRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many demos were started from here. Try again in {minutes, plural, =1{1 minute} other{{minutes} minutes}}.'**
+  String demoRateLimited(int minutes);
+
+  /// No description provided for @demoFull.
+  ///
+  /// In en, this message translates to:
+  /// **'The demo is full right now. Please try again in a few minutes.'**
+  String get demoFull;
+
+  /// No description provided for @demoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start the demo. Please try again.'**
+  String get demoFailed;
+
+  /// No description provided for @demoCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo family · synthetic people · ends {time}'**
+  String demoCardTitle(String time);
+
+  /// No description provided for @demoYouAre.
+  ///
+  /// In en, this message translates to:
+  /// **'You are {name}'**
+  String demoYouAre(String name);
+
+  /// No description provided for @demoActAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Act as {name}'**
+  String demoActAs(String name);
+
+  /// No description provided for @demoSwitched.
+  ///
+  /// In en, this message translates to:
+  /// **'You are now {name}'**
+  String demoSwitched(String name);
+
+  /// No description provided for @demoBankTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank linking in the demo'**
+  String get demoBankTitle;
+
+  /// No description provided for @demoBankSandbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Linking a bank opens the {provider}. Choose the test bank {fip} and enter OTP {otp}. Mobile on file: {mobile}.'**
+  String demoBankSandbox(String provider, String fip, String otp, String mobile);
+
+  /// No description provided for @demoBankOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'In this demo, bank linking through the sandbox is set up for {names}. Act as them to try it.'**
+  String demoBankOthers(String names);
+
+  /// No description provided for @demoBankSynthetic.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: bank data in this demo is synthetic.'**
+  String demoBankSynthetic(String label);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -15,7 +15,12 @@ def test_family_hospital_sos_matches_the_spec() -> None:
     assert {"insurer.get_policy", "insurer.get_coverage", "provider.get_estimate", "aa.fetch_fi_data"} <= set(
         book.context
     )
-    assert book.actions == ("insurer.submit_cashless_request", "lender.create_plan", "paytm.create_link")
+    assert book.actions == (
+        "insurer.submit_cashless_request",
+        "nhcx.submit_preauth",
+        "lender.create_plan",
+        "paytm.create_link",
+    )
 
 
 def test_every_playbook_tool_exists_and_writes_are_only_in_actions() -> None:

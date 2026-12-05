@@ -7,7 +7,7 @@ import '../../core/format.dart';
 import '../../core/secure_screen.dart';
 import '../../state/providers.dart';
 import '../../theme/tokens.dart';
-import '../../widgets/approval.dart';
+import '../../widgets/approval_sheet.dart';
 import '../../widgets/common.dart';
 
 /// Recover (spec §10 screen 7): claim appeals and money owed back to the user.
@@ -103,12 +103,15 @@ class _MoneyOwedListState extends ConsumerState<MoneyOwedList> {
   String? _busy;
 
   Future<void> _raise(MoneyOwed row) async {
-    final method = await confirmApproval(context, ref);
-    if (method == null || !mounted) return;
     setState(() => _busy = row.id);
     try {
-      await ref.read(apiProvider).raiseDispute(row.id, method: method);
-      if (mounted) showMessage(context, context.l10n.disputeRaised);
+      final raised = await approveJourney(
+        context,
+        prepare: () => ref.read(apiProvider).raiseDispute(row.id),
+        approvalOf: (answer) => answer.approval,
+        parse: MoneyOwed.fromJson,
+      );
+      if (mounted) showMessage(context, raised == null ? context.l10n.approvalCancelled : context.l10n.disputeRaised);
     } on ApiException catch (error) {
       if (mounted) showMessage(context, messageFor(context, error));
     } finally {

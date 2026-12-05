@@ -10,7 +10,13 @@ data/*.sqlite3
 data/*.sqlite3-shm
 data/*.sqlite3-wal
 data/objects/
+# Keys the local claim exchange generates on first start (gemini/claims_exchange/keys.py).
+data/nhcx-local/
+data/agent_engine/
 .vercel/
+# IDE settings
+.idea/
+.vscode/
 
 # Python
 .venv/

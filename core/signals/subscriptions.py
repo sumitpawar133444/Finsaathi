@@ -59,7 +59,6 @@ RULES_SOURCE: Final = "config/rules/subscriptions.yaml"
 # Data the register may read: AA data under a consent for bill alerts or spending insights, uploads likewise.
 PURPOSES: Final = ("bill_shock_alerts", "spending_insights")
 CADENCES: Final = ("monthly", "quarterly", "annual")
-STATUSES: Final = ("active", "price_changed", "missed", "stopped", "paused_by_user", "marked_unused")
 ANSWERS: Final = ("using", "not_using", "ignore")
 ALERT_TYPES: Final = (
     "subscription_price_change",

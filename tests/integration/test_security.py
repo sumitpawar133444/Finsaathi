@@ -118,9 +118,21 @@ def test_data_is_used_only_for_the_purposes_consented_to(
 
 # --- every route behind sign-in -------------------------------------------------------------------------------
 
-# Public by design: health, sign-in, the AA's webhook (it authenticates itself), the consent template catalogue
-# (no personal data), and dev-only routes that do not exist in production.
-PUBLIC = ("/health", "/auth/", "/aa/webhooks", "/aa/templates", "/dev/", "/mock-aa/", "/docs", "/openapi.json")
+# Public by design: health, sign-in, the AA's webhook and NHCX's callbacks (each authenticates itself), the consent
+# template catalogue (no personal data), and dev-only routes that do not exist in production.
+PUBLIC = (
+    "/health",
+    "/auth/",
+    "/aa/webhooks",
+    "/nhcx/v1/",
+    "/aa/templates",
+    "/dev/",
+    "/demo/start",
+    "/demo/available",
+    "/mock-aa/",
+    "/docs",
+    "/openapi.json",
+)
 
 
 def _concrete(path: str) -> str:

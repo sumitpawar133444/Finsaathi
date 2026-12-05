@@ -13,6 +13,8 @@ os.environ.pop("SAATHI_ENCRYPTION_KEYS", None)
 os.environ["AA_PROVIDER"] = "mock"
 # Tests deliver mock AA webhooks explicitly (see deliver_webhooks); never from background threads.
 os.environ["MOCK_AA_DELIVER_WEBHOOKS"] = "false"
+# Likewise the offline NHCX payer's answers: tests drain its outbox and post them to the callbacks themselves.
+os.environ["NHCX_OFFLINE_DELIVER"] = "false"
 # Tests run the signals job explicitly (POST /dev/signals/run or run_signals), never on a timer.
 os.environ["SIGNALS_SCHEDULER_ENABLED"] = "false"
 # Never the developer's Sarvam setup from .env (environment variables win over .env): no real speech calls, no key.
@@ -83,6 +85,15 @@ def _fresh_speech_providers() -> Iterator[None]:
     set_speech_providers()
     yield
     set_speech_providers()
+
+
+@pytest.fixture(autouse=True)
+def _fresh_claims_exchange() -> Iterator[None]:
+    from integrations.nhcx.exchange import set_exchange
+
+    set_exchange(None, reset=True)
+    yield
+    set_exchange(None, reset=True)
 
 
 @pytest.fixture(autouse=True)

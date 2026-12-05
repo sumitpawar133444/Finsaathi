@@ -20,8 +20,6 @@ from typing import Protocol
 
 from core.config import get_settings
 
-LANGUAGES = ("en", "hi", "mr", "hinglish")
-
 
 class SpeechError(Exception):
     """A request the provider could not serve. The message is safe to show the user."""

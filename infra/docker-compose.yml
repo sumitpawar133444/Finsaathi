@@ -7,7 +7,6 @@
 #   saathi-api  Saathi 2.0 API (FastAPI, production image in dev mode) on http://localhost:8200; migrates on start
 #   website     Saathi 2.0 website (nginx, /api proxied to saathi-api) on http://localhost:8300, demo tools on
 #   postgres    PostgreSQL 16 + pgvector on localhost:5432 (the 2.0 data model; v1 keeps its SQLite file)
-#   redis       Redis 7 on localhost:6379 (queues/streams from M3)
 name: saathi
 
 x-saathi-app: &saathi-app
@@ -37,19 +36,6 @@ services:
       timeout: 3s
       retries: 20
 
-  redis:
-    image: redis:7-alpine
-    command: ["redis-server", "--appendonly", "yes"]
-    ports:
-      - "${REDIS_PORT:-6379}:6379"
-    volumes:
-      - redis-data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 20
-
   mcp-mock:
     <<: *saathi-app
     command: ["npm", "run", "mcp"]
@@ -72,18 +58,12 @@ services:
     depends_on:
       mcp-mock:
         condition: service_healthy
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
     environment:
       HOST: 0.0.0.0
       PORT: 8000
       SAATHI_DB_PATH: /app/var/saathi.sqlite3
       PUBLIC_API_BASE_URL: ${PUBLIC_API_BASE_URL:-http://localhost:8000}
       FRONTEND_ORIGINS: ${FRONTEND_ORIGINS:-http://localhost:8000,http://localhost:5173}
-      DATABASE_URL: postgresql://${POSTGRES_USER:-saathi}:${POSTGRES_PASSWORD:-saathi-local-only}@postgres:5432/${POSTGRES_DB:-saathi}
-      REDIS_URL: redis://redis:6379/0
       MCP_PARTNER_TOKEN: ${MCP_PARTNER_TOKEN:-local-mock-partner-token}
       MCP_URL_INSURER: http://mcp-mock:8100/mcp/insurer
       MCP_URL_HOSPITAL: http://mcp-mock:8100/mcp/hospital
@@ -153,6 +133,5 @@ services:
 
 volumes:
   postgres-data:
-  redis-data:
   api-state:
   saathi-objects:

@@ -14,7 +14,7 @@ import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
-// FlutterFragmentActivity: local_auth needs a FragmentActivity for the biometric prompt.
+// FlutterFragmentActivity: local_auth and the approval keys need a FragmentActivity for BiometricPrompt.
 class MainActivity : FlutterFragmentActivity() {
     private var smsChannel: MethodChannel? = null
     private var smsReceiver: BroadcastReceiver? = null
@@ -46,6 +46,10 @@ class MainActivity : FlutterFragmentActivity() {
                     result.notImplemented()
                 }
             }
+
+        // Approval keys: a Keystore key unlocked by BiometricPrompt (BIOMETRIC_STRONG), which needs this FragmentActivity.
+        // TODO(verify): run createKey/sign on a device with a Class 3 biometric (it compiles; no emulator check yet).
+        ApprovalKeys(this, flutterEngine.dartExecutor.binaryMessenger)
 
         // Sign-in code from the SMS with the user's consent (Google Play services SMS User Consent API; no SMS
         // permission). See lib/core/sms_code.dart.

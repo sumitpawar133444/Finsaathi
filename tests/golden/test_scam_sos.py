@@ -12,6 +12,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
+from core.approvals.softdevice import SoftDevice
 from core.clock import get_clock, parse_travel_target
 from core.fixtures.rahul_scenario import load_scenario
 from core.recover.drafting import check_draft
@@ -29,9 +30,12 @@ def rahul(client: TestClient) -> dict[str, str]:
 
 
 def sos(client: TestClient, rahul: dict[str, str], **body: Any) -> dict[str, Any]:
-    response = client.post("/fraud/sos", headers=rahul, json={"method": "biometric", **body})
+    response = client.post("/fraud/sos", headers=rahul, json=body)
     assert response.status_code == 201, response.text
-    result: dict[str, Any] = response.json()
+    started: dict[str, Any] = response.json()
+    if started.get("approval") is None:
+        return started
+    result: dict[str, Any] = SoftDevice(client, rahul).approve(started["approval"])["result"]
     return result
 
 
@@ -143,5 +147,5 @@ def test_reporting_a_subset_and_reading_it_back(client: TestClient, rahul: dict[
     assert "Total: ₹19,998" in body["report_summary"]
     again = client.get(f"/fraud/sos/{body['case']['id']}", headers=rahul).json()
     assert again["report_summary"] == body["report_summary"]
-    unknown = client.post("/fraud/sos", headers=rahul, json={"method": "tap", "txn_refs": ["NOT-A-REF"]})
+    unknown = client.post("/fraud/sos", headers=rahul, json={"txn_refs": ["NOT-A-REF"]})
     assert unknown.status_code == 422

@@ -1,18 +1,21 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Clock, Database, Download, LogOut, Mic, Phone, PlayCircle, Trash2 } from 'lucide-react';
+import { Clock, Database, Download, Fingerprint, KeyRound, LogOut, Mic, Phone, PlayCircle, Trash2 } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 
 import { api } from '../../api/endpoints';
+import type { ApprovalDevice } from '../../api/types';
+import { DEVICES_KEY, PASSKEY_PROBLEMS, isThisBrowser, registerPasskey, usePasskeySupport } from '../../approvals/devices';
+import { passkeyProblem } from '../../approvals/webauthn';
 import { SectionTitle } from '../../components/domain';
-import { Dialog, useToast } from '../../components/feedback';
+import { Dialog, useConfirm, useToast } from '../../components/feedback';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher';
-import { Button, Card, Field, Input, PageHeader, errorMessage, useTitle } from '../../components/ui';
-import { useVoiceConsent } from '../../components/voiceConsent';
+import { Badge, Button, Card, ErrorState, Field, Input, PageHeader, errorMessage, useTitle } from '../../components/ui';
 import { useI18n } from '../../i18n/I18nProvider';
 import { config } from '../../lib/config';
-import { formatDateTime } from '../../lib/format';
+import { formatDate, formatDateTime } from '../../lib/format';
 import { useMe, useSession } from '../../state/session';
+import { useLiveVoiceConsent } from '../../voice/liveVoiceConsent';
 
 const DEMO_MOMENTS: Array<[string, string]> = [
   ['2 Dec, 7:30 PM', '2026-12-02T19:30'],
@@ -82,32 +85,132 @@ function Profile() {
   );
 }
 
-function Voice() {
+function LiveVoice() {
   const { t } = useI18n();
-  const consent = useVoiceConsent();
+  const consent = useLiveVoiceConsent();
   const notify = useToast();
   return (
-    <Card id="voice" className="scroll-mt-24">
-      <SectionTitle>{t('webVoiceSettingsTitle')}</SectionTitle>
-      <p className="text-muted">{t('webVoiceConsentBody')}</p>
+    <Card id="live-voice" className="scroll-mt-24">
+      <SectionTitle>{t('liveVoiceSettingTitle')}</SectionTitle>
+      <p className="text-muted">{t('liveVoiceConsentBody')}</p>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <p role="status" className="flex items-center gap-2 font-semibold">
           <Mic className="size-4" aria-hidden />
-          {consent.allowed ? t('webVoiceSettingsOn') : t('webVoiceSettingsOff')}
+          {consent.allowed ? t('webLiveVoiceSettingsOn') : t('webLiveVoiceSettingsOff')}
         </p>
         {consent.allowed ? (
           <Button
             variant="secondary"
             onClick={() => {
               consent.revoke();
-              notify(t('webVoiceSettingsRevoked'));
+              notify(t('webLiveVoiceSettingsRevoked'));
             }}
           >
-            {t('webVoiceSettingsRevoke')}
+            {t('webLiveVoiceSettingsRevoke')}
           </Button>
         ) : (
           <Button variant="secondary" onClick={() => void consent.ask()}>
-            {t('webVoiceSettingsAllow')}
+            {t('webLiveVoiceSettingsAllow')}
+          </Button>
+        )}
+      </div>
+    </Card>
+  );
+}
+
+const PLATFORMS: Record<ApprovalDevice['platform'], string> = {
+  web: 'webApprovalPlatformWeb',
+  android: 'webApprovalPlatformAndroid',
+  ios: 'webApprovalPlatformIos',
+};
+
+function ApprovalDevices() {
+  const { t, locale } = useI18n();
+  const notify = useToast();
+  const confirm = useConfirm();
+  const queryClient = useQueryClient();
+  const supported = usePasskeySupport();
+  const devices = useQuery({ queryKey: DEVICES_KEY, queryFn: api.approvalDevices });
+  const create = useMutation({
+    mutationFn: registerPasskey,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: DEVICES_KEY });
+      notify(t('webApprovalDeviceCreated'));
+    },
+    onError: (error) => {
+      const kind = passkeyProblem(error);
+      notify(kind ? t(PASSKEY_PROBLEMS[kind]) : errorMessage(error, t('errorGeneric')), 'bad');
+    },
+  });
+  const revoke = useMutation({
+    mutationFn: api.revokeApprovalDevice,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: DEVICES_KEY });
+      notify(t('webApprovalDeviceRevoked'));
+    },
+    onError: (error) => notify(errorMessage(error, t('errorGeneric')), 'bad'),
+  });
+
+  return (
+    <Card id="approval-devices" className="scroll-mt-24">
+      <SectionTitle>{t('webApprovalDevicesTitle')}</SectionTitle>
+      <p className="text-muted">{t('webApprovalDevicesBody')}</p>
+      {devices.isError ? (
+        <div className="mt-4">
+          <ErrorState error={devices.error} onRetry={() => void devices.refetch()} />
+        </div>
+      ) : devices.data && devices.data.length > 0 ? (
+        <ul className="mt-4 divide-y divide-line">
+          {devices.data.map((device) => (
+            <li key={device.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+              <div className="min-w-0">
+                <p className="flex flex-wrap items-center gap-2 font-semibold">
+                  <KeyRound className="size-4" aria-hidden />
+                  {device.label}
+                  {device.status === 'active' && isThisBrowser(device) && <Badge tone="info">{t('webApprovalDeviceThis')}</Badge>}
+                  {device.status === 'revoked' && <Badge>{t('webApprovalDeviceRemoved')}</Badge>}
+                </p>
+                <p className="text-sm text-muted">
+                  {t(PLATFORMS[device.platform])} · {t('webApprovalDeviceAdded', { date: formatDate(device.created_at, locale) })}
+                  {device.last_used_at && ` · ${t('webApprovalDeviceUsed', { date: formatDateTime(device.last_used_at, locale) })}`}
+                </p>
+              </div>
+              {device.status === 'active' && (
+                <Button
+                  variant="danger"
+                  size="sm"
+                  loading={revoke.isPending && revoke.variables === device.id}
+                  onClick={async () => {
+                    const ok = await confirm({
+                      title: t('webApprovalDeviceRevokeTitle'),
+                      body: t('webApprovalDeviceRevokeBody'),
+                      confirmLabel: t('webApprovalDeviceRevoke'),
+                      danger: true,
+                    });
+                    if (ok) revoke.mutate(device.id);
+                  }}
+                >
+                  {t('webApprovalDeviceRevoke')}
+                </Button>
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        devices.data && <p className="mt-4 text-sm text-muted">{t('webApprovalDevicesNone')}</p>
+      )}
+      <div className="mt-4">
+        {supported === false ? (
+          <p className="text-sm text-muted">{t('webApprovalPasskeyUnsupported')}</p>
+        ) : (
+          <Button
+            variant="secondary"
+            loading={create.isPending}
+            disabled={supported === null}
+            icon={<Fingerprint className="size-4" aria-hidden />}
+            onClick={() => create.mutate()}
+          >
+            {t('webApprovalPasskeyCreate')}
           </Button>
         )}
       </div>
@@ -323,7 +426,8 @@ export function Settings() {
           <p className="text-muted">{t('humanSaathiNotSet')}</p>
         )}
       </Card>
-      <Voice />
+      <LiveVoice />
+      <ApprovalDevices />
       <YourData />
       {config.demoTools && <DemoTools />}
       <Button variant="secondary" className="w-full" icon={<LogOut className="size-4" aria-hidden />} onClick={() => void signOut()}>

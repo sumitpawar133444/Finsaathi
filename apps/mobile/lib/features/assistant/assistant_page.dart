@@ -10,9 +10,9 @@ import '../../core/media.dart';
 import '../../core/secure_screen.dart';
 import '../../ds/ds.dart' show ReadinessRing;
 import '../../state/providers.dart';
-import '../../state/settings.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common.dart';
+import '../../widgets/live_voice.dart';
 import '../../widgets/voice.dart';
 import '../coach/coach_widgets.dart' show ModellingTag;
 import '../coach/plan_page.dart' show CompareRow, CompareTable, goalMove;
@@ -25,22 +25,19 @@ import 'assistant_routes.dart';
 /// Saathi chat (M9, docs/V1_TO_V2_PARITY.md §7): any money worry in, a reply with its sources and the screen that
 /// helps. Money SOS on Home opens this.
 class AssistantPage extends ConsumerStatefulWidget {
-  const AssistantPage({super.key, this.conversationId, this.recording});
+  const AssistantPage({super.key, this.conversationId, this.startVoice = false});
 
   /// Reopen this conversation.
   final String? conversationId;
 
-  /// Recorded by holding Money SOS on Home: transcribed into the message box for the user to check.
-  final List<int>? recording;
+  /// Opened by holding Money SOS on Home: start talking to Saathi at once.
+  final bool startVoice;
 
   @override
   ConsumerState<AssistantPage> createState() => _AssistantPageState();
 }
 
 class _AssistantPageState extends ConsumerState<AssistantPage> {
-  /// The speech service's limit for one clip (Sarvam's REST speech to text).
-  static const maxRecording = Duration(seconds: 30);
-
   final _text = TextEditingController();
   final _scroll = ScrollController();
   final _messages = <ChatMessage>[];
@@ -51,10 +48,7 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
   /// The message on its way to the server, kept on screen (and for Try again) until it is saved.
   String? _pending;
   bool _failed = false;
-  bool _listening = false;
-  bool _transcribing = false;
   bool _transcribed = false;
-  Timer? _autoStop;
   late final AudioPlayback _playback;
 
   bool get _sending => _pending != null && !_failed;
@@ -67,16 +61,14 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (widget.conversationId != null) {
         _load(widget.conversationId!);
-      } else if (widget.recording != null) {
-        _transcribe(widget.recording!);
+      } else if (widget.startVoice) {
+        _talk();
       }
     });
   }
 
   @override
   void dispose() {
-    _autoStop?.cancel();
-    if (_listening) unawaited(ref.read(voiceRecorderProvider).cancel());
     unawaited(_playback.stop());
     _text.dispose();
     _scroll.dispose();
@@ -120,7 +112,7 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
   /// Sends [quick] (a starter, a quick reply or a retry) or what is typed in the box.
   Future<void> _send([String? quick]) async {
     final message = (quick ?? _text.text).trim();
-    if (message.isEmpty || _sending || _listening || _transcribing) return;
+    if (message.isEmpty || _sending) return;
     if (quick == null) _text.clear();
     setState(() {
       _pending = message;
@@ -158,40 +150,14 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
 
   // --- voice: the same flow as the SOS screen ---
 
-  Future<void> _startListening() async {
-    if (!await ensureVoiceConsent(context, ref) || !mounted) return;
-    final started = await ref.read(voiceRecorderProvider).start();
-    if (!mounted) return;
-    if (!started) {
-      showMessage(context, context.l10n.micDenied);
-      return;
-    }
-    setState(() => _listening = true);
-    _autoStop = Timer(maxRecording, _stopListening);
-  }
-
-  Future<void> _stopListening() async {
-    _autoStop?.cancel();
-    if (!_listening) return;
-    setState(() => _listening = false);
-    final audio = await ref.read(voiceRecorderProvider).stop();
-    if (audio != null) await _transcribe(audio);
-  }
-
-  Future<void> _transcribe(List<int> audio) async {
-    if (!await ensureVoiceConsent(context, ref) || !mounted) return;
-    setState(() => _transcribing = true);
-    try {
-      final transcript = await ref
-          .read(apiProvider)
-          .transcribe(audio, languageHint: ref.read(settingsProvider).locale, consent: true);
-      _text.text = transcript.text;
+  /// A live voice conversation; what the user said comes back into the box for them to check before sending.
+  Future<void> _talk() async {
+    final words = await talkToSaathi(context, ref);
+    if (words == null || !mounted) return;
+    setState(() {
+      _text.text = words;
       _transcribed = true;
-    } on ApiException catch (error) {
-      if (mounted) showMessage(context, messageFor(context, error));
-    } finally {
-      if (mounted) setState(() => _transcribing = false);
-    }
+    });
   }
 
   // --- navigation ---
@@ -290,7 +256,7 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
 
   Widget _composer(BuildContext context) {
     final l10n = context.l10n;
-    final busy = _sending || _transcribing;
+    final busy = _sending;
     return DecoratedBox(
       decoration: const BoxDecoration(
         color: SaathiColors.white,
@@ -302,16 +268,6 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (_listening || _transcribing) ...[
-              const LinearProgressIndicator(),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: SaathiSpace.s, vertical: SaathiSpace.xs),
-                child: Text(
-                  _listening ? l10n.listening : l10n.transcribing,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-              ),
-            ],
             if (_transcribed)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: SaathiSpace.s, vertical: SaathiSpace.xs),
@@ -320,18 +276,15 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Semantics(
-                  label: _listening ? l10n.chatMicStop : l10n.chatMicStart,
-                  child: IconButton(
-                    onPressed: _listening ? _stopListening : (busy ? null : _startListening),
-                    icon: Icon(_listening ? Icons.stop_circle : Icons.mic),
-                    color: _listening ? SaathiColors.red : SaathiColors.cyanDark,
-                  ),
+                IconButton(
+                  tooltip: l10n.liveVoiceStart,
+                  onPressed: busy ? null : _talk,
+                  icon: const Icon(Icons.mic),
+                  color: SaathiColors.cyanDark,
                 ),
                 Expanded(
                   child: TextField(
                     controller: _text,
-                    enabled: !_transcribing,
                     minLines: 1,
                     maxLines: 4,
                     maxLength: 2000,
@@ -343,7 +296,7 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
                 const SizedBox(width: SaathiSpace.xs),
                 IconButton.filled(
                   tooltip: l10n.chatSend,
-                  onPressed: busy || _listening ? null : () => _send(),
+                  onPressed: busy ? null : () => _send(),
                   icon: const Icon(Icons.send),
                 ),
               ],

@@ -1,0 +1,30 @@
+# "Try the demo" (G7): each visitor gets their own synthetic family, linked to Account Aggregator sandbox test
+# accounts. core/demo reads this file. Setu facts are from its docs; the workspace limits are FinSaathi policy.
+source: Setu AA docs, read 2 Dec 2026 (consent flow - "Setu FIP-2 has a static OTP '123456'"; consent object - context key fipId, comma-separated FIP ids; Last Fetch Status sample - FIP id setu-fip-2); workspace limits are FinSaathi policy
+last_verified: "2026-12-02"
+
+# How long a visitor's family lives, and how many can exist at once (each holds about 1,300 synthetic transactions).
+workspace_ttl_hours: 24
+max_live_workspaces: 300
+
+# The people of the Rahul scenario (data/fixtures/rahul/scenario.json), in the order they are shown.
+people:
+  rahul:
+    role: Son; raises the hospital SOS for Baba
+  baba:
+    role: Father; the policy holder, approves money from his own account
+
+# Each synthetic person's Account Aggregator sandbox test account. With the Setu sandbox connected
+# (INTEGRATIONS_MODE=sandbox and SETU_*), a demo person's consent goes to Setu for this mobile, pre-selecting the test
+# bank by fipId, and the visitor approves it on Setu's screens with the static OTP. Without it, the family's bank
+# data is the synthetic fixture and is labelled so.
+aa_sandbox:
+  provider: Setu AA sandbox
+  fip: Setu FIP-2
+  fip_ids: [setu-fip-2]
+  otp: "123456"
+  # TODO(verify): Setu's docs use 9999999999 in examples and do not say whether the sandbox texts its own sign-in OTP
+  # to the consent mobile; FIP-2's OTP is static. Change these if Setu gives the project its own test numbers.
+  mobiles:
+    rahul: "9999999999"
+    baba: "9999999999"

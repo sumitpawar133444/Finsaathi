@@ -148,6 +148,44 @@ class DioSaathiApi implements SaathiApi {
   @override
   Future<void> deleteAccount(String code) => _send('DELETE', '/me', (_) {}, body: {'code': code});
 
+  // --- try the demo ---
+
+  @override
+  Future<bool> demoAvailable() =>
+      _send('GET', '/demo/available', (data) => _json(data)['enabled'] == true, auth: false);
+
+  /// The app takes the refresh token from the body, so it never sends the web client's header.
+  @override
+  Future<DemoSession> startDemo({required String language}) => _storeDemoSession(
+    _send(
+      'POST',
+      '/demo/start',
+      (data) => DemoSession.fromJson(_json(data)),
+      body: {'language': language},
+      auth: false,
+    ),
+  );
+
+  @override
+  Future<DemoView?> demo() async {
+    try {
+      return await _get('/demo', (data) => DemoView.fromJson(_json(data)));
+    } on ApiException catch (error) {
+      if (error.status == 404) return null;
+      rethrow;
+    }
+  }
+
+  @override
+  Future<DemoSession> switchDemoPerson(String person) =>
+      _storeDemoSession(_post('/demo/switch', (data) => DemoSession.fromJson(_json(data)), body: {'person': person}));
+
+  Future<DemoSession> _storeDemoSession(Future<DemoSession> request) async {
+    final session = await request;
+    await _tokens.save(access: session.auth.accessToken, refresh: session.auth.refreshToken);
+    return session;
+  }
+
   // --- signals ---
 
   @override
@@ -282,11 +320,8 @@ class DioSaathiApi implements SaathiApi {
   );
 
   @override
-  Future<CaseView> approveCase(String caseId, String optionId, {required String method}) => _post(
-    '/cases/$caseId/approve',
-    (data) => CaseView.fromJson(_json(data)),
-    body: {'option_id': optionId, 'method': method},
-  );
+  Future<CaseView> approveCase(String caseId, String optionId) =>
+      _post('/cases/$caseId/approve', (data) => CaseView.fromJson(_json(data)), body: {'option_id': optionId});
 
   // --- recover ---
 
@@ -304,15 +339,15 @@ class DioSaathiApi implements SaathiApi {
   );
 
   @override
-  Future<Appeal> approveSendAppeal(String id, {required String method}) =>
-      _post('/appeals/$id/approve-send', (data) => Appeal.fromJson(_json(data)), body: {'method': method});
+  Future<Appeal> approveSendAppeal(String id) =>
+      _post('/appeals/$id/approve-send', (data) => Appeal.fromJson(_json(data)), body: <String, Object?>{});
 
   @override
   Future<List<MoneyOwed>> moneyOwed() => _get('/money-owed', (data) => _list(data, MoneyOwed.fromJson));
 
   @override
-  Future<MoneyOwed> raiseDispute(String id, {required String method}) =>
-      _post('/money-owed/$id/raise', (data) => MoneyOwed.fromJson(_json(data)), body: {'method': method});
+  Future<MoneyOwed> raiseDispute(String id) =>
+      _post('/money-owed/$id/raise', (data) => MoneyOwed.fromJson(_json(data)), body: <String, Object?>{});
 
   // --- fraud shield and Scam SOS ---
 
@@ -321,15 +356,83 @@ class DioSaathiApi implements SaathiApi {
       _get('/fraud/suspicious', (data) => FraudScanResult.fromJson(_json(data)));
 
   @override
-  Future<ScamSosResult> raiseScamSos({required String method, List<String>? txnRefs}) => _post(
-    '/fraud/sos',
-    (data) => ScamSosResult.fromJson(_json(data)),
-    body: {'method': method, 'txn_refs': ?txnRefs},
-  );
+  Future<ScamSosResult> raiseScamSos({List<String>? txnRefs}) =>
+      _post('/fraud/sos', (data) => ScamSosResult.fromJson(_json(data)), body: {'txn_refs': ?txnRefs});
 
   @override
   Future<ScamSosResult> scamSos(String caseId) =>
       _get('/fraud/sos/$caseId', (data) => ScamSosResult.fromJson(_json(data)));
+
+  // --- strict approvals ---
+
+  @override
+  Future<List<ApprovalDevice>> approvalDevices() =>
+      _get('/approvals/devices', (data) => _list(data, ApprovalDevice.fromJson));
+
+  @override
+  Future<SigningChallenge> deviceRegistrationChallenge(String platform) => _post(
+    '/approvals/devices/challenge',
+    (data) => SigningChallenge.fromJson(_json(data)),
+    body: {'platform': platform},
+  );
+
+  @override
+  Future<ApprovalDevice> registerApprovalDevice({
+    required String platform,
+    required String challenge,
+    required String label,
+    required String publicKey,
+    required String proof,
+    List<String>? attestation,
+  }) => _post(
+    '/approvals/devices',
+    (data) => ApprovalDevice.fromJson(_json(data)),
+    body: {
+      'platform': platform,
+      'challenge': challenge,
+      'label': label,
+      'public_key': publicKey,
+      'proof': proof,
+      'attestation': ?attestation,
+    },
+  );
+
+  @override
+  Future<ApprovalDevice> revokeApprovalDevice(String id) =>
+      _send('DELETE', '/approvals/devices/$id', (data) => ApprovalDevice.fromJson(_json(data)));
+
+  @override
+  Future<ApprovalView> approval(String id) => _get('/approvals/$id', (data) => ApprovalView.fromJson(_json(data)));
+
+  @override
+  Future<ApprovalView> acknowledgeKfs(String id) =>
+      _post('/approvals/$id/kfs', (data) => ApprovalView.fromJson(_json(data)), body: <String, Object?>{});
+
+  @override
+  Future<SpokenCheck> confirmSpoken(String id, String transcript, {String? audioSha256}) => _post(
+    '/approvals/$id/spoken',
+    (data) => SpokenCheck.fromJson(_json(data)),
+    body: {'transcript': transcript, 'audio_sha256': ?audioSha256},
+  );
+
+  @override
+  Future<SigningChallenge> approvalChallenge(String id, String deviceId) => _post(
+    '/approvals/$id/challenge',
+    (data) => SigningChallenge.fromJson(_json(data)),
+    body: {'device_id': deviceId},
+  );
+
+  @override
+  Future<ApprovalOutcome> submitApprovalSignature(
+    String id, {
+    required String deviceId,
+    required String challenge,
+    required String signature,
+  }) => _post(
+    '/approvals/$id/signature',
+    (data) => ApprovalOutcome.fromJson(_json(data)),
+    body: {'device_id': deviceId, 'challenge': challenge, 'signature': signature},
+  );
 
   // --- cashless navigator ---
 
@@ -748,6 +851,11 @@ int? secondsUntilExpiry(String token, DateTime now) {
   }
 }
 
+/// A 401 for an approval's device signature is the server refusing the signature, not an expired session: sending
+/// it again after a refresh would only replay a spent challenge.
+bool _signatureRefused(Object? data) =>
+    data is Map && data['detail'] is Map && (data['detail'] as Map)['code'] == 'signature';
+
 class _AuthInterceptor extends Interceptor {
   _AuthInterceptor(this._api);
 
@@ -770,7 +878,10 @@ class _AuthInterceptor extends Interceptor {
   Future<void> onError(DioException error, ErrorInterceptorHandler handler) async {
     final options = error.requestOptions;
     final retry =
-        error.response?.statusCode == 401 && options.extra[_noAuth] != true && options.extra[_retried] != true;
+        error.response?.statusCode == 401 &&
+        !_signatureRefused(error.response?.data) &&
+        options.extra[_noAuth] != true &&
+        options.extra[_retried] != true;
     if (!retry || !await _api.refreshSession()) {
       handler.next(error);
       return;

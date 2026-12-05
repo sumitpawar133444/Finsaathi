@@ -6,6 +6,7 @@ import { Link, useParams } from 'react-router';
 import { api } from '../../api/endpoints';
 import type { CaseOption, CaseView } from '../../api/types';
 import { useCaseStream } from '../../api/useCaseStream';
+import { useApproval } from '../../approvals/ApprovalSheet';
 import { EvidenceNote, FactList, SectionTitle, StatusBadge, Timeline, useLabel } from '../../components/domain';
 import { useConfirm, useToast } from '../../components/feedback';
 import { Badge, Button, Card, ErrorState, SkeletonCards, cn, errorMessage, useTitle } from '../../components/ui';
@@ -173,13 +174,19 @@ export function CaseDetail() {
   const [chosen, setChosen] = useState<string | null>(null);
   useTitle(query.data?.summary ?? t('timelineTitle'));
 
-  const approve = useMutation({
-    mutationFn: (optionId: string) => api.approveCase(id, optionId),
-    onSuccess: (view) => {
+  const approval = useApproval<CaseView>(
+    (view) => {
       queryClient.setQueryData(['case', id], view);
       void queryClient.invalidateQueries({ queryKey: ['cases'] });
       notify(t('approvedToast'));
     },
+    () => {
+      if (approve.variables) approve.mutate(approve.variables);
+    },
+  );
+  const approve = useMutation({
+    mutationFn: (optionId: string) => api.approveCase(id, optionId),
+    onSuccess: approval.take,
     onError: (error) => notify(errorMessage(error, t('errorGeneric')), 'bad'),
   });
 
@@ -189,9 +196,10 @@ export function CaseDetail() {
   const plan = view.plan;
   const isSos = view.playbook !== 'fraud_sos';
   const canApprove = view.status === 'awaiting_approval' && view.raised_by?.user_id === me.id;
-  const selectedId = chosen ?? plan.recommended_option_id ?? view.options.find((option) => option.feasible)?.id ?? null;
-  const selected = view.options.find((option) => option.id === selectedId);
-  const ordered = [...view.options].sort(
+  const options = view.options.filter((option) => !option.flags?.includes('superseded'));
+  const selectedId = chosen ?? plan.recommended_option_id ?? options.find((option) => option.feasible)?.id ?? null;
+  const selected = options.find((option) => option.id === selectedId);
+  const ordered = [...options].sort(
     (a, b) => Number(b.recommended) - Number(a.recommended) || Number(b.feasible) - Number(a.feasible) || Number(b.score) - Number(a.score),
   );
   const planKeys = ['estimate', 'cashless_approved', 'pay_now'];
@@ -253,6 +261,11 @@ export function CaseDetail() {
               {stream === 'live' ? t('live') : stream === 'reconnecting' ? t('reconnecting') : ''}
             </span>
           </div>
+          {view.reference && (
+            <p className="mt-1 text-sm text-muted">
+              {t('caseReference')} <span className="font-mono font-semibold text-ink select-all">{view.reference}</span>
+            </p>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           {view.playbook === 'fraud_sos' ? (
@@ -319,7 +332,7 @@ export function CaseDetail() {
         </section>
       )}
 
-      {view.options.length > 0 && (
+      {options.length > 0 && (
         <section aria-labelledby="options-title">
           <h2 id="options-title" className={columnTitle}>
             {t('optionsTitle')}
@@ -373,6 +386,7 @@ export function CaseDetail() {
           <FactList facts={facts} numbered={numbered} />
         </aside>
       </div>
+      {approval.sheet}
     </div>
   );
 }

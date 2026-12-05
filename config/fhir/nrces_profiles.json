@@ -1,0 +1,2572 @@
+{
+ "source": "https://packages.fhir.org/ndhm.in/6.5.0",
+ "package": "ndhm.in",
+ "version": "6.5.0",
+ "last_verified": "2026-12-02",
+ "generated_by": "scripts/build_nrces_profiles.py",
+ "profiles": {
+  "https://nrces.in/ndhm/fhir/r4/StructureDefinition/ClaimBundle": {
+   "name": "ClaimBundle",
+   "type": "Bundle",
+   "version": "6.5.0",
+   "elements": [
+    {
+     "id": "Bundle.type",
+     "path": "Bundle.type",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ],
+     "fixed": {
+      "fixedCode": "collection"
+     }
+    },
+    {
+     "id": "Bundle.link.relation",
+     "path": "Bundle.link.relation",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Bundle.link.url",
+     "path": "Bundle.link.url",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "Bundle.entry",
+     "path": "Bundle.entry",
+     "min": 1,
+     "max": "*",
+     "types": [
+      "BackboneElement"
+     ]
+    },
+    {
+     "id": "Bundle.entry.request.method",
+     "path": "Bundle.entry.request.method",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "Bundle.entry.request.url",
+     "path": "Bundle.entry.request.url",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "Bundle.entry.response.status",
+     "path": "Bundle.entry.response.status",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Bundle.entry:Claim",
+     "path": "Bundle.entry",
+     "min": 1,
+     "max": "*",
+     "types": [
+      "BackboneElement"
+     ]
+    },
+    {
+     "id": "Bundle.entry:Claim.resource",
+     "path": "Bundle.entry.resource",
+     "min": 0,
+     "max": "1",
+     "types": [
+      "Claim"
+     ],
+     "profiles": [
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Claim"
+     ]
+    },
+    {
+     "id": "Bundle.entry:Claim.request.method",
+     "path": "Bundle.entry.request.method",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "Bundle.entry:Claim.request.url",
+     "path": "Bundle.entry.request.url",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "Bundle.entry:Claim.response.status",
+     "path": "Bundle.entry.response.status",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    }
+   ]
+  },
+  "https://nrces.in/ndhm/fhir/r4/StructureDefinition/ClaimResponseBundle": {
+   "name": "ClaimResponseBundle",
+   "type": "Bundle",
+   "version": "6.5.0",
+   "elements": [
+    {
+     "id": "Bundle.type",
+     "path": "Bundle.type",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ],
+     "fixed": {
+      "fixedCode": "collection"
+     }
+    },
+    {
+     "id": "Bundle.link.relation",
+     "path": "Bundle.link.relation",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Bundle.link.url",
+     "path": "Bundle.link.url",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "Bundle.entry",
+     "path": "Bundle.entry",
+     "min": 1,
+     "max": "*",
+     "types": [
+      "BackboneElement"
+     ]
+    },
+    {
+     "id": "Bundle.entry.request.method",
+     "path": "Bundle.entry.request.method",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "Bundle.entry.request.url",
+     "path": "Bundle.entry.request.url",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "Bundle.entry.response.status",
+     "path": "Bundle.entry.response.status",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Bundle.entry:ClaimResponse",
+     "path": "Bundle.entry",
+     "min": 1,
+     "max": "*",
+     "types": [
+      "BackboneElement"
+     ]
+    },
+    {
+     "id": "Bundle.entry:ClaimResponse.resource",
+     "path": "Bundle.entry.resource",
+     "min": 0,
+     "max": "1",
+     "types": [
+      "ClaimResponse"
+     ],
+     "profiles": [
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/ClaimResponse"
+     ]
+    },
+    {
+     "id": "Bundle.entry:ClaimResponse.request.method",
+     "path": "Bundle.entry.request.method",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "Bundle.entry:ClaimResponse.request.url",
+     "path": "Bundle.entry.request.url",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "Bundle.entry:ClaimResponse.response.status",
+     "path": "Bundle.entry.response.status",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    }
+   ]
+  },
+  "https://nrces.in/ndhm/fhir/r4/StructureDefinition/CoverageEligibilityRequestBundle": {
+   "name": "CoverageEligibilityRequestBundle",
+   "type": "Bundle",
+   "version": "6.5.0",
+   "elements": [
+    {
+     "id": "Bundle.type",
+     "path": "Bundle.type",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ],
+     "fixed": {
+      "fixedCode": "collection"
+     }
+    },
+    {
+     "id": "Bundle.link.relation",
+     "path": "Bundle.link.relation",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Bundle.link.url",
+     "path": "Bundle.link.url",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "Bundle.entry",
+     "path": "Bundle.entry",
+     "min": 1,
+     "max": "*",
+     "types": [
+      "BackboneElement"
+     ]
+    },
+    {
+     "id": "Bundle.entry.request.method",
+     "path": "Bundle.entry.request.method",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "Bundle.entry.request.url",
+     "path": "Bundle.entry.request.url",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "Bundle.entry.response.status",
+     "path": "Bundle.entry.response.status",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Bundle.entry:CoverageEligibilityRequest",
+     "path": "Bundle.entry",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "BackboneElement"
+     ]
+    },
+    {
+     "id": "Bundle.entry:CoverageEligibilityRequest.resource",
+     "path": "Bundle.entry.resource",
+     "min": 0,
+     "max": "1",
+     "types": [
+      "CoverageEligibilityRequest"
+     ],
+     "profiles": [
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/CoverageEligibilityRequest"
+     ]
+    },
+    {
+     "id": "Bundle.entry:CoverageEligibilityRequest.request.method",
+     "path": "Bundle.entry.request.method",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "Bundle.entry:CoverageEligibilityRequest.request.url",
+     "path": "Bundle.entry.request.url",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "Bundle.entry:CoverageEligibilityRequest.response.status",
+     "path": "Bundle.entry.response.status",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    }
+   ]
+  },
+  "https://nrces.in/ndhm/fhir/r4/StructureDefinition/CoverageEligibilityResponseBundle": {
+   "name": "CoverageEligibilityResponseBundle",
+   "type": "Bundle",
+   "version": "6.5.0",
+   "elements": [
+    {
+     "id": "Bundle.type",
+     "path": "Bundle.type",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ],
+     "fixed": {
+      "fixedCode": "collection"
+     }
+    },
+    {
+     "id": "Bundle.link.relation",
+     "path": "Bundle.link.relation",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Bundle.link.url",
+     "path": "Bundle.link.url",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "Bundle.entry",
+     "path": "Bundle.entry",
+     "min": 1,
+     "max": "*",
+     "types": [
+      "BackboneElement"
+     ]
+    },
+    {
+     "id": "Bundle.entry.request.method",
+     "path": "Bundle.entry.request.method",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "Bundle.entry.request.url",
+     "path": "Bundle.entry.request.url",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "Bundle.entry.response.status",
+     "path": "Bundle.entry.response.status",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Bundle.entry:CoverageEligibilityResponse",
+     "path": "Bundle.entry",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "BackboneElement"
+     ]
+    },
+    {
+     "id": "Bundle.entry:CoverageEligibilityResponse.resource",
+     "path": "Bundle.entry.resource",
+     "min": 0,
+     "max": "1",
+     "types": [
+      "CoverageEligibilityResponse"
+     ],
+     "profiles": [
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/CoverageEligibilityResponse"
+     ]
+    },
+    {
+     "id": "Bundle.entry:CoverageEligibilityResponse.request.method",
+     "path": "Bundle.entry.request.method",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "Bundle.entry:CoverageEligibilityResponse.request.url",
+     "path": "Bundle.entry.request.url",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "Bundle.entry:CoverageEligibilityResponse.response.status",
+     "path": "Bundle.entry.response.status",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    }
+   ]
+  },
+  "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Claim": {
+   "name": "Claim",
+   "type": "Claim",
+   "version": "6.5.0",
+   "elements": [
+    {
+     "id": "Claim.identifier",
+     "path": "Claim.identifier",
+     "min": 1,
+     "max": "*",
+     "types": [
+      "Identifier"
+     ]
+    },
+    {
+     "id": "Claim.status",
+     "path": "Claim.status",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "Claim.type",
+     "path": "Claim.type",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "CodeableConcept"
+     ]
+    },
+    {
+     "id": "Claim.use",
+     "path": "Claim.use",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "Claim.patient",
+     "path": "Claim.patient",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "Reference"
+     ],
+     "profiles": [
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Patient"
+     ]
+    },
+    {
+     "id": "Claim.created",
+     "path": "Claim.created",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "dateTime"
+     ]
+    },
+    {
+     "id": "Claim.insurer",
+     "path": "Claim.insurer",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "Reference"
+     ],
+     "profiles": [
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Organization"
+     ]
+    },
+    {
+     "id": "Claim.provider",
+     "path": "Claim.provider",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "Reference"
+     ],
+     "profiles": [
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Organization",
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Practitioner",
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/PractitionerRole"
+     ]
+    },
+    {
+     "id": "Claim.priority",
+     "path": "Claim.priority",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "CodeableConcept"
+     ]
+    },
+    {
+     "id": "Claim.related.relationship.coding.system",
+     "path": "Claim.related.relationship.coding.system",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "Claim.related.relationship.coding.code",
+     "path": "Claim.related.relationship.coding.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "Claim.related.relationship.coding.display",
+     "path": "Claim.related.relationship.coding.display",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Claim.payee.type",
+     "path": "Claim.payee.type",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "CodeableConcept"
+     ]
+    },
+    {
+     "id": "Claim.careTeam.sequence",
+     "path": "Claim.careTeam.sequence",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "positiveInt"
+     ]
+    },
+    {
+     "id": "Claim.careTeam.provider",
+     "path": "Claim.careTeam.provider",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "Reference"
+     ],
+     "profiles": [
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Organization",
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Practitioner",
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/PractitionerRole"
+     ]
+    },
+    {
+     "id": "Claim.careTeam.role.coding.system",
+     "path": "Claim.careTeam.role.coding.system",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "Claim.careTeam.role.coding.code",
+     "path": "Claim.careTeam.role.coding.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "Claim.careTeam.role.coding.display",
+     "path": "Claim.careTeam.role.coding.display",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Claim.careTeam.qualification.coding.system",
+     "path": "Claim.careTeam.qualification.coding.system",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "Claim.careTeam.qualification.coding.code",
+     "path": "Claim.careTeam.qualification.coding.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "Claim.careTeam.qualification.coding.display",
+     "path": "Claim.careTeam.qualification.coding.display",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Claim.supportingInfo.sequence",
+     "path": "Claim.supportingInfo.sequence",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "positiveInt"
+     ]
+    },
+    {
+     "id": "Claim.supportingInfo.category",
+     "path": "Claim.supportingInfo.category",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "CodeableConcept"
+     ]
+    },
+    {
+     "id": "Claim.supportingInfo.category.coding.system",
+     "path": "Claim.supportingInfo.category.coding.system",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "Claim.supportingInfo.category.coding.code",
+     "path": "Claim.supportingInfo.category.coding.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "Claim.supportingInfo.category.coding.display",
+     "path": "Claim.supportingInfo.category.coding.display",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Claim.supportingInfo.code",
+     "path": "Claim.supportingInfo.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "CodeableConcept"
+     ]
+    },
+    {
+     "id": "Claim.supportingInfo.code.coding.system",
+     "path": "Claim.supportingInfo.code.coding.system",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "Claim.supportingInfo.code.coding.code",
+     "path": "Claim.supportingInfo.code.coding.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "Claim.supportingInfo.code.coding.display",
+     "path": "Claim.supportingInfo.code.coding.display",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Claim.diagnosis",
+     "path": "Claim.diagnosis",
+     "min": 1,
+     "max": "*",
+     "types": [
+      "BackboneElement"
+     ]
+    },
+    {
+     "id": "Claim.diagnosis.sequence",
+     "path": "Claim.diagnosis.sequence",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "positiveInt"
+     ]
+    },
+    {
+     "id": "Claim.diagnosis.diagnosis[x]",
+     "path": "Claim.diagnosis.diagnosis[x]",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "CodeableConcept",
+      "Reference"
+     ],
+     "profiles": [
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Condition"
+     ]
+    },
+    {
+     "id": "Claim.diagnosis.type",
+     "path": "Claim.diagnosis.type",
+     "min": 1,
+     "max": "*",
+     "types": [
+      "CodeableConcept"
+     ]
+    },
+    {
+     "id": "Claim.diagnosis.type.coding.system",
+     "path": "Claim.diagnosis.type.coding.system",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "Claim.diagnosis.type.coding.code",
+     "path": "Claim.diagnosis.type.coding.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "Claim.diagnosis.type.coding.display",
+     "path": "Claim.diagnosis.type.coding.display",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Claim.procedure.sequence",
+     "path": "Claim.procedure.sequence",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "positiveInt"
+     ]
+    },
+    {
+     "id": "Claim.procedure.procedure[x]",
+     "path": "Claim.procedure.procedure[x]",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "CodeableConcept",
+      "Reference"
+     ],
+     "profiles": [
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Procedure"
+     ]
+    },
+    {
+     "id": "Claim.insurance",
+     "path": "Claim.insurance",
+     "min": 1,
+     "max": "*",
+     "types": [
+      "BackboneElement"
+     ]
+    },
+    {
+     "id": "Claim.insurance.sequence",
+     "path": "Claim.insurance.sequence",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "positiveInt"
+     ]
+    },
+    {
+     "id": "Claim.insurance.focal",
+     "path": "Claim.insurance.focal",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "boolean"
+     ]
+    },
+    {
+     "id": "Claim.insurance.coverage",
+     "path": "Claim.insurance.coverage",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "Reference"
+     ],
+     "profiles": [
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Coverage"
+     ]
+    },
+    {
+     "id": "Claim.accident.date",
+     "path": "Claim.accident.date",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "date"
+     ]
+    },
+    {
+     "id": "Claim.item",
+     "path": "Claim.item",
+     "min": 1,
+     "max": "*",
+     "types": [
+      "BackboneElement"
+     ]
+    },
+    {
+     "id": "Claim.item.sequence",
+     "path": "Claim.item.sequence",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "positiveInt"
+     ]
+    },
+    {
+     "id": "Claim.item.category.coding.system",
+     "path": "Claim.item.category.coding.system",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "Claim.item.category.coding.code",
+     "path": "Claim.item.category.coding.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "Claim.item.category.coding.display",
+     "path": "Claim.item.category.coding.display",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Claim.item.productOrService",
+     "path": "Claim.item.productOrService",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "CodeableConcept"
+     ]
+    },
+    {
+     "id": "Claim.item.productOrService.coding.system",
+     "path": "Claim.item.productOrService.coding.system",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "Claim.item.productOrService.coding.code",
+     "path": "Claim.item.productOrService.coding.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "Claim.item.productOrService.coding.display",
+     "path": "Claim.item.productOrService.coding.display",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Claim.item.programCode.coding.system",
+     "path": "Claim.item.programCode.coding.system",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "Claim.item.programCode.coding.code",
+     "path": "Claim.item.programCode.coding.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "Claim.item.programCode.coding.display",
+     "path": "Claim.item.programCode.coding.display",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Claim.item.detail.sequence",
+     "path": "Claim.item.detail.sequence",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "positiveInt"
+     ]
+    },
+    {
+     "id": "Claim.item.detail.category.coding.system",
+     "path": "Claim.item.detail.category.coding.system",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "Claim.item.detail.category.coding.code",
+     "path": "Claim.item.detail.category.coding.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "Claim.item.detail.category.coding.display",
+     "path": "Claim.item.detail.category.coding.display",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Claim.item.detail.productOrService",
+     "path": "Claim.item.detail.productOrService",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "CodeableConcept"
+     ]
+    },
+    {
+     "id": "Claim.item.detail.productOrService.coding.system",
+     "path": "Claim.item.detail.productOrService.coding.system",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "Claim.item.detail.productOrService.coding.code",
+     "path": "Claim.item.detail.productOrService.coding.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "Claim.item.detail.productOrService.coding.display",
+     "path": "Claim.item.detail.productOrService.coding.display",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Claim.item.detail.programCode.coding.system",
+     "path": "Claim.item.detail.programCode.coding.system",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "Claim.item.detail.programCode.coding.code",
+     "path": "Claim.item.detail.programCode.coding.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "Claim.item.detail.programCode.coding.display",
+     "path": "Claim.item.detail.programCode.coding.display",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Claim.item.detail.subDetail.sequence",
+     "path": "Claim.item.detail.subDetail.sequence",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "positiveInt"
+     ]
+    },
+    {
+     "id": "Claim.item.detail.subDetail.category.coding.system",
+     "path": "Claim.item.detail.subDetail.category.coding.system",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "Claim.item.detail.subDetail.category.coding.code",
+     "path": "Claim.item.detail.subDetail.category.coding.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "Claim.item.detail.subDetail.category.coding.display",
+     "path": "Claim.item.detail.subDetail.category.coding.display",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Claim.item.detail.subDetail.productOrService",
+     "path": "Claim.item.detail.subDetail.productOrService",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "CodeableConcept"
+     ]
+    },
+    {
+     "id": "Claim.item.detail.subDetail.productOrService.coding.system",
+     "path": "Claim.item.detail.subDetail.productOrService.coding.system",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "Claim.item.detail.subDetail.productOrService.coding.code",
+     "path": "Claim.item.detail.subDetail.productOrService.coding.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "Claim.item.detail.subDetail.productOrService.coding.display",
+     "path": "Claim.item.detail.subDetail.productOrService.coding.display",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Claim.item.detail.subDetail.programCode.coding.system",
+     "path": "Claim.item.detail.subDetail.programCode.coding.system",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "Claim.item.detail.subDetail.programCode.coding.code",
+     "path": "Claim.item.detail.subDetail.programCode.coding.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "Claim.item.detail.subDetail.programCode.coding.display",
+     "path": "Claim.item.detail.subDetail.programCode.coding.display",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    }
+   ]
+  },
+  "https://nrces.in/ndhm/fhir/r4/StructureDefinition/ClaimResponse": {
+   "name": "ClaimResponse",
+   "type": "ClaimResponse",
+   "version": "6.5.0",
+   "elements": [
+    {
+     "id": "ClaimResponse.status",
+     "path": "ClaimResponse.status",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "ClaimResponse.type",
+     "path": "ClaimResponse.type",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "CodeableConcept"
+     ]
+    },
+    {
+     "id": "ClaimResponse.use",
+     "path": "ClaimResponse.use",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "ClaimResponse.patient",
+     "path": "ClaimResponse.patient",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "Reference"
+     ],
+     "profiles": [
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Patient"
+     ]
+    },
+    {
+     "id": "ClaimResponse.created",
+     "path": "ClaimResponse.created",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "dateTime"
+     ]
+    },
+    {
+     "id": "ClaimResponse.insurer",
+     "path": "ClaimResponse.insurer",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "Reference"
+     ],
+     "profiles": [
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Organization"
+     ]
+    },
+    {
+     "id": "ClaimResponse.outcome",
+     "path": "ClaimResponse.outcome",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "ClaimResponse.item.itemSequence",
+     "path": "ClaimResponse.item.itemSequence",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "positiveInt"
+     ]
+    },
+    {
+     "id": "ClaimResponse.item.adjudication",
+     "path": "ClaimResponse.item.adjudication",
+     "min": 1,
+     "max": "*",
+     "types": [
+      "BackboneElement"
+     ]
+    },
+    {
+     "id": "ClaimResponse.item.adjudication.category",
+     "path": "ClaimResponse.item.adjudication.category",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "CodeableConcept"
+     ]
+    },
+    {
+     "id": "ClaimResponse.item.detail.detailSequence",
+     "path": "ClaimResponse.item.detail.detailSequence",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "positiveInt"
+     ]
+    },
+    {
+     "id": "ClaimResponse.item.detail.adjudication",
+     "path": "ClaimResponse.item.detail.adjudication",
+     "min": 1,
+     "max": "*"
+    },
+    {
+     "id": "ClaimResponse.item.detail.subDetail.subDetailSequence",
+     "path": "ClaimResponse.item.detail.subDetail.subDetailSequence",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "positiveInt"
+     ]
+    },
+    {
+     "id": "ClaimResponse.addItem.productOrService",
+     "path": "ClaimResponse.addItem.productOrService",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "CodeableConcept"
+     ]
+    },
+    {
+     "id": "ClaimResponse.addItem.productOrService.coding.system",
+     "path": "ClaimResponse.addItem.productOrService.coding.system",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "ClaimResponse.addItem.productOrService.coding.code",
+     "path": "ClaimResponse.addItem.productOrService.coding.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "ClaimResponse.addItem.productOrService.coding.display",
+     "path": "ClaimResponse.addItem.productOrService.coding.display",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "ClaimResponse.addItem.programCode.coding.system",
+     "path": "ClaimResponse.addItem.programCode.coding.system",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "ClaimResponse.addItem.programCode.coding.code",
+     "path": "ClaimResponse.addItem.programCode.coding.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "ClaimResponse.addItem.programCode.coding.display",
+     "path": "ClaimResponse.addItem.programCode.coding.display",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "ClaimResponse.addItem.adjudication",
+     "path": "ClaimResponse.addItem.adjudication",
+     "min": 1,
+     "max": "*"
+    },
+    {
+     "id": "ClaimResponse.addItem.detail.productOrService",
+     "path": "ClaimResponse.addItem.detail.productOrService",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "CodeableConcept"
+     ]
+    },
+    {
+     "id": "ClaimResponse.addItem.detail.productOrService.coding.system",
+     "path": "ClaimResponse.addItem.detail.productOrService.coding.system",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "ClaimResponse.addItem.detail.productOrService.coding.code",
+     "path": "ClaimResponse.addItem.detail.productOrService.coding.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "ClaimResponse.addItem.detail.productOrService.coding.display",
+     "path": "ClaimResponse.addItem.detail.productOrService.coding.display",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "ClaimResponse.addItem.detail.adjudication",
+     "path": "ClaimResponse.addItem.detail.adjudication",
+     "min": 1,
+     "max": "*"
+    },
+    {
+     "id": "ClaimResponse.addItem.detail.subDetail.productOrService",
+     "path": "ClaimResponse.addItem.detail.subDetail.productOrService",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "CodeableConcept"
+     ]
+    },
+    {
+     "id": "ClaimResponse.addItem.detail.subDetail.productOrService.coding.system",
+     "path": "ClaimResponse.addItem.detail.subDetail.productOrService.coding.system",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "ClaimResponse.addItem.detail.subDetail.productOrService.coding.code",
+     "path": "ClaimResponse.addItem.detail.subDetail.productOrService.coding.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "ClaimResponse.addItem.detail.subDetail.productOrService.coding.display",
+     "path": "ClaimResponse.addItem.detail.subDetail.productOrService.coding.display",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "ClaimResponse.addItem.detail.subDetail.adjudication",
+     "path": "ClaimResponse.addItem.detail.subDetail.adjudication",
+     "min": 1,
+     "max": "*"
+    },
+    {
+     "id": "ClaimResponse.total.category",
+     "path": "ClaimResponse.total.category",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "CodeableConcept"
+     ]
+    },
+    {
+     "id": "ClaimResponse.total.amount",
+     "path": "ClaimResponse.total.amount",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "Money"
+     ]
+    },
+    {
+     "id": "ClaimResponse.payment.type",
+     "path": "ClaimResponse.payment.type",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "CodeableConcept"
+     ]
+    },
+    {
+     "id": "ClaimResponse.payment.amount",
+     "path": "ClaimResponse.payment.amount",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "Money"
+     ]
+    },
+    {
+     "id": "ClaimResponse.processNote.text",
+     "path": "ClaimResponse.processNote.text",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "ClaimResponse.insurance.sequence",
+     "path": "ClaimResponse.insurance.sequence",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "positiveInt"
+     ]
+    },
+    {
+     "id": "ClaimResponse.insurance.focal",
+     "path": "ClaimResponse.insurance.focal",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "boolean"
+     ]
+    },
+    {
+     "id": "ClaimResponse.insurance.coverage",
+     "path": "ClaimResponse.insurance.coverage",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "Reference"
+     ],
+     "profiles": [
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Coverage"
+     ]
+    },
+    {
+     "id": "ClaimResponse.error.code",
+     "path": "ClaimResponse.error.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "CodeableConcept"
+     ]
+    }
+   ]
+  },
+  "https://nrces.in/ndhm/fhir/r4/StructureDefinition/CoverageEligibilityRequest": {
+   "name": "CoverageEligibilityRequest",
+   "type": "CoverageEligibilityRequest",
+   "version": "6.5.0",
+   "elements": [
+    {
+     "id": "CoverageEligibilityRequest.identifier",
+     "path": "CoverageEligibilityRequest.identifier",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "Identifier"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityRequest.status",
+     "path": "CoverageEligibilityRequest.status",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityRequest.priority",
+     "path": "CoverageEligibilityRequest.priority",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "CodeableConcept"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityRequest.purpose",
+     "path": "CoverageEligibilityRequest.purpose",
+     "min": 1,
+     "max": "*",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityRequest.patient",
+     "path": "CoverageEligibilityRequest.patient",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "Reference"
+     ],
+     "profiles": [
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Patient"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityRequest.created",
+     "path": "CoverageEligibilityRequest.created",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "dateTime"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityRequest.enterer",
+     "path": "CoverageEligibilityRequest.enterer",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "Reference"
+     ],
+     "profiles": [
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Practitioner",
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/PractitionerRole"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityRequest.provider",
+     "path": "CoverageEligibilityRequest.provider",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "Reference"
+     ],
+     "profiles": [
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Organization",
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Practitioner",
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/PractitionerRole"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityRequest.insurer",
+     "path": "CoverageEligibilityRequest.insurer",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "Reference"
+     ],
+     "profiles": [
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Organization"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityRequest.facility",
+     "path": "CoverageEligibilityRequest.facility",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "Reference"
+     ],
+     "profiles": [
+      "http://hl7.org/fhir/StructureDefinition/Location"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityRequest.supportingInfo.sequence",
+     "path": "CoverageEligibilityRequest.supportingInfo.sequence",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "positiveInt"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityRequest.supportingInfo.information",
+     "path": "CoverageEligibilityRequest.supportingInfo.information",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "Reference"
+     ],
+     "profiles": [
+      "http://hl7.org/fhir/StructureDefinition/Resource"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityRequest.insurance",
+     "path": "CoverageEligibilityRequest.insurance",
+     "min": 1,
+     "max": "*",
+     "types": [
+      "BackboneElement"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityRequest.insurance.coverage",
+     "path": "CoverageEligibilityRequest.insurance.coverage",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "Reference"
+     ],
+     "profiles": [
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Coverage"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityRequest.item.category.coding.system",
+     "path": "CoverageEligibilityRequest.item.category.coding.system",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityRequest.item.category.coding.code",
+     "path": "CoverageEligibilityRequest.item.category.coding.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityRequest.item.category.coding.display",
+     "path": "CoverageEligibilityRequest.item.category.coding.display",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityRequest.item.productOrService",
+     "path": "CoverageEligibilityRequest.item.productOrService",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "CodeableConcept"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityRequest.item.productOrService.coding.system",
+     "path": "CoverageEligibilityRequest.item.productOrService.coding.system",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityRequest.item.productOrService.coding.code",
+     "path": "CoverageEligibilityRequest.item.productOrService.coding.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityRequest.item.productOrService.coding.display",
+     "path": "CoverageEligibilityRequest.item.productOrService.coding.display",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    }
+   ]
+  },
+  "https://nrces.in/ndhm/fhir/r4/StructureDefinition/CoverageEligibilityResponse": {
+   "name": "CoverageEligibilityResponse",
+   "type": "CoverageEligibilityResponse",
+   "version": "6.5.0",
+   "elements": [
+    {
+     "id": "CoverageEligibilityResponse.status",
+     "path": "CoverageEligibilityResponse.status",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityResponse.purpose",
+     "path": "CoverageEligibilityResponse.purpose",
+     "min": 1,
+     "max": "*",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityResponse.patient",
+     "path": "CoverageEligibilityResponse.patient",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "Reference"
+     ],
+     "profiles": [
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Patient"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityResponse.created",
+     "path": "CoverageEligibilityResponse.created",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "dateTime"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityResponse.requestor",
+     "path": "CoverageEligibilityResponse.requestor",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "Reference"
+     ],
+     "profiles": [
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Organization",
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Practitioner",
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/PractitionerRole"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityResponse.request",
+     "path": "CoverageEligibilityResponse.request",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "Reference"
+     ],
+     "profiles": [
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/CoverageEligibilityRequest"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityResponse.outcome",
+     "path": "CoverageEligibilityResponse.outcome",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityResponse.insurer",
+     "path": "CoverageEligibilityResponse.insurer",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "Reference"
+     ],
+     "profiles": [
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Organization"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityResponse.insurance.coverage",
+     "path": "CoverageEligibilityResponse.insurance.coverage",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "Reference"
+     ],
+     "profiles": [
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Coverage"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityResponse.insurance.item.category.coding.system",
+     "path": "CoverageEligibilityResponse.insurance.item.category.coding.system",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityResponse.insurance.item.category.coding.code",
+     "path": "CoverageEligibilityResponse.insurance.item.category.coding.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityResponse.insurance.item.category.coding.display",
+     "path": "CoverageEligibilityResponse.insurance.item.category.coding.display",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityResponse.insurance.item.productOrService",
+     "path": "CoverageEligibilityResponse.insurance.item.productOrService",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "CodeableConcept"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityResponse.insurance.item.productOrService.coding.system",
+     "path": "CoverageEligibilityResponse.insurance.item.productOrService.coding.system",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityResponse.insurance.item.productOrService.coding.code",
+     "path": "CoverageEligibilityResponse.insurance.item.productOrService.coding.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityResponse.insurance.item.productOrService.coding.display",
+     "path": "CoverageEligibilityResponse.insurance.item.productOrService.coding.display",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityResponse.insurance.item.benefit.type",
+     "path": "CoverageEligibilityResponse.insurance.item.benefit.type",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "CodeableConcept"
+     ]
+    },
+    {
+     "id": "CoverageEligibilityResponse.error.code",
+     "path": "CoverageEligibilityResponse.error.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "CodeableConcept"
+     ]
+    }
+   ]
+  },
+  "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Coverage": {
+   "name": "Coverage",
+   "type": "Coverage",
+   "version": "6.5.0",
+   "elements": [
+    {
+     "id": "Coverage.status",
+     "path": "Coverage.status",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "Coverage.beneficiary",
+     "path": "Coverage.beneficiary",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "Reference"
+     ],
+     "profiles": [
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Patient"
+     ]
+    },
+    {
+     "id": "Coverage.payor",
+     "path": "Coverage.payor",
+     "min": 1,
+     "max": "*",
+     "types": [
+      "Reference"
+     ],
+     "profiles": [
+      "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Organization",
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Patient"
+     ]
+    },
+    {
+     "id": "Coverage.class.type",
+     "path": "Coverage.class.type",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "CodeableConcept"
+     ]
+    },
+    {
+     "id": "Coverage.class.value",
+     "path": "Coverage.class.value",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Coverage.costToBeneficiary.value[x]",
+     "path": "Coverage.costToBeneficiary.value[x]",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "Quantity",
+      "Money"
+     ],
+     "profiles": [
+      "http://hl7.org/fhir/StructureDefinition/SimpleQuantity"
+     ]
+    },
+    {
+     "id": "Coverage.costToBeneficiary.exception.type",
+     "path": "Coverage.costToBeneficiary.exception.type",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "CodeableConcept"
+     ]
+    }
+   ]
+  },
+  "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Patient": {
+   "name": "Patient",
+   "type": "Patient",
+   "version": "6.5.0",
+   "elements": [
+    {
+     "id": "Patient.identifier",
+     "path": "Patient.identifier",
+     "min": 1,
+     "max": "*",
+     "types": [
+      "Identifier"
+     ]
+    },
+    {
+     "id": "Patient.identifier.type",
+     "path": "Patient.identifier.type",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "CodeableConcept"
+     ]
+    },
+    {
+     "id": "Patient.identifier.type.coding.system",
+     "path": "Patient.identifier.type.coding.system",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "Patient.identifier.type.coding.code",
+     "path": "Patient.identifier.type.coding.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "Patient.identifier.type.coding.display",
+     "path": "Patient.identifier.type.coding.display",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Patient.identifier.value",
+     "path": "Patient.identifier.value",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Patient.name.text",
+     "path": "Patient.name.text",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Patient.telecom.value",
+     "path": "Patient.telecom.value",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Patient.communication.language",
+     "path": "Patient.communication.language",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "CodeableConcept"
+     ]
+    },
+    {
+     "id": "Patient.link.other",
+     "path": "Patient.link.other",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "Reference"
+     ],
+     "profiles": [
+      "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Patient"
+     ]
+    },
+    {
+     "id": "Patient.link.type",
+     "path": "Patient.link.type",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    }
+   ]
+  },
+  "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Organization": {
+   "name": "Organization",
+   "type": "Organization",
+   "version": "6.5.0",
+   "elements": [
+    {
+     "id": "Organization.identifier",
+     "path": "Organization.identifier",
+     "min": 1,
+     "max": "*",
+     "types": [
+      "Identifier"
+     ]
+    },
+    {
+     "id": "Organization.identifier.type",
+     "path": "Organization.identifier.type",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "CodeableConcept"
+     ]
+    },
+    {
+     "id": "Organization.identifier.type.coding.system",
+     "path": "Organization.identifier.type.coding.system",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "Organization.identifier.type.coding.code",
+     "path": "Organization.identifier.type.coding.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "Organization.identifier.type.coding.display",
+     "path": "Organization.identifier.type.coding.display",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Organization.identifier.system",
+     "path": "Organization.identifier.system",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "Organization.identifier.value",
+     "path": "Organization.identifier.value",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Organization.type.coding.system",
+     "path": "Organization.type.coding.system",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ],
+     "fixed": {
+      "fixedUri": "http://terminology.hl7.org/CodeSystem/organization-type"
+     }
+    },
+    {
+     "id": "Organization.type.coding.code",
+     "path": "Organization.type.coding.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "Organization.type.coding.display",
+     "path": "Organization.type.coding.display",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Organization.name",
+     "path": "Organization.name",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Organization.telecom.value",
+     "path": "Organization.telecom.value",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    }
+   ]
+  },
+  "https://nrces.in/ndhm/fhir/r4/StructureDefinition/Practitioner": {
+   "name": "Practitioner",
+   "type": "Practitioner",
+   "version": "6.5.0",
+   "elements": [
+    {
+     "id": "Practitioner.identifier",
+     "path": "Practitioner.identifier",
+     "min": 1,
+     "max": "*",
+     "types": [
+      "Identifier"
+     ]
+    },
+    {
+     "id": "Practitioner.identifier.type",
+     "path": "Practitioner.identifier.type",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "CodeableConcept"
+     ]
+    },
+    {
+     "id": "Practitioner.identifier.type.coding.system",
+     "path": "Practitioner.identifier.type.coding.system",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "Practitioner.identifier.type.coding.code",
+     "path": "Practitioner.identifier.type.coding.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "Practitioner.identifier.type.coding.display",
+     "path": "Practitioner.identifier.type.coding.display",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Practitioner.identifier.value",
+     "path": "Practitioner.identifier.value",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Practitioner.name.text",
+     "path": "Practitioner.name.text",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Practitioner.telecom.value",
+     "path": "Practitioner.telecom.value",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "Practitioner.photo.contentType",
+     "path": "Practitioner.photo.contentType",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "Practitioner.photo.data",
+     "path": "Practitioner.photo.data",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "base64Binary"
+     ]
+    },
+    {
+     "id": "Practitioner.qualification.code",
+     "path": "Practitioner.qualification.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "CodeableConcept"
+     ]
+    },
+    {
+     "id": "Practitioner.qualification.code.coding.system",
+     "path": "Practitioner.qualification.code.coding.system",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "Practitioner.qualification.code.coding.code",
+     "path": "Practitioner.qualification.code.coding.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "Practitioner.qualification.code.coding.display",
+     "path": "Practitioner.qualification.code.coding.display",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    }
+   ]
+  },
+  "https://nrces.in/ndhm/fhir/r4/StructureDefinition/PractitionerRole": {
+   "name": "PractitionerRole",
+   "type": "PractitionerRole",
+   "version": "6.5.0",
+   "elements": [
+    {
+     "id": "PractitionerRole.identifier.type",
+     "path": "PractitionerRole.identifier.type",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "CodeableConcept"
+     ]
+    },
+    {
+     "id": "PractitionerRole.identifier.type.coding.system",
+     "path": "PractitionerRole.identifier.type.coding.system",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ]
+    },
+    {
+     "id": "PractitionerRole.identifier.type.coding.code",
+     "path": "PractitionerRole.identifier.type.coding.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "PractitionerRole.identifier.type.coding.display",
+     "path": "PractitionerRole.identifier.type.coding.display",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "PractitionerRole.identifier.value",
+     "path": "PractitionerRole.identifier.value",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "PractitionerRole.code.coding.system",
+     "path": "PractitionerRole.code.coding.system",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ],
+     "fixed": {
+      "fixedUri": "http://snomed.info/sct"
+     }
+    },
+    {
+     "id": "PractitionerRole.code.coding.code",
+     "path": "PractitionerRole.code.coding.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "PractitionerRole.code.coding.display",
+     "path": "PractitionerRole.code.coding.display",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "PractitionerRole.specialty.coding.system",
+     "path": "PractitionerRole.specialty.coding.system",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "uri"
+     ],
+     "fixed": {
+      "fixedUri": "http://snomed.info/sct"
+     }
+    },
+    {
+     "id": "PractitionerRole.specialty.coding.code",
+     "path": "PractitionerRole.specialty.coding.code",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "code"
+     ]
+    },
+    {
+     "id": "PractitionerRole.specialty.coding.display",
+     "path": "PractitionerRole.specialty.coding.display",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "PractitionerRole.telecom.value",
+     "path": "PractitionerRole.telecom.value",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "id": "PractitionerRole.notAvailable.description",
+     "path": "PractitionerRole.notAvailable.description",
+     "min": 1,
+     "max": "1",
+     "types": [
+      "string"
+     ]
+    }
+   ]
+  }
+ }
+}

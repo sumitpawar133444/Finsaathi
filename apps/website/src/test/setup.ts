@@ -1,12 +1,15 @@
 import '@testing-library/jest-dom/vitest';
 
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
 
 import { setAccessToken } from '../api/client';
 import { loadMessages } from '../i18n/messages';
 
 await Promise.all([loadMessages('hi'), loadMessages('mr')]);
+
+// The first page a test file opens loads its lazy route chunk, which can take over a second while files run in parallel.
+configure({ asyncUtilTimeout: 3000 });
 
 // jsdom has <dialog> but not its modal methods.
 if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.showModal) {

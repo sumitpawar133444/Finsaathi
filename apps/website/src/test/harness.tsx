@@ -78,6 +78,8 @@ export const SIGNED_IN: Record<string, Reply> = {
   'GET /cashflow': CASHFLOW,
   'GET /goals': goals,
   'GET /dev/clock': { mode: 'frozen', now: '2026-12-02T14:00:00Z', now_ist: '2026-12-02T19:30:00+05:30', offset_seconds: 0 },
+  // Not a demo person.
+  'GET /demo': () => status(404, { detail: 'Not found' }),
 };
 
 /** A status other than 200, e.g. `status(401, { detail: 'Sign in first.' })`. */

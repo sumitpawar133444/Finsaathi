@@ -1,0 +1,35 @@
+# Cost caps for one Gemini Live voice session (G7). The voice gateway meters every session and ends it gracefully at
+# the first cap it reaches; voice_gateway/limits.py reads this file. Prices are Google's; the caps are FinSaathi policy
+# for a $100 hackathon credit (plan §8.4: budget under 80%, per-session cap working; §9: cap session length).
+source: Vertex AI generative AI pricing, "Gemini 3.8 Live API" rows (Non-global) and Live API billing details (cloud.google.com/vertex-ai/generative-ai/pricing, read 2 Dec 2026); caps are FinSaathi policy
+last_verified: "2026-12-02"
+
+model: gemini-3.8-live
+# USD per 1M tokens. The Live API bills every turn for the whole session context window: earlier turns' tokens are
+# billed again on each new turn, so the meter prices each turn's reported usage, not just the new audio.
+price_usd_per_million_tokens:
+  input_text: 0.75
+  input_audio: 3.00
+  input_video: 1.00
+  output_text: 4.50
+  output_audio: 12.00
+# Google's conversion rate for estimates: used only when a turn reports no usage.
+audio_tokens_per_second: 25
+
+caps:
+  # Estimated spend for one session; warn (user and agent) at warn_at of it, end the session at the cap.
+  max_cost_usd: 0.40
+  warn_at: 0.8
+  # Wall clock from the ready message, and user audio streamed in (a client can't keep a session open forever).
+  max_session_seconds: 900
+  max_input_audio_seconds: 600
+  max_turns: 60
+  # After a cap, the agent's reply in progress may finish for this long before the socket closes.
+  close_grace_seconds: 6
+
+# Admission before a session starts.
+admission:
+  max_concurrent_per_user: 2
+  # Estimated voice spend across all sessions today (UTC), from the voice_sessions table. New sessions wait for
+  # tomorrow once it is reached. Set with the project's budget alerts in mind (plan §8.1).
+  daily_budget_usd: 15.00

@@ -1,0 +1,3 @@
+# Recordings (volunteers' voices), noise beds and run outputs stay local; publish reports with `run --publish`.
+data/
+out/

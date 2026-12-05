@@ -36,7 +36,10 @@ def build_provider(settings: Settings) -> AAProvider:
         if not value
     ]
     if missing:
-        raise AAError(f"AA_PROVIDER=setu needs {', '.join(missing)}")
+        raise AAError(
+            f"The Setu AA sandbox needs {', '.join(missing)} (from the Bridge). "
+            "Outside production, INTEGRATIONS_MODE=offline uses the mock AA instead."
+        )
     return SandboxAAProvider(
         SetuConfig(
             base_url=settings.setu_base_url,

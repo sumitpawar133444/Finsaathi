@@ -16,6 +16,7 @@ import '../../state/session.dart';
 import '../../state/settings.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common.dart';
+import '../demo/demo_widgets.dart';
 
 const _steps = 4;
 
@@ -183,6 +184,8 @@ class WelcomePage extends StatelessWidget {
                       variant: SaathiButtonVariant.ghostNight,
                       onPressed: () => context.go('/onboarding/phone'),
                     ),
+                    _gap(SaathiSpace.l),
+                    const TryDemoButton(night: true),
                   ],
                 ),
               ),
@@ -428,6 +431,8 @@ class _PhonePageState extends ConsumerState<PhonePage> {
       onBack: () => context.go(ref.read(settingsProvider).languageChosen ? '/onboarding/language' : '/welcome'),
       actions: [
         SaathiButton(label: l10n.sendCode, onPressed: _busy ? null : _send),
+        _gap(SaathiSpace.m),
+        const TryDemoButton(),
         if (ref.watch(configProvider).demoTools) ...[
           TextButton(
             onPressed: _busy ? null : () => _loadDemo(api.seedRahul, rahulDemoPhone),

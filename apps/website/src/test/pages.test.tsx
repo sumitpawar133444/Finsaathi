@@ -58,7 +58,7 @@ describe('signed in', () => {
     expect(screen.getAllByRole('link', { name: /Money SOS|Start Money SOS/ }).length).toBeGreaterThan(0);
   });
 
-  it('a plan shows every figure with its source, and approval asks first then sends "tap"', async () => {
+  it('a plan shows every figure with its source, and approving asks first', async () => {
     const calls = fakeApi({
       ...SIGNED_IN,
       'GET /cases/:id': { ...casePlanned, raised_by: { ...casePlanned.raised_by, user_id: RAHUL } },
@@ -67,6 +67,7 @@ describe('signed in', () => {
         ...casePlanned,
         id: params.id,
         status: 'actions_submitted',
+        approval: null,
       }),
     });
     const user = userEvent.setup();
@@ -90,7 +91,8 @@ describe('signed in', () => {
 
     await waitFor(() => expect(calls.some((call) => call.path.endsWith('/approve'))).toBe(true));
     const approve = calls.find((call) => call.path.endsWith('/approve'))!;
-    expect(approve.body).toEqual({ option_id: casePlanned.plan.recommended_option_id, method: 'tap' });
+    expect(approve.body).toEqual({ option_id: casePlanned.plan.recommended_option_id });
+    expect(await screen.findByText('Approved. Saathi is carrying out the plan.')).toBeInTheDocument();
   });
 
   it('someone who did not raise the case cannot approve it', async () => {
@@ -99,6 +101,19 @@ describe('signed in', () => {
     renderAt(`/app/cases/${casePlanned.id}`);
     await screen.findByRole('heading', { name: 'Your plan' });
     expect(screen.queryByRole('button', { name: 'Approve this plan' })).not.toBeInTheDocument();
+  });
+
+  it('options a re-plan superseded are not shown again', async () => {
+    const old = { ...casePlanned.options[0], id: 'old-option', label: 'Earlier claim plan', feasible: false, recommended: false, flags: ['superseded'] };
+    fakeApi({
+      ...SIGNED_IN,
+      'GET /cases/:id': { ...casePlanned, options: [...casePlanned.options, old] },
+      'GET /cases/:id/preauth': { found: false },
+    });
+    renderAt(`/app/cases/${casePlanned.id}`);
+    await screen.findByRole('heading', { name: 'Your plan' });
+    expect(screen.getByText(casePlanned.options[0].label, { selector: 'h3' })).toBeInTheDocument();
+    expect(screen.queryByText('Earlier claim plan')).not.toBeInTheDocument();
   });
 
   it('Scam SOS says NOT blocked unless the bank confirmed it with a reference', async () => {
@@ -137,7 +152,7 @@ describe('signed in', () => {
       ...SIGNED_IN,
       'GET /appeals/:id': appeal,
       'GET /cases/:id': { ...casePlanned, id: appeal.case_id, timeline: [] },
-      'POST /appeals/:id/approve-send': { ...appeal, status: 'sent', grievance_ref: 'SYN-GRV-1' },
+      'POST /appeals/:id/approve-send': { ...appeal, status: 'sent', grievance_ref: 'SYN-GRV-1', approval: null },
     });
     const user = userEvent.setup();
     renderAt(`/app/recover/appeals/${appeal.id}`);
@@ -147,7 +162,7 @@ describe('signed in', () => {
     await user.click(screen.getByRole('button', { name: 'Approve and send to insurer' }));
     await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Approve' }));
     await waitFor(() => expect(calls.some((call) => call.path.endsWith('/approve-send'))).toBe(true));
-    expect(calls.find((call) => call.path.endsWith('/approve-send'))!.body).toEqual({ method: 'tap' });
+    expect(calls.find((call) => call.path.endsWith('/approve-send'))!.body).toEqual({});
   });
 
   it('money owed shows the RBI deadline and compensation', async () => {

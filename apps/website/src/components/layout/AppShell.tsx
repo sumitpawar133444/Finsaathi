@@ -63,6 +63,7 @@ import { ActingForProvider, ME, personId, personLabel, useActingFor } from '../.
 import { useIdleSignOut } from '../../state/idle';
 import { useMe, useSession } from '../../state/session';
 import { alertLook, useAlertText } from '../alertLook';
+import { DemoBanner } from './DemoBanner';
 
 const LANGUAGES: Record<Locale, string> = { en: 'English', hi: 'हिंदी', mr: 'मराठी' };
 
@@ -408,6 +409,8 @@ function Shell() {
             }
           />
         </div>
+
+        <DemoBanner />
 
         {acting.person && (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 bg-night px-7 py-2.5 text-sm text-on-night max-tabs:px-4">

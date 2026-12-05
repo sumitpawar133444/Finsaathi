@@ -85,6 +85,27 @@ def test_production_refuses_the_mock_aa() -> None:
         build_provider(Settings.model_validate({**example_values(), "SAATHI_ENV": "production"}))
 
 
+@pytest.mark.parametrize(
+    ("env", "provider"),
+    [
+        ({}, "setu"),
+        ({"INTEGRATIONS_MODE": "sandbox"}, "setu"),
+        ({"INTEGRATIONS_MODE": "offline"}, "mock"),
+        ({"INTEGRATIONS_MODE": "offline", "AA_PROVIDER": "setu"}, "setu"),
+        ({"AA_PROVIDER": "mock"}, "mock"),
+        ({"AA_PROVIDER": ""}, "setu"),
+    ],
+)
+def test_the_aa_sandbox_is_the_default_and_the_mock_an_offline_fallback(
+    monkeypatch: pytest.MonkeyPatch, env: dict[str, str], provider: str
+) -> None:
+    for name in ("AA_PROVIDER", "INTEGRATIONS_MODE"):
+        monkeypatch.delenv(name, raising=False)
+    for name, value in env.items():
+        monkeypatch.setenv(name, value)
+    assert Settings(_env_file=None).aa_provider == provider
+
+
 def test_setu_needs_its_credentials() -> None:
     with pytest.raises(AAError, match="SETU_CLIENT_ID, SETU_CLIENT_SECRET"):
         build_provider(Settings.model_validate({**example_values(), "AA_PROVIDER": "setu"}))

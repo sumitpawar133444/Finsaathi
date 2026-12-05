@@ -8,6 +8,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Any
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from core.clock import utcnow
@@ -48,8 +49,22 @@ def require_family_scopes(session: Session, actor: User, owner: User, playbook: 
 
 
 def record_fact(
-    session: Session, case: Case, key: str, value: dict[str, Any], evidence: ToolEvidence, confidence: str = "1"
+    session: Session,
+    case: Case,
+    key: str,
+    value: dict[str, Any],
+    evidence: ToolEvidence,
+    confidence: str = "1",
+    *,
+    supersedes: bool = False,
 ) -> CaseFact:
+    """Add a fact. With `supersedes`, earlier facts under the same key stay as the record but point at this one
+    (`superseded_by`), so "the current figure" never depends on timestamps, which tie under a frozen fixture clock."""
+    earlier = (
+        session.execute(select(CaseFact).where(CaseFact.case_id == case.id, CaseFact.key == key)).scalars().all()
+        if supersedes
+        else []
+    )
     fact = CaseFact(
         id=uuid.uuid4(),
         case_id=case.id,
@@ -61,6 +76,9 @@ def record_fact(
         confidence=Decimal(confidence),
     )
     session.add(fact)
+    for old in earlier:
+        if "superseded_by" not in old.value:
+            old.value = {**old.value, "superseded_by": str(fact.id)}
     session.flush()
     return fact
 

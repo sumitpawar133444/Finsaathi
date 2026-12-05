@@ -77,31 +77,6 @@ void main() {
     expect(harness.api.spoken.single.$3, isTrue);
     expect(harness.container.read(settingsProvider).voiceConsent, isTrue);
     expect((await SharedPreferences.getInstance()).getBool('settings.voice_consent'), isTrue);
-
-    // Asked once: the microphone goes straight to recording now, and the upload carries the consent.
-    // Not pumpAndSettle while listening: the indicator animates until the recording stops.
-    await tester.tap(find.byIcon(Icons.mic));
-    await tester.pump();
-    await tester.pump();
-    expect(find.text(hi.voiceConsentTitle), findsNothing);
-    expect(harness.recorder.recording, isTrue);
-    await tester.tap(find.byIcon(Icons.stop_circle));
-    await tester.pumpAndSettle();
-    expect(harness.api.transcribeConsents, [true]);
-  });
-
-  testWidgets('declining before the microphone records nothing', (tester) async {
-    useSmallPhone(tester);
-    final harness = Harness();
-    await harness.pump(tester, session: signedInAs('me'), voiceConsent: false);
-    await harness.go(tester, '/assistant');
-    await tester.tap(find.byIcon(Icons.mic));
-    await tester.pumpAndSettle();
-    expect(find.text(en.voiceConsentTitle), findsOneWidget);
-    await tester.tap(find.text(en.voiceConsentDecline));
-    await tester.pumpAndSettle();
-    expect(harness.recorder.recording, isFalse);
-    expect(harness.api.calls.containsKey('transcribe'), isFalse);
   });
 
   testWidgets('Settings shows the voice consent and withdraws it', (tester) async {

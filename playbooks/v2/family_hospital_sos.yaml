@@ -17,10 +17,12 @@ context:
   - aa.fetch_fi_data               # acting user's own accounts for pay_now
   - lender.get_offers              # terms for the gap plan and the full-loan alternative
   - provider.get_preauth_status    # cashless navigator: where the pre-authorisation stands (§6.10)
+  - nhcx.check_eligibility         # G3: policy in force, cover left, documents the package needs
 rules: [coverage_v2, room_rent_cap, affordability]
 options: [claim_only, claim_plus_plan, full_loan, redeem_investments, pay_later]
 actions:                            # write tools: need approval
   - insurer.submit_cashless_request
+  - nhcx.submit_preauth            # G3: the cashless request over NHCX, when it is set up for the case
   - lender.create_plan
   - paytm.create_link
 exit: preauth_approved AND (gap_funded OR gap_zero)
