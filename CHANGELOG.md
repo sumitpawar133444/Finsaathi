@@ -11,8 +11,9 @@
 - **Sandbox payer:** the default `NHCX_PAYER_CODE` is now `1518@hcx`. The registry returns its certificate and refuses
   `1000003538@hcx` (303001), the other code the docs gave.
 - **Check:** `scripts/nhcx_sandbox_check.py` now goes as far as the credentials allow (token, then the payer's
-  certificate) and names what NHCX participant registration still has to provide. CI runs it on `main` and on manual
-  runs, with the repository's ABDM secret.
+  certificate) and names what NHCX participant registration still has to provide. CI can run it with the repository's
+  ABDM secret, on manual runs only: the ABDM gateway answers 403 to GitHub-hosted runners, while the same secret
+  works from India.
 
 ## Fixes found while recording the demo
 
