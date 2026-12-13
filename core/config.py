@@ -144,9 +144,9 @@ class Settings(BaseSettings):
     nhcx_private_key_pem: SecretStr = Field(default=SecretStr(""), alias="NHCX_PRIVATE_KEY_PEM")
     # Or a path to the key file (the local exchange writes one; deployed services mount Secret Manager files).
     nhcx_private_key_file: str = Field(default="", alias="NHCX_PRIVATE_KEY_FILE")
-    # The payer's processing code to address. Default: the sandbox dummy payer. TODO(verify): the docs give it as both
-    # 1000003538@hcx (sandbox credentials page) and 1518@hcx (certificate and use-case pages).
-    nhcx_payer_code: str = Field(default="1000003538@hcx", alias="NHCX_PAYER_CODE")
+    # The payer's processing code to address. Default: the sandbox dummy payer, 1518@hcx: the sandbox registry returns
+    # its certificate and refuses 1000003538@hcx (303001), as checked on 13 Dec 2026.
+    nhcx_payer_code: str = Field(default="1518@hcx", alias="NHCX_PAYER_CODE")
     # The NHCX key that signs its calls to our callbacks (RS256 JWT). Unpublished: ask for it at onboarding. Until it
     # is set, callbacks are accepted unauthenticated and every one is logged and audited as such.
     nhcx_callback_public_key_pem: str = Field(default="", alias="NHCX_CALLBACK_PUBLIC_KEY_PEM")

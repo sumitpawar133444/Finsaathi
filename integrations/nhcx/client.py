@@ -229,10 +229,11 @@ def _body(response: httpx.Response) -> Any:
 
 
 def _pem_in(body: Any, participant_code: str) -> str:
-    """The registry's answer is "a string body containing" the PEM; the API page shows it wrapped as {"_body": ...}.
-    TODO(verify): the envelope; we take the first PEM block found anywhere in the answer."""
-    text = body if isinstance(body, str) else json.dumps(body)
-    match = _PEM.search(text.replace("\\n", "\n"))
+    """The sandbox registry answers {"encryption_cert": <PEM with CRLF line breaks>, "participant_id", ...} (seen
+    13 Dec 2026); the API page shows a {"_body": ...} wrapper instead. Other shapes: the first PEM block anywhere."""
+    cert = body.get("encryption_cert") if isinstance(body, dict) else None
+    text = cert if isinstance(cert, str) else body if isinstance(body, str) else json.dumps(body)
+    match = _PEM.search(text.replace("\\r", "").replace("\\n", "\n").replace("\r", ""))
     if match is None:
         raise NHCXError(f"the registry returned no certificate for {participant_code}")
     return match.group(0)

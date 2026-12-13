@@ -4,9 +4,10 @@
     python scripts/nhcx_sandbox_check.py
 
 Reads ABDM_* and NHCX_* from the environment or .env. --token-only gets an ABDM session token (needs only the sandbox
-client id and secret). Without it, the script also fetches the payer's certificate and our own from the participant
-registry, and checks that NHCX_PRIVATE_KEY_PEM opens a message sealed to our registered certificate, which is what
-every payer answer will need. It sends no claim and writes nothing; it refuses non-sandbox hosts.
+client id and secret). Without it, the script also fetches the payer's certificate from the participant registry and,
+once NHCX_PARTICIPANT_CODE and NHCX_PRIVATE_KEY_PEM are set, our own, checking that the key opens a message sealed to
+our registered certificate, which is what every payer answer will need. It sends no claim and writes nothing; it
+refuses non-sandbox hosts. CI runs it with the repository's ABDM secrets.
 """
 
 from __future__ import annotations
@@ -30,10 +31,11 @@ def main() -> int:
     urls = (connection.gateway_url, connection.exchange_url, connection.participant_service_url)
     if any("prod" in url for url in urls):
         sys.exit("This check runs against the NHCX sandbox only; NHCX_* URLs point at production.")
-    needed = ["ABDM_CLIENT_ID", "ABDM_CLIENT_SECRET"] if args.token_only else None
-    missing = [name for name in settings.nhcx_missing if needed is None or name in needed]
+    credentials = ("ABDM_CLIENT_ID", "ABDM_CLIENT_SECRET")
+    missing = [name for name in settings.nhcx_missing if name in credentials]
     if missing:
         sys.exit(f"Set {', '.join(missing)} in .env first (see the NHCX section of .env.example).")
+    participant_missing = [name for name in settings.nhcx_missing if name not in credentials]
     print(f"Target: {settings.nhcx_target} ({connection.gateway_url})")
     client = NHCXClient(
         NHCXConfig(
@@ -52,6 +54,9 @@ def main() -> int:
             return 0
         client.public_key(connection.payer_code)
         print(f"Payer certificate for {connection.payer_code}: ok")
+        if participant_missing:
+            print(f"Next: register as an NHCX provider participant, then set {', '.join(participant_missing)}.")
+            return 0
         ours = client.public_key(connection.participant_code)
         print(f"Our certificate for {connection.participant_code}: ok")
         private = private_key_from_pem(connection.private_key())
