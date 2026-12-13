@@ -8,6 +8,7 @@ from google.adk.tools.tool_context import ToolContext
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
+from core.clock import get_clock, parse_travel_target
 from db.models import AAConsent, AuditLog
 from gemini.agents.finsaathi.tools import check_bank_balance
 from gemini.integrations.aa.evidence import OWN_TOOL, OWNER_TOOL, bank_position
@@ -29,6 +30,7 @@ def audit(session: Session, user_id: uuid.UUID) -> list[tuple[str, str | None]]:
 
 
 def test_own_balances_and_bills_come_with_their_sources(session: Session) -> None:
+    get_clock().travel_to(parse_travel_target("2026-12-02T19:30"), freeze=True)
     rahul = seeded(session)["rahul"]
     result = bank_position(str(rahul))
     assert (result["status"], result["retryable"]) == ("ok", False)
