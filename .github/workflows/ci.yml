@@ -73,8 +73,9 @@ jobs:
 
   abdm-sandbox:
     name: ABDM / NHCX sandbox access
-    # Not on pull requests: the ABDM sandbox secret is for main and manual runs only.
-    if: github.event_name != 'pull_request'
+    # Manual runs only: the ABDM gateway answers 403 to GitHub-hosted runners (13 Dec 2026), while the same secret works
+    # from India. Run it from a self-hosted runner in India, or use scripts/nhcx_sandbox_check.py locally.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
