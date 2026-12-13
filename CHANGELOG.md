@@ -1,5 +1,19 @@
 # Changelog
 
+## ABDM sandbox access
+
+- **Credentials:** the ABDM sandbox client is configured through `ABDM_CLIENT_ID` and `ABDM_CLIENT_SECRET` (local
+  `.env`; GitHub: repository variable and secret). Checked live on 13 Dec 2026: the session token comes from
+  `https://dev.abdm.gov.in/api/hiecm/gateway/v3/sessions`, the current path in ABDM's NHCX docs. The legacy
+  `/gateway/v0.5` base in the approval mail is not used.
+- **Registry certificates:** the sandbox registry answers `{"encryption_cert": <PEM>, ...}` with CRLF line breaks, which
+  the parser could not read. Fixed, with a test.
+- **Sandbox payer:** the default `NHCX_PAYER_CODE` is now `1518@hcx`. The registry returns its certificate and refuses
+  `1000003538@hcx` (303001), the other code the docs gave.
+- **Check:** `scripts/nhcx_sandbox_check.py` now goes as far as the credentials allow (token, then the payer's
+  certificate) and names what NHCX participant registration still has to provide. CI runs it on `main` and on manual
+  runs, with the repository's ABDM secret.
+
 ## Fixes found while recording the demo
 
 - **Voice reply latency (website):** "Reply started N s after you stopped" is now timed on the device, from the end

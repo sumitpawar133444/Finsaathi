@@ -12,6 +12,7 @@ import jwt
 import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
+from jwcrypto import jwk
 
 from integrations.nhcx.client import NHCXClient, NHCXConfig, NHCXError
 from integrations.nhcx.exchange import SandboxExchange
@@ -52,6 +53,7 @@ class FakeNHCX:
         self.tokens = 0
         self.reject_next_with_401 = 0
         self.payer_public_pem = payer_public_pem
+        self.registry_body: dict[str, Any] | None = None
         self.exchange_status = 202
         self.exchange_body: dict[str, Any] = {
             "timestamp": "09/12/2026 07:40:30:123",
@@ -69,7 +71,8 @@ class FakeNHCX:
             self.reject_next_with_401 -= 1
             return httpx.Response(401, json={"error": {"code": "Unauthorized"}})
         if url == f"{REGISTRY}/fetch/certs":
-            return httpx.Response(200, json={"_contentType": "string", "_body": self.payer_public_pem})
+            body = self.registry_body or {"_contentType": "string", "_body": self.payer_public_pem}
+            return httpx.Response(200, json=body)
         if url.startswith(EXCHANGE):
             return httpx.Response(self.exchange_status, json=self.exchange_body)
         return httpx.Response(404)
@@ -184,6 +187,17 @@ def test_certificates_are_fetched_by_participant_code_and_cached_a_day(payer: tu
     clock.now += timedelta(hours=24, seconds=1)
     client.public_key("1000003538@hcx")
     assert len(fake.of("/fetch/certs")) == 2
+
+
+def test_the_sandbox_registry_answer_with_crlf_line_breaks_gives_the_key(payer: tuple[str, str]) -> None:
+    fake, clock = FakeNHCX(payer[1]), Clock()
+    fake.registry_body = {
+        "encryption_cert": payer[1].replace("\n", "\r\n"),
+        "participant_name": "Sandbox payer",
+        "participant_id": "1518@hcx",
+    }
+    key = _client(fake, clock).public_key("1518@hcx")
+    assert key.thumbprint() == jwk.JWK.from_pem(payer[1].encode()).thumbprint()
 
 
 def test_a_registry_answer_without_a_key_is_an_error(payer: tuple[str, str]) -> None:
